@@ -1,0 +1,162 @@
+// Production build, real UI, synthetic checkpoints created via public save paths.
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+import { readFileSync } from 'node:fs'
+import { Campaign } from '../src/campaign.js'
+import { rewardOffer } from '../src/rewards.js'
+import { previewUrl } from './preview-url.mjs'
+const old = JSON.parse(readFileSync(new URL('./legacy-saves.json', import.meta.url)))
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
+})
+const page = await browser.newPage({
+  viewport: { width: 390, height: 844 },
+  isMobile: true,
+  hasTouch: true,
+  reducedMotion: 'reduce',
+  serviceWorkers: 'block',
+})
+const errors = []
+page.on('pageerror', (e) => {
+  console.error(e)
+  errors.push(String(e))
+})
+page.setDefaultTimeout(18000)
+const action = (id) => page.locator('[data-do="' + id + '"]:visible:not([inert] *)').first()
+const tap = (id) => action(id).tap()
+const screen = (id) => page.waitForSelector('body[data-screen="' + id + '"]', { state: 'attached' })
+const get = (key) => page.evaluate((k) => JSON.parse(localStorage.getItem('speng1.' + k)), key)
+const screenshot = async (name) => {
+  await page.evaluate(() => document.fonts.ready)
+  await page.waitForTimeout(150)
+  if (process.env.CAPTURE_DIR)
+    await page.screenshot({ path: process.env.CAPTURE_DIR + '/' + name + '.png' })
+}
+function clear(wave, seed = 331) {
+  const run = new Campaign(seed)
+  run.wave = wave
+  run.time = 30
+  run.elapsed = wave * 30
+  run.player.hp = 2
+  run.clearWave()
+  return run
+}
+async function start(save) {
+  if (save)
+    await page.evaluate((data) => localStorage.setItem('speng1.save', JSON.stringify(data)), save)
+  await page.reload()
+  await tap('start')
+  await screen('reward')
+}
+async function fit(name, width, height) {
+  await page.setViewportSize({ width, height })
+  await screenshot(name)
+  const bounds = await page.locator('#over button').evaluateAll((els) =>
+    els.map((b) => {
+      const { x, y, right, bottom, width, height } = b.getBoundingClientRect()
+      return { id: b.dataset.do, x, y, right, bottom, width, height }
+    }),
+  )
+  for (const r of bounds) {
+    assert.ok(r.x >= 0 && r.y >= 0 && r.right <= width && r.bottom <= height, JSON.stringify(r))
+    assert.ok(r.width >= 43.99 && r.height >= 43.99, JSON.stringify(r))
+  }
+}
+try {
+  await page.goto(previewUrl)
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'speng1.settings',
+      JSON.stringify({ graphics: 'fast', reduced: true, mute: true }),
+    ),
+  )
+  const run = clear(2)
+  const ids = rewardOffer(run).choices
+  await start(run.saveCampaign())
+  const cards = page.locator('.prize')
+  assert.equal(await cards.count(), 3)
+  assert.match(await page.locator('.forecast').innerText(), /Oathbreaker/)
+  await page.keyboard.press('Enter')
+  await screen('reward')
+  await fit('wave-2', 390, 844)
+  await fit('compact', 320, 568)
+  await fit('landscape', 844, 390)
+  await fit('desktop', 1280, 720)
+  await fit('wave-2', 390, 844)
+  await tap('build')
+  await tap('inspect-fork')
+  const snapshot = await get('save')
+  await tap('preview-spell')
+  await screen('spellpreview')
+  await screenshot('demo')
+  await page.locator('[data-preview="replay"]').tap()
+  await page.keyboard.press('Escape')
+  await screen('build')
+  assert.equal(await page.locator('.build-detail:visible').getAttribute('data-effect'), 'fork')
+  assert.deepEqual(await get('save'), snapshot)
+  await tap('back')
+  await screen('reward')
+  await page.keyboard.press('Escape')
+  await screen('pause')
+  await tap('back')
+  await screen('reward')
+  const before = await cards.allTextContents()
+  await start()
+  assert.deepEqual(await cards.allTextContents(), before)
+  await page.keyboard.press('Digit2')
+  await screen('ready')
+  assert.equal((await get('save')).wave, 3)
+  await tap('build')
+  await tap('inspect-loot' + ids[1])
+  await screenshot('build-claimed')
+  await tap('back')
+  await screen('ready')
+  await start(clear(3).saveCampaign())
+  await fit('boss-loot', 390, 844)
+  await fit('boss-compact', 320, 568)
+  await fit('boss-landscape', 844, 390)
+  await cards.first().tap()
+  await screen('ready')
+  assert.equal(Campaign.loadCampaign(await get('save')).rewards.relics.length, 1)
+  await start(clear(9).saveCampaign())
+  await tap('next')
+  await screen('reward')
+  assert.equal((await get('records')).normal.wins, 1)
+  await start()
+  await cards.first().tap()
+  await screen('ready')
+  assert.equal((await get('save')).wave, 10)
+  assert.equal((await get('records')).normal.wins, 1)
+  await start(clear(9, 774).saveCampaign())
+  await tap('finish')
+  await screen('won')
+  assert.equal(await get('save'), null)
+  assert.equal((await get('records')).normal.wins, 2)
+  assert.equal((await get('mastery')).hero.campaign, 2)
+  await start(old.healed.save)
+  assert.equal(await cards.count(), 0)
+  await tap('next')
+  await screen('ready')
+  const migrated = Campaign.loadCampaign(await get('save'))
+  assert.equal(migrated.wave, 2)
+  assert.equal(migrated.player.hp, old.healed.expected.hp)
+  assert.equal(migrated.rewards.legacy, false)
+  await tap('pause')
+  await tap('guide')
+  await tap('catalog-0')
+  await fit('loot-book', 390, 844)
+  await tap('catalog-1')
+  await fit('relic-book', 320, 568)
+  await tap('back')
+  await screen('guide')
+  assert.deepEqual(errors, [])
+  console.log(
+    'Reward UI, live save migration, both victory exits, preview isolation and Grimoire passed.',
+  )
+} catch (e) {
+  console.error(await page.locator('body').getAttribute('data-screen'))
+  await screenshot('failure')
+  throw e
+} finally {
+  await browser.close()
+}

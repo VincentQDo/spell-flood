@@ -1,4 +1,5 @@
 import { weaponInterval } from './weapons.js'
+import { applyLens, settleRewards } from './rewards.js'
 import { equip, awakeningLevels, gearSnapshot, loadGear } from './armory.js'
 import { MODS, modIds, modRanks, starterRanks, validateRanks } from './modifiers.js'
 
@@ -111,10 +112,12 @@ export function advance(run) {
     }
     if (!run.complete) {
       run.offer = draw(run, chest)
+      applyLens(run, run.offer)
       if (run.offer) return run.offer
       run.complete = true
     }
   }
+  settleRewards(run)
   return null
 }
 export function learn(run, id) {
@@ -145,7 +148,7 @@ export function setModifiers(run, ranks) {
 }
 function drop(e) {
   const boss = ['knight', 'king', 'moth', 'dragon'].includes(e.type)
-  if (boss) this.chests++
+  if (boss && (!this.rewards || this.rewards.legacy)) this.chests++
   this.gems.push({ x: e.x, y: e.y, value: boss ? 6 : e.points >= 40 ? 2 : 1, age: 0 })
   this.rewardPacts?.(e.points, this.gems.at(-1).value)
 }
@@ -167,7 +170,7 @@ export function collectXP(run, dt) {
     const travel = (450 + 390 * gem.age) * dt
     if (d < 22 + travel || run.status === 'reward') run.xp += gem.value
     else {
-      if (gem.age >= 0.85 || d < 200) {
+      if (gem.age >= 0.85 || d < (run.rewards?.treasure === 'compass' ? 400 : 200)) {
         gem.x += (dx * travel) / d
         gem.y += (dy * travel) / d
       }

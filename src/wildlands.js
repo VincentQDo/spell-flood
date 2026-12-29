@@ -1,4 +1,5 @@
 import { worldSize, defaultZoom } from './viewport.js'
+import { encounterView, strips, outside as offscreen, margin } from './arrivals.js'
 import { Sandbox } from './sandbox.js'
 import { skillHit } from './spellcraft.js'
 import { initSites, tickSites } from './sites.js'
@@ -123,6 +124,21 @@ export class Wildlands extends Sandbox {
   }
 
   pursue(e, dt) {
+    // Refill the space between a wide camera edge and ordinary walking
+    // range. A trailing pack can still catch a sprinting hero.
+    const dx = this.player.x - e.x
+    const dy = this.player.y - e.y
+    const far = dx * dx + dy * dy
+    if (far > 860 ** 2) {
+      const d = Math.sqrt(far)
+      const speed = Math.min(1150, e.speed + (d - 860) * 1.44)
+      const step = speed * dt * (e.slow ? 0.5 : 1)
+      e.dx = dx / d
+      e.dy = dy / d
+      e.x += e.dx * step
+      e.y += e.dy * step
+      return
+    }
     if (isBoss(e)) {
       // Close a long pursuit without increasing the speed of a melee lunge.
       const dx = this.player.x - e.x,
@@ -144,45 +160,50 @@ export class Wildlands extends Sandbox {
     if (alive && !e.hp && isBoss(e)) this.nextBoss = this.time + 15 - this.pressure
   }
 
-  // Keep a safe clearing around the player and reinforce from the perimeter.
-  // Use the collision grid rather than comparing every pair of spawn points.
+  // Only construction and full expedition restoration may seed a crowd
+  // inside the view. Every live reinforcement samples the hidden perimeter.
   position(cx, cy, opening, size = 15) {
     const p = this.player
+    if (!opening) {
+      const { length, edges } = this.lanes
+      if (!length) return null
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const offset = this.roll() * length
+        let index = 0
+        while (offset > edges[index].length) index++
+        const edge = edges[index]
+        const along = edge.end - edge.length + offset
+        const across = edge.fixed + edge.sign * edge.depth * this.roll()
+        const x = edge.vertical ? across : along
+        const y = edge.vertical ? along : across
+        if ((x - p.x) ** 2 + (y - p.y) ** 2 < 540 ** 2) continue
+        if (!this.grid.overlaps(x, y, size + 1)) return { x, y }
+      }
+      return null
+    }
     if (this.legion) {
       // Try the main formation first. In dense packs, the flanks provide
       // room to arrive without overlapping or appearing on top of a dash.
-      // After the opening, spread fresh packs across both flanks sooner
-      // instead of repeatedly probing the same occupied central cells.
-      const inner = opening ? 24 : this.mods ? 3 : 16
+      const inner = 24
       const outerX = clamp(p.x, LEGION_X, WIDTH - LEGION_X)
       const outerY = clamp(p.y, LEGION_Y, HEIGHT - LEGION_Y)
       for (let attempt = 0; attempt < inner + 10; attempt++) {
         const wide = attempt >= inner
         const x = (wide ? outerX : cx) + (2 * this.roll() - 1) * ((wide ? LEGION_X : VIEW_X) - 28)
         const y = (wide ? outerY : cy) + (2 * this.roll() - 1) * ((wide ? LEGION_Y : VIEW_Y) - 28)
-        if ((x - p.x) ** 2 + (y - p.y) ** 2 < (opening ? 315 : 540) ** 2) continue
+        if ((x - p.x) ** 2 + (y - p.y) ** 2 < 315 ** 2) continue
         if (!this.grid.overlaps(x, y, size + 0.5)) return { x, y }
       }
       return null
     }
     for (let attempt = 0; attempt < 32; attempt++) {
-      let dx, dy
-      if (opening) {
-        dx = (this.roll() * 2 - 1) * (VIEW_X - 36)
-        dy = (this.roll() * 2 - 1) * (VIEW_Y - 48)
-        if ((dx / VIEW_X) ** 2 + (dy / VIEW_Y) ** 2 > 1.45 + 0.25 * this.roll()) continue
-      } else {
-        // A broad oval, with a feathered outer edge beyond the usual view.
-        // No hard line of soldiers appears when the camera pulls back.
-        const angle = this.roll() * Math.PI * 2
-        const depth = 0.61 + 0.46 * this.roll() + 0.16 * this.roll()
-        dx = Math.cos(angle) * VIEW_X * depth
-        dy = Math.sin(angle) * VIEW_Y * depth
-      }
+      const dx = (this.roll() * 2 - 1) * (VIEW_X - 36)
+      const dy = (this.roll() * 2 - 1) * (VIEW_Y - 48)
+      if ((dx / VIEW_X) ** 2 + (dy / VIEW_Y) ** 2 > 1.45 + 0.25 * this.roll()) continue
       const x = cx + dx,
         y = cy + dy
       if (x < 24 || x > WIDTH - 24 || y < 24 || y > HEIGHT - 24) continue
-      if ((x - p.x) ** 2 + (y - p.y) ** 2 < (opening ? 315 : 540) ** 2) continue
+      if ((x - p.x) ** 2 + (y - p.y) ** 2 < 315 ** 2) continue
       const spacing = attempt < 12 ? 7 : 2
       if (this.grid.overlaps(x, y, size + spacing)) continue
       return { x, y }
@@ -190,19 +211,22 @@ export class Wildlands extends Sandbox {
     return null
   }
 
-  summon(cx, cy) {
+  summon(cx, cy, saved) {
     const type = this.bosses % 2 ? 'king' : 'knight'
-    const point = this.position(cx, cy, false, this.legion && type === 'knight' ? 32 : 44)
+    const point = saved ?? this.position(cx, cy, false, this.legion && type === 'knight' ? 32 : 44)
     if (!point) return
     const e = this.spawn(type, point.x, point.y)
+    e.approaching = saved?.approaching ?? true
+    if (saved) e.age = saved.age
     const base = { run: 1.2, max: 2.7, chaos: 4.4 }[this.power]
     e.hp = e.maxHp = Math.round(e.maxHp * base * limits[this.threat].hp * (1 + this.pressure * 0.1))
     e.speed *= 1.65
     this.nextBoss = Infinity
   }
 
-  deploy(type, x, y, elite) {
+  deploy(type, x, y, elite, opening) {
     const e = this.spawn(type, x, y)
+    e.approaching = !opening
     const { speed, hp } = limits[this.threat]
     const stage = this.pressure - 1
     e.speed *= (speed + stage * 0.04) * (0.86 + this.roll() * 0.32)
@@ -216,7 +240,7 @@ export class Wildlands extends Sandbox {
     e.hp = e.maxHp = Math.round(e.maxHp * base * (hp + stage * 0.09) * (elite ? 1.6 : 1))
   }
 
-  direct(opening = false) {
+  direct(opening = false, savedBoss = null) {
     if (this.time + 1e-8 < this.nextPack && !opening) return
     this.nextPack = this.time + (this.legion ? 1 / 30 : 0.05)
     const p = this.player,
@@ -225,8 +249,10 @@ export class Wildlands extends Sandbox {
     const cy = clamp(p.y, VIEW_Y, HEIGHT - VIEW_Y)
     const outerX = clamp(p.x, LEGION_X, WIDTH - LEGION_X)
     const outerY = clamp(p.y, LEGION_Y, HEIGHT - LEGION_Y)
-    // Even at the widest zoom the view is only 3414 × 1920. Keep a further
-    // margin for camera easing, enemy size, and map-edge clamping.
+    const view = encounterView(this)
+    this.lanes = strips(view, this.bounds, margin('king') + 1)
+    // Retain the desktop pursuit area as a minimum. A tall phone can
+    // reveal much more terrain above and below than a desktop monitor.
     const wideX = clamp(p.x, 1707, WIDTH - 1707)
     const wideY = clamp(p.y, 960, HEIGHT - 960)
     const counts = {}
@@ -239,17 +265,16 @@ export class Wildlands extends Sandbox {
     this.grid.rebuild([])
     for (let i = 0; i < this.enemies.length; i++) {
       const e = this.enemies[i]
-      if (Math.abs(e.x - wideX) > 1900 || Math.abs(e.y - wideY) > 1150) {
-        if (isBoss(e)) {
-          // Re-enter behind the pursuit line. Never jump an active warning.
-          if (e.state === 'move') {
-            const side = cx > WIDTH / 2 ? -1 : 1
-            e.x = wideX + side * 1780
-            e.y = cy + (this.roll() - 0.5) * 1000
-            e.vx = e.vy = 0
-            e.attackCD = 0.65
-          }
-        } else {
+      const far = Math.abs(e.x - wideX) > 1900 || Math.abs(e.y - wideY) > 1150
+      if (
+        far &&
+        !e.approaching &&
+        e.state === 'move' &&
+        offscreen(view, e.x, e.y, margin(e.type))
+      ) {
+        // Bosses keep pursuing naturally. Recycling never earns a kill,
+        // triggers Brood, or interrupts a charge or an active warning.
+        if (!isBoss(e)) {
           e.hp = 0
           continue
         }
@@ -257,22 +282,32 @@ export class Wildlands extends Sandbox {
       if (retained !== i) this.enemies[retained] = e
       retained++
       this.grid.add(e)
-      if (Math.abs(e.x - cx) > VIEW_X || Math.abs(e.y - cy) > VIEW_Y) outside++
-      if (this.legion && (Math.abs(e.x - outerX) > LEGION_X || Math.abs(e.y - outerY) > LEGION_Y))
+      if (!e.approaching && (Math.abs(e.x - cx) > VIEW_X || Math.abs(e.y - cy) > VIEW_Y)) outside++
+      if (
+        this.legion &&
+        !e.approaching &&
+        (Math.abs(e.x - outerX) > LEGION_X || Math.abs(e.y - outerY) > LEGION_Y)
+      )
         beyond++
       // Only specialists have quotas. Most of the crowd is bats and wisps.
       if (e.type !== 'wisp' && e.type !== 'bat') counts[e.type] = (counts[e.type] || 0) + 1
       if (e.elite) eliteCount++
     }
     this.enemies.length = retained
-    if (this.time >= this.nextBoss && retained < this.enemyLimit) this.summon(cx, cy)
+    if (this.time >= this.nextBoss && retained < this.enemyLimit)
+      this.summon(cx, cy, opening ? savedBoss : null)
+    let pending = 0
     for (const egg of this.eggs) {
+      if (egg.hatch > this.time + 1e-8) {
+        this.eggs[pending++] = egg
+        continue
+      }
       for (const offset of [-24, 24]) {
         if (this.enemies.length >= this.enemyLimit - 1) break
         this.spawn('wisp', clamp(egg.x + offset, 24, WIDTH - 24), egg.y)
       }
     }
-    this.eggs.length = 0
+    this.eggs.length = pending
 
     // Prefer a full inner screen. When the player sprints, allow a limited
     // rear guard to follow without starving reinforcements in front.
@@ -290,7 +325,7 @@ export class Wildlands extends Sandbox {
       count = Math.min(budget, deficit * 2)
     }
     for (let i = 0; i < count && this.enemies.length < target; i++) {
-      const n = this.recruits++
+      const n = this.recruits
       let type = this.roll() < 0.36 ? 'bat' : 'wisp'
       const candidate = casters[n % casters.length]
       if ((counts[candidate] || 0) < stock.ranged) type = candidate
@@ -300,9 +335,10 @@ export class Wildlands extends Sandbox {
         type === 'brute' ? 25 : type === 'warder' ? 22 : type === 'wisp' || type === 'bat' ? 14 : 19
       const point = this.position(cx, cy, opening, this.legion && type === 'bat' ? 12 : size)
       if (!point) continue
+      this.recruits++
       const elite = this.threat !== 'training' && n % 31 === 4 && eliteCount < 38
       if (elite) eliteCount++
-      this.deploy(type, point.x, point.y, elite)
+      this.deploy(type, point.x, point.y, elite, opening)
       if (type !== 'wisp' && type !== 'bat') counts[type] = (counts[type] || 0) + 1
     }
   }

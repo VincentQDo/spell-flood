@@ -32,6 +32,7 @@ export function saveExpedition(run) {
     ...saveSites(run),
     nextBoss: boss ? run.time : Number.isFinite(run.nextBoss) ? run.nextBoss : run.time,
     bossHP: boss ? [boss.hp, boss.maxHp] : null,
+    bossEntry: boss ? pick(boss, ['x', 'y', 'age', 'approaching']) : null,
     log: captureLog(run.log),
   }
 }
@@ -101,7 +102,15 @@ export function loadExpedition(data, legion = data?.legion) {
   }
   check(finite(data.nextBoss))
   run.nextBoss = data.nextBoss
-  run.direct(true)
+  // A previously visible boss can be staged in the original location
+  // before the reveal. Never replay its offscreen entrance on resume.
+  const saved = data.bossEntry
+  if (saved != null) {
+    check(data.bossHP && run.nextBoss === run.time && typeof saved.approaching === 'boolean')
+    check(finite(saved.x, b.ex, b.ex2) && finite(saved.y, b.ey, b.ey2))
+    check(finite(saved.age, 0, saved.approaching ? 1 : run.time + 1))
+  }
+  run.direct(true, saved)
   if (data.bossHP) {
     const [hp, max] = data.bossHP
     check(finite(max, 1, 100000) && finite(hp, 1, max))

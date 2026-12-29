@@ -15,8 +15,8 @@ The default command, also available as `npm run test:arsenal`, runs every weapon
 
 - Each campaign starts with a fresh, untempered weapon and the hero’s two default side spells. By default Crosswind, Royal Guard, Cold Iron and Drought are all active. Pass `--base` for a run with no pacts. Together they add 140% enemy health, 24% enemy movement speed and 50% kill XP and points, subject to the health cap and integer rounding.
 - The test advances in 1/60 second steps. The moving player follows an ellipse around the Moonwell, steers away from nearby enemies and dashes to avoid contact, warnings and missiles. Both players use their hero skill whenever ready with enemies present.
-- Upgrades come from actual level and boss offers. The bot prioritizes Pierce, Fork, Blast and Recall, then the remaining preferences in [the script](arsenal.mjs), a Unique or the first card. It never rerolls.
-- Every 217 steps and whenever an offer or wave reward appears, the simulation serializes a JSON checkpoint and continues from the restored campaign. It checks the equipment, timers, pact rewards and pending offer, then compares the entire serialized checkpoint after loading. A clear requires an awakened weapon, both side spells fired and three boss chests.
+- Upgrades come from actual level offers. The bot prioritizes Pierce, Fork, Blast and Recall, then the remaining preferences in [the script](arsenal.mjs), a Unique or the first card. It never rerolls.
+- Every 217 steps and whenever an offer or wave reward appears, the simulation serializes a JSON checkpoint and continues from the restored campaign. It checks the equipment, timers, pact rewards and pending offer, then compares the entire serialized checkpoint after loading. A clear requires an awakened weapon, both side spells fired and two Relics before choosing Finish on wave nine. The earlier 2.2.1 data below uses the old three-chest rules. See the [2.3.0 report](spell-fusion.md).
 
 ## Campaign results in 2.2.1
 

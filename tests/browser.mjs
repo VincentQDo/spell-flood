@@ -90,7 +90,8 @@ try {
     if (Date.now() - start > 135000) throw new Error('Wave timed out in ' + state)
     await page.waitForTimeout(130)
   }
-  await click('next')
+  assert.equal(await page.locator('.prize').count(), 3)
+  await key('1')
   await page.waitForSelector('.prompt')
   await key('Escape')
   await click('menu')

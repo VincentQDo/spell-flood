@@ -1,4 +1,5 @@
 import { RUNES } from './sim.js'
+import { fullBolt } from './spellFusion.js'
 
 const tau = Math.PI * 2
 // Each row is four hand-pixelled poses facing right. Keep the row contract
@@ -45,9 +46,10 @@ const palette = {
 }
 
 const nameOf = (shot) =>
-  shot.art || (shot.hostile ? shot.source || 'archer' : shot.kind === 'bolt' ? shot.runes[0] : shot.kind)
+  shot.art ||
+  (shot.hostile ? shot.source || 'archer' : shot.kind === 'bolt' ? shot.runes[0] : shot.kind)
 
-export function addTrails(live, shots, dt, calm, dense = false) {
+export function addTrails(live, shots, dt, calm, dense = false, style) {
   for (const [key, trail] of live) {
     const pts = trail.points
     for (const p of pts) p.age += dt
@@ -56,14 +58,17 @@ export function addTrails(live, shots, dt, calm, dense = false) {
   }
   for (const s of shots) {
     let trail = live.get(s.id)
-    if (!trail) {
-      const school = nameOf(s)
+    const fusion = style && fullBolt(s) ? style : null
+    if (!trail || trail.key !== fusion?.key) {
+      const school = fusion ? 'fusion' : nameOf(s)
       const tail = s.kind === 'bolt' ? s.runes[1] : s.runes?.[0]
       trail = {
+        key: fusion?.key,
         school,
-        points: [],
-        color: s.color,
-        second: RUNES[tail]?.color,
+        points: trail?.points || [],
+        color: fusion?.color ?? s.color,
+        rim: fusion?.rim,
+        second: fusion?.wake ?? RUNES[tail]?.color,
         r: s.r,
         id: s.id,
         hostile: s.hostile,
@@ -139,7 +144,9 @@ export function drawTrails(c, live, calm, dense = false, fast = false) {
       p.fade = (1 - p.age / life) * Math.min(1, (i + 1) / 3)
     }
     const q = 1 - pts[n - 1].age / life
-    const [rim, core] = palette[school] || palette.archer
+    const shades = palette[school] || palette.archer
+    const rim = trail.rim ?? shades[0]
+    const core = trail.rim ? '#fffcef' : shades[1]
     const w = hostile ? r * 0.75 : Math.min(14, r)
     if (!dense || hostile) ribbon(c, pts, w * 1.15, 0, rim, q * (calm ? 0.32 : 0.46))
     ribbon(c, pts, w * 0.54, 0, color, q * 0.81)
@@ -185,16 +192,19 @@ export function drawTrails(c, live, calm, dense = false, fast = false) {
   c.restore()
 }
 
-export function drawShot(c, s, sheet, t, calm, glow) {
-  const school = nameOf(s)
-  const index = rows.indexOf(school)
+export function drawShot(c, s, sheet, t, calm, glow, style) {
+  const fusion = style && fullBolt(s) ? style : null
+  const school = fusion ? 'fusion' : nameOf(s)
+  const index = fusion?.sheet ? 0 : rows.indexOf(fusion?.weapon.art ?? school)
   const x = Math.round(s.x),
     y = Math.round(s.y)
   const size = Math.round(s.hostile ? Math.min(42, 22 + s.r * 1.55) : Math.min(64, 18 + s.r * 2.32))
   const angle =
-    s.orbitTime > 0 ? s.angle + (1 - s.orbitTime / 0.84) * tau + Math.PI / 2 : Math.atan2(s.vy, s.vx)
+    s.orbitTime > 0
+      ? s.angle + (1 - s.orbitTime / 0.84) * tau + Math.PI / 2
+      : Math.atan2(s.vy, s.vx)
   const frame = calm ? 0 : Math.floor(t * 13 + s.id) % 4
-  if (glow) glow(c, x, y, size * 0.99, s.color, s.hostile ? 0.83 : 0.57)
+  if (glow) glow(c, x, y, size * 0.99, fusion?.color ?? s.color, s.hostile ? 0.83 : 0.57)
   c.save()
   c.translate(x, y)
   if (s.parry) {
@@ -210,7 +220,17 @@ export function drawShot(c, s, sheet, t, calm, glow) {
   } else if (school === 'orbit' || school === 'vortex' || school === 'moth') {
     if (!calm) c.rotate((s.id % 7) + t * (school === 'moth' ? 2 : 4.5))
   } else c.rotate(angle)
-  c.drawImage(sheet, frame * 32, Math.max(index, 0) * 32, 32, 32, -size / 2, -size / 2, size, size)
+  c.drawImage(
+    fusion?.sheet ?? sheet,
+    frame * 32,
+    Math.max(index, 0) * 32,
+    32,
+    32,
+    -size / 2,
+    -size / 2,
+    size,
+    size,
+  )
   c.restore()
 }
 
@@ -276,6 +296,7 @@ export function bloom(c, f, calm) {
     c.scale(1, 0.43)
     const r = 32 + 16 * p
     circle(c, r, f.color, 3)
+    if (f.charged) circle(c, r + 8, '#fff9ab', 4)
     if (!calm) {
       c.rotate(p * 0.83)
       for (let i = 0; i < 8; i++) {

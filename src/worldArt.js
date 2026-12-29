@@ -1,5 +1,5 @@
 import { siteRadius, destination } from './sites.js'
-import { standardFrame, scales, defaultZoom } from './viewport.js'
+import { standardFrame, scales, defaultZoom, projectView } from './viewport.js'
 import { badges } from './elementArt.js'
 
 const tau = Math.PI * 2
@@ -16,9 +16,7 @@ export function camera(
 ) {
   const v = (run.view ??= { cx: run.player.x, cy: run.player.y })
   run.zoomIndex ??= defaultZoom
-  v.zoom = scales[run.zoomIndex]
-  v.w = frame.width / v.zoom
-  v.h = frame.height / v.zoom
+  run.frame = frame
   if (dt <= 0 || calm || v.targetX === undefined) {
     v.cx = p.x
     v.cy = p.y
@@ -33,9 +31,7 @@ export function camera(
   }
   v.targetX = p.x
   v.targetY = p.y
-  v.x = clamp(v.cx - v.w / 2 + shakeX, 0, run.world.width - v.w)
-  v.y = clamp(v.cy - v.h / 2 + shakeY, 0, run.world.height - v.h)
-  return v
+  return projectView(run.world, frame, run.zoomIndex, v.cx + shakeX, v.cy + shakeY, v)
 }
 export function inView(v, x, y, pad = 0) {
   return x >= v.x - pad && x <= v.x + v.w + pad && y >= v.y - pad && y <= v.y + v.h + pad
@@ -91,7 +87,7 @@ export function paintCrowd(scene, c, run, t, feet) {
   prime.length = 0
   for (const e of run.enemies) {
     const { x, y, type } = e
-    if (!inView(v, x, y, 100)) continue
+    if (e.hp <= 0 || !inView(v, x, y, 100)) continue
     if (inView(v, x, y)) count++
     if (e.elite || e.state !== 'move' || type === 'king' || type === 'knight' || e.flash > 0.035) {
       prime.push(e)

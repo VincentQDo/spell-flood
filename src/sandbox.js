@@ -237,7 +237,7 @@ export class Sandbox extends Run {
       }
       return
     }
-    if (this.time + 1e-8 < this.nextFissure || !this.boss?.hp) return
+    if (this.time + 1e-8 < this.nextFissure || !this.boss?.hp || this.boss.approaching) return
     const scale = this.world ? 1.5 : 1
     const lead = p.moving ? 220 * scale : 0
     const dx = -p.dy * FISSURE_SPACING * scale
@@ -269,7 +269,7 @@ export class Sandbox extends Run {
     let aim,
       best = Infinity
     for (const e of this.enemies) {
-      if (e.hp <= 0 || this.aims.some((a) => a.id === e.id)) continue
+      if (e.hp <= 0 || e.approaching || this.aims.some((a) => a.id === e.id)) continue
       const dx = e.x - p.x,
         dy = e.y - p.y
       const distance = this.world ? dx * dx + dy * dy : Math.hypot(dx, dy)
@@ -338,7 +338,14 @@ export class Sandbox extends Run {
     if (!alive || enemy.hp) return
     // Delay the hatch until the next update. A single explosion cannot kill
     // both a brood parent and its children while iterating the same array.
-    if (enemy.elite === 'brood') this.eggs.push({ x: enemy.x, y: enemy.y })
+    if (enemy.elite === 'brood') {
+      const egg = { x: enemy.x, y: enemy.y }
+      if (this.world) {
+        egg.x = clamp(egg.x, this.bounds.ex + 24, this.bounds.ex2 - 24)
+        egg.hatch = this.time + 0.4
+      }
+      this.eggs.push(egg)
+    }
     if (isBoss(enemy)) {
       this.fissure = null
       this.bosses++

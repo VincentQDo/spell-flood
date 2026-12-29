@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Wildlands } from './wildlands.js'
+import { loadExpedition, saveExpedition } from './expeditionSave.js'
+import { phoneFrame } from './viewport.js'
 import { Sandbox } from './sandbox.js'
 import { camera, inView } from './worldArt.js'
 
 const dt = 1 / 60
 const visible = (run) =>
-  run.enemies.filter((e) => Math.abs(e.x - run.player.x) < 1280 && Math.abs(e.y - run.player.y) < 720)
+  run.enemies.filter(
+    (e) => Math.abs(e.x - run.player.x) < 1280 && Math.abs(e.y - run.player.y) < 720,
+  )
 
 test('all three opening populations are distinct, active enemies within the initial view', () => {
   for (const [threat, count] of Object.entries({
@@ -59,7 +63,7 @@ test('Legion opens with 2,440 real, separated combatants on every threat', () =>
   }
 })
 
-test('Legion sustains 2,000 in the widest view through movement, Nova and the Moonwell pulse', () => {
+test('Legion recovers 2,000 visible enemies after Nova and the Moonwell pulse', () => {
   for (const [threat, pair, hero] of [
     ['training', ['toxin', 'blast'], 'hero'],
     ['onslaught', ['prism', 'orbit'], 'tempest'],
@@ -74,28 +78,35 @@ test('Legion sustains 2,000 in the widest view through movement, Nova and the Mo
       for (const site of run.sites.slice(0, 4)) site.active = true
     }
     assert.ok(run.fireNova() && run.useSkill())
+    let low = Infinity
+    let dip = 0
+    let longest = 0
     for (let i = 0; i < 180; i++) {
       run.events.length = 0
       run.step(dt, { x: 1, y: i < 90 ? 1 : -1, dash: i % 80 === 0 })
       const view = camera(run, dt)
       let count = 0
       for (const e of run.enemies) if (e.hp > 0 && inView(view, e.x, e.y)) count++
-      assert.ok(count >= 2000, `${threat} tick ${i} had ${count} visible enemies`)
+      low = Math.min(low, count)
+      dip = count >= 2000 ? 0 : dip + 1
+      longest = Math.max(longest, dip)
       assert.ok(run.enemies.length <= run.enemyLimit)
     }
+    assert.ok(longest <= 120, `${threat} spent ${longest} ticks below 2K, low of ${low}`)
     assert.ok(run.kills > 100)
     assert.ok(run.player.x > 4850)
     if (threat === 'training') assert.ok(run.homecoming)
   }
 })
 
-test('Legion recruitment stays deterministic when the camera zooms or the build changes', () => {
+test('Legion recruitment reproduces identical geometry, inputs and live build changes', () => {
   const a = new Wildlands({ seed: 103, legion: true })
   const b = new Wildlands({ seed: 103, legion: true })
   for (const run of [a, b]) {
-    run.zoomIndex = run === a ? 0 : 3
+    run.zoomIndex = 0
     run.configure({ power: 'max', pair: ['fork', 'chain'] })
     for (let i = 0; i < 50; i++) {
+      if (i === 25) run.zoomIndex = 3
       run.step(dt, { x: -1, dash: i === 0 })
       camera(run, dt)
     }
@@ -171,6 +182,9 @@ test('live changes preserve the expedition, sites activate once, and bosses use 
   assert.ok(run.boss)
   assert.ok(Math.hypot(run.boss.x - run.player.x, run.boss.y - run.player.y) >= 530)
   assert.equal(run.boss.type, 'knight')
+  assert.ok(run.boss.approaching)
+  for (let i = 0; i < 40 && run.boss.approaching; i++) run.step(dt)
+  assert.equal(run.boss.approaching, false)
   run.damage(run.boss, 100000, '#ffffff')
   assert.equal(run.bosses, 1)
   assert.ok(run.nextBoss > 11 && run.nextBoss < 30)
@@ -192,4 +206,92 @@ test('a moving Wildlands battle stays populated and bounded independently of cam
   assert.ok(seen / 240 > 600)
   assert.ok(run.player.x > 5500)
   assert.ok(run.enemies.every((e) => e.hp > 0 && e.x > 0 && e.x < 8192 && e.y > 0 && e.y < 6144))
+})
+
+test('live refills and boss arrivals stay hidden on phones, including corners and rotation', () => {
+  for (const legion of [false, true]) {
+    for (const threat of ['training', 'onslaught', 'cataclysm']) {
+      const run = new Wildlands({ resuming: true, legion, threat, seed: 435 })
+      for (const [width, height] of [
+        [390, 844],
+        [844, 390],
+      ]) {
+        for (const zoomIndex of [0, 3, 5]) {
+          run.zoomIndex = zoomIndex
+          Object.assign(run.player, zoomIndex === 3 ? { x: 4096, y: 3072 } : { x: 96, y: 6048 })
+          const view = camera(run, 0, true, phoneFrame(width, height))
+          run.time = 12
+          run.nextPack = run.nextBoss = 0
+          run.enemies.length = 0
+          run.direct()
+          assert.ok(run.boss)
+          assert.ok(run.enemies.length > 50 && run.enemies.length <= run.enemyLimit)
+          for (const e of run.enemies) {
+            assert.ok(!inView(view, e.x, e.y, 140))
+            assert.ok(e.approaching)
+            assert.ok(Math.hypot(e.x - run.player.x, e.y - run.player.y) >= 540)
+          }
+        }
+      }
+    }
+  }
+})
+
+test('a tall view keeps visible pursuers and offscreen aim paths alive', () => {
+  const run = new Wildlands({ resuming: true })
+  run.zoomIndex = 0
+  const v = camera(run, 0, true, phoneFrame(390, 844))
+  const { x, y } = run.player
+  const visible = run.spawn('wisp', x, y + 1500)
+  assert.ok(inView(v, visible.x, visible.y))
+  const locked = run.spawn('brute', x + 2000, y)
+  run.telegraph(locked, 'charge')
+  const path = structuredClone(locked.aim)
+  run.direct()
+  assert.ok(run.enemies.includes(visible) && run.enemies.includes(locked))
+  assert.deepEqual(locked.aim, path)
+})
+
+test('Brood split markers survive 0.4 seconds and hatch once with clearance from the wall', () => {
+  const run = new Wildlands({ resuming: true })
+  Object.assign(run.player, { x: 96, y: 500 })
+  const parent = run.spawn('wisp', 24, 500)
+  parent.elite = 'brood'
+  run.damage(parent, 9999, '#ffeedd')
+  assert.equal(run.eggs.length, 1)
+  run.time = 0.39
+  run.direct()
+  assert.equal(run.eggs.length, 1)
+  const lastId = run.uid
+  run.time = 0.45
+  run.direct()
+  const children = run.enemies.filter((e) => e.id > lastId && !e.approaching)
+  assert.equal(children.length, 2)
+  assert.deepEqual(
+    children.map((e) => e.x),
+    [24, 72],
+  )
+  assert.ok(children.every((e) => e.age === 0 && !e.elite && e.type === 'wisp'))
+  assert.equal(run.eggs.length, 0)
+  assert.equal(run.kills, 1)
+  run.time = 0.55
+  run.direct()
+  assert.equal(run.enemies.filter((e) => e.id > lastId && !e.approaching).length, 2)
+})
+
+test('a saved boss resumes wounded with no activation or warning replay', () => {
+  const run = new Wildlands({ threat: 'onslaught', immortal: true })
+  run.time = 12
+  run.step(dt)
+  for (let i = 0; i < 40; i++) run.step(dt)
+  assert.ok(run.boss && !run.boss.approaching)
+  run.damage(run.boss, 25, '#ff2244')
+  const hp = run.boss.hp
+  Object.assign(run.boss, { x: run.player.x + 315, y: run.player.y })
+  const restored = loadExpedition(saveExpedition(run))
+  assert.equal(restored.boss.hp, hp)
+  assert.equal(restored.bosses, run.bosses)
+  assert.equal(restored.events.length, 0)
+  assert.ok(inView(camera(restored), restored.boss.x, restored.boss.y))
+  assert.equal(restored.boss.approaching, false)
 })

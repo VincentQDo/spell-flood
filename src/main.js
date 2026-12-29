@@ -1,4 +1,15 @@
 import './style.css'
+import { claimReward, rewardOffer } from './rewards.js'
+import {
+  wavePanel,
+  rewardSummary,
+  rewardIndex,
+  foes as regularFoes,
+  specialists,
+} from './waveUI.js'
+import { creditVictory } from './victory.js'
+import { spellPreviewPanel, mountSpellPreview } from './spellPreview.js'
+import './spellPreview.css'
 import { Campaign } from './campaign.js'
 import { scales, defaultZoom } from './viewport.js'
 import { stickVector } from './stick.js'
@@ -286,9 +297,15 @@ function fitDialog() {
 window.addEventListener('resize', fitDialog)
 document.fonts.ready.then(fitDialog)
 
+let unmountPreview
+let selectedEffect
 function ui(name, html = '', width = '') {
   const focusKey = document.activeElement?.dataset.do
   const preserveFocus = screen === name && document.activeElement.matches('button:focus-visible')
+  if (unmountPreview) {
+    unmountPreview()
+    unmountPreview = undefined
+  }
   if (screen === 'controls' && name !== 'controls') resetCapture()
   if (screen === 'soundtest' && name !== 'soundtest') sound.stopPreview()
   screen = name
@@ -497,29 +514,14 @@ function guide() {
     ['ember', 'frost', 'Thermal shock', 'Combine burn and chill to scald groups of enemies.'],
     ['toxin', 'chain', 'Conduction', 'Spread poison through a crowd with lightning.'],
   ]
-  const synergy = `<div class="reaction-list col fill"><p>Stack effects in any order. All your upgrades stay active.</p>${combos.map(([a, b, name, hint]) => `<div class="group combo-hint" style="--tint:#9ceeff"><span class="recipe-pair row">${icon(a)} ${MODS[a].name} + ${icon(b)} ${MODS[b].name}</span><span class="formula"><strong>${name}</strong><span>${hint}</span></span></div>`).join('')}</div>`
+  const synergy = `<div class="reaction-list col fill"><p>Every bolt carries your build. Fire, frost, poison and lightning share one shape.</p>${combos.map(([a, b, name, hint]) => `<div class="group combo-hint" style="--tint:#9ceeff"><span class="recipe-pair row">${icon(a)} ${MODS[a].name} + ${icon(b)} ${MODS[b].name}</span><span class="formula"><strong>${name}</strong><span>${hint}</span></span></div>`).join('')}</div>`
   const controls = `<div class="how">
  <div class="row"><div class="lesson">${icon('crown')}<h3>Explore the map</h3><p>Survive nine waves to defeat the Ash King. Visit shrines for extra powers. Tap the map to track one.</p></div>
  <div class="lesson">${icon('fork')}<h3>Stack your spells</h3><p>Bolts target the closest enemy. Collect gems to level up. Your attacks, skills and reflections use your full build.</p></div>
  <div class="lesson">${icon('dash')}<h3>Dash to reflect</h3><p>Dash through a hit for 50 points. Catch a shot to fire it back. Hearts heal you. Lightning speeds up casting.</p></div></div>
  <div class="keys row">${touch ? '<span>Drag to move</span><span>Pinch to zoom</span><span>Tap your build to see ranks</span>' : `<span><kbd>${moveLabel(settings)}</kbd> Move</span><span><kbd>${keyLabel(settings, 'dash')}</kbd> Dash</span><span><kbd>${keyLabel(settings, 'build')}</kbd> Build</span><span><kbd>${keyLabel(settings, 'skill')}</kbd> Skill</span><span><kbd>Esc</kbd> Pause</span>`}</div>
  <p>Every fifth level guarantees a Rare or Unique while available. Try any build in Sandbox.</p></div>`
-  const foes = packPage
-    ? [
-        ['burrower', 'Rift maw', 'Escape the violet circle before it erupts.'],
-        ['gunner', 'Stingtail', 'Slip between its three shots.'],
-        ['warder', 'Shield crab', 'Slow it to disable its blue shield aura.'],
-        ['summoner', 'Bone cantor', 'Kill it before the green portals open.'],
-      ]
-    : [
-        ['wisp', 'Ember imp', 'Approaches in packs.'],
-        ['bat', 'Duskwing', 'Cuts across your path.'],
-        ['brute', 'Ironhorn', 'Dodge its charge sideways.'],
-        ['archer', 'Hollow bow', 'Sidestep its red sight line.'],
-        ['mage', 'Hex keeper', 'Leave the marked circles.'],
-        ['knight', 'Oathbreaker', 'Charges and fires a volley.'],
-        ['king', 'Ash King', 'Enrages at half health.'],
-      ]
+  const foes = packPage ? specialists : regularFoes
   const elites = `<div class="champions"><h3>Elite packs</h3>${Object.values(ELITES)
     .map(
       (e) =>
@@ -540,14 +542,14 @@ function guide() {
   ui(
     'guide',
     `${close}<h2>Grimoire</h2><div class="row tabs fill">${tabs.map((t, i) => `<button class="tab ${i === tab ? 'selected' : ''}" data-do="tab-${i}">${t}</button>`).join('')}</div>
- <div class="page">${[controls, synergy, bestiary, scores][tab]}</div><div class="row">${btn('back', 'Back')}${tab < 2 ? btn('mods', 'Modifiers', 'fork', 'gold') + btn('odds', 'Odds', 'star') : ''}${tab === 2 ? btn('foes', packPage ? 'Other foes & bosses' : 'New foes & elites', 'skull') : ''}</div>`,
+ <div class="page">${[controls, synergy, bestiary, scores][tab]}</div><div class="row">${btn('back', 'Back')}${tab < 2 ? btn('mods', 'Modifiers', 'fork', 'gold') + btn('odds', 'Odds', 'star') + btn('catalog-0', 'Loot') : ''}${tab === 2 ? btn('foes', packPage ? 'Other foes & bosses' : 'New foes & elites', 'skull') : ''}</div>`,
     'wide',
   )
 }
 function credits() {
   ui(
     'credits',
-    `${close}<div class="eyebrow">Version 2.2.1</div><h2>Spell Flood</h2>
+    `${close}<div class="eyebrow">Version 2.3.0</div><h2>Spell Flood</h2>
  <p>Based on the Boomerang concept in the original Spell Engineer plan. Built in Phaser with custom pixel sprites, arena art and spell effects.</p>
  <p>Title and victory illustrations created with OpenAI image generation. Original score and combat recordings created with Sound.</p>
  <p>Additional interface sounds from Kenney.nl via OpenGameArt.org, released under CC0.</p>
@@ -615,6 +617,7 @@ function loadWave(data) {
   prepareWorldChart()
   enableProgress(run)
   if (run.status === 'reward') {
+    settleCampaign()
     $('announcement').innerHTML = ''
     run.ascended = !!progress[run.hero]?.ascended
     engine.start(run)
@@ -684,7 +687,7 @@ function announceWave() {
   $('announcement').innerHTML =
     `<div class="nameplate"><div class="eyebrow">${subtitle}</div>${title}</div>
     <div class="prompt plate"><div class="action">${touch ? 'Drag to move' : 'Move to begin'}</div>
-    <div>${run.wave === 1 ? help : tips}</div><p>${weaponFor(run.hero, run.weapon).name} · ${run.pacts.length ? run.pacts.length + (run.pacts.length === 1 ? ' pact · ' : ' pacts · ') : ''}${loadoutName(run.mods)}</p></div>`
+    <div>${run.wave === 1 ? help : tips}</div><p>${rewardSummary(run)}${weaponFor(run.hero, run.weapon).name} · ${run.pacts.length ? run.pacts.length + (run.pacts.length === 1 ? ' pact · ' : ' pacts · ') : ''}${loadoutName(run.mods)}</p></div>`
 }
 function go() {
   if (screen !== 'ready') return
@@ -718,7 +721,12 @@ function pause() {
   <p>${touch ? 'Tap the clock for slow motion. Pinch to zoom.' : 'Press 1–9 or 0 to switch builds. Scroll to zoom.'}</p>`,
     )
   const note = storage
-    ? 'Saved on this device · ' + (run.offer ? 'Choosing an upgrade' : formatTime(run.elapsed))
+    ? 'Saved on this device · ' +
+      (run.offer
+        ? 'Choosing an upgrade'
+        : run.status === 'reward'
+          ? 'Choosing a reward'
+          : formatTime(run.elapsed))
     : 'Storage unavailable. Export a backup before closing this tab.'
   const tag = waveLabel()
   ui(
@@ -736,9 +744,14 @@ function waveLabel() {
   return run.wave > 9 ? 'Wave ' + run.wave : 'Wave ' + run.wave + ' / 9'
 }
 function openBuild() {
-  if (!['modifiers', 'equipment'].includes(screen)) buildFrom = screen
+  const fromPreview = screen === 'spellpreview'
+  if (!['modifiers', 'equipment', 'spellpreview'].includes(screen)) buildFrom = screen
   if (['play', 'ready'].includes(screen)) checkpointRun()
   ui('build', buildSheet(run, { close, btn, number, asset }), 'build-panel')
+  if (fromPreview) {
+    if (selectedEffect) inspectBuild(selectedEffect)
+    over.querySelector('[data-do="preview-spell"]').focus({ preventScroll: true })
+  }
 }
 function returnTo(name) {
   if (name === 'pause') {
@@ -849,13 +862,32 @@ function takeOffer(id) {
     const name = id === 'all' ? 'All Uniques' : MODS[id].name
     return notice(`${name} · Surge +${surgePercent(run)}% damage`, 1600)
   }
-  notice(
-    MODS[id].name + (MODS[id].max === 1 ? ' equipped' : ' · Rank ' + run.mods[id]),
-    950,
-  )
+  notice(MODS[id].name + (MODS[id].max === 1 ? ' equipped' : ' · Rank ' + run.mods[id]), 950)
+}
+function settleCampaign() {
+  if (recordTemper(armory, run)) write('armory', armory)
+  // A recovery from an interruption after Continue can still need the
+  // mastery or score increment, even with the last Relic choice open.
+  if (run.wave === 9 && rewardOffer(run)?.kind === 'relic') payVictory()
+}
+function payVictory() {
+  if (creditVictory(run, progress, records, write))
+    toast(HEROES[run.hero].name + ' earned a celestial crown!')
+}
+function acceptReward(id, wave = run.wave) {
+  if (screen !== 'reward') return
+  const victory = rewardOffer(run)?.kind === 'victory'
+  if (!claimReward(run, id, wave)) return
+  if (run.status === 'won') return finish()
+  if (victory) payVictory()
+  if (run.status === 'reward') {
+    checkpointRun()
+    return waveClear()
+  }
+  sound.cue('recruit')
+  prepare()
 }
 function waveClear() {
-  if (recordTemper(armory, run)) write('armory', armory)
   const tier = armory.temper[run.weapon] || 0
   const tempered = tier > run.temper && trials[tier - 1].wave === run.wave
   const newMark = tempered
@@ -864,30 +896,7 @@ function waveClear() {
       awakeningLevels[tier] +
       ' next run'
     : null
-  const won = run.wave === 9
-  const endless = run.wave > 9
-  const next =
-    won || endless
-      ? 'Wave ' + (run.wave + 1)
-      : (run.wave === 8
-          ? 'The Ash King · '
-          : run.wave === 2 || run.wave === 5
-            ? 'Oathbreaker · '
-            : '') +
-        'Wave ' +
-        (run.wave + 1)
-  ui(
-    'reward',
-    `<div class="eyebrow">${endless ? 'Campaign · ' : ''}Wave ${run.wave} clear${run.waveHits === 0 ? ' · Flawless +150' : ''}</div>
-    ${square('pause', 'Pause', 'pause', 'close')}
-    <div class="emblem">${icon(won ? 'crown' : 'star')}</div>
-    <h2>${won ? 'The Ash King falls' : endless ? 'The horde recedes' : 'Wave complete'}</h2>
-    <div class="row quickstats"><span>Level ${run.level}</span><span>${run.player.hp} / ${run.player.maxHp} hearts</span><span>${number(run.score)} points</span></div>
-    <div class="group fill summary">${loadoutName(run.mods)}<p>${volleySize(run.mods)} bolts per cast · ${activeMods(run.mods).length} modifiers</p></div>
-    <p>${newMark || (won ? 'Victory secured. Keep your build and continue against stronger enemies.' : next)}</p>
-    <div class="row">${btn('mods', 'Modifiers', 'book')}${won ? btn('finish', 'Finish', 'crown') : ''}${btn('next', won ? 'Continue' : 'Next wave', 'play', 'gold')}</div>`,
-    'wave-clear',
-  )
+  ui('reward', wavePanel(run, { asset, number, temper: newMark }), 'prize-panel')
 }
 function updateXP() {
   const strip = $('xp')
@@ -933,6 +942,8 @@ function updateXP() {
   }
 }
 function back() {
+  if (screen === 'spellpreview') return openBuild()
+  if (screen === 'catalog') return guide()
   if (screen === 'armory') return gearEditor.sandbox ? showDraft() : heroes()
   if (screen === 'equipment') return openBuild()
   if (screen === 'odds') return oddsFrom === 'levelup' ? showOffer() : guide()
@@ -1009,30 +1020,18 @@ function defeatTip() {
     ? `<strong class="accent">${names[source]}</strong> · ${tip[attack]}`
     : 'Dash through enemies and shots to escape a tight spot.'
 }
-function recordMastery() {
-  if (run.status === 'won') {
-    const key = 'campaign'
-    const wins = (progress[run.hero] ??= {})
-    wins[key] = (wins[key] || 0) + 1
-    if (!wins.ascended) {
-      wins.ascended = true
-      toast(HEROES[run.hero].name + ' earned a celestial crown!')
-    }
-    write('mastery', progress)
-  }
-}
 function finish() {
   if (run.sandbox) return sandboxResult()
-  recordMastery()
   const won = run.status === 'won',
     d = run.difficulty,
-    r = records[d] || { score: 0, wave: 0, wins: 0 }
-  const high = run.score > r.score
-  r.score = Math.max(r.score, run.score)
-  r.wave = Math.max(r.wave, run.wave)
-  if (won) r.wins++
-  records[d] = r
-  write('records', records)
+    r = (records[d] ??= { score: 0, wave: 0, wins: 0 })
+  const high = run.score > (r.score || 0)
+  if (won) payVictory()
+  else {
+    r.score = Math.max(r.score || 0, run.score)
+    r.wave = Math.max(r.wave || 0, run.wave)
+    write('records', records)
+  }
   checkpoint = null
   write('save', null)
   ui(
@@ -1205,8 +1204,10 @@ function hud() {
   // The Wildlands director reserves a spawn time while no boss is alive.
   // Avoid searching thousands of ordinary enemies every animation frame.
   let boss
-  if (!run.sandbox || run.nextBoss === Infinity)
-    boss = hudCache.bossEnemy?.hp > 0 ? hudCache.bossEnemy : run.boss
+  if (!run.sandbox || run.nextBoss === Infinity) {
+    const enemy = hudCache.bossEnemy?.hp > 0 ? hudCache.bossEnemy : run.boss
+    if (!enemy?.approaching) boss = enemy
+  }
   if (hudCache.boss !== (boss?.id ?? null)) {
     hudCache.boss = boss?.id ?? null
     hudCache.bossEnemy = boss
@@ -1260,7 +1261,12 @@ function tick(dt) {
         run.player,
         dt,
         (step) => {
-          if (settings.autoSkill && run.skill === 0 && run.enemies.length > 0) run.useSkill()
+          if (
+            settings.autoSkill &&
+            run.skill === 0 &&
+            run.enemies.some((e) => !e.approaching && e.hp > 0)
+          )
+            run.useSkill()
           run.step(step, { ...input, dash })
           if (run.log) run.log.peak = Math.max(run.log.peak, run.enemies.length)
           dash = false
@@ -1282,6 +1288,7 @@ function tick(dt) {
   }
   run.events.length = 0
   hud()
+  if (run.status === 'reward') settleCampaign()
   if (run.offer) {
     showOffer(true)
     return true
@@ -1350,11 +1357,7 @@ function act(action) {
       }
       return
     case 'finish':
-      if (run.wave === 9 && run.status === 'reward' && !run.offer) {
-        run.status = 'won'
-        return finish()
-      }
-      return
+      return acceptReward('finish')
     case 'device':
       fromSettings = screen === 'settings'
       return deviceMenu()
@@ -1551,7 +1554,15 @@ function act(action) {
       return ui('controls', bindingScreen(settings), 'medium')
     case 'soundtest':
       return ui('soundtest', soundTest(settings, { asset, btn, bolt, close, touch }), 'medium')
+    case 'catalog':
+      return ui('catalog', rewardIndex(+k), 'prize-panel catalog-panel')
     case 'preview':
+      if (k === 'spell' && screen === 'build') {
+        selectedEffect = over.querySelector('[data-effect]:not([hidden])')?.dataset.effect
+        ui('spellpreview', spellPreviewPanel(run, { close, btn }), 'spell-preview-panel')
+        unmountPreview = mountSpellPreview(run, settings.reduced, asset)
+        return
+      }
       if (screen === 'soundtest') updateSoundTest(settings, k, sound.preview(k))
       return
     case 'bind':
@@ -1598,18 +1609,9 @@ function act(action) {
       dash = true
       return
     case 'next':
-      if (screen !== 'reward') return
-      if (run.wave === 9) {
-        run.status = 'won'
-        recordMastery()
-        const record = (records[run.difficulty] ??= { wave: 0, score: 0, wins: 0 })
-        record.wins++
-        record.wave = Math.max(record.wave, 9)
-        record.score = Math.max(record.score, run.score)
-        write('records', records)
-      }
-      run.startWave()
-      return prepare()
+      if (screen === 'reward')
+        return acceptReward(rewardOffer(run)?.kind === 'victory' ? 'continue' : 'next')
+      return
   }
 }
 document.addEventListener('pointerover', (e) => {
@@ -1617,11 +1619,25 @@ document.addEventListener('pointerover', (e) => {
   const b = e.target.closest('button')
   if (b && e.pointerType === 'mouse' && !b.contains(e.relatedTarget)) sound.cue('move')
 })
+// A second tap at the same position must not dash, move or choose the
+// newly revealed Relic after dismissing a card with a single tap.
+let lastPick
+function repeatedPick(e) {
+  return (
+    lastPick &&
+    e.timeStamp - lastPick.time < 320 &&
+    Math.hypot(e.clientX - lastPick.x, e.clientY - lastPick.y) < 32
+  )
+}
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-do]')
   if (!b || b.disabled) return
+  if (e.detail && repeatedPick(e)) return
+  if (e.detail && screen === 'reward' && (b.dataset.wave || b.dataset.do === 'next'))
+    lastPick = { time: e.timeStamp, x: e.clientX, y: e.clientY }
   if (e.detail) b.blur()
   if (e.detail && ['skill', 'dash', 'nova'].includes(b.dataset.do)) return
+  if (b.dataset.wave) return acceptReward(b.dataset.do.slice(6), Number(b.dataset.wave))
   act(b.dataset.do)
 })
 document.addEventListener('input', (e) => {
@@ -1646,6 +1662,12 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.repeat && k !== 'Tab' && e.target.tagName !== 'INPUT') {
     e.preventDefault()
+    return
+  }
+  if (screen === 'reward' && ['Digit1', 'Digit2', 'Digit3'].includes(k)) {
+    e.preventDefault()
+    const id = rewardOffer(run)?.choices[Number(k[5]) - 1]
+    if (id) acceptReward(id)
     return
   }
   if (screen === 'levelup' && ['Digit1', 'Digit2', 'Digit3'].includes(k)) {
@@ -1756,7 +1778,6 @@ document.addEventListener('keydown', (e) => {
       sandboxend: 'again',
       workshop: 'apply',
       home: 'start',
-      reward: 'next',
       confirm: 'again',
       pause: 'back',
       dead: 'again',
@@ -1856,7 +1877,7 @@ function pinchDistance() {
 }
 document.addEventListener('pointerdown', (e) => {
   if (!sound.started || ['suspended', 'interrupted'].includes(sound.ctx?.state)) sound.unlock()
-  if (!['play', 'ready'].includes(screen)) return
+  if (!['play', 'ready'].includes(screen) || repeatedPick(e)) return
   const b = e.target.closest('button')
   if (b) {
     if (['skill', 'dash', 'nova'].includes(b.dataset.do)) act(b.dataset.do)

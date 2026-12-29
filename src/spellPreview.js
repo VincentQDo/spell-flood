@@ -1,0 +1,253 @@
+import { Run } from './sim.js'
+import { HEROES } from './heroes.js'
+import { enableProgress } from './progression.js'
+import { tickElements } from './elements.js'
+import { weaponFor } from './weapons.js'
+import { modRanks } from './modifiers.js'
+import { addTrails, drawShot, drawTrails } from './spellArt.js'
+import { createSpellCache, fullBolt, spellName } from './spellFusion.js'
+export { spellName }
+
+const width = 1440
+const height = 516
+const lane = height / 2
+const dt = 1 / 60
+const points = [
+  [683, lane],
+  [927, lane - 14],
+  [1178, lane + 19],
+  [804, lane - 135],
+]
+
+// Only copy gameplay primitives. No shared cooldowns, random streams,
+// side spells, campaign callbacks, rewards, snapshots or input handlers.
+export function createSpellDemo(source) {
+  const run = new Run(4231, 'normal', source.hero)
+  run.world = { width, height }
+  run.weapon = weaponFor(run.hero, source.weapon).id
+  run.awakened = !!source.awakened
+  enableProgress(run, source.mods ?? {})
+  run.player.x = 340
+  run.player.y = lane
+  run.cast = 0
+  for (const [x, y] of points) {
+    const target = run.spawn('brute', x, y)
+    target.hp = target.maxHp = 1e9
+  }
+  let frame = 0,
+    settling = 0
+  return {
+    run,
+    ended: false,
+    step() {
+      if (this.ended) return
+      run.events.length = 0
+      run.elapsed = run.time = ++frame * dt
+      // Anchor the targets between steps even after a knockback or pull.
+      for (const [i, e] of run.enemies.entries()) {
+        e.x = points[i][0]
+        e.y = points[i][1]
+        e.flash = Math.max(0, e.flash - dt)
+        e.chill = Math.max(0, e.chill - dt)
+        e.frozen = Math.max(0, (e.frozen ?? 0) - dt)
+      }
+      run.reindex()
+      // Use the live attack clock, including the drum's irregular downbeat.
+      if (run.casts < 5) run.moveHero(dt, {})
+      tickElements(run, dt)
+      run.moveShots(dt)
+      const done = run.casts === 5 && !run.craftState.echoes.length && !run.shots.some(fullBolt)
+      this.ended = (done && ++settling >= 18) || frame >= 720
+    },
+  }
+}
+
+export function spellPreviewPanel(run, { close, btn }) {
+  const m = modRanks(run.mods)
+  const count = m.fork ? m.fork + 2 : 1
+  const weapon = weaponFor(run.hero, run.weapon)
+  const name = spellName(run)
+  const fans = [count + (count === 1 ? ' bolt' : ' bolts') + ' per fan']
+  if (m.mirror) fans.push(count + ' more behind')
+  if (m.echo) fans.push('Repeat after 0.3s')
+  const traits = [
+    m.homing && 'Seek foes',
+    m.pierce && 'Pierce targets',
+    m.blast && 'Blast on hit',
+    m.chain && 'Chain lightning',
+    m.ember && 'Burn',
+    m.frost && 'Chill',
+    m.toxin && 'Poison',
+    m.ricochet && 'Bounce off walls',
+    m.recall && 'Return to you',
+    m.horizon && (m.recall ? 'Orbit on catch' : 'May return and orbit'),
+    m.overcharge && 'Triple damage on cast five',
+  ].filter(Boolean)
+  return `${close}
+    <div class="demo-title"><span>${name === weapon.name ? 'Test spell' : weapon.name}${run.awakened ? ' · Awakened' : ''}</span>
+      <h2>${name}</h2>
+    </div>
+    <div class="demo-stage">
+      <canvas width="${width}" height="${height}" data-preview-canvas role="img" aria-label="${HEROES[run.hero].name} firing five casts at four training targets"></canvas>
+      <span data-preview-count></span>
+    </div>
+    <div class="demo-readout">
+      <strong>${fans.join(' · ')}</strong>
+      <p>${traits.join(' · ') || weapon.description}</p>
+    </div>
+    <div class="demo-controls">
+      <button class="btn gold" data-preview="toggle"><span>Pause</span></button>
+      <button class="btn" data-preview="replay"><span>Replay</span></button>
+      ${btn('back', 'Back')}
+    </div>
+    <p class="demo-note">Primary weapon only. No side spells, skills, treasure, Relics, temporary bonuses or resistances. Chance effects may vary.</p>`
+}
+
+function drawTarget(c, e, x, y) {
+  c.fillStyle = '#110f2c'
+  c.fillRect(x - 34, y + 57, 68, 12)
+  c.fillStyle = '#b87847'
+  c.fillRect(x - 8, y + 20, 16, 38)
+  const body = e.frozen ? '#8eefff' : e.flash ? '#fffcef' : '#eb7353'
+  for (const [d, color] of [
+    [51, '#160f32'],
+    [45, '#ffc77a'],
+    [38, body],
+    [29, '#fff3ce'],
+    [19, body],
+    [9, '#472048'],
+  ]) {
+    c.fillStyle = color
+    c.beginPath()
+    c.arc(x, y, d, 0, Math.PI * 2)
+    c.fill()
+  }
+  const colors = [e.burn && '#ff823c', e.chill && '#77ecff', e.venom && '#b6ff60'].filter(Boolean)
+  colors.forEach((color, i) => {
+    c.fillStyle = color
+    c.fillRect(x + (i - (colors.length - 1) / 2) * 24 - 8, y - 78, 17, 17)
+  })
+}
+
+function drawRange(c, run, trails, effects, style, hero, bolts, reduced) {
+  c.imageSmoothingEnabled = false
+  c.clearRect(0, 0, width, height)
+  c.fillStyle = '#778eb1'
+  for (let x = 14; x < width; x += 57) c.fillRect(x, lane - 3, 26, 6)
+  for (const [i, e] of run.enemies.entries()) drawTarget(c, e, ...points[i])
+  const p = run.player
+  if (hero.naturalWidth) {
+    const beat = reduced ? 0 : Math.floor(run.time * 5) % 4
+    c.drawImage(hero, beat * 48, 0, 48, 48, p.x - 102, p.y - 99, 204, 204)
+  } else {
+    c.fillStyle = style.color
+    c.fillRect(p.x - 25, p.y - 36, 50, 72)
+  }
+  for (const e of effects) {
+    c.globalAlpha = Math.max(0, 1 - (run.time - e.time) / 0.28)
+    c.strokeStyle = e.color || style.color
+    c.lineWidth = 7
+    c.beginPath()
+    if (e.type === 'arc') {
+      c.moveTo(e.x, e.y)
+      c.lineTo((e.x + e.tx) / 2 + 18, (e.y + e.ty) / 2 - 27)
+      c.lineTo((e.x + e.tx) / 2 - 11, (e.y + e.ty) / 2 + 13)
+      c.lineTo(e.tx, e.ty)
+    } else c.arc(e.x, e.y, (e.r || 68) * (0.2 + 0.8 * (1 - c.globalAlpha)), 0, Math.PI * 2)
+    c.stroke()
+  }
+  c.globalAlpha = 1
+  drawTrails(c, trails, reduced, true, run.shots.length > 60)
+  for (const s of run.shots) {
+    if ((fullBolt(s) && style.sheet) || bolts.naturalWidth)
+      drawShot(c, s, bolts, run.time, reduced, null, style)
+    else {
+      c.fillStyle = s.color
+      c.fillRect(s.x - s.r, s.y - s.r, s.r * 2, s.r * 2)
+    }
+  }
+}
+
+export function mountSpellPreview(source, reduced = false, asset = (file) => file) {
+  const canvas = document.querySelector('[data-preview-canvas]')
+  canvas.style.backgroundImage =
+    'linear-gradient(#090f3270, #090f3270),url("' + asset('arena/zone1.png') + '")'
+  const c = canvas.getContext('2d')
+  const toggle = document.querySelector('[data-preview="toggle"]')
+  const replay = document.querySelector('[data-preview="replay"]')
+  const count = document.querySelector('[data-preview-count]')
+  const hero = new Image(),
+    bolts = new Image()
+  const cache = createSpellCache()
+  const trails = new Map()
+  const snapshot = {
+    hero: source.hero,
+    weapon: source.weapon,
+    awakened: source.awakened,
+    mods: modRanks(source.mods),
+  }
+  let demo, style, playing, last, clock, request, effects
+  function paint() {
+    drawRange(c, demo.run, trails, effects, style, hero, bolts, reduced)
+    const text = 'Cast ' + demo.run.casts + ' / 5'
+    if (count.textContent !== text) count.textContent = text
+  }
+  function advance() {
+    demo.step()
+    const run = demo.run
+    addTrails(trails, run.shots, dt, reduced, true, style)
+    effects = effects.filter((e) => run.time - e.time < 0.28)
+    for (const e of run.events) {
+      if (effects.length === 40) break
+      if (['arc', 'burst', 'gate', 'reaction', 'skillPulse', 'lightning'].includes(e.type))
+        effects.push({ ...e, time: run.time })
+    }
+  }
+  function tick(now) {
+    clock += Math.min((now - last) / 1000, 0.1) * 0.75
+    last = now
+    while (clock >= dt && !demo.ended) {
+      advance()
+      clock -= dt
+    }
+    paint()
+    if (demo.ended) play(false)
+    else request = requestAnimationFrame(tick)
+  }
+  function play(active) {
+    cancelAnimationFrame(request)
+    playing = active && !document.hidden
+    toggle.querySelector('span').textContent = playing ? 'Pause' : 'Play'
+    last = performance.now()
+    if (playing) request = requestAnimationFrame(tick)
+  }
+  function start(active) {
+    demo = createSpellDemo(snapshot)
+    style = cache.resolve(demo.run)
+    clock = 0
+    effects = []
+    trails.clear()
+    // A representative outbound shot even before reduced-motion users press Play.
+    for (let i = 0; i < 8; i++) advance()
+    paint()
+    play(active)
+  }
+  function visibility() {
+    if (document.hidden) play(false)
+  }
+  toggle.onclick = () => (demo.ended ? start(true) : play(!playing))
+  replay.onclick = () => start(true)
+  document.addEventListener('visibilitychange', visibility)
+  hero.onload = bolts.onload = paint
+  hero.src = asset('sprites/' + source.hero + '.png')
+  bolts.src = asset('bolts.png')
+  start(!reduced)
+  toggle.focus({ preventScroll: true })
+  return () => {
+    cancelAnimationFrame(request)
+    hero.onload = bolts.onload = toggle.onclick = replay.onclick = null
+    document.removeEventListener('visibilitychange', visibility)
+    trails.clear()
+    cache.clear()
+  }
+}

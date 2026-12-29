@@ -479,3 +479,52 @@ body #stage #over .build-panel .close {
     font-size: 38px;
   }
 }
+
+.owned-rewards {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+.owned-rewards > span {
+  font: 34px/1 var(--block);
+  color: var(--gold);
+  width: 150px;
+  text-align: center;
+}
+.owned-rewards button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0c1131;
+  gap: 10px;
+  min-width: 80px;
+  min-height: 64px;
+  padding: 6px 14px;
+  border: 2px solid #3d4471;
+  color: var(--jewel);
+  font: 29px/1 var(--block);
+  clip-path: var(--clip);
+}
+.owned-rewards button:is(:focus-visible, :hover, [aria-pressed='true']) {
+  border-color: var(--jewel);
+  background: #20264e;
+}
+.owned-rewards .treasure-art {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+}
+@media (max-aspect-ratio: 4/5) {
+  .owned-rewards button {
+    min-height: 80px;
+    flex: 1;
+    max-width: 100px;
+  }
+  .owned-rewards button span {
+    display: none;
+  }
+  .owned-rewards > span {
+    width: 128px;
+  }
+}

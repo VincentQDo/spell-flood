@@ -1,3 +1,5 @@
+import { entrance } from './arrivals.js'
+
 // Pacts are optional rules for a single campaign, fixed at the start of a run.
 // Bonuses are percentage points added together before any rounding.
 export const pactHealth = 35
@@ -51,30 +53,35 @@ export function strengthenEnemy(ids, enemy) {
 
 // Only scheduled leaders get escorts. Extra spawns never change the wave
 // cursor or consume random numbers, and guards cannot summon more guards.
-export function sendEscorts(run, entry, leader, heading) {
-  const brute = entry.type === 'brute'
-  if (brute && run.pacts.includes('crosswind')) {
+export function guarded(run, entry) {
+  if (!run.pacts.includes('retinue')) return false
+  return (
+    entry.type === 'king' ||
+    entry.type === 'knight' ||
+    (entry.type === 'brute' && entry === run.schedule.find((item) => item.type === 'brute'))
+  )
+}
+
+export function escortPoints(run, entry, leader, heading, guards) {
+  const group = []
+  if (entry.type === 'brute' && run.pacts.includes('crosswind')) {
     for (const offset of [-2.25, 2.25]) {
-      const bat = run.arrive('bat', heading + offset, 680)
-      bat.elite = 'swift'
-      bat.speed *= 1.4
+      const point = entrance(run, heading + offset, 'bat')
+      if (!point) return null
+      group.push({ ...point, swift: true })
     }
   }
-
-  if (!run.pacts.includes('retinue')) return
-  const boss = entry.type === 'king' || entry.type === 'knight'
-  const firstBrute = brute && entry === run.schedule.find((item) => item.type === 'brute')
-  if (!boss && !firstBrute) return
-
-  // Aim from the actual spawn point, after the map edge reflected its lane.
-  // The crabs screen the leader inside their blue auras, even near a corner.
-  const { ex, ey, ex2, ey2 } = run.bounds
-  const toward = Math.atan2(run.player.y - leader.y, run.player.x - leader.x)
-  for (const offset of [-0.7, 0.7]) {
-    const x = leader.x + 90 * Math.cos(toward + offset)
-    const y = leader.y + 90 * Math.sin(toward + offset)
-    run.spawn('warder', Math.max(ex, Math.min(x, ex2)), Math.max(ey, Math.min(y, ey2)))
+  if (guards) {
+    // The leader's padded entrance reserves a full 90-unit circle. Both
+    // guards fit offscreen in formation, even after a lane reflection.
+    const toward = Math.atan2(run.player.y - leader.y, run.player.x - leader.x)
+    for (const offset of [-0.7, 0.7]) {
+      const x = leader.x + 90 * Math.cos(toward + offset)
+      const y = leader.y + 90 * Math.sin(toward + offset)
+      group.push({ type: 'warder', x, y })
+    }
   }
+  return group
 }
 
 // Keep hundredths so e.g. ten one-XP kills at +10% award exactly one bonus

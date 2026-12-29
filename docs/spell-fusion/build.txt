@@ -1,0 +1,248 @@
+Spell Flood 2.3.0 · 25d2fbe · Node 24.22.3 · npm 11.19.1
+Build and test excerpts. Durations include concurrent processes on the test host.
+
+$ npm ci
+
+added 20 packages in 1m
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+$ npm run package:local
+$ node scripts/portable.mjs
+
+> spell-flood@2.3.0 package:local
+> npm run build && node scripts/package-local.mjs
+
+
+> spell-flood@2.3.0 build
+> vite build && node scripts/offline.mjs
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 85 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                2.45 kB │ gzip:   1.04 kB
+dist/assets/silkscreen-latin-400-normal-DCImcM-d.woff2         8.00 kB
+dist/assets/jersey-10-latin-400-normal-DsSZal0O.woff2         12.66 kB
+dist/assets/space-grotesk-latin-500-normal-teAZtytN.woff2     14.81 kB
+dist/assets/index-DBgrVdL7.css                               106.70 kB │ gzip:  25.15 kB
+dist/assets/index-bnHCabys.js                              1,565.89 kB │ gzip: 477.85 kB
+
+(!) Some chunks are larger than 1500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 49.61s
+Offline cache 3d18b70d05dae15acaeb 67 files
+Local package ready in release/Spell-Flood-Local
+Wrote release/Spell-Flood.html
+Working copy output exactly matches the clean release
+
+$ node --test --test-concurrency=2 src/*.test.js
+$ npm run test:local
+ℹ tests 243
+ℹ suites 0
+ℹ pass 243
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75665.552093
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5514.624502
+
+$ node tests/browser.mjs
+Ten presets, rank editor, hero, Nova, photo, report, resume and campaign isolation passed.
+Portable campaign, map, hero skill, full wave, rewards, restart and bindings passed.
+Mobile pinch, zoom persisted across rotation and both modes, all 34 ranks active.
+
+$ node tests/treasures.mjs
+Reward UI, live save migration, both victory exits, preview isolation and Grimoire passed.
+
+$ node tests/webgl.mjs
+Passed WebGL 2 recovery, Canvas switching, and 1080p / 720p photo downloads.
+
+$ SOFTWARE=1 node tests/legion.mjs
+Sandbox · 2K crowd · Cataclysm · All 34 max · 38% zoom {
+  renderer: 'Software GL · 1080p',
+  softwareRequested: true,
+  hudFPS: null,
+  browserFPS: 0.3,
+  frames: 2,
+  percentAt2KAnd60: 0,
+  medianMs: 5218.4,
+  p95Ms: 5218.4,
+  p99Ms: 5218.4,
+  over33Ms: 2,
+  simulatedSeconds: 0.3,
+  longestDipMs: 0,
+  hudMinimum: 2196,
+  minInView: 2196,
+  averageInView: 2294,
+  peakInView: 2440,
+  percentAt2K: 100
+}
+Legion review target missed. Check frame times and visible recovery.
+
+$ node tests/campaign.mjs
+normal hero [waves cleared, level, hits, boss relics] [[9,20,7,2],[8,20,20,2],[9,20,8,2]]
+normal ranger [waves cleared, level, hits, boss relics] [[9,20,2,2],[9,20,16,2],[9,20,10,2]]
+normal knightess [waves cleared, level, hits, boss relics] [[9,20,3,2],[9,20,11,2],[9,20,12,2]]
+normal kitsune [waves cleared, level, hits, boss relics] [[9,20,5,2],[8,20,20,2],[9,20,7,2]]
+normal tempest [waves cleared, level, hits, boss relics] [[9,20,2,2],[8,20,21,2],[9,20,14,2]]
+relaxed hero [waves cleared, level, hits, boss relics] [[9,20,0,2],[9,20,7,2],[9,20,4,2]]
+relaxed ranger [waves cleared, level, hits, boss relics] [[9,20,0,2],[9,20,3,2],[9,20,5,2]]
+relaxed knightess [waves cleared, level, hits, boss relics] [[9,20,1,2],[9,20,7,2],[9,20,4,2]]
+relaxed kitsune [waves cleared, level, hits, boss relics] [[9,20,2,2],[9,20,5,2],[9,20,4,2]]
+relaxed tempest [waves cleared, level, hits, boss relics] [[9,20,0,2],[9,20,8,2],[9,20,2,2]]
+hard hero [waves cleared, level, hits, boss relics] [[8,20,14,2],[6,15,20,2],[7,18,21,2]]
+hard ranger [waves cleared, level, hits, boss relics] [[7,16,11,2],[7,17,19,2],[8,19,17,2]]
+hard knightess [waves cleared, level, hits, boss relics] [[8,20,14,2],[6,15,22,2],[8,20,29,2]]
+hard kitsune [waves cleared, level, hits, boss relics] [[7,18,13,2],[5,13,11,1],[8,20,22,2]]
+hard tempest [waves cleared, level, hits, boss relics] [[8,20,13,2],[5,13,9,1],[5,12,13,1]]
+
+$ node tests/arsenal.mjs --base
+normal seed 777 evasive []
+┌─────────┬─────────────┬───────┬──────┬────────┬───────┬───────┬───────┬───────┬───────┐
+│ (index) │ id          │ waves │ hits │ relics │ cards │ loads │ level │ casts │ kills │
+├─────────┼─────────────┼───────┼──────┼────────┼───────┼───────┼───────┼───────┼───────┤
+│ 0       │ 'astrolabe' │ 9     │ 7    │ 2      │ 19    │ 110   │ 20    │ 344   │ 1001  │
+│ 1       │ 'sundial'   │ 9     │ 3    │ 2      │ 19    │ 109   │ 20    │ 328   │ 1003  │
+│ 2       │ 'rift'      │ 9     │ 7    │ 2      │ 19    │ 110   │ 20    │ 319   │ 997   │
+│ 3       │ 'longbow'   │ 9     │ 2    │ 2      │ 19    │ 106   │ 20    │ 373   │ 993   │
+│ 4       │ 'briartrap' │ 9     │ 5    │ 2      │ 19    │ 109   │ 20    │ 317   │ 995   │
+│ 5       │ 'hawk'      │ 9     │ 2    │ 2      │ 19    │ 109   │ 20    │ 330   │ 995   │
+│ 6       │ 'maul'      │ 9     │ 3    │ 2      │ 19    │ 112   │ 20    │ 355   │ 999   │
+│ 7       │ 'bulwark'   │ 9     │ 5    │ 2      │ 19    │ 112   │ 20    │ 349   │ 1001  │
+│ 8       │ 'glaive'    │ 9     │ 3    │ 2      │ 19    │ 113   │ 20    │ 445   │ 1001  │
+│ 9       │ 'fan'       │ 9     │ 5    │ 2      │ 19    │ 110   │ 20    │ 500   │ 1001  │
+│ 10      │ 'lantern'   │ 9     │ 5    │ 2      │ 19    │ 109   │ 20    │ 344   │ 1001  │
+│ 11      │ 'bell'      │ 9     │ 3    │ 2      │ 19    │ 113   │ 20    │ 429   │ 999   │
+│ 12      │ 'tonfa'     │ 9     │ 2    │ 2      │ 19    │ 110   │ 20    │ 470   │ 995   │
+│ 13      │ 'drum'      │ 9     │ 3    │ 2      │ 19    │ 111   │ 20    │ 484   │ 995   │
+│ 14      │ 'needle'    │ 9     │ 3    │ 2      │ 19    │ 109   │ 20    │ 363   │ 995   │
+└─────────┴─────────────┴───────┴──────┴────────┴───────┴───────┴───────┴───────┴───────┘
+15 clears, 285 selections, 1652 reloads
+
+$ node tests/arsenal.mjs
+normal seed 777 evasive [ 'crosswind', 'retinue', 'iron', 'drought' ]
+┌─────────┬─────────────┬───────┬──────┬────────┬───────┬───────┬───────┬───────┬───────┐
+│ (index) │ id          │ waves │ hits │ relics │ cards │ loads │ level │ casts │ kills │
+├─────────┼─────────────┼───────┼──────┼────────┼───────┼───────┼───────┼───────┼───────┤
+│ 0       │ 'astrolabe' │ 8     │ 16   │ 2      │ 26    │ 111   │ 27    │ 345   │ 1041  │
+│ 1       │ 'sundial'   │ 9     │ 13   │ 2      │ 27    │ 130   │ 28    │ 445   │ 1097  │
+│ 2       │ 'rift'      │ 6     │ 11   │ 2      │ 18    │ 81    │ 19    │ 219   │ 599   │
+│ 3       │ 'longbow'   │ 6     │ 8    │ 2      │ 20    │ 84    │ 21    │ 281   │ 697   │
+│ 4       │ 'briartrap' │ 7     │ 10   │ 2      │ 22    │ 93    │ 23    │ 274   │ 849   │
+│ 5       │ 'hawk'      │ 7     │ 12   │ 2      │ 22    │ 93    │ 23    │ 270   │ 865   │
+│ 6       │ 'maul'      │ 9     │ 14   │ 2      │ 27    │ 127   │ 28    │ 424   │ 1095  │
+│ 7       │ 'bulwark'   │ 9     │ 9    │ 2      │ 27    │ 125   │ 28    │ 431   │ 1095  │
+│ 8       │ 'glaive'    │ 9     │ 16   │ 2      │ 27    │ 136   │ 28    │ 589   │ 1097  │
+│ 9       │ 'fan'       │ 9     │ 12   │ 2      │ 27    │ 128   │ 28    │ 685   │ 1097  │
+│ 10      │ 'lantern'   │ 9     │ 13   │ 2      │ 27    │ 123   │ 28    │ 442   │ 1095  │
+│ 11      │ 'bell'      │ 9     │ 13   │ 2      │ 27    │ 127   │ 28    │ 538   │ 1095  │
+│ 12      │ 'tonfa'     │ 7     │ 13   │ 2      │ 24    │ 100   │ 25    │ 428   │ 931   │
+│ 13      │ 'drum'      │ 9     │ 18   │ 2      │ 27    │ 125   │ 28    │ 650   │ 1095  │
+│ 14      │ 'needle'    │ 7     │ 11   │ 2      │ 22    │ 94    │ 23    │ 307   │ 837   │
+└─────────┴─────────────┴───────┴──────┴────────┴───────┴───────┴───────┴───────┴───────┘
+8 clears, 370 selections, 1677 reloads
+
+$ node tests/arsenal.mjs --base --hard --seed 777
+hard seed 777 evasive []
+┌─────────┬─────────────┬───────┬──────┬────────┬───────┬───────┬───────┬───────┬───────┐
+│ (index) │ id          │ waves │ hits │ relics │ cards │ loads │ level │ casts │ kills │
+├─────────┼─────────────┼───────┼──────┼────────┼───────┼───────┼───────┼───────┼───────┤
+│ 0       │ 'astrolabe' │ 8     │ 14   │ 2      │ 19    │ 105   │ 20    │ 321   │ 1002  │
+│ 1       │ 'sundial'   │ 8     │ 14   │ 2      │ 19    │ 103   │ 20    │ 310   │ 986   │
+│ 2       │ 'rift'      │ 7     │ 10   │ 2      │ 15    │ 82    │ 16    │ 229   │ 673   │
+│ 3       │ 'longbow'   │ 7     │ 11   │ 2      │ 15    │ 82    │ 16    │ 269   │ 692   │
+│ 4       │ 'briartrap' │ 8     │ 12   │ 2      │ 19    │ 105   │ 20    │ 316   │ 1000  │
+│ 5       │ 'hawk'      │ 7     │ 7    │ 2      │ 16    │ 87    │ 17    │ 242   │ 765   │
+│ 6       │ 'maul'      │ 8     │ 14   │ 2      │ 19    │ 115   │ 20    │ 380   │ 1004  │
+│ 7       │ 'bulwark'   │ 9     │ 16   │ 2      │ 19    │ 119   │ 20    │ 385   │ 1005  │
+│ 8       │ 'glaive'    │ 8     │ 13   │ 2      │ 18    │ 100   │ 19    │ 369   │ 947   │
+│ 9       │ 'fan'       │ 7     │ 13   │ 2      │ 17    │ 92    │ 18    │ 395   │ 851   │
+│ 10      │ 'lantern'   │ 8     │ 14   │ 2      │ 19    │ 112   │ 20    │ 374   │ 1000  │
+│ 11      │ 'bell'      │ 6     │ 9    │ 2      │ 13    │ 74    │ 14    │ 247   │ 554   │
+│ 12      │ 'tonfa'     │ 8     │ 13   │ 2      │ 19    │ 115   │ 20    │ 550   │ 1002  │
+│ 13      │ 'drum'      │ 8     │ 13   │ 2      │ 19    │ 119   │ 20    │ 594   │ 1002  │
+│ 14      │ 'needle'    │ 9     │ 12   │ 2      │ 19    │ 119   │ 20    │ 420   │ 1003  │
+└─────────┴─────────────┴───────┴──────┴────────┴───────┴───────┴───────┴───────┴───────┘
+2 clears, 265 selections, 1529 reloads
+
+$ node tests/arsenal.mjs --base --hard --seed 45
+hard seed 45 evasive []
+┌─────────┬─────────────┬───────┬──────┬────────┬───────┬───────┬───────┬───────┬───────┐
+│ (index) │ id          │ waves │ hits │ relics │ cards │ loads │ level │ casts │ kills │
+├─────────┼─────────────┼───────┼──────┼────────┼───────┼───────┼───────┼───────┼───────┤
+│ 0       │ 'astrolabe' │ 6     │ 20   │ 2      │ 14    │ 92    │ 15    │ 314   │ 627   │
+│ 1       │ 'sundial'   │ 7     │ 19   │ 2      │ 16    │ 104   │ 17    │ 371   │ 725   │
+│ 2       │ 'rift'      │ 4     │ 10   │ 1      │ 10    │ 60    │ 11    │ 189   │ 355   │
+│ 3       │ 'longbow'   │ 7     │ 19   │ 2      │ 16    │ 96    │ 17    │ 385   │ 733   │
+│ 4       │ 'briartrap' │ 7     │ 20   │ 2      │ 16    │ 91    │ 17    │ 294   │ 759   │
+│ 5       │ 'hawk'      │ 6     │ 17   │ 2      │ 13    │ 80    │ 14    │ 251   │ 523   │
+│ 6       │ 'maul'      │ 6     │ 22   │ 2      │ 14    │ 91    │ 15    │ 308   │ 634   │
+│ 7       │ 'bulwark'   │ 6     │ 19   │ 2      │ 14    │ 90    │ 15    │ 307   │ 621   │
+│ 8       │ 'glaive'    │ 7     │ 22   │ 2      │ 17    │ 113   │ 18    │ 493   │ 805   │
+│ 9       │ 'fan'       │ 5     │ 11   │ 1      │ 12    │ 76    │ 13    │ 375   │ 454   │
+│ 10      │ 'lantern'   │ 3     │ 6    │ 1      │ 7     │ 44    │ 8     │ 142   │ 238   │
+│ 11      │ 'bell'      │ 5     │ 10   │ 1      │ 11    │ 73    │ 12    │ 305   │ 441   │
+│ 12      │ 'tonfa'     │ 5     │ 9    │ 1      │ 12    │ 75    │ 13    │ 359   │ 454   │
+│ 13      │ 'drum'      │ 7     │ 19   │ 2      │ 16    │ 102   │ 17    │ 545   │ 777   │
+│ 14      │ 'needle'    │ 6     │ 16   │ 2      │ 14    │ 90    │ 15    │ 332   │ 629   │
+└─────────┴─────────────┴───────┴──────┴────────┴───────┴───────┴───────┴───────┴───────┘
+0 clears, 202 selections, 1277 reloads
+
+$ node tests/arsenal.mjs --base --hard --seed 5923
+hard seed 5923 evasive []
+┌─────────┬─────────────┬───────┬──────┬────────┬───────┬───────┬───────┬───────┬───────┐
+│ (index) │ id          │ waves │ hits │ relics │ cards │ loads │ level │ casts │ kills │
+├─────────┼─────────────┼───────┼──────┼────────┼───────┼───────┼───────┼───────┼───────┤
+│ 0       │ 'astrolabe' │ 7     │ 21   │ 2      │ 17    │ 94    │ 18    │ 338   │ 860   │
+│ 1       │ 'sundial'   │ 7     │ 18   │ 2      │ 16    │ 89    │ 17    │ 316   │ 775   │
+│ 2       │ 'rift'      │ 7     │ 24   │ 2      │ 16    │ 89    │ 17    │ 313   │ 774   │
+│ 3       │ 'longbow'   │ 8     │ 17   │ 2      │ 18    │ 98    │ 19    │ 411   │ 918   │
+│ 4       │ 'briartrap' │ 9     │ 12   │ 2      │ 19    │ 114   │ 20    │ 399   │ 1005  │
+│ 5       │ 'hawk'      │ 7     │ 17   │ 2      │ 16    │ 88    │ 17    │ 300   │ 788   │
+│ 6       │ 'maul'      │ 8     │ 29   │ 2      │ 19    │ 120   │ 20    │ 439   │ 1004  │
+│ 7       │ 'bulwark'   │ 9     │ 29   │ 2      │ 19    │ 131   │ 20    │ 490   │ 1005  │
+│ 8       │ 'glaive'    │ 8     │ 20   │ 2      │ 18    │ 111   │ 19    │ 505   │ 909   │
+│ 9       │ 'fan'       │ 8     │ 22   │ 2      │ 19    │ 121   │ 20    │ 707   │ 1004  │
+│ 10      │ 'lantern'   │ 8     │ 21   │ 2      │ 18    │ 105   │ 19    │ 394   │ 955   │
+│ 11      │ 'bell'      │ 9     │ 21   │ 2      │ 19    │ 123   │ 20    │ 574   │ 1005  │
+│ 12      │ 'tonfa'     │ 5     │ 13   │ 1      │ 11    │ 62    │ 12    │ 290   │ 395   │
+│ 13      │ 'drum'      │ 8     │ 22   │ 2      │ 19    │ 112   │ 20    │ 622   │ 1004  │
+│ 14      │ 'needle'    │ 7     │ 19   │ 2      │ 16    │ 91    │ 17    │ 332   │ 750   │
+└─────────┴─────────────┴───────┴──────┴────────┴───────┴───────┴───────┴───────┴───────┘
+3 clears, 260 selections, 1548 reloads
+
+$ node tests/mobile.mjs
+Install checks []
+Complete cache with 67 assets
+Eviction warning and offline repair passed.
+Server stopped. Restarting browser offline with a mid-wave save.
+Restarted, verifying audio playback
+Music ready and effects decoded
+Offline launch, music, FX, range requests, movement, dash, resume, backup and restore passed.
+Offline Sandbox, Nova, resume and full build passed with the campaign intact.
+Offline treasure order, one-heart payment and next-wave resume passed.
+Offline legacy chest, queued level and migration passed.
+Storage permission warning passed.
+
+$ node tests/upgrade-pwa.mjs /path/to/2.2.1/dist
+Opened v2.2.1
+Worker installed, closing the previous game
+Opened v2.3.0
+2.2.1 → 2.3.0 retained the boss chest, paid it offline and entered wave four.
+Worker installed, closing the previous game
+Opened v2.2.1
+Rolled back to 2.2.1 and restored the exact original checkpoint from its export.

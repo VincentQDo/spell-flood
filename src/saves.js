@@ -221,9 +221,15 @@ export function decodeBackup(text) {
     result.lab = data.lab
   }
   if (validMode(data.riftLevel)) result.riftLevel = data.riftLevel
+  const receipt = (v) => typeof v === 'string' && /^[a-z0-9]{1,64}$/i.test(v)
   const bool = (v) => typeof v === 'boolean'
   if (data.records)
-    result.records = table(data.records, validMode, { wins: int, wave: int, score: int })
+    result.records = table(data.records, validMode, {
+      wins: int,
+      wave: int,
+      score: int,
+      lastVictory: receipt,
+    })
   if (data.trials)
     result.trials = table(data.trials, validMode, {
       best: (v) => Number.isFinite(v) && v >= 0,
@@ -235,6 +241,7 @@ export function decodeBackup(text) {
       campaign: int,
       rift: int,
       ascended: bool,
+      lastVictory: receipt,
     })
   if (data.daily)
     result.daily = table(

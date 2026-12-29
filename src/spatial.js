@@ -68,7 +68,7 @@ export class SpatialHash {
       for (let i = row * this.cols + x0; i <= end; i++) {
         const bin = this.bins[i]
         if (!bin) continue
-        for (let j = 0; j < bin.length; j++) out.push(bin[j])
+        for (let j = 0; j < bin.length; j++) if (!bin[j].approaching) out.push(bin[j])
       }
     }
     return out
@@ -116,7 +116,7 @@ export class SpatialHash {
           const bin = this.bins[i]
           if (!bin) continue
           for (const e of bin) {
-            if (e.hp <= 0 || ignore?.has(e.id)) continue
+            if (e.hp <= 0 || e.approaching || ignore?.has(e.id)) continue
             const d = (x - e.x) ** 2 + (y - e.y) ** 2
             if (d < distance || (d === distance && (!best || e.id > best.id))) {
               best = e

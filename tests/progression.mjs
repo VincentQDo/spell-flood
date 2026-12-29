@@ -158,6 +158,8 @@ try {
   await screen('reward')
   await capture('wave9')
   await tap('next')
+  await screen('reward')
+  await page.locator('.prize').first().tap()
   await screen('ready')
   assert.equal((await get('records')).normal.wins, 1)
   await tap('dash')

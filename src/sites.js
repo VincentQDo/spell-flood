@@ -84,6 +84,8 @@ export function tickSites(run, dt) {
   if (p.hp <= 0) return
   run.region = regionAt(p.x, p.y)
   if (run.sites[1].active && run.skill > 0) run.skill = Math.max(0, run.skill - 0.5 * dt)
+  if (run.rewards?.treasure === 'hourglass' && run.skill > 0)
+    run.skill = Math.max(0, run.skill - 0.4 * dt)
   if (run.time >= run.nextBloom) {
     run.nextBloom = run.time + 8
     run.heal(1)
@@ -105,7 +107,7 @@ export function tickSites(run, dt) {
   const last = wave.reach
   wave.reach = Math.min(r, last + (dt * r) / 0.82)
   for (const e of run.enemies) {
-    if (e.hp <= 0 || e.wave === wave) continue
+    if (e.hp <= 0 || e.approaching || e.wave === wave) continue
     const d = (e.x - x) ** 2 + (e.y - y) ** 2
     if (d > (wave.reach + e.r) ** 2 || d < Math.max(0, last - e.r - 15) ** 2) continue
     e.wave = wave
@@ -115,6 +117,10 @@ export function tickSites(run, dt) {
 }
 export function destination(run) {
   if (run.beacon >= 0) return run.sites[run.beacon]
+  return nearestShrine(run)
+}
+
+export function nearestShrine(run) {
   if (run.homecoming) return null
   if (run.litSites === 4) return run.sites[4]
   const p = run.player
