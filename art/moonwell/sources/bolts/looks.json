@@ -1,0 +1,208 @@
+{
+  "weapons": [
+    {
+      "id": "astrolabe",
+      "name": "Moonwell Rod",
+      "color": "#c59aff",
+      "hero": "Orin"
+    },
+    {
+      "id": "sundial",
+      "name": "Noon Dial",
+      "color": "#ffd06b",
+      "hero": "Orin"
+    },
+    {
+      "id": "rift",
+      "name": "Rift Quill",
+      "color": "#fc79d6",
+      "hero": "Orin"
+    },
+    {
+      "id": "longbow",
+      "name": "Thistle Bow",
+      "color": "#68eeaa",
+      "hero": "Briar"
+    },
+    {
+      "id": "briartrap",
+      "name": "Bramble Snare",
+      "color": "#b6ef76",
+      "hero": "Briar"
+    },
+    {
+      "id": "hawk",
+      "name": "Hawk Talon",
+      "color": "#ffe48a",
+      "hero": "Briar"
+    },
+    {
+      "id": "maul",
+      "name": "Dawn Maul",
+      "color": "#ffbe4b",
+      "hero": "Valka"
+    },
+    {
+      "id": "bulwark",
+      "name": "Citadel",
+      "color": "#ff8760",
+      "hero": "Valka"
+    },
+    {
+      "id": "glaive",
+      "name": "Sun Glaive",
+      "color": "#ffe56e",
+      "hero": "Valka"
+    },
+    {
+      "id": "fan",
+      "name": "Blossom Fan",
+      "color": "#ff94c2",
+      "hero": "Yuzu"
+    },
+    {
+      "id": "lantern",
+      "name": "Night Lantern",
+      "color": "#86ceff",
+      "hero": "Yuzu"
+    },
+    {
+      "id": "bell",
+      "name": "Dream Chime",
+      "color": "#ffabe7",
+      "hero": "Yuzu"
+    },
+    {
+      "id": "tonfa",
+      "name": "Storm Tonfa",
+      "color": "#64eaff",
+      "hero": "Raik"
+    },
+    {
+      "id": "drum",
+      "name": "Thunder Drum",
+      "color": "#88acff",
+      "hero": "Raik"
+    },
+    {
+      "id": "needle",
+      "name": "Sky Needle",
+      "color": "#b3fcff",
+      "hero": "Raik"
+    }
+  ],
+  "recipes": [
+    {
+      "mask": 0,
+      "name": "Signature",
+      "rim": "#c59aff",
+      "color": "#c59aff",
+      "wake": "#fffcef"
+    },
+    {
+      "mask": 1,
+      "name": "Ember",
+      "rim": "#f73c35",
+      "color": "#ff802c",
+      "wake": "#fff095"
+    },
+    {
+      "mask": 2,
+      "name": "Frost",
+      "rim": "#3986ff",
+      "color": "#affaff",
+      "wake": "#6cdfff"
+    },
+    {
+      "mask": 3,
+      "name": "Frostfire",
+      "rim": "#66dfff",
+      "color": "#ffb537",
+      "wake": "#ff7140"
+    },
+    {
+      "mask": 4,
+      "name": "Lightning",
+      "rim": "#7442ee",
+      "color": "#c087ff",
+      "wake": "#fbdaff"
+    },
+    {
+      "mask": 5,
+      "name": "Plasma",
+      "rim": "#e55455",
+      "color": "#ff862f",
+      "wake": "#ffe9fa"
+    },
+    {
+      "mask": 6,
+      "name": "Stormglass",
+      "rim": "#638dff",
+      "color": "#8df5ff",
+      "wake": "#bf84ff"
+    },
+    {
+      "mask": 7,
+      "name": "Cataclysm",
+      "rim": "#6edfff",
+      "color": "#ffc753",
+      "wake": "#c189ff"
+    },
+    {
+      "mask": 8,
+      "name": "Venom",
+      "rim": "#5eae27",
+      "color": "#bdfc41",
+      "wake": "#e5ff76"
+    },
+    {
+      "mask": 9,
+      "name": "Hellfire",
+      "rim": "#a93e36",
+      "color": "#f16924",
+      "wake": "#caf542"
+    },
+    {
+      "mask": 10,
+      "name": "Blightfrost",
+      "rim": "#368ad9",
+      "color": "#a5ffff",
+      "wake": "#c9fd52"
+    },
+    {
+      "mask": 11,
+      "name": "Plagueglass",
+      "rim": "#6bceff",
+      "color": "#ffca52",
+      "wake": "#a5ff45"
+    },
+    {
+      "mask": 12,
+      "name": "Voltaic Venom",
+      "rim": "#669f51",
+      "color": "#c1ff50",
+      "wake": "#90ff89"
+    },
+    {
+      "mask": 13,
+      "name": "Stormfire",
+      "rim": "#f14a40",
+      "color": "#ff9a30",
+      "wake": "#c3ff54"
+    },
+    {
+      "mask": 14,
+      "name": "Venomglass",
+      "rim": "#5b98ff",
+      "color": "#9deeff",
+      "wake": "#bbff67"
+    },
+    {
+      "mask": 15,
+      "name": "Prismatic Chaos",
+      "rim": "#60edff",
+      "color": "#ffd762",
+      "wake": "#e59eff"
+    }
+  ]
+}

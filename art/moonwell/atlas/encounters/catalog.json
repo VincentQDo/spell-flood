@@ -1,0 +1,90 @@
+[
+  {
+    "file": "E01-cross-the-charge.png",
+    "title": "Cross the charge",
+    "kind": "scene",
+    "note": "Briar fires Frostfire arrows across the charge lane while the thorn guards close in.",
+    "tags": [
+      "Portrait",
+      "Briar",
+      "Oathbreaker",
+      "thornveil",
+      "Combat"
+    ],
+    "width": 1080,
+    "height": 2160
+  },
+  {
+    "file": "E02-between-the-wings.png",
+    "title": "Between the wings",
+    "kind": "scene",
+    "note": "Raik holds the opening marked by gold wing tips as Stormglass shots fan out.",
+    "tags": [
+      "Portrait",
+      "Raik",
+      "Eclipse Moth",
+      "sunpetal",
+      "Combat"
+    ],
+    "width": 1080,
+    "height": 2160
+  },
+  {
+    "file": "E03-split-the-storm.png",
+    "title": "Split the storm",
+    "kind": "scene",
+    "note": "Yuzu answers a fork of lightning with a volley of orange Plasma fans.",
+    "tags": [
+      "Portrait",
+      "Yuzu",
+      "Thunder Wyrm",
+      "glimmerfen",
+      "Combat"
+    ],
+    "width": 1080,
+    "height": 2160
+  },
+  {
+    "file": "E04-outside-the-fire.png",
+    "title": "Outside the fire",
+    "kind": "scene",
+    "note": "Orin casts Stormglass from just beyond the outer cinder ring.",
+    "tags": [
+      "Portrait",
+      "Orin",
+      "Ash King",
+      "cinder",
+      "Combat"
+    ],
+    "width": 1080,
+    "height": 2160
+  },
+  {
+    "file": "E05-last-light-at-moonwell.png",
+    "title": "Last light at Moonwell",
+    "kind": "scene",
+    "note": "Valka steps between three meteor marks as creatures from all four regions surround the well.",
+    "tags": [
+      "Portrait",
+      "Valka",
+      "Ash King",
+      "moonwell",
+      "Combat"
+    ],
+    "width": 1080,
+    "height": 2160
+  },
+  {
+    "file": "00-escape-routes.png",
+    "title": "Find the safe ground",
+    "kind": "sheet",
+    "note": "Compare five portrait battles at phone width and follow the safe route through each attack.",
+    "tags": [
+      "Portrait",
+      "Readability",
+      "Comparison"
+    ],
+    "width": 2024,
+    "height": 1254
+  }
+]

@@ -1,0 +1,6302 @@
+[
+  {
+    "file": "astrolabe/00-signature.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "mask": 0,
+    "recipe": "Signature",
+    "title": "Moonwell Rod · Signature",
+    "note": "Moon dust. Unmodified weapon color.",
+    "tags": [
+      "Orin",
+      "Signature",
+      "Moonwell Rod"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "astrolabe/01-ember.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "mask": 1,
+    "recipe": "Ember",
+    "title": "Moonwell Rod · Ember",
+    "note": "Moon dust. Ember.",
+    "tags": [
+      "Orin",
+      "Ember",
+      "Moonwell Rod"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "astrolabe/02-frost.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "mask": 2,
+    "recipe": "Frost",
+    "title": "Moonwell Rod · Frost",
+    "note": "Moon dust. Frost.",
+    "tags": [
+      "Orin",
+      "Frost",
+      "Moonwell Rod"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "astrolabe/03-frostfire.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "mask": 3,
+    "recipe": "Frostfire",
+    "title": "Moonwell Rod · Frostfire",
+    "note": "Moon dust. Ember + Frost.",
+    "tags": [
+      "Orin",
+      "Frostfire",
+      "Moonwell Rod"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "astrolabe/04-lightning.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "mask": 4,
+    "recipe": "Lightning",
+    "title": "Moonwell Rod · Lightning",
+    "note": "Moon dust. Lightning.",
+    "tags": [
+      "Orin",
+      "Lightning",
+      "Moonwell Rod"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "astrolabe/05-plasma.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "mask": 5,
+    "recipe": "Plasma",
+    "title": "Moonwell Rod · Plasma",
+    "note": "Moon dust. Ember + Lightning.",
+    "tags": [
+      "Orin",
+      "Plasma",
+      "Moonwell Rod"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "astrolabe/06-stormglass.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "mask": 6,
+    "recipe": "Stormglass",
+    "title": "Moonwell Rod · Stormglass",
+    "note": "Moon dust. Frost + Lightning.",
+    "tags": [
+      "Orin",
+      "Stormglass",
+      "Moonwell Rod"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "astrolabe/07-cataclysm.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "mask": 7,
+    "recipe": "Cataclysm",
+    "title": "Moonwell Rod · Cataclysm",
+    "note": "Moon dust. Ember + Frost + Lightning.",
+    "tags": [
+      "Orin",
+      "Cataclysm",
+      "Moonwell Rod"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "astrolabe/08-venom.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "mask": 8,
+    "recipe": "Venom",
+    "title": "Moonwell Rod · Venom",
+    "note": "Moon dust. Venom.",
+    "tags": [
+      "Orin",
+      "Venom",
+      "Moonwell Rod"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "astrolabe/09-hellfire.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "mask": 9,
+    "recipe": "Hellfire",
+    "title": "Moonwell Rod · Hellfire",
+    "note": "Moon dust. Ember + Venom.",
+    "tags": [
+      "Orin",
+      "Hellfire",
+      "Moonwell Rod"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "astrolabe/10-blightfrost.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "mask": 10,
+    "recipe": "Blightfrost",
+    "title": "Moonwell Rod · Blightfrost",
+    "note": "Moon dust. Frost + Venom.",
+    "tags": [
+      "Orin",
+      "Blightfrost",
+      "Moonwell Rod"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "astrolabe/11-plagueglass.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "mask": 11,
+    "recipe": "Plagueglass",
+    "title": "Moonwell Rod · Plagueglass",
+    "note": "Moon dust. Ember + Frost + Venom.",
+    "tags": [
+      "Orin",
+      "Plagueglass",
+      "Moonwell Rod"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "astrolabe/12-voltaic-venom.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "mask": 12,
+    "recipe": "Voltaic Venom",
+    "title": "Moonwell Rod · Voltaic Venom",
+    "note": "Moon dust. Lightning + Venom.",
+    "tags": [
+      "Orin",
+      "Voltaic Venom",
+      "Moonwell Rod"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "astrolabe/13-stormfire.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "mask": 13,
+    "recipe": "Stormfire",
+    "title": "Moonwell Rod · Stormfire",
+    "note": "Moon dust. Ember + Lightning + Venom.",
+    "tags": [
+      "Orin",
+      "Stormfire",
+      "Moonwell Rod"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "astrolabe/14-venomglass.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "mask": 14,
+    "recipe": "Venomglass",
+    "title": "Moonwell Rod · Venomglass",
+    "note": "Moon dust. Frost + Lightning + Venom.",
+    "tags": [
+      "Orin",
+      "Venomglass",
+      "Moonwell Rod"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "astrolabe/15-prismatic-chaos.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "mask": 15,
+    "recipe": "Prismatic Chaos",
+    "title": "Moonwell Rod · Prismatic Chaos",
+    "note": "Moon dust. Ember + Frost + Lightning + Venom.",
+    "tags": [
+      "Orin",
+      "Prismatic Chaos",
+      "Moonwell Rod"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "sundial/00-signature.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "mask": 0,
+    "recipe": "Signature",
+    "title": "Noon Dial · Signature",
+    "note": "Daybreak. Unmodified weapon color.",
+    "tags": [
+      "Orin",
+      "Signature",
+      "Noon Dial"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "sundial/01-ember.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "mask": 1,
+    "recipe": "Ember",
+    "title": "Noon Dial · Ember",
+    "note": "Daybreak. Ember.",
+    "tags": [
+      "Orin",
+      "Ember",
+      "Noon Dial"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "sundial/02-frost.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "mask": 2,
+    "recipe": "Frost",
+    "title": "Noon Dial · Frost",
+    "note": "Daybreak. Frost.",
+    "tags": [
+      "Orin",
+      "Frost",
+      "Noon Dial"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "sundial/03-frostfire.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "mask": 3,
+    "recipe": "Frostfire",
+    "title": "Noon Dial · Frostfire",
+    "note": "Daybreak. Ember + Frost.",
+    "tags": [
+      "Orin",
+      "Frostfire",
+      "Noon Dial"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "sundial/04-lightning.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "mask": 4,
+    "recipe": "Lightning",
+    "title": "Noon Dial · Lightning",
+    "note": "Daybreak. Lightning.",
+    "tags": [
+      "Orin",
+      "Lightning",
+      "Noon Dial"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "sundial/05-plasma.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "mask": 5,
+    "recipe": "Plasma",
+    "title": "Noon Dial · Plasma",
+    "note": "Daybreak. Ember + Lightning.",
+    "tags": [
+      "Orin",
+      "Plasma",
+      "Noon Dial"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "sundial/06-stormglass.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "mask": 6,
+    "recipe": "Stormglass",
+    "title": "Noon Dial · Stormglass",
+    "note": "Daybreak. Frost + Lightning.",
+    "tags": [
+      "Orin",
+      "Stormglass",
+      "Noon Dial"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "sundial/07-cataclysm.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "mask": 7,
+    "recipe": "Cataclysm",
+    "title": "Noon Dial · Cataclysm",
+    "note": "Daybreak. Ember + Frost + Lightning.",
+    "tags": [
+      "Orin",
+      "Cataclysm",
+      "Noon Dial"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "sundial/08-venom.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "mask": 8,
+    "recipe": "Venom",
+    "title": "Noon Dial · Venom",
+    "note": "Daybreak. Venom.",
+    "tags": [
+      "Orin",
+      "Venom",
+      "Noon Dial"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "sundial/09-hellfire.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "mask": 9,
+    "recipe": "Hellfire",
+    "title": "Noon Dial · Hellfire",
+    "note": "Daybreak. Ember + Venom.",
+    "tags": [
+      "Orin",
+      "Hellfire",
+      "Noon Dial"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "sundial/10-blightfrost.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "mask": 10,
+    "recipe": "Blightfrost",
+    "title": "Noon Dial · Blightfrost",
+    "note": "Daybreak. Frost + Venom.",
+    "tags": [
+      "Orin",
+      "Blightfrost",
+      "Noon Dial"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "sundial/11-plagueglass.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "mask": 11,
+    "recipe": "Plagueglass",
+    "title": "Noon Dial · Plagueglass",
+    "note": "Daybreak. Ember + Frost + Venom.",
+    "tags": [
+      "Orin",
+      "Plagueglass",
+      "Noon Dial"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "sundial/12-voltaic-venom.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "mask": 12,
+    "recipe": "Voltaic Venom",
+    "title": "Noon Dial · Voltaic Venom",
+    "note": "Daybreak. Lightning + Venom.",
+    "tags": [
+      "Orin",
+      "Voltaic Venom",
+      "Noon Dial"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "sundial/13-stormfire.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "mask": 13,
+    "recipe": "Stormfire",
+    "title": "Noon Dial · Stormfire",
+    "note": "Daybreak. Ember + Lightning + Venom.",
+    "tags": [
+      "Orin",
+      "Stormfire",
+      "Noon Dial"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "sundial/14-venomglass.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "mask": 14,
+    "recipe": "Venomglass",
+    "title": "Noon Dial · Venomglass",
+    "note": "Daybreak. Frost + Lightning + Venom.",
+    "tags": [
+      "Orin",
+      "Venomglass",
+      "Noon Dial"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "sundial/15-prismatic-chaos.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "mask": 15,
+    "recipe": "Prismatic Chaos",
+    "title": "Noon Dial · Prismatic Chaos",
+    "note": "Daybreak. Ember + Frost + Lightning + Venom.",
+    "tags": [
+      "Orin",
+      "Prismatic Chaos",
+      "Noon Dial"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "rift/00-signature.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "mask": 0,
+    "recipe": "Signature",
+    "title": "Rift Quill · Signature",
+    "note": "Quill script. Unmodified weapon color.",
+    "tags": [
+      "Orin",
+      "Signature",
+      "Rift Quill"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "rift/01-ember.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "mask": 1,
+    "recipe": "Ember",
+    "title": "Rift Quill · Ember",
+    "note": "Quill script. Ember.",
+    "tags": [
+      "Orin",
+      "Ember",
+      "Rift Quill"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "rift/02-frost.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "mask": 2,
+    "recipe": "Frost",
+    "title": "Rift Quill · Frost",
+    "note": "Quill script. Frost.",
+    "tags": [
+      "Orin",
+      "Frost",
+      "Rift Quill"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "rift/03-frostfire.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "mask": 3,
+    "recipe": "Frostfire",
+    "title": "Rift Quill · Frostfire",
+    "note": "Quill script. Ember + Frost.",
+    "tags": [
+      "Orin",
+      "Frostfire",
+      "Rift Quill"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "rift/04-lightning.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "mask": 4,
+    "recipe": "Lightning",
+    "title": "Rift Quill · Lightning",
+    "note": "Quill script. Lightning.",
+    "tags": [
+      "Orin",
+      "Lightning",
+      "Rift Quill"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "rift/05-plasma.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "mask": 5,
+    "recipe": "Plasma",
+    "title": "Rift Quill · Plasma",
+    "note": "Quill script. Ember + Lightning.",
+    "tags": [
+      "Orin",
+      "Plasma",
+      "Rift Quill"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "rift/06-stormglass.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "mask": 6,
+    "recipe": "Stormglass",
+    "title": "Rift Quill · Stormglass",
+    "note": "Quill script. Frost + Lightning.",
+    "tags": [
+      "Orin",
+      "Stormglass",
+      "Rift Quill"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "rift/07-cataclysm.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "mask": 7,
+    "recipe": "Cataclysm",
+    "title": "Rift Quill · Cataclysm",
+    "note": "Quill script. Ember + Frost + Lightning.",
+    "tags": [
+      "Orin",
+      "Cataclysm",
+      "Rift Quill"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "rift/08-venom.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "mask": 8,
+    "recipe": "Venom",
+    "title": "Rift Quill · Venom",
+    "note": "Quill script. Venom.",
+    "tags": [
+      "Orin",
+      "Venom",
+      "Rift Quill"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "rift/09-hellfire.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "mask": 9,
+    "recipe": "Hellfire",
+    "title": "Rift Quill · Hellfire",
+    "note": "Quill script. Ember + Venom.",
+    "tags": [
+      "Orin",
+      "Hellfire",
+      "Rift Quill"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "rift/10-blightfrost.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "mask": 10,
+    "recipe": "Blightfrost",
+    "title": "Rift Quill · Blightfrost",
+    "note": "Quill script. Frost + Venom.",
+    "tags": [
+      "Orin",
+      "Blightfrost",
+      "Rift Quill"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "rift/11-plagueglass.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "mask": 11,
+    "recipe": "Plagueglass",
+    "title": "Rift Quill · Plagueglass",
+    "note": "Quill script. Ember + Frost + Venom.",
+    "tags": [
+      "Orin",
+      "Plagueglass",
+      "Rift Quill"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "rift/12-voltaic-venom.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "mask": 12,
+    "recipe": "Voltaic Venom",
+    "title": "Rift Quill · Voltaic Venom",
+    "note": "Quill script. Lightning + Venom.",
+    "tags": [
+      "Orin",
+      "Voltaic Venom",
+      "Rift Quill"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "rift/13-stormfire.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "mask": 13,
+    "recipe": "Stormfire",
+    "title": "Rift Quill · Stormfire",
+    "note": "Quill script. Ember + Lightning + Venom.",
+    "tags": [
+      "Orin",
+      "Stormfire",
+      "Rift Quill"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "rift/14-venomglass.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "mask": 14,
+    "recipe": "Venomglass",
+    "title": "Rift Quill · Venomglass",
+    "note": "Quill script. Frost + Lightning + Venom.",
+    "tags": [
+      "Orin",
+      "Venomglass",
+      "Rift Quill"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "rift/15-prismatic-chaos.png",
+    "kind": "sprite",
+    "actor": "Orin",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "mask": 15,
+    "recipe": "Prismatic Chaos",
+    "title": "Rift Quill · Prismatic Chaos",
+    "note": "Quill script. Ember + Frost + Lightning + Venom.",
+    "tags": [
+      "Orin",
+      "Prismatic Chaos",
+      "Rift Quill"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "longbow/00-signature.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "mask": 0,
+    "recipe": "Signature",
+    "title": "Thistle Bow · Signature",
+    "note": "Thorn fletching. Unmodified weapon color.",
+    "tags": [
+      "Briar",
+      "Signature",
+      "Thistle Bow"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "longbow/01-ember.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "mask": 1,
+    "recipe": "Ember",
+    "title": "Thistle Bow · Ember",
+    "note": "Thorn fletching. Ember.",
+    "tags": [
+      "Briar",
+      "Ember",
+      "Thistle Bow"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "longbow/02-frost.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "mask": 2,
+    "recipe": "Frost",
+    "title": "Thistle Bow · Frost",
+    "note": "Thorn fletching. Frost.",
+    "tags": [
+      "Briar",
+      "Frost",
+      "Thistle Bow"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "longbow/03-frostfire.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "mask": 3,
+    "recipe": "Frostfire",
+    "title": "Thistle Bow · Frostfire",
+    "note": "Thorn fletching. Ember + Frost.",
+    "tags": [
+      "Briar",
+      "Frostfire",
+      "Thistle Bow"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "longbow/04-lightning.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "mask": 4,
+    "recipe": "Lightning",
+    "title": "Thistle Bow · Lightning",
+    "note": "Thorn fletching. Lightning.",
+    "tags": [
+      "Briar",
+      "Lightning",
+      "Thistle Bow"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "longbow/05-plasma.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "mask": 5,
+    "recipe": "Plasma",
+    "title": "Thistle Bow · Plasma",
+    "note": "Thorn fletching. Ember + Lightning.",
+    "tags": [
+      "Briar",
+      "Plasma",
+      "Thistle Bow"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "longbow/06-stormglass.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "mask": 6,
+    "recipe": "Stormglass",
+    "title": "Thistle Bow · Stormglass",
+    "note": "Thorn fletching. Frost + Lightning.",
+    "tags": [
+      "Briar",
+      "Stormglass",
+      "Thistle Bow"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "longbow/07-cataclysm.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "mask": 7,
+    "recipe": "Cataclysm",
+    "title": "Thistle Bow · Cataclysm",
+    "note": "Thorn fletching. Ember + Frost + Lightning.",
+    "tags": [
+      "Briar",
+      "Cataclysm",
+      "Thistle Bow"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "longbow/08-venom.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "mask": 8,
+    "recipe": "Venom",
+    "title": "Thistle Bow · Venom",
+    "note": "Thorn fletching. Venom.",
+    "tags": [
+      "Briar",
+      "Venom",
+      "Thistle Bow"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "longbow/09-hellfire.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "mask": 9,
+    "recipe": "Hellfire",
+    "title": "Thistle Bow · Hellfire",
+    "note": "Thorn fletching. Ember + Venom.",
+    "tags": [
+      "Briar",
+      "Hellfire",
+      "Thistle Bow"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "longbow/10-blightfrost.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "mask": 10,
+    "recipe": "Blightfrost",
+    "title": "Thistle Bow · Blightfrost",
+    "note": "Thorn fletching. Frost + Venom.",
+    "tags": [
+      "Briar",
+      "Blightfrost",
+      "Thistle Bow"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "longbow/11-plagueglass.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "mask": 11,
+    "recipe": "Plagueglass",
+    "title": "Thistle Bow · Plagueglass",
+    "note": "Thorn fletching. Ember + Frost + Venom.",
+    "tags": [
+      "Briar",
+      "Plagueglass",
+      "Thistle Bow"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "longbow/12-voltaic-venom.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "mask": 12,
+    "recipe": "Voltaic Venom",
+    "title": "Thistle Bow · Voltaic Venom",
+    "note": "Thorn fletching. Lightning + Venom.",
+    "tags": [
+      "Briar",
+      "Voltaic Venom",
+      "Thistle Bow"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "longbow/13-stormfire.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "mask": 13,
+    "recipe": "Stormfire",
+    "title": "Thistle Bow · Stormfire",
+    "note": "Thorn fletching. Ember + Lightning + Venom.",
+    "tags": [
+      "Briar",
+      "Stormfire",
+      "Thistle Bow"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "longbow/14-venomglass.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "mask": 14,
+    "recipe": "Venomglass",
+    "title": "Thistle Bow · Venomglass",
+    "note": "Thorn fletching. Frost + Lightning + Venom.",
+    "tags": [
+      "Briar",
+      "Venomglass",
+      "Thistle Bow"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "longbow/15-prismatic-chaos.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "mask": 15,
+    "recipe": "Prismatic Chaos",
+    "title": "Thistle Bow · Prismatic Chaos",
+    "note": "Thorn fletching. Ember + Frost + Lightning + Venom.",
+    "tags": [
+      "Briar",
+      "Prismatic Chaos",
+      "Thistle Bow"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "briartrap/00-signature.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "mask": 0,
+    "recipe": "Signature",
+    "title": "Bramble Snare · Signature",
+    "note": "Twisting stems. Unmodified weapon color.",
+    "tags": [
+      "Briar",
+      "Signature",
+      "Bramble Snare"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "briartrap/01-ember.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "mask": 1,
+    "recipe": "Ember",
+    "title": "Bramble Snare · Ember",
+    "note": "Twisting stems. Ember.",
+    "tags": [
+      "Briar",
+      "Ember",
+      "Bramble Snare"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "briartrap/02-frost.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "mask": 2,
+    "recipe": "Frost",
+    "title": "Bramble Snare · Frost",
+    "note": "Twisting stems. Frost.",
+    "tags": [
+      "Briar",
+      "Frost",
+      "Bramble Snare"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "briartrap/03-frostfire.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "mask": 3,
+    "recipe": "Frostfire",
+    "title": "Bramble Snare · Frostfire",
+    "note": "Twisting stems. Ember + Frost.",
+    "tags": [
+      "Briar",
+      "Frostfire",
+      "Bramble Snare"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "briartrap/04-lightning.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "mask": 4,
+    "recipe": "Lightning",
+    "title": "Bramble Snare · Lightning",
+    "note": "Twisting stems. Lightning.",
+    "tags": [
+      "Briar",
+      "Lightning",
+      "Bramble Snare"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "briartrap/05-plasma.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "mask": 5,
+    "recipe": "Plasma",
+    "title": "Bramble Snare · Plasma",
+    "note": "Twisting stems. Ember + Lightning.",
+    "tags": [
+      "Briar",
+      "Plasma",
+      "Bramble Snare"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "briartrap/06-stormglass.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "mask": 6,
+    "recipe": "Stormglass",
+    "title": "Bramble Snare · Stormglass",
+    "note": "Twisting stems. Frost + Lightning.",
+    "tags": [
+      "Briar",
+      "Stormglass",
+      "Bramble Snare"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "briartrap/07-cataclysm.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "mask": 7,
+    "recipe": "Cataclysm",
+    "title": "Bramble Snare · Cataclysm",
+    "note": "Twisting stems. Ember + Frost + Lightning.",
+    "tags": [
+      "Briar",
+      "Cataclysm",
+      "Bramble Snare"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "briartrap/08-venom.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "mask": 8,
+    "recipe": "Venom",
+    "title": "Bramble Snare · Venom",
+    "note": "Twisting stems. Venom.",
+    "tags": [
+      "Briar",
+      "Venom",
+      "Bramble Snare"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "briartrap/09-hellfire.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "mask": 9,
+    "recipe": "Hellfire",
+    "title": "Bramble Snare · Hellfire",
+    "note": "Twisting stems. Ember + Venom.",
+    "tags": [
+      "Briar",
+      "Hellfire",
+      "Bramble Snare"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "briartrap/10-blightfrost.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "mask": 10,
+    "recipe": "Blightfrost",
+    "title": "Bramble Snare · Blightfrost",
+    "note": "Twisting stems. Frost + Venom.",
+    "tags": [
+      "Briar",
+      "Blightfrost",
+      "Bramble Snare"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "briartrap/11-plagueglass.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "mask": 11,
+    "recipe": "Plagueglass",
+    "title": "Bramble Snare · Plagueglass",
+    "note": "Twisting stems. Ember + Frost + Venom.",
+    "tags": [
+      "Briar",
+      "Plagueglass",
+      "Bramble Snare"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "briartrap/12-voltaic-venom.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "mask": 12,
+    "recipe": "Voltaic Venom",
+    "title": "Bramble Snare · Voltaic Venom",
+    "note": "Twisting stems. Lightning + Venom.",
+    "tags": [
+      "Briar",
+      "Voltaic Venom",
+      "Bramble Snare"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "briartrap/13-stormfire.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "mask": 13,
+    "recipe": "Stormfire",
+    "title": "Bramble Snare · Stormfire",
+    "note": "Twisting stems. Ember + Lightning + Venom.",
+    "tags": [
+      "Briar",
+      "Stormfire",
+      "Bramble Snare"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "briartrap/14-venomglass.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "mask": 14,
+    "recipe": "Venomglass",
+    "title": "Bramble Snare · Venomglass",
+    "note": "Twisting stems. Frost + Lightning + Venom.",
+    "tags": [
+      "Briar",
+      "Venomglass",
+      "Bramble Snare"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "briartrap/15-prismatic-chaos.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "mask": 15,
+    "recipe": "Prismatic Chaos",
+    "title": "Bramble Snare · Prismatic Chaos",
+    "note": "Twisting stems. Ember + Frost + Lightning + Venom.",
+    "tags": [
+      "Briar",
+      "Prismatic Chaos",
+      "Bramble Snare"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "hawk/00-signature.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "mask": 0,
+    "recipe": "Signature",
+    "title": "Hawk Talon · Signature",
+    "note": "Flight feathers. Unmodified weapon color.",
+    "tags": [
+      "Briar",
+      "Signature",
+      "Hawk Talon"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "hawk/01-ember.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "mask": 1,
+    "recipe": "Ember",
+    "title": "Hawk Talon · Ember",
+    "note": "Flight feathers. Ember.",
+    "tags": [
+      "Briar",
+      "Ember",
+      "Hawk Talon"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "hawk/02-frost.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "mask": 2,
+    "recipe": "Frost",
+    "title": "Hawk Talon · Frost",
+    "note": "Flight feathers. Frost.",
+    "tags": [
+      "Briar",
+      "Frost",
+      "Hawk Talon"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "hawk/03-frostfire.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "mask": 3,
+    "recipe": "Frostfire",
+    "title": "Hawk Talon · Frostfire",
+    "note": "Flight feathers. Ember + Frost.",
+    "tags": [
+      "Briar",
+      "Frostfire",
+      "Hawk Talon"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "hawk/04-lightning.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "mask": 4,
+    "recipe": "Lightning",
+    "title": "Hawk Talon · Lightning",
+    "note": "Flight feathers. Lightning.",
+    "tags": [
+      "Briar",
+      "Lightning",
+      "Hawk Talon"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "hawk/05-plasma.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "mask": 5,
+    "recipe": "Plasma",
+    "title": "Hawk Talon · Plasma",
+    "note": "Flight feathers. Ember + Lightning.",
+    "tags": [
+      "Briar",
+      "Plasma",
+      "Hawk Talon"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "hawk/06-stormglass.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "mask": 6,
+    "recipe": "Stormglass",
+    "title": "Hawk Talon · Stormglass",
+    "note": "Flight feathers. Frost + Lightning.",
+    "tags": [
+      "Briar",
+      "Stormglass",
+      "Hawk Talon"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "hawk/07-cataclysm.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "mask": 7,
+    "recipe": "Cataclysm",
+    "title": "Hawk Talon · Cataclysm",
+    "note": "Flight feathers. Ember + Frost + Lightning.",
+    "tags": [
+      "Briar",
+      "Cataclysm",
+      "Hawk Talon"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "hawk/08-venom.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "mask": 8,
+    "recipe": "Venom",
+    "title": "Hawk Talon · Venom",
+    "note": "Flight feathers. Venom.",
+    "tags": [
+      "Briar",
+      "Venom",
+      "Hawk Talon"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "hawk/09-hellfire.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "mask": 9,
+    "recipe": "Hellfire",
+    "title": "Hawk Talon · Hellfire",
+    "note": "Flight feathers. Ember + Venom.",
+    "tags": [
+      "Briar",
+      "Hellfire",
+      "Hawk Talon"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "hawk/10-blightfrost.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "mask": 10,
+    "recipe": "Blightfrost",
+    "title": "Hawk Talon · Blightfrost",
+    "note": "Flight feathers. Frost + Venom.",
+    "tags": [
+      "Briar",
+      "Blightfrost",
+      "Hawk Talon"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "hawk/11-plagueglass.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "mask": 11,
+    "recipe": "Plagueglass",
+    "title": "Hawk Talon · Plagueglass",
+    "note": "Flight feathers. Ember + Frost + Venom.",
+    "tags": [
+      "Briar",
+      "Plagueglass",
+      "Hawk Talon"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "hawk/12-voltaic-venom.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "mask": 12,
+    "recipe": "Voltaic Venom",
+    "title": "Hawk Talon · Voltaic Venom",
+    "note": "Flight feathers. Lightning + Venom.",
+    "tags": [
+      "Briar",
+      "Voltaic Venom",
+      "Hawk Talon"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "hawk/13-stormfire.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "mask": 13,
+    "recipe": "Stormfire",
+    "title": "Hawk Talon · Stormfire",
+    "note": "Flight feathers. Ember + Lightning + Venom.",
+    "tags": [
+      "Briar",
+      "Stormfire",
+      "Hawk Talon"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "hawk/14-venomglass.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "mask": 14,
+    "recipe": "Venomglass",
+    "title": "Hawk Talon · Venomglass",
+    "note": "Flight feathers. Frost + Lightning + Venom.",
+    "tags": [
+      "Briar",
+      "Venomglass",
+      "Hawk Talon"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "hawk/15-prismatic-chaos.png",
+    "kind": "sprite",
+    "actor": "Briar",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "mask": 15,
+    "recipe": "Prismatic Chaos",
+    "title": "Hawk Talon · Prismatic Chaos",
+    "note": "Flight feathers. Ember + Frost + Lightning + Venom.",
+    "tags": [
+      "Briar",
+      "Prismatic Chaos",
+      "Hawk Talon"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "maul/00-signature.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "mask": 0,
+    "recipe": "Signature",
+    "title": "Dawn Maul · Signature",
+    "note": "Hammer wake. Unmodified weapon color.",
+    "tags": [
+      "Valka",
+      "Signature",
+      "Dawn Maul"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "maul/01-ember.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "mask": 1,
+    "recipe": "Ember",
+    "title": "Dawn Maul · Ember",
+    "note": "Hammer wake. Ember.",
+    "tags": [
+      "Valka",
+      "Ember",
+      "Dawn Maul"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "maul/02-frost.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "mask": 2,
+    "recipe": "Frost",
+    "title": "Dawn Maul · Frost",
+    "note": "Hammer wake. Frost.",
+    "tags": [
+      "Valka",
+      "Frost",
+      "Dawn Maul"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "maul/03-frostfire.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "mask": 3,
+    "recipe": "Frostfire",
+    "title": "Dawn Maul · Frostfire",
+    "note": "Hammer wake. Ember + Frost.",
+    "tags": [
+      "Valka",
+      "Frostfire",
+      "Dawn Maul"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "maul/04-lightning.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "mask": 4,
+    "recipe": "Lightning",
+    "title": "Dawn Maul · Lightning",
+    "note": "Hammer wake. Lightning.",
+    "tags": [
+      "Valka",
+      "Lightning",
+      "Dawn Maul"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "maul/05-plasma.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "mask": 5,
+    "recipe": "Plasma",
+    "title": "Dawn Maul · Plasma",
+    "note": "Hammer wake. Ember + Lightning.",
+    "tags": [
+      "Valka",
+      "Plasma",
+      "Dawn Maul"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "maul/06-stormglass.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "mask": 6,
+    "recipe": "Stormglass",
+    "title": "Dawn Maul · Stormglass",
+    "note": "Hammer wake. Frost + Lightning.",
+    "tags": [
+      "Valka",
+      "Stormglass",
+      "Dawn Maul"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "maul/07-cataclysm.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "mask": 7,
+    "recipe": "Cataclysm",
+    "title": "Dawn Maul · Cataclysm",
+    "note": "Hammer wake. Ember + Frost + Lightning.",
+    "tags": [
+      "Valka",
+      "Cataclysm",
+      "Dawn Maul"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "maul/08-venom.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "mask": 8,
+    "recipe": "Venom",
+    "title": "Dawn Maul · Venom",
+    "note": "Hammer wake. Venom.",
+    "tags": [
+      "Valka",
+      "Venom",
+      "Dawn Maul"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "maul/09-hellfire.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "mask": 9,
+    "recipe": "Hellfire",
+    "title": "Dawn Maul · Hellfire",
+    "note": "Hammer wake. Ember + Venom.",
+    "tags": [
+      "Valka",
+      "Hellfire",
+      "Dawn Maul"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "maul/10-blightfrost.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "mask": 10,
+    "recipe": "Blightfrost",
+    "title": "Dawn Maul · Blightfrost",
+    "note": "Hammer wake. Frost + Venom.",
+    "tags": [
+      "Valka",
+      "Blightfrost",
+      "Dawn Maul"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "maul/11-plagueglass.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "mask": 11,
+    "recipe": "Plagueglass",
+    "title": "Dawn Maul · Plagueglass",
+    "note": "Hammer wake. Ember + Frost + Venom.",
+    "tags": [
+      "Valka",
+      "Plagueglass",
+      "Dawn Maul"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "maul/12-voltaic-venom.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "mask": 12,
+    "recipe": "Voltaic Venom",
+    "title": "Dawn Maul · Voltaic Venom",
+    "note": "Hammer wake. Lightning + Venom.",
+    "tags": [
+      "Valka",
+      "Voltaic Venom",
+      "Dawn Maul"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "maul/13-stormfire.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "mask": 13,
+    "recipe": "Stormfire",
+    "title": "Dawn Maul · Stormfire",
+    "note": "Hammer wake. Ember + Lightning + Venom.",
+    "tags": [
+      "Valka",
+      "Stormfire",
+      "Dawn Maul"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "maul/14-venomglass.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "mask": 14,
+    "recipe": "Venomglass",
+    "title": "Dawn Maul · Venomglass",
+    "note": "Hammer wake. Frost + Lightning + Venom.",
+    "tags": [
+      "Valka",
+      "Venomglass",
+      "Dawn Maul"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "maul/15-prismatic-chaos.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "mask": 15,
+    "recipe": "Prismatic Chaos",
+    "title": "Dawn Maul · Prismatic Chaos",
+    "note": "Hammer wake. Ember + Frost + Lightning + Venom.",
+    "tags": [
+      "Valka",
+      "Prismatic Chaos",
+      "Dawn Maul"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bulwark/00-signature.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "mask": 0,
+    "recipe": "Signature",
+    "title": "Citadel · Signature",
+    "note": "Twin walls. Unmodified weapon color.",
+    "tags": [
+      "Valka",
+      "Signature",
+      "Citadel"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bulwark/01-ember.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "mask": 1,
+    "recipe": "Ember",
+    "title": "Citadel · Ember",
+    "note": "Twin walls. Ember.",
+    "tags": [
+      "Valka",
+      "Ember",
+      "Citadel"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bulwark/02-frost.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "mask": 2,
+    "recipe": "Frost",
+    "title": "Citadel · Frost",
+    "note": "Twin walls. Frost.",
+    "tags": [
+      "Valka",
+      "Frost",
+      "Citadel"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bulwark/03-frostfire.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "mask": 3,
+    "recipe": "Frostfire",
+    "title": "Citadel · Frostfire",
+    "note": "Twin walls. Ember + Frost.",
+    "tags": [
+      "Valka",
+      "Frostfire",
+      "Citadel"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bulwark/04-lightning.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "mask": 4,
+    "recipe": "Lightning",
+    "title": "Citadel · Lightning",
+    "note": "Twin walls. Lightning.",
+    "tags": [
+      "Valka",
+      "Lightning",
+      "Citadel"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bulwark/05-plasma.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "mask": 5,
+    "recipe": "Plasma",
+    "title": "Citadel · Plasma",
+    "note": "Twin walls. Ember + Lightning.",
+    "tags": [
+      "Valka",
+      "Plasma",
+      "Citadel"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bulwark/06-stormglass.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "mask": 6,
+    "recipe": "Stormglass",
+    "title": "Citadel · Stormglass",
+    "note": "Twin walls. Frost + Lightning.",
+    "tags": [
+      "Valka",
+      "Stormglass",
+      "Citadel"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bulwark/07-cataclysm.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "mask": 7,
+    "recipe": "Cataclysm",
+    "title": "Citadel · Cataclysm",
+    "note": "Twin walls. Ember + Frost + Lightning.",
+    "tags": [
+      "Valka",
+      "Cataclysm",
+      "Citadel"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bulwark/08-venom.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "mask": 8,
+    "recipe": "Venom",
+    "title": "Citadel · Venom",
+    "note": "Twin walls. Venom.",
+    "tags": [
+      "Valka",
+      "Venom",
+      "Citadel"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bulwark/09-hellfire.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "mask": 9,
+    "recipe": "Hellfire",
+    "title": "Citadel · Hellfire",
+    "note": "Twin walls. Ember + Venom.",
+    "tags": [
+      "Valka",
+      "Hellfire",
+      "Citadel"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bulwark/10-blightfrost.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "mask": 10,
+    "recipe": "Blightfrost",
+    "title": "Citadel · Blightfrost",
+    "note": "Twin walls. Frost + Venom.",
+    "tags": [
+      "Valka",
+      "Blightfrost",
+      "Citadel"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bulwark/11-plagueglass.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "mask": 11,
+    "recipe": "Plagueglass",
+    "title": "Citadel · Plagueglass",
+    "note": "Twin walls. Ember + Frost + Venom.",
+    "tags": [
+      "Valka",
+      "Plagueglass",
+      "Citadel"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bulwark/12-voltaic-venom.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "mask": 12,
+    "recipe": "Voltaic Venom",
+    "title": "Citadel · Voltaic Venom",
+    "note": "Twin walls. Lightning + Venom.",
+    "tags": [
+      "Valka",
+      "Voltaic Venom",
+      "Citadel"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bulwark/13-stormfire.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "mask": 13,
+    "recipe": "Stormfire",
+    "title": "Citadel · Stormfire",
+    "note": "Twin walls. Ember + Lightning + Venom.",
+    "tags": [
+      "Valka",
+      "Stormfire",
+      "Citadel"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bulwark/14-venomglass.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "mask": 14,
+    "recipe": "Venomglass",
+    "title": "Citadel · Venomglass",
+    "note": "Twin walls. Frost + Lightning + Venom.",
+    "tags": [
+      "Valka",
+      "Venomglass",
+      "Citadel"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bulwark/15-prismatic-chaos.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "mask": 15,
+    "recipe": "Prismatic Chaos",
+    "title": "Citadel · Prismatic Chaos",
+    "note": "Twin walls. Ember + Frost + Lightning + Venom.",
+    "tags": [
+      "Valka",
+      "Prismatic Chaos",
+      "Citadel"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "glaive/00-signature.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "mask": 0,
+    "recipe": "Signature",
+    "title": "Sun Glaive · Signature",
+    "note": "Sun rings. Unmodified weapon color.",
+    "tags": [
+      "Valka",
+      "Signature",
+      "Sun Glaive"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "glaive/01-ember.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "mask": 1,
+    "recipe": "Ember",
+    "title": "Sun Glaive · Ember",
+    "note": "Sun rings. Ember.",
+    "tags": [
+      "Valka",
+      "Ember",
+      "Sun Glaive"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "glaive/02-frost.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "mask": 2,
+    "recipe": "Frost",
+    "title": "Sun Glaive · Frost",
+    "note": "Sun rings. Frost.",
+    "tags": [
+      "Valka",
+      "Frost",
+      "Sun Glaive"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "glaive/03-frostfire.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "mask": 3,
+    "recipe": "Frostfire",
+    "title": "Sun Glaive · Frostfire",
+    "note": "Sun rings. Ember + Frost.",
+    "tags": [
+      "Valka",
+      "Frostfire",
+      "Sun Glaive"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "glaive/04-lightning.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "mask": 4,
+    "recipe": "Lightning",
+    "title": "Sun Glaive · Lightning",
+    "note": "Sun rings. Lightning.",
+    "tags": [
+      "Valka",
+      "Lightning",
+      "Sun Glaive"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "glaive/05-plasma.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "mask": 5,
+    "recipe": "Plasma",
+    "title": "Sun Glaive · Plasma",
+    "note": "Sun rings. Ember + Lightning.",
+    "tags": [
+      "Valka",
+      "Plasma",
+      "Sun Glaive"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "glaive/06-stormglass.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "mask": 6,
+    "recipe": "Stormglass",
+    "title": "Sun Glaive · Stormglass",
+    "note": "Sun rings. Frost + Lightning.",
+    "tags": [
+      "Valka",
+      "Stormglass",
+      "Sun Glaive"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "glaive/07-cataclysm.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "mask": 7,
+    "recipe": "Cataclysm",
+    "title": "Sun Glaive · Cataclysm",
+    "note": "Sun rings. Ember + Frost + Lightning.",
+    "tags": [
+      "Valka",
+      "Cataclysm",
+      "Sun Glaive"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "glaive/08-venom.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "mask": 8,
+    "recipe": "Venom",
+    "title": "Sun Glaive · Venom",
+    "note": "Sun rings. Venom.",
+    "tags": [
+      "Valka",
+      "Venom",
+      "Sun Glaive"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "glaive/09-hellfire.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "mask": 9,
+    "recipe": "Hellfire",
+    "title": "Sun Glaive · Hellfire",
+    "note": "Sun rings. Ember + Venom.",
+    "tags": [
+      "Valka",
+      "Hellfire",
+      "Sun Glaive"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "glaive/10-blightfrost.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "mask": 10,
+    "recipe": "Blightfrost",
+    "title": "Sun Glaive · Blightfrost",
+    "note": "Sun rings. Frost + Venom.",
+    "tags": [
+      "Valka",
+      "Blightfrost",
+      "Sun Glaive"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "glaive/11-plagueglass.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "mask": 11,
+    "recipe": "Plagueglass",
+    "title": "Sun Glaive · Plagueglass",
+    "note": "Sun rings. Ember + Frost + Venom.",
+    "tags": [
+      "Valka",
+      "Plagueglass",
+      "Sun Glaive"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "glaive/12-voltaic-venom.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "mask": 12,
+    "recipe": "Voltaic Venom",
+    "title": "Sun Glaive · Voltaic Venom",
+    "note": "Sun rings. Lightning + Venom.",
+    "tags": [
+      "Valka",
+      "Voltaic Venom",
+      "Sun Glaive"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "glaive/13-stormfire.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "mask": 13,
+    "recipe": "Stormfire",
+    "title": "Sun Glaive · Stormfire",
+    "note": "Sun rings. Ember + Lightning + Venom.",
+    "tags": [
+      "Valka",
+      "Stormfire",
+      "Sun Glaive"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "glaive/14-venomglass.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "mask": 14,
+    "recipe": "Venomglass",
+    "title": "Sun Glaive · Venomglass",
+    "note": "Sun rings. Frost + Lightning + Venom.",
+    "tags": [
+      "Valka",
+      "Venomglass",
+      "Sun Glaive"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "glaive/15-prismatic-chaos.png",
+    "kind": "sprite",
+    "actor": "Valka",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "mask": 15,
+    "recipe": "Prismatic Chaos",
+    "title": "Sun Glaive · Prismatic Chaos",
+    "note": "Sun rings. Ember + Frost + Lightning + Venom.",
+    "tags": [
+      "Valka",
+      "Prismatic Chaos",
+      "Sun Glaive"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "fan/00-signature.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "mask": 0,
+    "recipe": "Signature",
+    "title": "Blossom Fan · Signature",
+    "note": "Folded silk. Unmodified weapon color.",
+    "tags": [
+      "Yuzu",
+      "Signature",
+      "Blossom Fan"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "fan/01-ember.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "mask": 1,
+    "recipe": "Ember",
+    "title": "Blossom Fan · Ember",
+    "note": "Folded silk. Ember.",
+    "tags": [
+      "Yuzu",
+      "Ember",
+      "Blossom Fan"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "fan/02-frost.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "mask": 2,
+    "recipe": "Frost",
+    "title": "Blossom Fan · Frost",
+    "note": "Folded silk. Frost.",
+    "tags": [
+      "Yuzu",
+      "Frost",
+      "Blossom Fan"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "fan/03-frostfire.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "mask": 3,
+    "recipe": "Frostfire",
+    "title": "Blossom Fan · Frostfire",
+    "note": "Folded silk. Ember + Frost.",
+    "tags": [
+      "Yuzu",
+      "Frostfire",
+      "Blossom Fan"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "fan/04-lightning.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "mask": 4,
+    "recipe": "Lightning",
+    "title": "Blossom Fan · Lightning",
+    "note": "Folded silk. Lightning.",
+    "tags": [
+      "Yuzu",
+      "Lightning",
+      "Blossom Fan"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "fan/05-plasma.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "mask": 5,
+    "recipe": "Plasma",
+    "title": "Blossom Fan · Plasma",
+    "note": "Folded silk. Ember + Lightning.",
+    "tags": [
+      "Yuzu",
+      "Plasma",
+      "Blossom Fan"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "fan/06-stormglass.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "mask": 6,
+    "recipe": "Stormglass",
+    "title": "Blossom Fan · Stormglass",
+    "note": "Folded silk. Frost + Lightning.",
+    "tags": [
+      "Yuzu",
+      "Stormglass",
+      "Blossom Fan"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "fan/07-cataclysm.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "mask": 7,
+    "recipe": "Cataclysm",
+    "title": "Blossom Fan · Cataclysm",
+    "note": "Folded silk. Ember + Frost + Lightning.",
+    "tags": [
+      "Yuzu",
+      "Cataclysm",
+      "Blossom Fan"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "fan/08-venom.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "mask": 8,
+    "recipe": "Venom",
+    "title": "Blossom Fan · Venom",
+    "note": "Folded silk. Venom.",
+    "tags": [
+      "Yuzu",
+      "Venom",
+      "Blossom Fan"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "fan/09-hellfire.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "mask": 9,
+    "recipe": "Hellfire",
+    "title": "Blossom Fan · Hellfire",
+    "note": "Folded silk. Ember + Venom.",
+    "tags": [
+      "Yuzu",
+      "Hellfire",
+      "Blossom Fan"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "fan/10-blightfrost.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "mask": 10,
+    "recipe": "Blightfrost",
+    "title": "Blossom Fan · Blightfrost",
+    "note": "Folded silk. Frost + Venom.",
+    "tags": [
+      "Yuzu",
+      "Blightfrost",
+      "Blossom Fan"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "fan/11-plagueglass.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "mask": 11,
+    "recipe": "Plagueglass",
+    "title": "Blossom Fan · Plagueglass",
+    "note": "Folded silk. Ember + Frost + Venom.",
+    "tags": [
+      "Yuzu",
+      "Plagueglass",
+      "Blossom Fan"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "fan/12-voltaic-venom.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "mask": 12,
+    "recipe": "Voltaic Venom",
+    "title": "Blossom Fan · Voltaic Venom",
+    "note": "Folded silk. Lightning + Venom.",
+    "tags": [
+      "Yuzu",
+      "Voltaic Venom",
+      "Blossom Fan"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "fan/13-stormfire.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "mask": 13,
+    "recipe": "Stormfire",
+    "title": "Blossom Fan · Stormfire",
+    "note": "Folded silk. Ember + Lightning + Venom.",
+    "tags": [
+      "Yuzu",
+      "Stormfire",
+      "Blossom Fan"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "fan/14-venomglass.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "mask": 14,
+    "recipe": "Venomglass",
+    "title": "Blossom Fan · Venomglass",
+    "note": "Folded silk. Frost + Lightning + Venom.",
+    "tags": [
+      "Yuzu",
+      "Venomglass",
+      "Blossom Fan"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "fan/15-prismatic-chaos.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "mask": 15,
+    "recipe": "Prismatic Chaos",
+    "title": "Blossom Fan · Prismatic Chaos",
+    "note": "Folded silk. Ember + Frost + Lightning + Venom.",
+    "tags": [
+      "Yuzu",
+      "Prismatic Chaos",
+      "Blossom Fan"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "lantern/00-signature.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "mask": 0,
+    "recipe": "Signature",
+    "title": "Night Lantern · Signature",
+    "note": "Lantern smoke. Unmodified weapon color.",
+    "tags": [
+      "Yuzu",
+      "Signature",
+      "Night Lantern"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "lantern/01-ember.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "mask": 1,
+    "recipe": "Ember",
+    "title": "Night Lantern · Ember",
+    "note": "Lantern smoke. Ember.",
+    "tags": [
+      "Yuzu",
+      "Ember",
+      "Night Lantern"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "lantern/02-frost.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "mask": 2,
+    "recipe": "Frost",
+    "title": "Night Lantern · Frost",
+    "note": "Lantern smoke. Frost.",
+    "tags": [
+      "Yuzu",
+      "Frost",
+      "Night Lantern"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "lantern/03-frostfire.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "mask": 3,
+    "recipe": "Frostfire",
+    "title": "Night Lantern · Frostfire",
+    "note": "Lantern smoke. Ember + Frost.",
+    "tags": [
+      "Yuzu",
+      "Frostfire",
+      "Night Lantern"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "lantern/04-lightning.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "mask": 4,
+    "recipe": "Lightning",
+    "title": "Night Lantern · Lightning",
+    "note": "Lantern smoke. Lightning.",
+    "tags": [
+      "Yuzu",
+      "Lightning",
+      "Night Lantern"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "lantern/05-plasma.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "mask": 5,
+    "recipe": "Plasma",
+    "title": "Night Lantern · Plasma",
+    "note": "Lantern smoke. Ember + Lightning.",
+    "tags": [
+      "Yuzu",
+      "Plasma",
+      "Night Lantern"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "lantern/06-stormglass.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "mask": 6,
+    "recipe": "Stormglass",
+    "title": "Night Lantern · Stormglass",
+    "note": "Lantern smoke. Frost + Lightning.",
+    "tags": [
+      "Yuzu",
+      "Stormglass",
+      "Night Lantern"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "lantern/07-cataclysm.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "mask": 7,
+    "recipe": "Cataclysm",
+    "title": "Night Lantern · Cataclysm",
+    "note": "Lantern smoke. Ember + Frost + Lightning.",
+    "tags": [
+      "Yuzu",
+      "Cataclysm",
+      "Night Lantern"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "lantern/08-venom.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "mask": 8,
+    "recipe": "Venom",
+    "title": "Night Lantern · Venom",
+    "note": "Lantern smoke. Venom.",
+    "tags": [
+      "Yuzu",
+      "Venom",
+      "Night Lantern"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "lantern/09-hellfire.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "mask": 9,
+    "recipe": "Hellfire",
+    "title": "Night Lantern · Hellfire",
+    "note": "Lantern smoke. Ember + Venom.",
+    "tags": [
+      "Yuzu",
+      "Hellfire",
+      "Night Lantern"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "lantern/10-blightfrost.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "mask": 10,
+    "recipe": "Blightfrost",
+    "title": "Night Lantern · Blightfrost",
+    "note": "Lantern smoke. Frost + Venom.",
+    "tags": [
+      "Yuzu",
+      "Blightfrost",
+      "Night Lantern"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "lantern/11-plagueglass.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "mask": 11,
+    "recipe": "Plagueglass",
+    "title": "Night Lantern · Plagueglass",
+    "note": "Lantern smoke. Ember + Frost + Venom.",
+    "tags": [
+      "Yuzu",
+      "Plagueglass",
+      "Night Lantern"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "lantern/12-voltaic-venom.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "mask": 12,
+    "recipe": "Voltaic Venom",
+    "title": "Night Lantern · Voltaic Venom",
+    "note": "Lantern smoke. Lightning + Venom.",
+    "tags": [
+      "Yuzu",
+      "Voltaic Venom",
+      "Night Lantern"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "lantern/13-stormfire.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "mask": 13,
+    "recipe": "Stormfire",
+    "title": "Night Lantern · Stormfire",
+    "note": "Lantern smoke. Ember + Lightning + Venom.",
+    "tags": [
+      "Yuzu",
+      "Stormfire",
+      "Night Lantern"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "lantern/14-venomglass.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "mask": 14,
+    "recipe": "Venomglass",
+    "title": "Night Lantern · Venomglass",
+    "note": "Lantern smoke. Frost + Lightning + Venom.",
+    "tags": [
+      "Yuzu",
+      "Venomglass",
+      "Night Lantern"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "lantern/15-prismatic-chaos.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "mask": 15,
+    "recipe": "Prismatic Chaos",
+    "title": "Night Lantern · Prismatic Chaos",
+    "note": "Lantern smoke. Ember + Frost + Lightning + Venom.",
+    "tags": [
+      "Yuzu",
+      "Prismatic Chaos",
+      "Night Lantern"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bell/00-signature.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "mask": 0,
+    "recipe": "Signature",
+    "title": "Dream Chime · Signature",
+    "note": "Chime pulses. Unmodified weapon color.",
+    "tags": [
+      "Yuzu",
+      "Signature",
+      "Dream Chime"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bell/01-ember.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "mask": 1,
+    "recipe": "Ember",
+    "title": "Dream Chime · Ember",
+    "note": "Chime pulses. Ember.",
+    "tags": [
+      "Yuzu",
+      "Ember",
+      "Dream Chime"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bell/02-frost.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "mask": 2,
+    "recipe": "Frost",
+    "title": "Dream Chime · Frost",
+    "note": "Chime pulses. Frost.",
+    "tags": [
+      "Yuzu",
+      "Frost",
+      "Dream Chime"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bell/03-frostfire.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "mask": 3,
+    "recipe": "Frostfire",
+    "title": "Dream Chime · Frostfire",
+    "note": "Chime pulses. Ember + Frost.",
+    "tags": [
+      "Yuzu",
+      "Frostfire",
+      "Dream Chime"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bell/04-lightning.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "mask": 4,
+    "recipe": "Lightning",
+    "title": "Dream Chime · Lightning",
+    "note": "Chime pulses. Lightning.",
+    "tags": [
+      "Yuzu",
+      "Lightning",
+      "Dream Chime"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bell/05-plasma.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "mask": 5,
+    "recipe": "Plasma",
+    "title": "Dream Chime · Plasma",
+    "note": "Chime pulses. Ember + Lightning.",
+    "tags": [
+      "Yuzu",
+      "Plasma",
+      "Dream Chime"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bell/06-stormglass.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "mask": 6,
+    "recipe": "Stormglass",
+    "title": "Dream Chime · Stormglass",
+    "note": "Chime pulses. Frost + Lightning.",
+    "tags": [
+      "Yuzu",
+      "Stormglass",
+      "Dream Chime"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bell/07-cataclysm.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "mask": 7,
+    "recipe": "Cataclysm",
+    "title": "Dream Chime · Cataclysm",
+    "note": "Chime pulses. Ember + Frost + Lightning.",
+    "tags": [
+      "Yuzu",
+      "Cataclysm",
+      "Dream Chime"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bell/08-venom.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "mask": 8,
+    "recipe": "Venom",
+    "title": "Dream Chime · Venom",
+    "note": "Chime pulses. Venom.",
+    "tags": [
+      "Yuzu",
+      "Venom",
+      "Dream Chime"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bell/09-hellfire.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "mask": 9,
+    "recipe": "Hellfire",
+    "title": "Dream Chime · Hellfire",
+    "note": "Chime pulses. Ember + Venom.",
+    "tags": [
+      "Yuzu",
+      "Hellfire",
+      "Dream Chime"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bell/10-blightfrost.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "mask": 10,
+    "recipe": "Blightfrost",
+    "title": "Dream Chime · Blightfrost",
+    "note": "Chime pulses. Frost + Venom.",
+    "tags": [
+      "Yuzu",
+      "Blightfrost",
+      "Dream Chime"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bell/11-plagueglass.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "mask": 11,
+    "recipe": "Plagueglass",
+    "title": "Dream Chime · Plagueglass",
+    "note": "Chime pulses. Ember + Frost + Venom.",
+    "tags": [
+      "Yuzu",
+      "Plagueglass",
+      "Dream Chime"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bell/12-voltaic-venom.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "mask": 12,
+    "recipe": "Voltaic Venom",
+    "title": "Dream Chime · Voltaic Venom",
+    "note": "Chime pulses. Lightning + Venom.",
+    "tags": [
+      "Yuzu",
+      "Voltaic Venom",
+      "Dream Chime"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bell/13-stormfire.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "mask": 13,
+    "recipe": "Stormfire",
+    "title": "Dream Chime · Stormfire",
+    "note": "Chime pulses. Ember + Lightning + Venom.",
+    "tags": [
+      "Yuzu",
+      "Stormfire",
+      "Dream Chime"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bell/14-venomglass.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "mask": 14,
+    "recipe": "Venomglass",
+    "title": "Dream Chime · Venomglass",
+    "note": "Chime pulses. Frost + Lightning + Venom.",
+    "tags": [
+      "Yuzu",
+      "Venomglass",
+      "Dream Chime"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "bell/15-prismatic-chaos.png",
+    "kind": "sprite",
+    "actor": "Yuzu",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "mask": 15,
+    "recipe": "Prismatic Chaos",
+    "title": "Dream Chime · Prismatic Chaos",
+    "note": "Chime pulses. Ember + Frost + Lightning + Venom.",
+    "tags": [
+      "Yuzu",
+      "Prismatic Chaos",
+      "Dream Chime"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "tonfa/00-signature.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "mask": 0,
+    "recipe": "Signature",
+    "title": "Storm Tonfa · Signature",
+    "note": "Twin currents. Unmodified weapon color.",
+    "tags": [
+      "Raik",
+      "Signature",
+      "Storm Tonfa"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "tonfa/01-ember.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "mask": 1,
+    "recipe": "Ember",
+    "title": "Storm Tonfa · Ember",
+    "note": "Twin currents. Ember.",
+    "tags": [
+      "Raik",
+      "Ember",
+      "Storm Tonfa"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "tonfa/02-frost.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "mask": 2,
+    "recipe": "Frost",
+    "title": "Storm Tonfa · Frost",
+    "note": "Twin currents. Frost.",
+    "tags": [
+      "Raik",
+      "Frost",
+      "Storm Tonfa"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "tonfa/03-frostfire.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "mask": 3,
+    "recipe": "Frostfire",
+    "title": "Storm Tonfa · Frostfire",
+    "note": "Twin currents. Ember + Frost.",
+    "tags": [
+      "Raik",
+      "Frostfire",
+      "Storm Tonfa"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "tonfa/04-lightning.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "mask": 4,
+    "recipe": "Lightning",
+    "title": "Storm Tonfa · Lightning",
+    "note": "Twin currents. Lightning.",
+    "tags": [
+      "Raik",
+      "Lightning",
+      "Storm Tonfa"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "tonfa/05-plasma.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "mask": 5,
+    "recipe": "Plasma",
+    "title": "Storm Tonfa · Plasma",
+    "note": "Twin currents. Ember + Lightning.",
+    "tags": [
+      "Raik",
+      "Plasma",
+      "Storm Tonfa"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "tonfa/06-stormglass.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "mask": 6,
+    "recipe": "Stormglass",
+    "title": "Storm Tonfa · Stormglass",
+    "note": "Twin currents. Frost + Lightning.",
+    "tags": [
+      "Raik",
+      "Stormglass",
+      "Storm Tonfa"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "tonfa/07-cataclysm.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "mask": 7,
+    "recipe": "Cataclysm",
+    "title": "Storm Tonfa · Cataclysm",
+    "note": "Twin currents. Ember + Frost + Lightning.",
+    "tags": [
+      "Raik",
+      "Cataclysm",
+      "Storm Tonfa"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "tonfa/08-venom.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "mask": 8,
+    "recipe": "Venom",
+    "title": "Storm Tonfa · Venom",
+    "note": "Twin currents. Venom.",
+    "tags": [
+      "Raik",
+      "Venom",
+      "Storm Tonfa"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "tonfa/09-hellfire.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "mask": 9,
+    "recipe": "Hellfire",
+    "title": "Storm Tonfa · Hellfire",
+    "note": "Twin currents. Ember + Venom.",
+    "tags": [
+      "Raik",
+      "Hellfire",
+      "Storm Tonfa"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "tonfa/10-blightfrost.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "mask": 10,
+    "recipe": "Blightfrost",
+    "title": "Storm Tonfa · Blightfrost",
+    "note": "Twin currents. Frost + Venom.",
+    "tags": [
+      "Raik",
+      "Blightfrost",
+      "Storm Tonfa"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "tonfa/11-plagueglass.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "mask": 11,
+    "recipe": "Plagueglass",
+    "title": "Storm Tonfa · Plagueglass",
+    "note": "Twin currents. Ember + Frost + Venom.",
+    "tags": [
+      "Raik",
+      "Plagueglass",
+      "Storm Tonfa"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "tonfa/12-voltaic-venom.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "mask": 12,
+    "recipe": "Voltaic Venom",
+    "title": "Storm Tonfa · Voltaic Venom",
+    "note": "Twin currents. Lightning + Venom.",
+    "tags": [
+      "Raik",
+      "Voltaic Venom",
+      "Storm Tonfa"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "tonfa/13-stormfire.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "mask": 13,
+    "recipe": "Stormfire",
+    "title": "Storm Tonfa · Stormfire",
+    "note": "Twin currents. Ember + Lightning + Venom.",
+    "tags": [
+      "Raik",
+      "Stormfire",
+      "Storm Tonfa"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "tonfa/14-venomglass.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "mask": 14,
+    "recipe": "Venomglass",
+    "title": "Storm Tonfa · Venomglass",
+    "note": "Twin currents. Frost + Lightning + Venom.",
+    "tags": [
+      "Raik",
+      "Venomglass",
+      "Storm Tonfa"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "tonfa/15-prismatic-chaos.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "mask": 15,
+    "recipe": "Prismatic Chaos",
+    "title": "Storm Tonfa · Prismatic Chaos",
+    "note": "Twin currents. Ember + Frost + Lightning + Venom.",
+    "tags": [
+      "Raik",
+      "Prismatic Chaos",
+      "Storm Tonfa"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "drum/00-signature.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "mask": 0,
+    "recipe": "Signature",
+    "title": "Thunder Drum · Signature",
+    "note": "Shock drum. Unmodified weapon color.",
+    "tags": [
+      "Raik",
+      "Signature",
+      "Thunder Drum"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "drum/01-ember.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "mask": 1,
+    "recipe": "Ember",
+    "title": "Thunder Drum · Ember",
+    "note": "Shock drum. Ember.",
+    "tags": [
+      "Raik",
+      "Ember",
+      "Thunder Drum"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "drum/02-frost.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "mask": 2,
+    "recipe": "Frost",
+    "title": "Thunder Drum · Frost",
+    "note": "Shock drum. Frost.",
+    "tags": [
+      "Raik",
+      "Frost",
+      "Thunder Drum"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "drum/03-frostfire.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "mask": 3,
+    "recipe": "Frostfire",
+    "title": "Thunder Drum · Frostfire",
+    "note": "Shock drum. Ember + Frost.",
+    "tags": [
+      "Raik",
+      "Frostfire",
+      "Thunder Drum"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "drum/04-lightning.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "mask": 4,
+    "recipe": "Lightning",
+    "title": "Thunder Drum · Lightning",
+    "note": "Shock drum. Lightning.",
+    "tags": [
+      "Raik",
+      "Lightning",
+      "Thunder Drum"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "drum/05-plasma.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "mask": 5,
+    "recipe": "Plasma",
+    "title": "Thunder Drum · Plasma",
+    "note": "Shock drum. Ember + Lightning.",
+    "tags": [
+      "Raik",
+      "Plasma",
+      "Thunder Drum"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "drum/06-stormglass.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "mask": 6,
+    "recipe": "Stormglass",
+    "title": "Thunder Drum · Stormglass",
+    "note": "Shock drum. Frost + Lightning.",
+    "tags": [
+      "Raik",
+      "Stormglass",
+      "Thunder Drum"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "drum/07-cataclysm.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "mask": 7,
+    "recipe": "Cataclysm",
+    "title": "Thunder Drum · Cataclysm",
+    "note": "Shock drum. Ember + Frost + Lightning.",
+    "tags": [
+      "Raik",
+      "Cataclysm",
+      "Thunder Drum"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "drum/08-venom.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "mask": 8,
+    "recipe": "Venom",
+    "title": "Thunder Drum · Venom",
+    "note": "Shock drum. Venom.",
+    "tags": [
+      "Raik",
+      "Venom",
+      "Thunder Drum"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "drum/09-hellfire.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "mask": 9,
+    "recipe": "Hellfire",
+    "title": "Thunder Drum · Hellfire",
+    "note": "Shock drum. Ember + Venom.",
+    "tags": [
+      "Raik",
+      "Hellfire",
+      "Thunder Drum"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "drum/10-blightfrost.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "mask": 10,
+    "recipe": "Blightfrost",
+    "title": "Thunder Drum · Blightfrost",
+    "note": "Shock drum. Frost + Venom.",
+    "tags": [
+      "Raik",
+      "Blightfrost",
+      "Thunder Drum"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "drum/11-plagueglass.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "mask": 11,
+    "recipe": "Plagueglass",
+    "title": "Thunder Drum · Plagueglass",
+    "note": "Shock drum. Ember + Frost + Venom.",
+    "tags": [
+      "Raik",
+      "Plagueglass",
+      "Thunder Drum"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "drum/12-voltaic-venom.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "mask": 12,
+    "recipe": "Voltaic Venom",
+    "title": "Thunder Drum · Voltaic Venom",
+    "note": "Shock drum. Lightning + Venom.",
+    "tags": [
+      "Raik",
+      "Voltaic Venom",
+      "Thunder Drum"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "drum/13-stormfire.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "mask": 13,
+    "recipe": "Stormfire",
+    "title": "Thunder Drum · Stormfire",
+    "note": "Shock drum. Ember + Lightning + Venom.",
+    "tags": [
+      "Raik",
+      "Stormfire",
+      "Thunder Drum"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "drum/14-venomglass.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "mask": 14,
+    "recipe": "Venomglass",
+    "title": "Thunder Drum · Venomglass",
+    "note": "Shock drum. Frost + Lightning + Venom.",
+    "tags": [
+      "Raik",
+      "Venomglass",
+      "Thunder Drum"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "drum/15-prismatic-chaos.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "mask": 15,
+    "recipe": "Prismatic Chaos",
+    "title": "Thunder Drum · Prismatic Chaos",
+    "note": "Shock drum. Ember + Frost + Lightning + Venom.",
+    "tags": [
+      "Raik",
+      "Prismatic Chaos",
+      "Thunder Drum"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "needle/00-signature.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "mask": 0,
+    "recipe": "Signature",
+    "title": "Sky Needle · Signature",
+    "note": "Needlethread. Unmodified weapon color.",
+    "tags": [
+      "Raik",
+      "Signature",
+      "Sky Needle"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "needle/01-ember.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "mask": 1,
+    "recipe": "Ember",
+    "title": "Sky Needle · Ember",
+    "note": "Needlethread. Ember.",
+    "tags": [
+      "Raik",
+      "Ember",
+      "Sky Needle"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "needle/02-frost.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "mask": 2,
+    "recipe": "Frost",
+    "title": "Sky Needle · Frost",
+    "note": "Needlethread. Frost.",
+    "tags": [
+      "Raik",
+      "Frost",
+      "Sky Needle"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "needle/03-frostfire.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "mask": 3,
+    "recipe": "Frostfire",
+    "title": "Sky Needle · Frostfire",
+    "note": "Needlethread. Ember + Frost.",
+    "tags": [
+      "Raik",
+      "Frostfire",
+      "Sky Needle"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "needle/04-lightning.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "mask": 4,
+    "recipe": "Lightning",
+    "title": "Sky Needle · Lightning",
+    "note": "Needlethread. Lightning.",
+    "tags": [
+      "Raik",
+      "Lightning",
+      "Sky Needle"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "needle/05-plasma.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "mask": 5,
+    "recipe": "Plasma",
+    "title": "Sky Needle · Plasma",
+    "note": "Needlethread. Ember + Lightning.",
+    "tags": [
+      "Raik",
+      "Plasma",
+      "Sky Needle"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "needle/06-stormglass.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "mask": 6,
+    "recipe": "Stormglass",
+    "title": "Sky Needle · Stormglass",
+    "note": "Needlethread. Frost + Lightning.",
+    "tags": [
+      "Raik",
+      "Stormglass",
+      "Sky Needle"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "needle/07-cataclysm.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "mask": 7,
+    "recipe": "Cataclysm",
+    "title": "Sky Needle · Cataclysm",
+    "note": "Needlethread. Ember + Frost + Lightning.",
+    "tags": [
+      "Raik",
+      "Cataclysm",
+      "Sky Needle"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "needle/08-venom.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "mask": 8,
+    "recipe": "Venom",
+    "title": "Sky Needle · Venom",
+    "note": "Needlethread. Venom.",
+    "tags": [
+      "Raik",
+      "Venom",
+      "Sky Needle"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "needle/09-hellfire.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "mask": 9,
+    "recipe": "Hellfire",
+    "title": "Sky Needle · Hellfire",
+    "note": "Needlethread. Ember + Venom.",
+    "tags": [
+      "Raik",
+      "Hellfire",
+      "Sky Needle"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "needle/10-blightfrost.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "mask": 10,
+    "recipe": "Blightfrost",
+    "title": "Sky Needle · Blightfrost",
+    "note": "Needlethread. Frost + Venom.",
+    "tags": [
+      "Raik",
+      "Blightfrost",
+      "Sky Needle"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "needle/11-plagueglass.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "mask": 11,
+    "recipe": "Plagueglass",
+    "title": "Sky Needle · Plagueglass",
+    "note": "Needlethread. Ember + Frost + Venom.",
+    "tags": [
+      "Raik",
+      "Plagueglass",
+      "Sky Needle"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "needle/12-voltaic-venom.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "mask": 12,
+    "recipe": "Voltaic Venom",
+    "title": "Sky Needle · Voltaic Venom",
+    "note": "Needlethread. Lightning + Venom.",
+    "tags": [
+      "Raik",
+      "Voltaic Venom",
+      "Sky Needle"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "needle/13-stormfire.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "mask": 13,
+    "recipe": "Stormfire",
+    "title": "Sky Needle · Stormfire",
+    "note": "Needlethread. Ember + Lightning + Venom.",
+    "tags": [
+      "Raik",
+      "Stormfire",
+      "Sky Needle"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "needle/14-venomglass.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "mask": 14,
+    "recipe": "Venomglass",
+    "title": "Sky Needle · Venomglass",
+    "note": "Needlethread. Frost + Lightning + Venom.",
+    "tags": [
+      "Raik",
+      "Venomglass",
+      "Sky Needle"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "needle/15-prismatic-chaos.png",
+    "kind": "sprite",
+    "actor": "Raik",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "mask": 15,
+    "recipe": "Prismatic Chaos",
+    "title": "Sky Needle · Prismatic Chaos",
+    "note": "Needlethread. Ember + Frost + Lightning + Venom.",
+    "tags": [
+      "Raik",
+      "Prismatic Chaos",
+      "Sky Needle"
+    ],
+    "frameWidth": 120,
+    "frameHeight": 48,
+    "frames": 8,
+    "columns": 8,
+    "loop": true,
+    "pivot": [
+      96,
+      24
+    ],
+    "fps": 20
+  },
+  {
+    "file": "plates/01-Orin.png",
+    "title": "Orin   /   Fusion wakes",
+    "note": "Read each weapon across time. One row combines all the elements named at left.",
+    "kind": "sheet",
+    "tags": [
+      "bolts",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/02-Briar.png",
+    "title": "Briar   /   Fusion wakes",
+    "note": "Read each weapon across time. One row combines all the elements named at left.",
+    "kind": "sheet",
+    "tags": [
+      "bolts",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/03-Valka.png",
+    "title": "Valka   /   Fusion wakes",
+    "note": "Read each weapon across time. One row combines all the elements named at left.",
+    "kind": "sheet",
+    "tags": [
+      "bolts",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/04-Yuzu.png",
+    "title": "Yuzu   /   Fusion wakes",
+    "note": "Read each weapon across time. One row combines all the elements named at left.",
+    "kind": "sheet",
+    "tags": [
+      "bolts",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/05-Raik.png",
+    "title": "Raik   /   Fusion wakes",
+    "note": "Read each weapon across time. One row combines all the elements named at left.",
+    "kind": "sheet",
+    "tags": [
+      "bolts",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/00-fusions.png",
+    "title": "Fifteen weapons, one spell",
+    "note": "Five key recipes for each weapon. All sixteen combinations are available in the frame viewer.",
+    "kind": "sheet",
+    "tags": [
+      "bolts",
+      "Reference board"
+    ]
+  }
+]

@@ -1,0 +1,1480 @@
+[
+  {
+    "file": "thornveil/verdant-oath.png",
+    "title": "Verdant oath",
+    "note": "Anchor the shrine at its base and keep the approach lane clear.",
+    "kind": "sprite",
+    "tags": [
+      "Thornveil Wood",
+      "Shrine"
+    ],
+    "width": 96,
+    "height": 112,
+    "anchor": [
+      48,
+      97
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "thornveil/verdant-oath-aura.png",
+    "title": "Verdant oath aura",
+    "note": "Loop over the matching base using the same anchor and normal alpha.",
+    "kind": "sprite",
+    "tags": [
+      "Thornveil Wood",
+      "Shrine",
+      "Aura"
+    ],
+    "width": 768,
+    "height": 112,
+    "anchor": [
+      48,
+      97
+    ],
+    "frames": 8,
+    "columns": 8,
+    "fps": 10,
+    "overlayFor": "thornveil/verdant-oath.png"
+  },
+  {
+    "file": "thornveil/hollowheart.png",
+    "title": "Hollowheart",
+    "note": "Place this large landmark along the far edge of a shrine clearing.",
+    "kind": "sprite",
+    "tags": [
+      "Thornveil Wood",
+      "Landmark"
+    ],
+    "width": 144,
+    "height": 160,
+    "anchor": [
+      72,
+      137
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "thornveil/thorn-pod.png",
+    "title": "Thorn pod",
+    "note": "A world event focal point with space for a floating interaction cue.",
+    "kind": "sprite",
+    "tags": [
+      "Thornveil Wood",
+      "World event"
+    ],
+    "width": 80,
+    "height": 80,
+    "anchor": [
+      40,
+      66
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "thornveil/thorn-pod-aura.png",
+    "title": "Thorn pod aura",
+    "note": "Loop over the matching base using the same anchor and normal alpha.",
+    "kind": "sprite",
+    "tags": [
+      "Thornveil Wood",
+      "World event",
+      "Aura"
+    ],
+    "width": 640,
+    "height": 80,
+    "anchor": [
+      40,
+      66
+    ],
+    "frames": 8,
+    "columns": 8,
+    "fps": 10,
+    "overlayFor": "thornveil/thorn-pod.png"
+  },
+  {
+    "file": "thornveil/vine-lamp.png",
+    "title": "Vine lamp",
+    "note": "Pair these lights to signal a route into the clearing.",
+    "kind": "sprite",
+    "tags": [
+      "Thornveil Wood",
+      "Lamp"
+    ],
+    "width": 48,
+    "height": 80,
+    "anchor": [
+      24,
+      70
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "thornveil/oldwood.png",
+    "title": "Oldwood",
+    "note": "Group along the boundary to frame the terrain.",
+    "kind": "sprite",
+    "tags": [
+      "Thornveil Wood",
+      "Boundary"
+    ],
+    "width": 80,
+    "height": 96,
+    "anchor": [
+      40,
+      86
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "thornveil/briar-line.png",
+    "title": "Briar line",
+    "note": "Use low silhouettes to break up open spaces without covering the hero.",
+    "kind": "sprite",
+    "tags": [
+      "Thornveil Wood",
+      "Ground prop"
+    ],
+    "width": 72,
+    "height": 64,
+    "anchor": [
+      36,
+      55
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "thornveil/glowcaps.png",
+    "title": "Glowcaps",
+    "note": "Scatter this small plant in quiet spaces around the field.",
+    "kind": "sprite",
+    "tags": [
+      "Thornveil Wood",
+      "Flora"
+    ],
+    "width": 48,
+    "height": 48,
+    "anchor": [
+      24,
+      39
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "thornveil/root-cache.png",
+    "title": "Root cache",
+    "note": "A proposed optional encounter reward container.",
+    "kind": "sprite",
+    "tags": [
+      "Thornveil Wood",
+      "Cache"
+    ],
+    "width": 56,
+    "height": 56,
+    "anchor": [
+      28,
+      48
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "thornveil/antler-seal.png",
+    "title": "Antler seal",
+    "note": "This marker can identify an approaching guardian patrol.",
+    "kind": "sprite",
+    "tags": [
+      "Thornveil Wood",
+      "Guardian"
+    ],
+    "width": 72,
+    "height": 72,
+    "anchor": [
+      36,
+      61
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "thornveil/forester-pennant.png",
+    "title": "Forester pennant",
+    "note": "Show the local faction at a crossing or on the map.",
+    "kind": "sprite",
+    "tags": [
+      "Thornveil Wood",
+      "Banner"
+    ],
+    "width": 56,
+    "height": 72,
+    "anchor": [
+      28,
+      63
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "thornveil/forest-floor.png",
+    "title": "Forest floor",
+    "note": "Repeat on both axes at four world units per pixel.",
+    "kind": "tile",
+    "tags": [
+      "Thornveil Wood",
+      "Terrain"
+    ],
+    "width": 64,
+    "height": 64,
+    "repeat": "xy"
+  },
+  {
+    "file": "thornveil/moss-paving.png",
+    "title": "Moss paving",
+    "note": "Repeat on both axes at four world units per pixel.",
+    "kind": "tile",
+    "tags": [
+      "Thornveil Wood",
+      "Terrain"
+    ],
+    "width": 64,
+    "height": 64,
+    "repeat": "xy"
+  },
+  {
+    "file": "thornveil/forest-pool.png",
+    "title": "Forest pool",
+    "note": "Repeat on both axes at four world units per pixel.",
+    "kind": "tile",
+    "tags": [
+      "Thornveil Wood",
+      "Terrain"
+    ],
+    "width": 64,
+    "height": 64,
+    "repeat": "xy"
+  },
+  {
+    "file": "scenes/thornveil.png",
+    "title": "Thornveil Wood clearing",
+    "note": "A proposed clearing with shrine, landmark and encounter props at three times native scale.",
+    "kind": "scene",
+    "tags": [
+      "Thornveil Wood",
+      "Map"
+    ],
+    "width": 1344,
+    "height": 768,
+    "nativeScale": 3
+  },
+  {
+    "file": "sheets/thornveil.png",
+    "title": "Thornveil Wood assets",
+    "note": "Ten props and three terrain materials.",
+    "kind": "sheet",
+    "tags": [
+      "Thornveil Wood",
+      "Reference"
+    ],
+    "width": 1480,
+    "height": 1040
+  },
+  {
+    "file": "glimmerfen/prism-spring.png",
+    "title": "Prism spring",
+    "note": "Anchor the shrine at its base and keep the approach lane clear.",
+    "kind": "sprite",
+    "tags": [
+      "Glimmerfen",
+      "Shrine"
+    ],
+    "width": 96,
+    "height": 112,
+    "anchor": [
+      48,
+      97
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "glimmerfen/prism-spring-aura.png",
+    "title": "Prism spring aura",
+    "note": "Loop over the matching base using the same anchor and normal alpha.",
+    "kind": "sprite",
+    "tags": [
+      "Glimmerfen",
+      "Shrine",
+      "Aura"
+    ],
+    "width": 768,
+    "height": 112,
+    "anchor": [
+      48,
+      97
+    ],
+    "frames": 8,
+    "columns": 8,
+    "fps": 10,
+    "overlayFor": "glimmerfen/prism-spring.png"
+  },
+  {
+    "file": "glimmerfen/skyfall-glacier.png",
+    "title": "Skyfall glacier",
+    "note": "Place this large landmark along the far edge of a shrine clearing.",
+    "kind": "sprite",
+    "tags": [
+      "Glimmerfen",
+      "Landmark"
+    ],
+    "width": 144,
+    "height": 160,
+    "anchor": [
+      72,
+      137
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "glimmerfen/storm-tines.png",
+    "title": "Storm tines",
+    "note": "A world event focal point with space for a floating interaction cue.",
+    "kind": "sprite",
+    "tags": [
+      "Glimmerfen",
+      "World event"
+    ],
+    "width": 80,
+    "height": 80,
+    "anchor": [
+      40,
+      66
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "glimmerfen/storm-tines-aura.png",
+    "title": "Storm tines aura",
+    "note": "Loop over the matching base using the same anchor and normal alpha.",
+    "kind": "sprite",
+    "tags": [
+      "Glimmerfen",
+      "World event",
+      "Aura"
+    ],
+    "width": 640,
+    "height": 80,
+    "anchor": [
+      40,
+      66
+    ],
+    "frames": 8,
+    "columns": 8,
+    "fps": 10,
+    "overlayFor": "glimmerfen/storm-tines.png"
+  },
+  {
+    "file": "glimmerfen/pulse-spire.png",
+    "title": "Pulse spire",
+    "note": "Pair these lights to signal a route into the clearing.",
+    "kind": "sprite",
+    "tags": [
+      "Glimmerfen",
+      "Lamp"
+    ],
+    "width": 48,
+    "height": 80,
+    "anchor": [
+      24,
+      70
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "glimmerfen/blue-quartz.png",
+    "title": "Blue quartz",
+    "note": "Group along the boundary to frame the terrain.",
+    "kind": "sprite",
+    "tags": [
+      "Glimmerfen",
+      "Boundary"
+    ],
+    "width": 80,
+    "height": 96,
+    "anchor": [
+      40,
+      86
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "glimmerfen/floating-lotuses.png",
+    "title": "Floating lotuses",
+    "note": "Use low silhouettes to break up open spaces without covering the hero.",
+    "kind": "sprite",
+    "tags": [
+      "Glimmerfen",
+      "Ground prop"
+    ],
+    "width": 72,
+    "height": 64,
+    "anchor": [
+      36,
+      55
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "glimmerfen/tidecaps.png",
+    "title": "Tidecaps",
+    "note": "Scatter this small plant in quiet spaces around the field.",
+    "kind": "sprite",
+    "tags": [
+      "Glimmerfen",
+      "Flora"
+    ],
+    "width": 48,
+    "height": 48,
+    "anchor": [
+      24,
+      39
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "glimmerfen/icebound-cache.png",
+    "title": "Icebound cache",
+    "note": "A proposed optional encounter reward container.",
+    "kind": "sprite",
+    "tags": [
+      "Glimmerfen",
+      "Cache"
+    ],
+    "width": 56,
+    "height": 56,
+    "anchor": [
+      28,
+      48
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "glimmerfen/flood-gauge.png",
+    "title": "Flood gauge",
+    "note": "This marker can identify an approaching guardian patrol.",
+    "kind": "sprite",
+    "tags": [
+      "Glimmerfen",
+      "Guardian"
+    ],
+    "width": 72,
+    "height": 72,
+    "anchor": [
+      36,
+      61
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "glimmerfen/sapphire-pennant.png",
+    "title": "Sapphire pennant",
+    "note": "Show the local faction at a crossing or on the map.",
+    "kind": "sprite",
+    "tags": [
+      "Glimmerfen",
+      "Banner"
+    ],
+    "width": 56,
+    "height": 72,
+    "anchor": [
+      28,
+      63
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "glimmerfen/tide-silt.png",
+    "title": "Tide silt",
+    "note": "Repeat on both axes at four world units per pixel.",
+    "kind": "tile",
+    "tags": [
+      "Glimmerfen",
+      "Terrain"
+    ],
+    "width": 64,
+    "height": 64,
+    "repeat": "xy"
+  },
+  {
+    "file": "glimmerfen/glacial-stone.png",
+    "title": "Glacial stone",
+    "note": "Repeat on both axes at four world units per pixel.",
+    "kind": "tile",
+    "tags": [
+      "Glimmerfen",
+      "Terrain"
+    ],
+    "width": 64,
+    "height": 64,
+    "repeat": "xy"
+  },
+  {
+    "file": "glimmerfen/glacial-water.png",
+    "title": "Glacial water",
+    "note": "Repeat on both axes at four world units per pixel.",
+    "kind": "tile",
+    "tags": [
+      "Glimmerfen",
+      "Terrain"
+    ],
+    "width": 64,
+    "height": 64,
+    "repeat": "xy"
+  },
+  {
+    "file": "scenes/glimmerfen.png",
+    "title": "Glimmerfen clearing",
+    "note": "A proposed clearing with shrine, landmark and encounter props at three times native scale.",
+    "kind": "scene",
+    "tags": [
+      "Glimmerfen",
+      "Map"
+    ],
+    "width": 1344,
+    "height": 768,
+    "nativeScale": 3
+  },
+  {
+    "file": "sheets/glimmerfen.png",
+    "title": "Glimmerfen assets",
+    "note": "Ten props and three terrain materials.",
+    "kind": "sheet",
+    "tags": [
+      "Glimmerfen",
+      "Reference"
+    ],
+    "width": 1480,
+    "height": 1040
+  },
+  {
+    "file": "cinder/caldera-altar.png",
+    "title": "Caldera altar",
+    "note": "Anchor the shrine at its base and keep the approach lane clear.",
+    "kind": "sprite",
+    "tags": [
+      "Cinder Scar",
+      "Shrine"
+    ],
+    "width": 96,
+    "height": 112,
+    "anchor": [
+      48,
+      97
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "cinder/caldera-altar-aura.png",
+    "title": "Caldera altar aura",
+    "note": "Loop over the matching base using the same anchor and normal alpha.",
+    "kind": "sprite",
+    "tags": [
+      "Cinder Scar",
+      "Shrine",
+      "Aura"
+    ],
+    "width": 768,
+    "height": 112,
+    "anchor": [
+      48,
+      97
+    ],
+    "frames": 8,
+    "columns": 8,
+    "fps": 10,
+    "overlayFor": "cinder/caldera-altar.png"
+  },
+  {
+    "file": "cinder/furnace-maw.png",
+    "title": "Furnace maw",
+    "note": "Place this large landmark along the far edge of a shrine clearing.",
+    "kind": "sprite",
+    "tags": [
+      "Cinder Scar",
+      "Landmark"
+    ],
+    "width": 144,
+    "height": 160,
+    "anchor": [
+      72,
+      137
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "cinder/meteor-forge.png",
+    "title": "Meteor forge",
+    "note": "A world event focal point with space for a floating interaction cue.",
+    "kind": "sprite",
+    "tags": [
+      "Cinder Scar",
+      "World event"
+    ],
+    "width": 80,
+    "height": 80,
+    "anchor": [
+      40,
+      66
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "cinder/meteor-forge-aura.png",
+    "title": "Meteor forge aura",
+    "note": "Loop over the matching base using the same anchor and normal alpha.",
+    "kind": "sprite",
+    "tags": [
+      "Cinder Scar",
+      "World event",
+      "Aura"
+    ],
+    "width": 640,
+    "height": 80,
+    "anchor": [
+      40,
+      66
+    ],
+    "frames": 8,
+    "columns": 8,
+    "fps": 10,
+    "overlayFor": "cinder/meteor-forge.png"
+  },
+  {
+    "file": "cinder/coal-brazier.png",
+    "title": "Coal brazier",
+    "note": "Pair these lights to signal a route into the clearing.",
+    "kind": "sprite",
+    "tags": [
+      "Cinder Scar",
+      "Lamp"
+    ],
+    "width": 48,
+    "height": 80,
+    "anchor": [
+      24,
+      70
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "cinder/scorchwood.png",
+    "title": "Scorchwood",
+    "note": "Group along the boundary to frame the terrain.",
+    "kind": "sprite",
+    "tags": [
+      "Cinder Scar",
+      "Boundary"
+    ],
+    "width": 80,
+    "height": 96,
+    "anchor": [
+      40,
+      86
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "cinder/hot-fissure.png",
+    "title": "Hot fissure",
+    "note": "Use low silhouettes to break up open spaces without covering the hero.",
+    "kind": "sprite",
+    "tags": [
+      "Cinder Scar",
+      "Ground prop"
+    ],
+    "width": 72,
+    "height": 64,
+    "anchor": [
+      36,
+      55
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "cinder/cinder-buds.png",
+    "title": "Cinder buds",
+    "note": "Scatter this small plant in quiet spaces around the field.",
+    "kind": "sprite",
+    "tags": [
+      "Cinder Scar",
+      "Flora"
+    ],
+    "width": 48,
+    "height": 48,
+    "anchor": [
+      24,
+      39
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "cinder/molten-cache.png",
+    "title": "Molten cache",
+    "note": "A proposed optional encounter reward container.",
+    "kind": "sprite",
+    "tags": [
+      "Cinder Scar",
+      "Cache"
+    ],
+    "width": 56,
+    "height": 56,
+    "anchor": [
+      28,
+      48
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "cinder/vault-keystone.png",
+    "title": "Vault keystone",
+    "note": "This marker can identify an approaching guardian patrol.",
+    "kind": "sprite",
+    "tags": [
+      "Cinder Scar",
+      "Guardian"
+    ],
+    "width": 72,
+    "height": 72,
+    "anchor": [
+      36,
+      61
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "cinder/smith-pennant.png",
+    "title": "Smith pennant",
+    "note": "Show the local faction at a crossing or on the map.",
+    "kind": "sprite",
+    "tags": [
+      "Cinder Scar",
+      "Banner"
+    ],
+    "width": 56,
+    "height": 72,
+    "anchor": [
+      28,
+      63
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "cinder/ash-soil.png",
+    "title": "Ash soil",
+    "note": "Repeat on both axes at four world units per pixel.",
+    "kind": "tile",
+    "tags": [
+      "Cinder Scar",
+      "Terrain"
+    ],
+    "width": 64,
+    "height": 64,
+    "repeat": "xy"
+  },
+  {
+    "file": "cinder/fired-brick.png",
+    "title": "Fired brick",
+    "note": "Repeat on both axes at four world units per pixel.",
+    "kind": "tile",
+    "tags": [
+      "Cinder Scar",
+      "Terrain"
+    ],
+    "width": 64,
+    "height": 64,
+    "repeat": "xy"
+  },
+  {
+    "file": "cinder/magma.png",
+    "title": "Magma",
+    "note": "Repeat on both axes at four world units per pixel.",
+    "kind": "tile",
+    "tags": [
+      "Cinder Scar",
+      "Terrain"
+    ],
+    "width": 64,
+    "height": 64,
+    "repeat": "xy"
+  },
+  {
+    "file": "scenes/cinder.png",
+    "title": "Cinder Scar clearing",
+    "note": "A proposed clearing with shrine, landmark and encounter props at three times native scale.",
+    "kind": "scene",
+    "tags": [
+      "Cinder Scar",
+      "Map"
+    ],
+    "width": 1344,
+    "height": 768,
+    "nativeScale": 3
+  },
+  {
+    "file": "sheets/cinder.png",
+    "title": "Cinder Scar assets",
+    "note": "Ten props and three terrain materials.",
+    "kind": "sheet",
+    "tags": [
+      "Cinder Scar",
+      "Reference"
+    ],
+    "width": 1480,
+    "height": 1040
+  },
+  {
+    "file": "sunpetal/petal-throne.png",
+    "title": "Petal throne",
+    "note": "Anchor the shrine at its base and keep the approach lane clear.",
+    "kind": "sprite",
+    "tags": [
+      "Sunpetal Vale",
+      "Shrine"
+    ],
+    "width": 96,
+    "height": 112,
+    "anchor": [
+      48,
+      97
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "sunpetal/petal-throne-aura.png",
+    "title": "Petal throne aura",
+    "note": "Loop over the matching base using the same anchor and normal alpha.",
+    "kind": "sprite",
+    "tags": [
+      "Sunpetal Vale",
+      "Shrine",
+      "Aura"
+    ],
+    "width": 768,
+    "height": 112,
+    "anchor": [
+      48,
+      97
+    ],
+    "frames": 8,
+    "columns": 8,
+    "fps": 10,
+    "overlayFor": "sunpetal/petal-throne.png"
+  },
+  {
+    "file": "sunpetal/silk-pavilion.png",
+    "title": "Silk pavilion",
+    "note": "Place this large landmark along the far edge of a shrine clearing.",
+    "kind": "sprite",
+    "tags": [
+      "Sunpetal Vale",
+      "Landmark"
+    ],
+    "width": 144,
+    "height": 160,
+    "anchor": [
+      72,
+      137
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "sunpetal/silk-cradle.png",
+    "title": "Silk cradle",
+    "note": "A world event focal point with space for a floating interaction cue.",
+    "kind": "sprite",
+    "tags": [
+      "Sunpetal Vale",
+      "World event"
+    ],
+    "width": 80,
+    "height": 80,
+    "anchor": [
+      40,
+      66
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "sunpetal/silk-cradle-aura.png",
+    "title": "Silk cradle aura",
+    "note": "Loop over the matching base using the same anchor and normal alpha.",
+    "kind": "sprite",
+    "tags": [
+      "Sunpetal Vale",
+      "World event",
+      "Aura"
+    ],
+    "width": 640,
+    "height": 80,
+    "anchor": [
+      40,
+      66
+    ],
+    "frames": 8,
+    "columns": 8,
+    "fps": 10,
+    "overlayFor": "sunpetal/silk-cradle.png"
+  },
+  {
+    "file": "sunpetal/rose-lantern.png",
+    "title": "Rose lantern",
+    "note": "Pair these lights to signal a route into the clearing.",
+    "kind": "sprite",
+    "tags": [
+      "Sunpetal Vale",
+      "Lamp"
+    ],
+    "width": 48,
+    "height": 80,
+    "anchor": [
+      24,
+      70
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "sunpetal/sunblush.png",
+    "title": "Sunblush",
+    "note": "Group along the boundary to frame the terrain.",
+    "kind": "sprite",
+    "tags": [
+      "Sunpetal Vale",
+      "Boundary"
+    ],
+    "width": 80,
+    "height": 96,
+    "anchor": [
+      40,
+      86
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "sunpetal/wild-flowers.png",
+    "title": "Wild flowers",
+    "note": "Use low silhouettes to break up open spaces without covering the hero.",
+    "kind": "sprite",
+    "tags": [
+      "Sunpetal Vale",
+      "Ground prop"
+    ],
+    "width": 72,
+    "height": 64,
+    "anchor": [
+      36,
+      55
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "sunpetal/twilight-bud.png",
+    "title": "Twilight bud",
+    "note": "Scatter this small plant in quiet spaces around the field.",
+    "kind": "sprite",
+    "tags": [
+      "Sunpetal Vale",
+      "Flora"
+    ],
+    "width": 48,
+    "height": 48,
+    "anchor": [
+      24,
+      39
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "sunpetal/silken-cache.png",
+    "title": "Silken cache",
+    "note": "A proposed optional encounter reward container.",
+    "kind": "sprite",
+    "tags": [
+      "Sunpetal Vale",
+      "Cache"
+    ],
+    "width": 56,
+    "height": 56,
+    "anchor": [
+      28,
+      48
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "sunpetal/petal-wheel.png",
+    "title": "Petal wheel",
+    "note": "This marker can identify an approaching guardian patrol.",
+    "kind": "sprite",
+    "tags": [
+      "Sunpetal Vale",
+      "Guardian"
+    ],
+    "width": 72,
+    "height": 72,
+    "anchor": [
+      36,
+      61
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "sunpetal/bloom-pennant.png",
+    "title": "Bloom pennant",
+    "note": "Show the local faction at a crossing or on the map.",
+    "kind": "sprite",
+    "tags": [
+      "Sunpetal Vale",
+      "Banner"
+    ],
+    "width": 56,
+    "height": 72,
+    "anchor": [
+      28,
+      63
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "sunpetal/petal-mulch.png",
+    "title": "Petal mulch",
+    "note": "Repeat on both axes at four world units per pixel.",
+    "kind": "tile",
+    "tags": [
+      "Sunpetal Vale",
+      "Terrain"
+    ],
+    "width": 64,
+    "height": 64,
+    "repeat": "xy"
+  },
+  {
+    "file": "sunpetal/rose-brick.png",
+    "title": "Rose brick",
+    "note": "Repeat on both axes at four world units per pixel.",
+    "kind": "tile",
+    "tags": [
+      "Sunpetal Vale",
+      "Terrain"
+    ],
+    "width": 64,
+    "height": 64,
+    "repeat": "xy"
+  },
+  {
+    "file": "sunpetal/lotus-pond.png",
+    "title": "Lotus pond",
+    "note": "Repeat on both axes at four world units per pixel.",
+    "kind": "tile",
+    "tags": [
+      "Sunpetal Vale",
+      "Terrain"
+    ],
+    "width": 64,
+    "height": 64,
+    "repeat": "xy"
+  },
+  {
+    "file": "scenes/sunpetal.png",
+    "title": "Sunpetal Vale clearing",
+    "note": "A proposed clearing with shrine, landmark and encounter props at three times native scale.",
+    "kind": "scene",
+    "tags": [
+      "Sunpetal Vale",
+      "Map"
+    ],
+    "width": 1344,
+    "height": 768,
+    "nativeScale": 3
+  },
+  {
+    "file": "sheets/sunpetal.png",
+    "title": "Sunpetal Vale assets",
+    "note": "Ten props and three terrain materials.",
+    "kind": "sheet",
+    "tags": [
+      "Sunpetal Vale",
+      "Reference"
+    ],
+    "width": 1480,
+    "height": 1040
+  },
+  {
+    "file": "moonwell/vesper-well.png",
+    "title": "Vesper well",
+    "note": "Anchor the shrine at its base and keep the approach lane clear.",
+    "kind": "sprite",
+    "tags": [
+      "Moonwell Crossroads",
+      "Shrine"
+    ],
+    "width": 96,
+    "height": 112,
+    "anchor": [
+      48,
+      97
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "moonwell/vesper-well-aura.png",
+    "title": "Vesper well aura",
+    "note": "Loop over the matching base using the same anchor and normal alpha.",
+    "kind": "sprite",
+    "tags": [
+      "Moonwell Crossroads",
+      "Shrine",
+      "Aura"
+    ],
+    "width": 768,
+    "height": 112,
+    "anchor": [
+      48,
+      97
+    ],
+    "frames": 8,
+    "columns": 8,
+    "fps": 10,
+    "overlayFor": "moonwell/vesper-well.png"
+  },
+  {
+    "file": "moonwell/lunar-transit.png",
+    "title": "Lunar transit",
+    "note": "Place this large landmark along the far edge of a shrine clearing.",
+    "kind": "sprite",
+    "tags": [
+      "Moonwell Crossroads",
+      "Landmark"
+    ],
+    "width": 144,
+    "height": 160,
+    "anchor": [
+      72,
+      137
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "moonwell/fallen-crown.png",
+    "title": "Fallen crown",
+    "note": "A world event focal point with space for a floating interaction cue.",
+    "kind": "sprite",
+    "tags": [
+      "Moonwell Crossroads",
+      "World event"
+    ],
+    "width": 80,
+    "height": 80,
+    "anchor": [
+      40,
+      66
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "moonwell/fallen-crown-aura.png",
+    "title": "Fallen crown aura",
+    "note": "Loop over the matching base using the same anchor and normal alpha.",
+    "kind": "sprite",
+    "tags": [
+      "Moonwell Crossroads",
+      "World event",
+      "Aura"
+    ],
+    "width": 640,
+    "height": 80,
+    "anchor": [
+      40,
+      66
+    ],
+    "frames": 8,
+    "columns": 8,
+    "fps": 10,
+    "overlayFor": "moonwell/fallen-crown.png"
+  },
+  {
+    "file": "moonwell/gilded-beacon.png",
+    "title": "Gilded beacon",
+    "note": "Pair these lights to signal a route into the clearing.",
+    "kind": "sprite",
+    "tags": [
+      "Moonwell Crossroads",
+      "Lamp"
+    ],
+    "width": 48,
+    "height": 80,
+    "anchor": [
+      24,
+      70
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "moonwell/dusk-pine.png",
+    "title": "Dusk pine",
+    "note": "Group along the boundary to frame the terrain.",
+    "kind": "sprite",
+    "tags": [
+      "Moonwell Crossroads",
+      "Boundary"
+    ],
+    "width": 80,
+    "height": 96,
+    "anchor": [
+      40,
+      86
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "moonwell/four-seals.png",
+    "title": "Four seals",
+    "note": "Use low silhouettes to break up open spaces without covering the hero.",
+    "kind": "sprite",
+    "tags": [
+      "Moonwell Crossroads",
+      "Ground prop"
+    ],
+    "width": 72,
+    "height": 64,
+    "anchor": [
+      36,
+      55
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "moonwell/starsprout.png",
+    "title": "Starsprout",
+    "note": "Scatter this small plant in quiet spaces around the field.",
+    "kind": "sprite",
+    "tags": [
+      "Moonwell Crossroads",
+      "Flora"
+    ],
+    "width": 48,
+    "height": 48,
+    "anchor": [
+      24,
+      39
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "moonwell/moon-cache.png",
+    "title": "Moon cache",
+    "note": "A proposed optional encounter reward container.",
+    "kind": "sprite",
+    "tags": [
+      "Moonwell Crossroads",
+      "Cache"
+    ],
+    "width": 56,
+    "height": 56,
+    "anchor": [
+      28,
+      48
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "moonwell/crescent-sundial.png",
+    "title": "Crescent sundial",
+    "note": "This marker can identify an approaching guardian patrol.",
+    "kind": "sprite",
+    "tags": [
+      "Moonwell Crossroads",
+      "Guardian"
+    ],
+    "width": 72,
+    "height": 72,
+    "anchor": [
+      36,
+      61
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "moonwell/lunar-pennant.png",
+    "title": "Lunar pennant",
+    "note": "Show the local faction at a crossing or on the map.",
+    "kind": "sprite",
+    "tags": [
+      "Moonwell Crossroads",
+      "Banner"
+    ],
+    "width": 56,
+    "height": 72,
+    "anchor": [
+      28,
+      63
+    ],
+    "frames": 1,
+    "columns": 1
+  },
+  {
+    "file": "moonwell/lunar-grass.png",
+    "title": "Lunar grass",
+    "note": "Repeat on both axes at four world units per pixel.",
+    "kind": "tile",
+    "tags": [
+      "Moonwell Crossroads",
+      "Terrain"
+    ],
+    "width": 64,
+    "height": 64,
+    "repeat": "xy"
+  },
+  {
+    "file": "moonwell/royal-paving.png",
+    "title": "Royal paving",
+    "note": "Repeat on both axes at four world units per pixel.",
+    "kind": "tile",
+    "tags": [
+      "Moonwell Crossroads",
+      "Terrain"
+    ],
+    "width": 64,
+    "height": 64,
+    "repeat": "xy"
+  },
+  {
+    "file": "moonwell/night-pool.png",
+    "title": "Night pool",
+    "note": "Repeat on both axes at four world units per pixel.",
+    "kind": "tile",
+    "tags": [
+      "Moonwell Crossroads",
+      "Terrain"
+    ],
+    "width": 64,
+    "height": 64,
+    "repeat": "xy"
+  },
+  {
+    "file": "scenes/moonwell.png",
+    "title": "Moonwell Crossroads clearing",
+    "note": "A proposed clearing with shrine, landmark and encounter props at three times native scale.",
+    "kind": "scene",
+    "tags": [
+      "Moonwell Crossroads",
+      "Map"
+    ],
+    "width": 1344,
+    "height": 768,
+    "nativeScale": 3
+  },
+  {
+    "file": "sheets/moonwell.png",
+    "title": "Moonwell Crossroads assets",
+    "note": "Ten props and three terrain materials.",
+    "kind": "sheet",
+    "tags": [
+      "Moonwell Crossroads",
+      "Reference"
+    ],
+    "width": 1480,
+    "height": 1040
+  },
+  {
+    "file": "sheets/landmarks.png",
+    "title": "Shrines and landmarks",
+    "note": "Five shrine designs paired with regional landmarks.",
+    "kind": "sheet",
+    "tags": [
+      "Map",
+      "Overview"
+    ],
+    "width": 1580,
+    "height": 1180
+  },
+  {
+    "file": "sheets/regions.png",
+    "title": "The five regions",
+    "note": "The central Moonwell links the four outlying regions.",
+    "kind": "sheet",
+    "tags": [
+      "Map",
+      "Overview"
+    ],
+    "width": 1496,
+    "height": 1494
+  },
+  {
+    "file": "scenes/world-map.png",
+    "title": "The Moonwell Road",
+    "note": "An illustrated atlas at the original shrine positions. The routes and rivers are proposals.",
+    "kind": "scene",
+    "tags": [
+      "World map",
+      "Overview"
+    ],
+    "width": 1536,
+    "height": 1152
+  },
+  {
+    "file": "scenes/world-map-labels.png",
+    "title": "The Moonwell Road • labels",
+    "note": "An illustrated atlas at the original shrine positions. The routes and rivers are proposals.",
+    "kind": "scene",
+    "tags": [
+      "World map",
+      "Overview"
+    ],
+    "width": 1536,
+    "height": 1152
+  }
+]
