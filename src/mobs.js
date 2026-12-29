@@ -15,7 +15,7 @@ export const ELITES = {
 export const WARD_RADIUS = 145
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n))
 const blocked = (e) => e.slow > 0 || e.chill > 0
-const charged = (e) => e.type === 'warder' && e.hp > 0 && !blocked(e)
+const charged = (e) => e.type === 'warder' && e.hp > 0 && !e.approaching && !blocked(e)
 
 export function mobDamage(run, e, power) {
   // A stronger armor source wins. Nearby warders never protect one another.

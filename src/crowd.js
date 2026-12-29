@@ -124,7 +124,7 @@ export class Crowd {
     let count = 0
     for (const e of run.enemies) {
       const { x, y, type } = e
-      if (!inView(v, x, y, 100)) continue
+      if (e.hp <= 0 || !inView(v, x, y, 100)) continue
       if (inView(v, x, y)) count++
       if (e.elite || e.state !== 'move' || type === 'king' || type === 'knight') {
         prime.push(e)

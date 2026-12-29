@@ -181,7 +181,7 @@ export function oddsPanel(level) {
     ['10, 20, 30…', '1 Unique'],
     ['50', 'Choose any Unique'],
     ['100', 'Claim all remaining Uniques'],
-    ['Boss chest', 'Bonus pick with 1 Rare'],
+    ['Boss clear', 'Relic for the run'],
   ]
   return `${head(level ? 'Level ' + level : 'Grimoire', 'Upgrade odds')}
   <div class="rewards-info">
@@ -190,7 +190,7 @@ export function oddsPanel(level) {
     <div><h3>Guaranteed choices</h3>
     <table><tbody>${guarantees.map(([levels, what]) => '<tr><th>' + levels + '</th><td>' + what + '</td></tr>').join('')}</tbody></table></div>
   </div>
-  <p>Only the first card rolls for rarity. The others are Normal while available. Your three rerolls keep each card’s rarity. Maxed cards leave the pool.</p>
+  <p>Only the first card rolls for rarity. The others are Normal while available. Rerolls keep each card’s rarity. Maxed cards leave the pool.</p>
   <p>Uniques last the whole run. Each refreshes a ${surgeSteps.length}-wave damage surge that fades each wave (${surgeSteps.join(', ')}).</p>`
 }
 

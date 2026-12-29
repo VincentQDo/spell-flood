@@ -1,6 +1,7 @@
 // Version 5 adds the live battle to the existing progression header. Store
 // value data only. The encounter schedule, perk definitions, presentation
 // and input state are rebuilt locally and never taken from an imported file.
+import { defaultZoom, scales, standardFrame } from './viewport.js'
 import { REACTIONS } from './elements.js'
 import { CombatLog } from './report.js'
 
@@ -63,6 +64,11 @@ export function captureBattle(run) {
         return enemy
       }),
     shots: run.shots.map(captureShot),
+  }
+  if (run.campaign) {
+    const { width, height } = run.frame ?? standardFrame
+    if (run.zoomIndex !== defaultZoom || width !== 1280 || height !== 720)
+      battle.viewport = { width, height, zoomIndex: run.zoomIndex }
   }
   if (run.craftState?.wave === run.wave) {
     const { casts, drain, cooldown, echoes, trails } = run.craftState
@@ -166,6 +172,17 @@ function enemy(e, id, types, time) {
   number(e.hp, 1, number(e.maxHp, 1, 100000))
   number(e.speed, 0, 1000)
   integer(e.phase)
+  if (e.escort !== undefined) {
+    check(e.type === 'warder')
+    enemy.escort = bool(e.escort)
+  }
+  if (e.approaching !== undefined) {
+    enemy.approaching = bool(e.approaching)
+    if (enemy.approaching) {
+      check(enemy.state === 'move')
+      number(e.age, 0, 1)
+    }
+  }
   for (const key of ['endX', 'endY', 'windup', 'venom', 'poisonTime', 'burn', 'marked', 'reactAt'])
     if (e[key] !== undefined) enemy[key] = number(e[key])
   for (const key of ['contagious', 'enraged']) if (e[key] !== undefined) enemy[key] = bool(e[key])
@@ -226,6 +243,11 @@ function shot(s, id, types, targets, run) {
       seek: number(c.seek, 0, 0.1),
       separating: integer(c.separating, run.uid),
     }
+    if (c.diceGroup !== undefined || c.diceAim !== undefined) {
+      check(run.campaign && integer(c.diceGroup, s.id) > 0)
+      out.craft.diceGroup = c.diceGroup
+      out.craft.diceAim = number(c.diceAim, -8, 8)
+    }
     out.art = oneOf(s.art, [
       'fork',
       'recall',
@@ -263,6 +285,12 @@ export function restoreBattle(run, battle, monsters, generator) {
   }
   Object.assign(run, numbers(battle, clocks))
   integer(run.spawnIndex, run.schedule.length)
+  if (run.campaign && battle.viewport !== undefined) {
+    const { width, height, zoomIndex } = battle.viewport
+    run.zoomIndex = integer(zoomIndex, scales.length - 1)
+    check(integer(width, 2048) >= 4 && integer(height, 2048) >= 4)
+    run.frame = { width, height }
+  }
   integer(run.casts)
   integer(run.reactions)
   integer(run.skillIndex, 4)

@@ -17,3 +17,16 @@ export function phoneFrame(width, height) {
     height: align(Math.sqrt(pixels / aspect)),
   }
 }
+
+// Clamp after projecting the logical frame. Renderer resolution, pixel ratio
+// and HUD cutouts must never change the area available to the director.
+export function projectView(world, frame, zoomIndex, cx, cy, out = {}) {
+  if (!(frame?.width > 0 && frame.width <= 2048 && frame.height > 0 && frame.height <= 2048))
+    frame = standardFrame
+  out.zoom = scales[zoomIndex] ?? scales[defaultZoom]
+  out.w = frame.width / out.zoom
+  out.h = frame.height / out.zoom
+  out.x = Math.max(0, Math.min(world.width - out.w, cx - out.w / 2))
+  out.y = Math.max(0, Math.min(world.height - out.h, cy - out.h / 2))
+  return out
+}

@@ -1,0 +1,1581 @@
+{
+  "recall": {
+    "slot": "save",
+    "save": {
+      "version": 6,
+      "spellbook": {
+        "gear": {
+          "weapon": "astrolabe",
+          "casts": 1,
+          "temper": 0,
+          "awakened": false,
+          "spells": [
+            "gate",
+            "comet"
+          ],
+          "timers": [
+            1,
+            2.5
+          ]
+        },
+        "level": 1,
+        "xp": 0,
+        "rerolls": 3,
+        "chests": 0,
+        "deals": 0,
+        "mods": {
+          "fork": 1,
+          "power": 0,
+          "haste": 0,
+          "velocity": 0,
+          "magnify": 0,
+          "crit": 0,
+          "precision": 0,
+          "vitality": 0,
+          "agility": 0,
+          "quickstep": 0,
+          "recall": 1,
+          "pierce": 0,
+          "blast": 0,
+          "chain": 1,
+          "ricochet": 0,
+          "homing": 0,
+          "frost": 1,
+          "ember": 1,
+          "toxin": 0,
+          "fragmentation": 0,
+          "orbit": 0,
+          "knockback": 0,
+          "mirror": 0,
+          "echo": 0,
+          "singularity": 0,
+          "corpse": 0,
+          "absolute": 0,
+          "inferno": 0,
+          "overcharge": 0,
+          "vampirism": 0,
+          "phantom": 0,
+          "celestial": 0,
+          "reaction": 0,
+          "horizon": 0
+        },
+        "offer": null,
+        "gems": [
+          {
+            "x": 4046.6201677975673,
+            "y": 2773.108651557176,
+            "value": 1,
+            "age": 0
+          }
+        ]
+      },
+      "hero": "hero",
+      "perfects": 0,
+      "seed": 290,
+      "difficulty": "normal",
+      "wave": 1,
+      "status": "playing",
+      "elapsed": 0.49999999999999994,
+      "time": 0.49999999999999994,
+      "uid": 6,
+      "score": 10,
+      "kills": 1,
+      "waveHits": 0,
+      "player": {
+        "hp": 5,
+        "x": 4096,
+        "y": 3072,
+        "dx": 1,
+        "dy": 0
+      },
+      "upgrades": [],
+      "battle": {
+        "loot": 2654709400,
+        "player": {
+          "dash": 0,
+          "cooldown": 0,
+          "invuln": 0,
+          "haste": 0,
+          "ward": 0,
+          "moving": false,
+          "buffered": false,
+          "dodged": false
+        },
+        "lastHit": null,
+        "reactionCounts": {},
+        "spirits": [],
+        "marks": [],
+        "pools": [],
+        "drops": [],
+        "enemies": [
+          {
+            "id": 2,
+            "type": "wisp",
+            "x": 4080.798299925367,
+            "y": 2760.7852702863415,
+            "r": 14,
+            "hp": 3,
+            "maxHp": 14,
+            "points": 10,
+            "speed": 102.19999999999999,
+            "state": "move",
+            "slow": 0,
+            "chill": 0,
+            "flash": 0.09,
+            "age": 0.4333333333333333,
+            "dx": 0.04878816987981057,
+            "dy": 0.9988091481758559,
+            "vx": 6.900345120620841,
+            "vy": 141.26637357010623,
+            "timer": -0.4333333333333333,
+            "attackCD": 0.21666666666666634,
+            "phase": 0,
+            "aim": []
+          },
+          {
+            "id": 3,
+            "type": "wisp",
+            "x": 4117.842451769411,
+            "y": 2748.491025218549,
+            "r": 14,
+            "hp": 14,
+            "maxHp": 14,
+            "points": 10,
+            "speed": 102.19999999999999,
+            "state": "move",
+            "slow": 0,
+            "chill": 0,
+            "flash": 0,
+            "age": 0.35,
+            "dx": -0.06736393020088856,
+            "dy": 0.9977284705308803,
+            "vx": -11.357095913790545,
+            "vy": 168.21016680546563,
+            "timer": -0.35,
+            "attackCD": 0.29999999999999966,
+            "phase": 0,
+            "aim": []
+          }
+        ],
+        "shots": [
+          {
+            "kind": "bolt",
+            "hostile": false,
+            "hit": [],
+            "craft": {
+              "phase": "out",
+              "slot": 0,
+              "angle": -1.9745273486534531,
+              "walls": 0,
+              "trail": 0.08,
+              "separating": 0,
+              "seek": 0
+            },
+            "id": 4,
+            "x": 3980.239574544423,
+            "y": 2801.024044714686,
+            "art": "fork",
+            "color": "#ffd263",
+            "r": 13.6,
+            "power": 20,
+            "speed": 1105,
+            "vx": -434.1015954584144,
+            "vy": -1016.1598323199255,
+            "life": 1.2256410256410266
+          },
+          {
+            "kind": "bolt",
+            "hostile": false,
+            "hit": [],
+            "craft": {
+              "phase": "back",
+              "slot": 0,
+              "angle": -1.7345273486534531,
+              "walls": 0,
+              "trail": 0.08,
+              "separating": 1,
+              "seek": 0
+            },
+            "id": 5,
+            "x": 4047.9691990398933,
+            "y": 2781.2742071924586,
+            "art": "recall",
+            "color": "#54ffec",
+            "r": 13.6,
+            "power": 20,
+            "speed": 1105,
+            "vx": 180.11550360040167,
+            "vy": 1090.2217230282902,
+            "life": 4
+          },
+          {
+            "kind": "bolt",
+            "hostile": false,
+            "hit": [],
+            "craft": {
+              "phase": "out",
+              "slot": 0,
+              "angle": -1.4945273486534532,
+              "walls": 0,
+              "trail": 0.08,
+              "separating": 0,
+              "seek": 0
+            },
+            "id": 6,
+            "x": 4118.452143585353,
+            "y": 2778.1899496394544,
+            "art": "fork",
+            "color": "#ffd263",
+            "r": 13.6,
+            "power": 20,
+            "speed": 1105,
+            "vx": 84.19553844506633,
+            "vy": -1101.7876888520516,
+            "life": 1.2256410256410266
+          }
+        ],
+        "craft": {
+          "casts": 1,
+          "drain": 0,
+          "cooldown": 0,
+          "echoes": [],
+          "trails": []
+        },
+        "cast": 0.7499999999999992,
+        "casts": 1,
+        "castInterval": 1,
+        "skill": 0,
+        "skillIndex": 0,
+        "skillActive": 0,
+        "dotTick": 0.2500000000000001,
+        "reactions": 0,
+        "spawnIndex": 3
+      },
+      "shrines": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "beacon": -1,
+      "nextBloom": null,
+      "nextPulse": null,
+      "pulse": null,
+      "log": {
+        "damage": 25,
+        "reflected": 0,
+        "elites": 0,
+        "peak": 0,
+        "samples": [
+          {
+            "time": 0,
+            "damage": 25,
+            "kills": 1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          }
+        ]
+      }
+    },
+    "expected": {
+      "wave": 1,
+      "status": "playing",
+      "score": 10,
+      "hp": 5,
+      "rerolls": 3,
+      "offer": null
+    }
+  },
+  "milestone": {
+    "slot": "save",
+    "save": {
+      "version": 6,
+      "spellbook": {
+        "gear": {
+          "weapon": "astrolabe",
+          "casts": 0,
+          "temper": 0,
+          "awakened": false,
+          "spells": [
+            "gate",
+            "comet"
+          ],
+          "timers": [
+            1,
+            2.5
+          ]
+        },
+        "level": 5,
+        "xp": 0,
+        "rerolls": 2,
+        "chests": 0,
+        "deals": 2,
+        "mods": {
+          "fork": 1,
+          "power": 0,
+          "haste": 0,
+          "velocity": 1,
+          "magnify": 0,
+          "crit": 0,
+          "precision": 0,
+          "vitality": 0,
+          "agility": 0,
+          "quickstep": 0,
+          "recall": 0,
+          "pierce": 0,
+          "blast": 0,
+          "chain": 0,
+          "ricochet": 0,
+          "homing": 0,
+          "frost": 0,
+          "ember": 0,
+          "toxin": 0,
+          "fragmentation": 0,
+          "orbit": 0,
+          "knockback": 0,
+          "mirror": 0,
+          "echo": 0,
+          "singularity": 0,
+          "corpse": 0,
+          "absolute": 0,
+          "inferno": 0,
+          "overcharge": 0,
+          "vampirism": 0,
+          "phantom": 0,
+          "celestial": 0,
+          "reaction": 0,
+          "horizon": 0
+        },
+        "offer": {
+          "kind": "level",
+          "choices": [
+            "chain",
+            "fork",
+            "agility"
+          ]
+        },
+        "gems": []
+      },
+      "hero": "hero",
+      "perfects": 0,
+      "seed": 66,
+      "difficulty": "normal",
+      "wave": 1,
+      "status": "playing",
+      "elapsed": 0,
+      "time": 0,
+      "uid": 0,
+      "score": 0,
+      "kills": 0,
+      "waveHits": 0,
+      "player": {
+        "hp": 5,
+        "x": 4096,
+        "y": 3072,
+        "dx": 1,
+        "dy": 0
+      },
+      "upgrades": [],
+      "battle": {
+        "loot": 98813,
+        "player": {
+          "dash": 0,
+          "cooldown": 0,
+          "invuln": 0,
+          "haste": 0,
+          "ward": 0,
+          "moving": false,
+          "buffered": false,
+          "dodged": false
+        },
+        "lastHit": null,
+        "reactionCounts": {},
+        "spirits": [],
+        "marks": [],
+        "pools": [],
+        "drops": [],
+        "enemies": [],
+        "shots": [],
+        "cast": 0.25,
+        "casts": 0,
+        "castInterval": 1,
+        "skill": 0,
+        "skillIndex": 0,
+        "skillActive": 0,
+        "dotTick": 0.25,
+        "reactions": 0,
+        "spawnIndex": 0
+      },
+      "shrines": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "beacon": -1,
+      "nextBloom": null,
+      "nextPulse": null,
+      "pulse": null,
+      "log": {
+        "damage": 0,
+        "reflected": 0,
+        "elites": 0,
+        "peak": 0,
+        "samples": [
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          }
+        ]
+      }
+    },
+    "expected": {
+      "wave": 1,
+      "status": "playing",
+      "score": 0,
+      "hp": 5,
+      "rerolls": 2,
+      "offer": {
+        "kind": "level",
+        "choices": [
+          "chain",
+          "fork",
+          "agility"
+        ]
+      }
+    }
+  },
+  "healed": {
+    "slot": "save",
+    "save": {
+      "version": 6,
+      "spellbook": {
+        "gear": {
+          "weapon": "astrolabe",
+          "casts": 0,
+          "temper": 0,
+          "awakened": false,
+          "spells": [
+            "gate",
+            "comet"
+          ],
+          "timers": [
+            1,
+            2.5
+          ]
+        },
+        "level": 1,
+        "xp": 0,
+        "rerolls": 3,
+        "chests": 0,
+        "deals": 0,
+        "mods": {
+          "fork": 1,
+          "power": 0,
+          "haste": 0,
+          "velocity": 1,
+          "magnify": 0,
+          "crit": 0,
+          "precision": 0,
+          "vitality": 0,
+          "agility": 0,
+          "quickstep": 0,
+          "recall": 0,
+          "pierce": 0,
+          "blast": 0,
+          "chain": 0,
+          "ricochet": 0,
+          "homing": 0,
+          "frost": 0,
+          "ember": 0,
+          "toxin": 0,
+          "fragmentation": 0,
+          "orbit": 0,
+          "knockback": 0,
+          "mirror": 0,
+          "echo": 0,
+          "singularity": 0,
+          "corpse": 0,
+          "absolute": 0,
+          "inferno": 0,
+          "overcharge": 0,
+          "vampirism": 0,
+          "phantom": 0,
+          "celestial": 0,
+          "reaction": 0,
+          "horizon": 0
+        },
+        "offer": null,
+        "gems": []
+      },
+      "hero": "hero",
+      "perfects": 0,
+      "seed": 201,
+      "difficulty": "normal",
+      "wave": 1,
+      "status": "reward",
+      "elapsed": 30,
+      "time": 30,
+      "uid": 0,
+      "score": 250,
+      "kills": 0,
+      "waveHits": 0,
+      "player": {
+        "hp": 2,
+        "x": 4096,
+        "y": 3072,
+        "dx": 1,
+        "dy": 0
+      },
+      "upgrades": [],
+      "battle": {
+        "loot": 98948,
+        "player": {
+          "dash": 0,
+          "cooldown": 0,
+          "invuln": 0,
+          "haste": 0,
+          "ward": 0,
+          "moving": false,
+          "buffered": false,
+          "dodged": false
+        },
+        "lastHit": null,
+        "reactionCounts": {},
+        "spirits": [],
+        "marks": [],
+        "pools": [],
+        "drops": [],
+        "enemies": [],
+        "shots": [],
+        "cast": 0.25,
+        "casts": 0,
+        "castInterval": 1,
+        "skill": 0,
+        "skillIndex": 0,
+        "skillActive": 0,
+        "dotTick": 0.25,
+        "reactions": 0,
+        "spawnIndex": 0
+      },
+      "shrines": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "beacon": -1,
+      "nextBloom": null,
+      "nextPulse": null,
+      "pulse": null,
+      "log": {
+        "damage": 0,
+        "reflected": 0,
+        "elites": 0,
+        "peak": 0,
+        "samples": [
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          }
+        ]
+      }
+    },
+    "expected": {
+      "wave": 1,
+      "status": "reward",
+      "score": 250,
+      "hp": 2,
+      "rerolls": 3,
+      "offer": null
+    }
+  },
+  "chest": {
+    "slot": "save",
+    "save": {
+      "version": 6,
+      "spellbook": {
+        "gear": {
+          "weapon": "astrolabe",
+          "casts": 0,
+          "temper": 0,
+          "awakened": false,
+          "spells": [
+            "gate",
+            "comet"
+          ],
+          "timers": [
+            1,
+            2.5
+          ]
+        },
+        "level": 1,
+        "xp": 18,
+        "rerolls": 3,
+        "chests": 0,
+        "deals": 1,
+        "mods": {
+          "fork": 1,
+          "power": 0,
+          "haste": 0,
+          "velocity": 1,
+          "magnify": 0,
+          "crit": 0,
+          "precision": 0,
+          "vitality": 0,
+          "agility": 0,
+          "quickstep": 0,
+          "recall": 0,
+          "pierce": 0,
+          "blast": 0,
+          "chain": 0,
+          "ricochet": 0,
+          "homing": 0,
+          "frost": 0,
+          "ember": 0,
+          "toxin": 0,
+          "fragmentation": 0,
+          "orbit": 0,
+          "knockback": 0,
+          "mirror": 0,
+          "echo": 0,
+          "singularity": 0,
+          "corpse": 0,
+          "absolute": 0,
+          "inferno": 0,
+          "overcharge": 0,
+          "vampirism": 0,
+          "phantom": 0,
+          "celestial": 0,
+          "reaction": 0,
+          "horizon": 0
+        },
+        "offer": {
+          "kind": "chest",
+          "choices": [
+            "homing",
+            "precision",
+            "vitality"
+          ]
+        },
+        "gems": []
+      },
+      "hero": "hero",
+      "perfects": 0,
+      "seed": 203,
+      "difficulty": "normal",
+      "wave": 3,
+      "status": "reward",
+      "elapsed": 90,
+      "time": 30,
+      "uid": 0,
+      "score": 450,
+      "kills": 0,
+      "waveHits": 0,
+      "player": {
+        "hp": 1,
+        "x": 4096,
+        "y": 3072,
+        "dx": 1,
+        "dy": 0
+      },
+      "upgrades": [],
+      "battle": {
+        "loot": 98950,
+        "player": {
+          "dash": 0,
+          "cooldown": 0,
+          "invuln": 0,
+          "haste": 0,
+          "ward": 0,
+          "moving": false,
+          "buffered": false,
+          "dodged": false
+        },
+        "lastHit": null,
+        "reactionCounts": {},
+        "spirits": [],
+        "marks": [],
+        "pools": [],
+        "drops": [],
+        "enemies": [],
+        "shots": [],
+        "cast": 0.25,
+        "casts": 0,
+        "castInterval": 1,
+        "skill": 0,
+        "skillIndex": 0,
+        "skillActive": 0,
+        "dotTick": 0.25,
+        "reactions": 0,
+        "spawnIndex": 0
+      },
+      "pacts": [
+        "crosswind",
+        "drought"
+      ],
+      "pactRemainders": {
+        "score": 0,
+        "xp": 0
+      },
+      "shrines": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "beacon": -1,
+      "nextBloom": null,
+      "nextPulse": null,
+      "pulse": null,
+      "log": {
+        "damage": 0,
+        "reflected": 0,
+        "elites": 0,
+        "peak": 0,
+        "samples": [
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          }
+        ]
+      }
+    },
+    "expected": {
+      "wave": 3,
+      "status": "reward",
+      "score": 450,
+      "hp": 1,
+      "rerolls": 3,
+      "offer": {
+        "kind": "chest",
+        "choices": [
+          "homing",
+          "precision",
+          "vitality"
+        ]
+      }
+    }
+  },
+  "victory": {
+    "slot": "save",
+    "save": {
+      "version": 6,
+      "spellbook": {
+        "gear": {
+          "weapon": "astrolabe",
+          "casts": 0,
+          "temper": 0,
+          "awakened": false,
+          "spells": [
+            "gate",
+            "comet"
+          ],
+          "timers": [
+            1,
+            2.5
+          ]
+        },
+        "level": 1,
+        "xp": 0,
+        "rerolls": 3,
+        "chests": 0,
+        "deals": 0,
+        "mods": {
+          "fork": 1,
+          "power": 0,
+          "haste": 0,
+          "velocity": 1,
+          "magnify": 0,
+          "crit": 0,
+          "precision": 0,
+          "vitality": 0,
+          "agility": 0,
+          "quickstep": 0,
+          "recall": 0,
+          "pierce": 0,
+          "blast": 0,
+          "chain": 0,
+          "ricochet": 0,
+          "homing": 0,
+          "frost": 0,
+          "ember": 0,
+          "toxin": 0,
+          "fragmentation": 0,
+          "orbit": 0,
+          "knockback": 0,
+          "mirror": 0,
+          "echo": 0,
+          "singularity": 0,
+          "corpse": 0,
+          "absolute": 0,
+          "inferno": 0,
+          "overcharge": 0,
+          "vampirism": 0,
+          "phantom": 0,
+          "celestial": 0,
+          "reaction": 0,
+          "horizon": 0
+        },
+        "offer": null,
+        "gems": []
+      },
+      "hero": "hero",
+      "perfects": 0,
+      "seed": 209,
+      "difficulty": "normal",
+      "wave": 9,
+      "status": "reward",
+      "elapsed": 270,
+      "time": 30,
+      "uid": 0,
+      "score": 1050,
+      "kills": 0,
+      "waveHits": 0,
+      "player": {
+        "hp": 2,
+        "x": 4096,
+        "y": 3072,
+        "dx": 1,
+        "dy": 0
+      },
+      "upgrades": [],
+      "battle": {
+        "loot": 98956,
+        "player": {
+          "dash": 0,
+          "cooldown": 0,
+          "invuln": 0,
+          "haste": 0,
+          "ward": 0,
+          "moving": false,
+          "buffered": false,
+          "dodged": false
+        },
+        "lastHit": null,
+        "reactionCounts": {},
+        "spirits": [],
+        "marks": [],
+        "pools": [],
+        "drops": [],
+        "enemies": [],
+        "shots": [],
+        "cast": 0.25,
+        "casts": 0,
+        "castInterval": 1,
+        "skill": 0,
+        "skillIndex": 0,
+        "skillActive": 0,
+        "dotTick": 0.25,
+        "reactions": 0,
+        "spawnIndex": 0
+      },
+      "shrines": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "beacon": -1,
+      "nextBloom": null,
+      "nextPulse": null,
+      "pulse": null,
+      "log": {
+        "damage": 0,
+        "reflected": 0,
+        "elites": 0,
+        "peak": 0,
+        "samples": [
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          }
+        ]
+      }
+    },
+    "expected": {
+      "wave": 9,
+      "status": "reward",
+      "score": 1050,
+      "hp": 2,
+      "rerolls": 3,
+      "offer": null
+    }
+  },
+  "endless": {
+    "slot": "save",
+    "save": {
+      "version": 6,
+      "spellbook": {
+        "gear": {
+          "weapon": "astrolabe",
+          "casts": 0,
+          "temper": 0,
+          "awakened": false,
+          "spells": [
+            "gate",
+            "comet"
+          ],
+          "timers": [
+            1,
+            2.5
+          ]
+        },
+        "level": 1,
+        "xp": 0,
+        "rerolls": 3,
+        "chests": 0,
+        "deals": 0,
+        "mods": {
+          "fork": 1,
+          "power": 0,
+          "haste": 0,
+          "velocity": 1,
+          "magnify": 0,
+          "crit": 0,
+          "precision": 0,
+          "vitality": 0,
+          "agility": 0,
+          "quickstep": 0,
+          "recall": 0,
+          "pierce": 0,
+          "blast": 0,
+          "chain": 0,
+          "ricochet": 0,
+          "homing": 0,
+          "frost": 0,
+          "ember": 0,
+          "toxin": 0,
+          "fragmentation": 0,
+          "orbit": 0,
+          "knockback": 0,
+          "mirror": 0,
+          "echo": 0,
+          "singularity": 0,
+          "corpse": 0,
+          "absolute": 0,
+          "inferno": 0,
+          "overcharge": 0,
+          "vampirism": 0,
+          "phantom": 0,
+          "celestial": 0,
+          "reaction": 0,
+          "horizon": 0
+        },
+        "offer": null,
+        "gems": []
+      },
+      "hero": "hero",
+      "perfects": 0,
+      "seed": 211,
+      "difficulty": "normal",
+      "wave": 11,
+      "status": "reward",
+      "elapsed": 330,
+      "time": 30,
+      "uid": 0,
+      "score": 1250,
+      "kills": 0,
+      "waveHits": 0,
+      "player": {
+        "hp": 2,
+        "x": 4096,
+        "y": 3072,
+        "dx": 1,
+        "dy": 0
+      },
+      "upgrades": [],
+      "battle": {
+        "loot": 98958,
+        "player": {
+          "dash": 0,
+          "cooldown": 0,
+          "invuln": 0,
+          "haste": 0,
+          "ward": 0,
+          "moving": false,
+          "buffered": false,
+          "dodged": false
+        },
+        "lastHit": null,
+        "reactionCounts": {},
+        "spirits": [],
+        "marks": [],
+        "pools": [],
+        "drops": [],
+        "enemies": [],
+        "shots": [],
+        "cast": 0.25,
+        "casts": 0,
+        "castInterval": 1,
+        "skill": 0,
+        "skillIndex": 0,
+        "skillActive": 0,
+        "dotTick": 0.25,
+        "reactions": 0,
+        "spawnIndex": 0
+      },
+      "shrines": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "beacon": -1,
+      "nextBloom": null,
+      "nextPulse": null,
+      "pulse": null,
+      "log": {
+        "damage": 0,
+        "reflected": 0,
+        "elites": 0,
+        "peak": 0,
+        "samples": [
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          }
+        ]
+      }
+    },
+    "expected": {
+      "wave": 11,
+      "status": "reward",
+      "score": 1250,
+      "hp": 2,
+      "rerolls": 3,
+      "offer": null
+    }
+  },
+  "sandbox": {
+    "slot": "sandbox",
+    "save": {
+      "version": 6,
+      "kind": "sandbox",
+      "spellbook": {
+        "gear": {
+          "weapon": "astrolabe",
+          "casts": 0,
+          "temper": 0,
+          "awakened": true,
+          "spells": [
+            "gate",
+            "comet"
+          ],
+          "timers": [
+            1,
+            2.5
+          ]
+        },
+        "level": 1,
+        "xp": 0,
+        "rerolls": 3,
+        "chests": 0,
+        "deals": 0,
+        "mods": {
+          "fork": 0,
+          "power": 0,
+          "haste": 0,
+          "velocity": 0,
+          "magnify": 0,
+          "crit": 0,
+          "precision": 0,
+          "vitality": 0,
+          "agility": 0,
+          "quickstep": 0,
+          "recall": 0,
+          "pierce": 0,
+          "blast": 0,
+          "chain": 0,
+          "ricochet": 1,
+          "homing": 0,
+          "frost": 0,
+          "ember": 1,
+          "toxin": 0,
+          "fragmentation": 0,
+          "orbit": 0,
+          "knockback": 0,
+          "mirror": 0,
+          "echo": 0,
+          "singularity": 0,
+          "corpse": 0,
+          "absolute": 0,
+          "inferno": 0,
+          "overcharge": 0,
+          "vampirism": 0,
+          "phantom": 0,
+          "celestial": 0,
+          "reaction": 0,
+          "horizon": 0
+        },
+        "offer": null,
+        "gems": []
+      },
+      "hero": "hero",
+      "power": "chaos",
+      "threat": "onslaught",
+      "immortal": false,
+      "seed": 287,
+      "legion": true,
+      "score": 0,
+      "kills": 0,
+      "bosses": 0,
+      "perfects": 0,
+      "reactions": 0,
+      "casts": 0,
+      "waveHits": 0,
+      "elites": 38,
+      "time": 0,
+      "skill": 0,
+      "nova": 0,
+      "nextHeart": 0,
+      "nextCharge": 0,
+      "nextFissure": 1.7,
+      "slowMotion": false,
+      "skin": 0,
+      "loot": 889010,
+      "roll": 3475305953,
+      "zoomIndex": 3,
+      "player": {
+        "x": 4096,
+        "y": 3072,
+        "dx": 1,
+        "dy": 0,
+        "hp": 9,
+        "haste": 0,
+        "ward": 1,
+        "cooldown": 0
+      },
+      "reactionCounts": {},
+      "shrines": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "beacon": -1,
+      "nextBloom": null,
+      "nextPulse": null,
+      "nextBoss": 10,
+      "bossHP": null,
+      "log": {
+        "damage": 0,
+        "reflected": 0,
+        "elites": 0,
+        "peak": 0,
+        "samples": [
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          },
+          {
+            "time": -1
+          }
+        ]
+      }
+    },
+    "expected": {
+      "wave": 9,
+      "status": "playing",
+      "score": 0,
+      "hp": 9,
+      "rerolls": 3,
+      "offer": null
+    }
+  }
+}

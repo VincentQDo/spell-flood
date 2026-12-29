@@ -1,0 +1,109 @@
+body.game #stage #over:has(.spell-preview-panel) {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: visible;
+}
+body.game #stage #over .panel.spell-preview-panel {
+  width: 1010px;
+  max-height: none;
+  gap: 12px;
+  padding: 24px 32px 28px;
+  transform: none;
+}
+body #stage #over .spell-preview-panel .close {
+  top: 17px;
+  right: 18px;
+  width: 92px;
+  height: 92px;
+}
+#over .spell-preview-panel .close .icon {
+  width: 32px;
+  height: 32px;
+}
+.demo-title {
+  padding: 0 93px;
+}
+.demo-title span,
+.demo-stage span {
+  color: var(--sky);
+  font: 20px/1.25 var(--small);
+}
+.demo-title h2 {
+  margin-top: 5px;
+}
+.demo-stage {
+  position: relative;
+  width: 100%;
+  border: 4px solid #50579a;
+  clip-path: var(--clip);
+}
+.demo-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  background-color: #11163a;
+  background-size: 100% 100%;
+}
+.demo-stage span {
+  position: absolute;
+  bottom: 10px;
+  left: 16px;
+  background: #10132ec9;
+  padding: 4px 12px;
+  clip-path: var(--clip);
+}
+.demo-readout strong {
+  font: 38px/1 var(--block);
+  color: var(--gold);
+}
+.demo-readout p {
+  font-size: 21px;
+}
+.demo-controls {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+}
+.spell-preview-panel .demo-controls .btn {
+  flex: 1;
+  height: 94px;
+  font-size: 39px;
+  padding: 0 8px 5px;
+}
+.demo-note {
+  font-size: 19px;
+}
+@media (max-aspect-ratio: 4/5) {
+  body.game #stage #over:has(.spell-preview-panel) {
+    transform: translateY(calc(0.09 * var(--safe-height, 100dvh) / var(--scale)));
+  }
+  body.game #stage #over .panel.spell-preview-panel {
+    width: 680px;
+    transform: scale(min(1.806, var(--height-ratio) * 0.983));
+    padding: 30px 20px 34px;
+    gap: 26px;
+  }
+  body #stage #over .spell-preview-panel .close {
+    width: 103px;
+    height: 103px;
+  }
+  .demo-title {
+    padding: 0 104px;
+  }
+  .demo-title h2 {
+    font-size: 62px;
+  }
+  .demo-readout p {
+    font-size: 30px;
+  }
+  .demo-readout strong {
+    font-size: 45px;
+  }
+  .spell-preview-panel .demo-controls .btn {
+    height: 103px;
+    font-size: 46px;
+  }
+  .demo-note {
+    font-size: 25px;
+  }
+}

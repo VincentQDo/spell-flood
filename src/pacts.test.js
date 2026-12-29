@@ -21,7 +21,10 @@ test('all 16 pact selections survive reload without changing the base wave plan'
     assert.deepEqual(live.pacts, run.pacts)
     assert.deepEqual(live.schedule, base.schedule)
     assert.equal(live.loot.state(), base.loot.state())
-    assert.equal(pactBonus(live.pacts), run.pacts.reduce((sum, id) => sum + PACTS[id].bonus, 0))
+    assert.equal(
+      pactBonus(live.pacts),
+      run.pacts.reduce((sum, id) => sum + PACTS[id].bonus, 0),
+    )
   }
 })
 
@@ -87,6 +90,10 @@ test('slowing both guards removes the Ash King’s shield even near a map corner
   assert.equal(count(run, 'warder'), 2)
   const boss = run.boss
   run.damage(boss, 100)
+  assert.equal(boss.hp, boss.maxHp)
+  for (let tick = 0; tick < 36 && boss.approaching; tick++) run.moveEnemies(1 / 60)
+  assert.ok(run.enemies.every((e) => !e.approaching))
+  run.damage(boss, 100)
   assert.equal(boss.maxHp - boss.hp, 65)
   for (const e of run.enemies) if (e.type === 'warder') e.slow = 1
   run.damage(boss, 100)
@@ -107,10 +114,12 @@ test('Cold Iron applies to brutes and archers, and slowing them bypasses armor',
   }
 })
 
-test('Drought stops wave healing but leaves shrine recovery intact', () => {
+test('Drought stops boss wave healing but leaves shrine recovery intact', () => {
   for (const pacts of [[], ['drought']]) {
     const run = new Campaign()
     run.pacts = pacts
+    run.wave = 2
+    run.startWave()
     run.player.hp = 1
     run.time = run.elapsed = run.duration
     run.clearWave()
@@ -124,7 +133,7 @@ test('Drought stops wave healing but leaves shrine recovery intact', () => {
   }
 })
 
-test('fractions accumulate across reloads, base gems and boss chests pay only once', () => {
+test('fractions accumulate across reloads and boss gems pay once without extra chests', () => {
   let run = new Campaign()
   run.pacts = all
   for (let i = 0; i < 2; i++) {
@@ -143,10 +152,10 @@ test('fractions accumulate across reloads, base gems and boss chests pay only on
   assert.equal(run.score, (30 + 250) * 1.5)
   assert.equal(run.xp, 6)
   assert.equal(run.gems.length, 1)
-  assert.equal(run.chests, 1)
+  assert.equal(run.chests, 0)
   collectXP(run, 1 / 60)
   assert.equal(run.xp, 12)
-  assert.equal(run.offer.kind, 'chest')
+  assert.equal(run.offer, null)
   assert.deepEqual(save(resume(run)), save(run))
 })
 

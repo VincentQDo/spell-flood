@@ -1,3 +1,5 @@
+import { activeRewards, rewardDamage } from './rewards.js'
+import { treasureIcon } from './treasureArt.js'
 import { HEROES } from './heroes.js'
 import { icon } from './icons.js'
 import { MODS, modRanks, activeMods, volleySize } from './modifiers.js'
@@ -136,7 +138,7 @@ function stats(run, m, number, surge) {
   const weapon = weaponFor(run.hero, run.weapon)
   const interval = weapon.id === 'drum' ? (2 * weapon.interval + 1) / 3 : weapon.interval
   const rate = 1 / (run.castCD * interval * (run.player.haste ? 0.68 : 1))
-  const damage = (1 + 0.15 * m.power) * bonus * (1 + surge / 100)
+  const damage = (1 + 0.15 * m.power) * bonus * (1 + surge / 100) * rewardDamage(run)
   const dps = Math.round((run.log?.damage || 0) / Math.max(run.elapsed, 1 / 60))
   return [
     [volleySize(m), 'Bolts / cast'],
@@ -156,6 +158,10 @@ export function buildSheet(run, { close, btn, number, asset }) {
   const hero = HEROES[run.hero]
   const surge = surgePercent(run)
   const selected = ids[0] || 'hero'
+  const loot = activeRewards(run)
+  const owned = loot.length
+    ? `<div class="owned-rewards"><span>Relics ${run.rewards.relics.length}/3</span>${loot.map((card) => `<button style="--jewel:${card.color}" ${activeAttribute('loot' + card.id, selected)} aria-label="${card.name}">${treasureIcon(card)}<span>${card.name}</span></button>`).join('')}</div>`
+    : ''
   const skill = asset
     ? `<img alt="" width="48" height="48" src="${asset('skills/' + run.hero + '.png')}">`
     : icon('star')
@@ -177,23 +183,24 @@ export function buildSheet(run, { close, btn, number, asset }) {
       <button data-do="equipment" class="gear-summary">${weaponIcon(run.weapon)}<span>${run.awakened ? '★ ' : ''}Armory</span></button>
     </header>
     <div class="stats build-stats">${stats(run, ranks, number, surge)}</div>
-    <div class="build-tiers">${groups}</div>
+    <div class="build-tiers">${groups}${owned}</div>
     <footer class="build-footer">
       <div class="build-focus" aria-live="polite">
+        ${loot.map((card) => `<div class="build-detail" data-effect="loot${card.id}" hidden style="--tier:${card.color}"><h3>${treasureIcon(card)}${card.name}</h3><p>${card.desc}</p></div>`).join('')}
         <div class="build-detail" data-effect="hero" style="--tier:${hero.color}" ${ids.length ? 'hidden' : ''}>
           <h3>${hero.skill}<span>${run.skillCD}s cooldown</span></h3>
           <p>${hero.desc}</p><p class="build-synergy">${hero.passive}</p>
         </div>
         ${ids.map((id) => details(id, ranks, selected)).join('')}
       </div>
-      <div class="build-actions">${btn('back', 'Back')}${btn('mods', run.sandbox ? 'Edit modifiers' : 'All modifiers', run.sandbox ? 'tools' : 'book', 'gold')}</div>
+      <div class="build-actions">${btn('preview-spell', 'Test spell', 'play')}${btn('mods', run.sandbox ? 'Edit modifiers' : 'All modifiers', run.sandbox ? 'tools' : 'book', 'gold')}</div>
     </footer>`
 }
 
 // Keep focus and layout stable when tapping through equipped modifiers.
 export function inspectBuild(id) {
   const panel = document.querySelector('.build-panel')
-  if (!panel || (id !== 'hero' && !Object.hasOwn(MODS, id))) return
+  if (!panel || !/^[a-z]+$/.test(id)) return
   if (!panel.querySelector('[data-effect="' + id + '"]')) return
   for (const el of panel.querySelectorAll('[data-effect]')) el.hidden = el.dataset.effect !== id
   for (const el of panel.querySelectorAll('[data-do^="inspect-"]'))

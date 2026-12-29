@@ -190,7 +190,7 @@ function react(run, e, kind) {
   }
 }
 export function applyElement(run, e, kind) {
-  if (e.hp <= 0) return
+  if (e.hp <= 0 || e.approaching) return
   switch (kind) {
     case 'ember':
       e.burn = 1.75
@@ -227,7 +227,7 @@ export function tickElements(run, dt) {
   const venomDamage = 3 + 1.5 * Math.max(0, (run.mods?.toxin ?? 0) - 1)
   const burnDamage = 4 + 2 * Math.max(0, (run.mods?.ember ?? 0) - 1)
   for (const e of run.enemies) {
-    if (e.hp <= 0) continue
+    if (e.hp <= 0 || e.approaching) continue
     if (e.marked) e.marked = Math.max(0, e.marked - 0.25)
     if (e.venom) {
       run.damage(e, venomDamage * e.venom, acid)

@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { approachCues, specialWarning } from './arrivalArt.js'
 import { standardFrame, phoneFrame } from './viewport.js'
 import { probeGL } from './glBatch.js'
 import { GLPaint } from './glPaint.js'
@@ -18,6 +19,7 @@ import { HEROES } from './heroes.js'
 import { paintSkill, companions } from './heroArt.js'
 import { RUNES } from './sim.js'
 import { addTrails, drawShot, drawTrails, bloom, corona } from './spellArt.js'
+import { createSpellCache, fullBolt } from './spellFusion.js'
 import { warmElements, paintElements, paintFields, badges, faultWarning } from './elementArt.js'
 import { REACTIONS } from './elements.js'
 import { drawSorcery, warmSorcery } from './sorcery.js'
@@ -407,6 +409,8 @@ class Arena extends Phaser.Scene {
     this.spells = []
     this.fxSeed = 0
     this.trails = new Map()
+    this.spellCache ??= createSpellCache()
+    this.spellCache.clear()
   }
   start(run) {
     this.clear()
@@ -705,15 +709,17 @@ class Arena extends Phaser.Scene {
         this.shake = 0.18
         break
       case 'cast':
-        if (this.clock - this.lastCast >= 0.13) {
+        if (e.charged || this.clock - this.lastCast >= 0.13) {
           this.lastCast = this.clock
+          const style = this.run.mods && this.spellCache.resolve(this.run)
           this.spell(
             'cast',
             {
               x,
               y: y + 24,
-              color: RUNES[e.rune]?.color || '#94eeff',
-              second: RUNES[e.second]?.color || '#fee88b',
+              charged: e.charged,
+              color: style?.color || RUNES[e.rune]?.color || '#94eeff',
+              second: style?.wake || RUNES[e.second]?.color || '#fee88b',
             },
             0.32,
           )
@@ -789,7 +795,7 @@ class Arena extends Phaser.Scene {
       )
     this.expire(this.cleaves, dt)
     this.dense = true
-    addTrails(this.trails, this.run.shots, dt, this.api.settings.reduced, this.dense)
+    addTrails(this.trails, this.run.shots, dt, calm, this.dense, this.spellCache.resolve(this.run))
     this.expire(this.spells, dt)
     this.expire(this.heroFx, dt)
     this.expire(this.elementFx, dt)
@@ -883,6 +889,7 @@ class Arena extends Phaser.Scene {
       hero = this.api.motion ?? p,
       calm = this.api.settings.reduced
     const fast = this.fast && !this.gpuActive && !run.photo
+    const style = this.spellCache.resolve(run)
     const { width, height } = this.frame
     const output = c.canvas.width / width
     c.save()
@@ -936,6 +943,8 @@ class Arena extends Phaser.Scene {
     const warnings = run.photo ? null : run.warnings
     if (fast) this.batch.foreground(this, c, run, t, feet)
     else paintCrowd(this, c, run, t, feet)
+    // The benchmark samples every painted frame. HUD text refreshes at 8 Hz.
+    if (run.legion) globalThis.spellFloodFrameProbe?.(run.visible, run.time)
     beaconLabel(c, run, t, calm)
     if (run.gems) {
       const view = run.view
@@ -960,7 +969,7 @@ class Arena extends Phaser.Scene {
       c.globalAlpha = 0.5
       for (const s of run.shots)
         if (!s.hostile && inView(run.view, s.x, s.y, 64)) {
-          const light = glowCache.get(s.color)
+          const light = glowCache.get(fullBolt(s) ? style.color : s.color)
           if (!light) continue
           const size = Math.min(56, Math.round(15 + s.r * 2))
           c.drawImage(light, Math.round(s.x) - size, Math.round(s.y) - size, size * 2, size * 2)
@@ -976,15 +985,17 @@ class Arena extends Phaser.Scene {
           this.bolts,
           t,
           calm,
-          fast || (this.dense && glowCache.has(s.color)) ? null : glow,
+          fast || (this.dense && glowCache.has(fullBolt(s) ? style.color : s.color)) ? null : glow,
+          style,
         )
     worldFX(c, this, run, t, calm)
     // Keep incoming attacks visible through the player's own volleys.
+    if (run.world && !run.photo) approachCues(c, run)
     if (warnings?.length) {
       const scale = Math.max(1, 0.9 / run.view.zoom)
       for (const w of warnings) {
         if (w.source === 'fissure') faultWarning(c, w, calm)
-        else telegraph(c, w, scale)
+        else if (!run.world || !specialWarning(c, run.view, w)) telegraph(c, w, scale)
       }
     }
     glow(c, hero.x, hero.y, 95, '#60e4ff', 0.35)

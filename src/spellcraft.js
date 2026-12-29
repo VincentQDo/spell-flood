@@ -113,6 +113,8 @@ function launch(
   s.parry = parry || undefined
   s.target = undefined
   const c = s.craft
+  // The pool also recycles bolts from previously eligible weapon volleys.
+  c.diceGroup = c.diceAim = undefined
   c.phase = phase
   c.slot = slot
   c.angle = angle
@@ -173,13 +175,18 @@ function volley(run, angle, power, from, spokes, parry, echo = false, weapon) {
     for (let side = 0; side < sides; side++) {
       for (let i = 0; i < count; i++) {
         const direction = angle + Math.PI * side + (i - (count - 1) / 2) * spacing
-        // Alternate the weapon's signature with the rotating modifier art.
+        // Keep existing school tags for combat audio and checkpoint compatibility.
         const sprite = signature && i % 2 ? weapon.art : art
         launch(run, direction, power, sprite, 'out', 0, origin, parry, weapon)
       }
     }
   }
-  run.emit('cast', origin, { rune: art, second: colors[(start + 1) % colors.length], angle })
+  run.emit('cast', origin, {
+    rune: art,
+    second: colors[(start + 1) % colors.length],
+    angle,
+    charged,
+  })
   return true
 }
 
@@ -187,7 +194,15 @@ function volley(run, angle, power, from, spokes, parry, echo = false, weapon) {
 // bolts and extra casts continue to use their own origins, damage and angles.
 export function castWeapon(run, target) {
   const attack = planWeapon(run, target, boltSpeed(run))
+  const first = run.shots.length
   if (!castCraft(run, attack.angle, attack.origin, 1, false, attack.weapon)) return false
+  if (run.rewards?.relics.includes('dice')) {
+    for (let i = first; i < run.shots.length; i++) {
+      const c = run.shots[i].craft
+      c.diceGroup = run.shots[first].id
+      c.diceAim = attack.angle
+    }
+  }
   finishWeapon(run, attack, push)
   return true
 }
@@ -356,6 +371,19 @@ function chain(run, first, power) {
   }
 }
 
+// Consume eligibility on the FIRST direct critical, even on a failed roll.
+// Repeat through volley so the copy has all modifiers, without advancing the
+// weapon beat, charging Overcharge, queuing echoes or triggering more Dice.
+function rollDice(run, s) {
+  const { diceGroup, diceAim } = s.craft
+  for (const shot of run.shots)
+    if (shot.craft?.diceGroup === diceGroup) shot.craft.diceGroup = shot.craft.diceAim = undefined
+  if (run.time < run.rewards.diceUntil || roll(run, s, diceGroup, 0xd1ce) >= 0.15) return
+  const weapon = weaponFor(run.hero, run.weapon)
+  if (volley(run, diceAim, s.power * 0.4, undefined, 1, false, false, weapon))
+    run.rewards.diceUntil = run.time + 1
+}
+
 function impact(run, s, e) {
   const m = run.mods
   const pass = s.craft.phase === 'back' ? 100 : s.craft.phase === 'out' ? 0 : run.casts + 200
@@ -363,7 +391,9 @@ function impact(run, s, e) {
   const crit = chance && roll(run, s, e.id, pass) < chance
   const power = s.power * (crit ? 2 + 0.25 * m.precision : 1)
   status(run, s, e, pass)
+  const dice = crit && s.craft.diceGroup && e.hp > 0
   run.damage(e, power, crit ? '#fff18c' : s.color, s)
+  if (dice) rollDice(run, s)
   if (m.blast || m.singularity || m.reaction) {
     const r = (m.blast ? 61 + 15 * m.blast : 48) * size(run)
     blast(run, s, r, power * (m.blast ? 0.72 : 0.32))

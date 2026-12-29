@@ -1,5 +1,6 @@
 // Positions are in arena or scrolling-world units. Times are seconds. The renderer
 // owns its particles and consumes events without affecting the simulation.
+import { approach, encounterView } from './arrivals.js'
 import { HEROES, activateSkill, tickSkill, resetSkill } from './heroes.js'
 import { weaponFor, weaponInterval } from './weapons.js'
 import {
@@ -27,6 +28,8 @@ import {
 } from './elements.js'
 import { MOB_STATS, pursueMob, releaseMob, mobDamage } from './mobs.js'
 import { readProgress, saveProgress, surgePercent } from './progression.js'
+import { relicWave, rewardDamage } from './rewards.js'
+import { relicKill, thunderStrike } from './relicCombat.js'
 
 export const RUNES = {
   fork: { name: 'Fork', color: '#ffd263', desc: 'Split into a fan of three shards.' },
@@ -510,7 +513,12 @@ export class Run {
     if (Challenge) check(trial ? run.trial : run.rift)
     const initial = run.upgrades.length
     if (scrolling) {
-      check(run.campaign && stacked && Array.isArray(data.upgrades) && data.upgrades.length <= Math.min(8,wave-1))
+      check(
+        run.campaign &&
+          stacked &&
+          Array.isArray(data.upgrades) &&
+          data.upgrades.length <= Math.min(8, wave - 1),
+      )
     } else if (stacked) {
       // Heroes from older campaigns keep every perk they had already earned.
       check(Array.isArray(data.upgrades) && data.upgrades.length <= Math.min(8, wave - 1))
@@ -547,7 +555,9 @@ export class Run {
     check(Number.isInteger(player?.hp) && finite(player.hp, 1, run.player.maxHp))
     const { hp, x, y, dx, dy } = player
     const b = scrolling ? run.bounds : ARENA
-    check(finite(x, b.px, b.px2) && finite(y, b.py, b.py2) && finite(dx, -1, 1) && finite(dy, -1, 1))
+    check(
+      finite(x, b.px, b.px2) && finite(y, b.py, b.py2) && finite(dx, -1, 1) && finite(dy, -1, 1),
+    )
     run.wave = wave - 1
     run.startWave()
     Object.assign(run, { status, elapsed, time, uid, score, kills, waveHits })
@@ -618,7 +628,7 @@ export class Run {
       return
     }
     this.status = 'reward'
-    this.heal(1)
+    if (!this.rewards || this.rewards.legacy || relicWave(this.wave)) this.heal(1)
     this.unlocked = earnedRunes(this.unlockOrder, this.wave)
     if (this.mods) {
       this.emit(this.wave === 9 ? 'won' : 'clear', this.player)
@@ -643,6 +653,8 @@ export class Run {
       this.castCD /= 1 + 0.1 * this.mods.haste
       this.player.dashCD *= 1 - 0.1 * this.mods.quickstep
       this.player.maxHp += this.mods.vitality
+      if (this.rewards?.treasure === 'thunder') this.castCD /= 1.2
+      if (this.rewards?.relics.includes('crown')) this.player.maxHp -= 2
     }
   }
 
@@ -703,6 +715,7 @@ export class Run {
     // Reserve their optional fields in a fixed order so an element, a shrine
     // pulse or a charge does not change the object's shape halfway through.
     if (this.grid) {
+      e.approaching = false
       e.cell = e.slot = 0
       e.elite = e.wave = undefined
       e.cleaveAt = e.windup = e.endX = e.endY = undefined
@@ -723,7 +736,10 @@ export class Run {
       this.spawnIndex < this.schedule.length &&
       this.schedule[this.spawnIndex].time <= this.time + EPSILON
     ) {
-      this.spawnScheduled(this.schedule[this.spawnIndex++])
+      if (this.spawnScheduled(this.schedule[this.spawnIndex++]) === false) {
+        this.spawnIndex--
+        break
+      }
     }
     this.moveHero(dt, input)
     if (this.skill > 0 || this.skillActive > 0) tickSkill(this, dt)
@@ -765,6 +781,7 @@ export class Run {
     const length = Math.hypot(x, y)
     p.invuln = Math.max(0, p.invuln - dt)
     p.dash = Math.max(0, p.dash - dt)
+    if (!p.dash && this.rewards?.dash) thunderStrike(this)
     p.haste = Math.max(0, p.haste - dt)
     p.cooldown = Math.max(0, p.cooldown - dt)
     if (!p.dash && length) {
@@ -776,6 +793,7 @@ export class Run {
     if (p.buffered && p.cooldown <= EPSILON) {
       p.buffered = false
       p.dash = 0.16
+      if (this.rewards?.relics.includes('boots')) this.rewards.dash = { x: p.x, y: p.y }
       p.dodged = false
       p.invuln = Math.max(p.invuln, 0.3 + this.levels.dash * 0.07)
       p.cooldown = p.dashCD
@@ -1112,9 +1130,17 @@ export class Run {
   get warnings() {
     const warnings = []
     for (const e of this.enemies) {
-      if (e.state !== 'aim') continue
+      if (e.state !== 'aim' || e.hp <= 0) continue
       const progress = clamp(1 - e.timer / e.windup, 0, 1)
-      for (const a of e.aim) warnings.push({ ...a, progress })
+      for (const a of e.aim) {
+        const marker = { ...a, progress }
+        if (this.world) {
+          marker.originX = e.x
+          marker.originY = e.y
+          marker.first = a === e.aim[0]
+        }
+        warnings.push(marker)
+      }
     }
     return warnings
   }
@@ -1130,7 +1156,11 @@ export class Run {
     const forecast = this.campaign && this.difficulty !== 'relaxed'
     const lead = forecast
       ? (kind === 'circle' ? 0.97 : kind === 'charge' ? 0.82 : 0.72) * this.mode.warning
-      : kind === 'arrow' ? 0.2 : kind === 'charge' ? 0.46 : 0.32
+      : kind === 'arrow'
+        ? 0.2
+        : kind === 'charge'
+          ? 0.46
+          : 0.32
     const x = clamp(p.x + (p.moving ? p.dx * this.walkSpeed * lead : 0), b.px, b.px2)
     const y = clamp(p.y + (p.moving ? p.dy * this.walkSpeed * lead : 0), b.py, b.py2)
     const angle = Math.atan2(y - e.y, x - e.x)
@@ -1297,11 +1327,16 @@ export class Run {
 
   moveEnemies(dt) {
     const bounds = this.bounds
+    const view = this.world && encounterView(this)
     for (const e of this.enemies) {
       if (e.hp <= 0) continue
       const oldX = e.x,
         oldY = e.y
       e.age += dt
+      if (e.approaching && view) {
+        approach(this, e, view, dt)
+        continue
+      }
       e.slow = Math.max(0, e.slow - dt)
       e.chill = Math.max(0, e.chill - dt)
       e.flash = Math.max(0, e.flash - dt)
@@ -1339,6 +1374,17 @@ export class Run {
       } else {
         e.vx = (e.x - oldX) / dt
         e.vy = (e.y - oldY) / dt
+        // A distant pack decelerates near the hero. Extrapolating the
+        // full catch-up speed for a bolt's 0.48s lead can reverse its aim.
+        if (
+          this.campaign &&
+          e.state === 'move' &&
+          e.vx * e.vx + e.vy * e.vy >
+            Math.max(1000 ** 2, 4 * dist2(this.player.x, this.player.y, e))
+        ) {
+          e.vx = e.dx * e.speed
+          e.vy = e.dy * e.speed
+        }
       }
     }
 
@@ -1394,6 +1440,11 @@ export class Run {
     }
     if (this.hero === 'knightess' && this.skillActive > 0) return
     p.invuln = 1.1
+    if (this.rewards?.shield) {
+      this.rewards.shield = false
+      this.emit('block', p)
+      return
+    }
     if (p.ward) {
       p.ward--
       this.emit('block', p)
@@ -1403,6 +1454,13 @@ export class Run {
     this.waveHits++
     this.lastHit = { source, attack }
     this.emit('hurt', p)
+    if (!p.hp && this.rewards?.relics.includes('feather') && !this.rewards.spent) {
+      this.rewards.spent = true
+      p.hp = Math.min(2, p.maxHp)
+      p.invuln = 1.5
+      this.emit('heal', p, { amount: p.hp })
+      this.emit('burst', p, { r: 89, color: '#ffab56' })
+    }
   }
 
   heal(amount) {
@@ -1415,14 +1473,17 @@ export class Run {
   }
 
   damage(e, power, color, shot) {
-    if (e.hp <= 0) return
+    if (e.hp <= 0 || e.approaching) return
     if (this.mods) power *= 1 + 0.15 * this.mods.power
+    if (this.rewards) power *= rewardDamage(this)
     if (this.surgeWave) power *= 1 + surgePercent(this) / 100
     power = mobDamage(this, e, power)
     if (this.grid && this.sitePower) power *= 1.2
     if (this.hero === 'ranger' && dist2(e.x, e.y, this.player) > 240 ** 2) power *= 1.25
     const level = this.sandbox && this.mods ? 0 : this.levels.power
-    const damage = Math.round(power * (1 + level * 0.3) * (e.chill ? (this.campaign ? 1.2 : 1.5) : 1))
+    const damage = Math.round(
+      power * (1 + level * 0.3) * (e.chill ? (this.campaign ? 1.2 : 1.5) : 1),
+    )
     const before = e.hp
     e.hp = Math.max(0, e.hp - damage)
     this.log?.hit(this.elapsed, before - e.hp, e)
@@ -1443,6 +1504,7 @@ export class Run {
     if (e.hp > 0) return
     this.emit('death', e, { enemy: e.type, flip: e.dx < 0, id: e.id, state: e.state })
     this.kills++
+    if (this.rewards?.relics.length) relicKill(this, e)
     this.onDefeat?.(e)
     spread(this, e)
     this.score += e.points
@@ -1477,7 +1539,10 @@ export class Run {
         else p.haste = 6
         this.emit('pickup', d, { kind: d.kind })
         d.life = 0
-      } else if (distance < (this.grid ? 180 : 105) && distance > 0) {
+      } else if (
+        distance < (this.rewards?.treasure === 'compass' ? 360 : this.grid ? 180 : 105) &&
+        distance > 0
+      ) {
         const speed = this.grid ? 705 : 415
         d.x += ((p.x - d.x) / distance) * speed * dt
         d.y += ((p.y - d.y) / distance) * speed * dt
