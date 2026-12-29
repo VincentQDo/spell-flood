@@ -1,0 +1,126 @@
+{
+  "Phantom Tide": [
+    {
+      "fps": 18,
+      "visible": 206,
+      "shots": 139,
+      "renderer": "Canvas · 489×1059"
+    },
+    {
+      "fps": 26,
+      "visible": 226,
+      "shots": 163,
+      "renderer": "Canvas · 489×1059"
+    },
+    {
+      "fps": 29,
+      "visible": 144,
+      "shots": 181,
+      "renderer": "Canvas · 489×1059"
+    },
+    {
+      "fps": 27,
+      "visible": 247,
+      "shots": 157,
+      "renderer": "Canvas · 489×1059"
+    },
+    {
+      "fps": 31,
+      "visible": 137,
+      "shots": 192,
+      "renderer": "Canvas · 489×1059"
+    },
+    {
+      "fps": 36,
+      "visible": 240,
+      "shots": 106,
+      "renderer": "Canvas · 489×1059"
+    },
+    {
+      "fps": 41,
+      "visible": 237,
+      "shots": 160,
+      "renderer": "Canvas · 489×1059"
+    },
+    {
+      "fps": 36,
+      "visible": 189,
+      "shots": 161,
+      "renderer": "Canvas · 489×1059"
+    },
+    {
+      "fps": 27,
+      "visible": 242,
+      "shots": 140,
+      "renderer": "Canvas · 489×1059"
+    },
+    {
+      "fps": 41,
+      "visible": 208,
+      "shots": 174,
+      "renderer": "Canvas · 489×1059"
+    }
+  ],
+  "All 34 max": [
+    {
+      "fps": 24,
+      "visible": 34,
+      "shots": 153,
+      "renderer": "Canvas · 489×1059"
+    },
+    {
+      "fps": 23,
+      "visible": 107,
+      "shots": 166,
+      "renderer": "Canvas · 489×1059"
+    },
+    {
+      "fps": 18,
+      "visible": 68,
+      "shots": 191,
+      "renderer": "Canvas · 489×1059"
+    },
+    {
+      "fps": 32,
+      "visible": 48,
+      "shots": 161,
+      "renderer": "Canvas · 489×1059"
+    },
+    {
+      "fps": 25,
+      "visible": 30,
+      "shots": 186,
+      "renderer": "Canvas · 489×1059"
+    },
+    {
+      "fps": 27,
+      "visible": 108,
+      "shots": 116,
+      "renderer": "Canvas · 489×1059"
+    },
+    {
+      "fps": 24,
+      "visible": 103,
+      "shots": 117,
+      "renderer": "Canvas · 489×1059"
+    },
+    {
+      "fps": 26,
+      "visible": 74,
+      "shots": 169,
+      "renderer": "Canvas · 489×1059"
+    },
+    {
+      "fps": 22,
+      "visible": 190,
+      "shots": 164,
+      "renderer": "Canvas · 489×1059"
+    },
+    {
+      "fps": 31,
+      "visible": 56,
+      "shots": 113,
+      "renderer": "Canvas · 489×1059"
+    }
+  ]
+}
