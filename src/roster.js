@@ -3,6 +3,7 @@ import { MODS, activeMods, starterRanks } from './modifiers.js'
 import { modIcon } from './modUI.js'
 import { icon } from './icons.js'
 import './roster.css'
+import { armoryEntry } from './armoryUI.js'
 
 export const banner = { hero: 1, ranger: 5, knightess: 3, kitsune: 5, tempest: 6 }
 
@@ -10,7 +11,7 @@ export function portrait(id, asset, cls = '') {
   return `<i aria-hidden="true" class="avatar ${cls}" style="background-image:url('${asset('sprites/' + id + '.png')}')"></i>`
 }
 
-export function roster(id, progress, { asset, btn, close, key, note }) {
+export function roster(id, progress, { asset, btn, close, key, note, gear, pacts }) {
   const hero = HEROES[id],
     wins = progress[id] || {}
   const crew = Object.entries(HEROES)
@@ -35,6 +36,7 @@ export function roster(id, progress, { asset, btn, close, key, note }) {
         <div class="trait"><strong>${hero.skill}</strong> <kbd>${key}</kbd> <small>${hero.cooldown}s</small><p>${hero.desc}</p></div>
       </div>
     </div>
-    <div class="achievements fill"><div class="row">${marks}</div><p>${wins.ascended ? 'Ascended · Your hero wears a celestial crown.' : 'Beat the campaign with ' + hero.name + ' to earn a crown in battle.'}</p></div>
+    ${armoryEntry(id, gear, pacts)}
+    <div class="achievements fill"><div class="row">${marks}</div></div>
     <div class="spread row fill rosterfoot"><p>${note}</p>${btn('recruit', 'Choose ' + hero.name, 'check', 'gold')}</div>`
 }

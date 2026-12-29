@@ -3,6 +3,8 @@ import { icon } from './icons.js'
 import { MODS, modRanks, activeMods, volleySize } from './modifiers.js'
 import { modIcon } from './modUI.js'
 import './buildUI.css'
+import { weaponIcon } from './weaponArt.js'
+import { weaponFor } from './weapons.js'
 
 const tiers = [
   ['normal', 'Normal', 'Stack ranks to strengthen your build.'],
@@ -130,7 +132,9 @@ function details(id, ranks, selected) {
 function stats(run, m, number) {
   const bonus = (run.sandbox ? 1 : 1 + 0.3 * (run.levels?.power || 0)) * (run.sitePower ? 1.2 : 1)
   const crit = m.crit ? m.crit * 5 : m.precision || m.celestial ? 5 : 0
-  const rate = 1 / (run.castCD * (run.player.haste ? 0.68 : 1))
+  const weapon = weaponFor(run.hero, run.weapon)
+  const interval = weapon.id === 'drum' ? (2 * weapon.interval + 1) / 3 : weapon.interval
+  const rate = 1 / (run.castCD * interval * (run.player.haste ? 0.68 : 1))
   const damage = (1 + 0.15 * m.power) * bonus
   const dps = Math.round((run.log?.damage || 0) / Math.max(run.elapsed, 1 / 60))
   return [
@@ -138,7 +142,7 @@ function stats(run, m, number) {
     ['×' + damage.toFixed(2), 'Damage'],
     [crit + '%', 'Crit chance'],
     [rate.toFixed(2), 'Casts / sec'],
-    ['+' + m.velocity * 15 + '%', 'Bolt speed'],
+    ['×' + (weapon.speed * (1 + m.velocity * 0.15)).toFixed(2), 'Bolt speed'],
     [number(dps), 'Avg. DPS'],
   ]
     .map(([value, name]) => `<div><strong>${value}</strong><span>${name}</span></div>`)
@@ -166,7 +170,7 @@ export function buildSheet(run, { close, btn, number, asset }) {
     <header class="build-title">
       <button class="skill-recap" style="--hero:${hero.color}" ${activeAttribute('hero', selected)} aria-label="Inspect ${hero.skill}">${skill}<strong>${hero.name} · ${hero.skill}</strong></button>
       <h2>My build</h2>
-      <span class="build-count">${ids.length}/34 active</span>
+      <button data-do="equipment" class="gear-summary">${weaponIcon(run.weapon)}<span>${run.awakened ? '★ ' : ''}Armory</span></button>
     </header>
     <div class="stats build-stats">${stats(run, ranks, number)}</div>
     <div class="build-tiers">${groups}</div>

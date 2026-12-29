@@ -1,3 +1,4 @@
+import { validateArmory } from './armory.js'
 import { scales } from './viewport.js'
 import { RUNES } from './sim.js'
 import { Campaign } from './campaign.js'
@@ -21,6 +22,7 @@ export const saveKeys = [
   'lab',
   'riftLevel',
   'modPreset',
+  'armory',
 ]
 const prefix = 'speng1.'
 
@@ -193,7 +195,9 @@ export function decodeBackup(text) {
   )
   const data = file.saves
   const result = {}
-  for (const key of saveKeys) if (key !== 'modPreset') check(Object.hasOwn(data, key))
+  for (const key of saveKeys)
+    if (!['modPreset', 'armory'].includes(key)) check(Object.hasOwn(data, key))
+  if (data.armory != null) result.armory = validateArmory(data.armory)
   if (data.modPreset != null) result.modPreset = validateRanks(data.modPreset)
   for (const key of Object.keys(modes)) {
     const item =

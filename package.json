@@ -1,6 +1,6 @@
 {
   "name": "spell-flood",
-  "version": "2.1.3",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -21,6 +21,9 @@
     "test:balance": "node tests/balance.mjs",
     "test:mobile": "node tests/mobile.mjs",
     "test:campaign": "node tests/campaign.mjs",
+    "test:arsenal": "node tests/arsenal.mjs",
+    "test:armory": "node tests/armory.mjs",
+    "guide:armory": "node scripts/armory-guide.mjs",
     "test:progression": "node tests/progression.mjs"
   },
   "dependencies": {

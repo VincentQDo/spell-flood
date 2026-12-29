@@ -3,6 +3,8 @@
 // Only the cast creates a fan, an echo or a mirrored volley. Fragments never
 // cast another spell, and secondary explosions cannot trigger another detonation.
 import { RUNES } from './sim.js'
+import { fanSpacing, finishWeapon, planWeapon, weaponFor } from './weapons.js'
+import { tickSideSpells } from './sideSpells.js'
 import { applyElement, igniteShot, poison } from './elements.js'
 
 const TAU = Math.PI * 2
@@ -99,6 +101,7 @@ function launch(
   slot = 0,
   origin = run.player,
   parry = false,
+  weapon,
 ) {
   const m = run.mods
   const s = scratch(run).pool.pop() ?? newBolt()
@@ -117,14 +120,16 @@ function launch(
   c.trail = 0.08
   c.seek = c.separating = 0
   s.art = art
-  s.color = parry ? '#ffe987' : RUNES[art].color
+  const trail = weapon && weapon.id !== 'astrolabe' ? weapon.color : RUNES[art].color
+  s.color = parry ? '#ffe987' : trail
   s.r =
     (parry ? 10 : 8) *
     run.spellReach *
     (run.sandbox ? 1 : 1 + 0.25 * run.levels.reach) *
-    (1 + 0.15 * m.magnify)
+    (1 + 0.15 * m.magnify) *
+    (weapon?.size ?? 1)
   s.power = power
-  s.speed = boltSpeed(run) * (parry ? 920 / 650 : 1)
+  s.speed = boltSpeed(run) * (parry ? 920 / 650 : (weapon?.speed ?? 1))
   s.vx = s.speed * Math.cos(angle)
   s.vy = s.speed * Math.sin(angle)
   s.life = phase === 'star' ? LAP : (970 * run.spellReach) / s.speed
@@ -136,7 +141,7 @@ function launch(
 // mirrored rays cannot stack on top of the opposite spoke. At extreme
 // density merge adjacent rays and carry their damage on the retained lanes.
 // Regular volleys, dash casts and parries always keep their exact fan size.
-function volley(run, angle, power, from, spokes, parry, echo = false) {
+function volley(run, angle, power, from, spokes, parry, echo = false, weapon) {
   const m = run.mods
   const count = m.fork ? m.fork + 2 : 1
   const sides = m.mirror + 1
@@ -144,12 +149,13 @@ function volley(run, angle, power, from, spokes, parry, echo = false) {
   const origin = from ?? run.player
   const colors = palette(run)
   const start = state(run).casts
-  const art = power >= (parry ? 120 : 60) ? 'prism' : colors[start % colors.length]
-  if (!from && !echo) {
+  const charged = power >= (parry ? 120 : (weapon?.power ?? 20) * 3)
+  const art = charged ? 'prism' : colors[start % colors.length]
+  if ((!from || weapon) && !echo) {
     let reserve = m.echo
     // Skill and parry echoes have priority and do not need a reserved
     // auto-cast slot. Reserve only the rest of the player's active salvos.
-    for (const queued of state(run).echoes) if (queued.x === undefined) reserve++
+    for (const queued of state(run).echoes) if (queued.spokes === undefined) reserve++
     const wanted = total * (1 + reserve)
     if (run.hasRoom ? !run.hasRoom(wanted) : run.shots.length + wanted > 256) return false
   }
@@ -162,11 +168,14 @@ function volley(run, angle, power, from, spokes, parry, echo = false) {
       launch(run, direction, damage, colors[(start + i) % colors.length], 'out', 0, origin, parry)
     }
   } else {
-    const spacing = Math.min(0.24, 1.65 / count)
+    const spacing = fanSpacing(weapon, count)
+    const signature = weapon && weapon.id !== 'astrolabe' && !charged
     for (let side = 0; side < sides; side++) {
       for (let i = 0; i < count; i++) {
         const direction = angle + Math.PI * side + (i - (count - 1) / 2) * spacing
-        launch(run, direction, power, art, 'out', 0, origin, parry)
+        // Alternate the weapon's signature with the rotating modifier art.
+        const sprite = signature && i % 2 ? weapon.art : art
+        launch(run, direction, power, sprite, 'out', 0, origin, parry, weapon)
       }
     }
   }
@@ -174,13 +183,20 @@ function volley(run, angle, power, from, spokes, parry, echo = false) {
   return true
 }
 
-// Echoes from player auto-attacks follow the player. Foxes, impact marks
-// and parried bolts replay at the exact point that cast the original fan.
-export function castCraft(run, angle, from, spokes = 1, parry = false) {
+// Only the primary attack can advance a weapon's beat. Hero skills, reflected
+// bolts and extra casts continue to use their own origins, damage and angles.
+export function castWeapon(run, target) {
+  const attack = planWeapon(run, target, boltSpeed(run))
+  if (!castCraft(run, attack.angle, attack.origin, 1, false, attack.weapon)) return false
+  finishWeapon(run, attack, push)
+  return true
+}
+
+export function castCraft(run, angle, from, spokes = 1, parry = false, weapon) {
   const flow = state(run)
   const charged = run.mods.overcharge && (flow.casts + 1) % 5 === 0
-  const power = (parry ? 40 : 20) * (charged ? 3 : 1)
-  if (!volley(run, angle, power, from, spokes, parry)) return false
+  const power = (parry ? 40 : (weapon?.power ?? 20)) * (charged ? 3 : 1)
+  if (!volley(run, angle, power, from, spokes, parry, false, weapon)) return false
   flow.casts++
   if (charged) run.emit('burst', from ?? run.player, { r: 61, color: RUNES.chain.color })
   if (run.mods.echo) {
@@ -188,6 +204,10 @@ export function castCraft(run, angle, from, spokes = 1, parry = false) {
     if (from) {
       echo.x = from.x
       echo.y = from.y
+    }
+    // Skill and parry echoes carry explicit spokes. An automatic echo can
+    // either follow the player or remember a detached gate/spirit position.
+    if (from && !weapon) {
       echo.spokes = spokes
       echo.parry = parry
     }
@@ -387,6 +407,7 @@ export function tickCraft(run, dt) {
         echo.spokes ?? 1,
         echo.parry,
         true,
+        echo.spokes === undefined ? weaponFor(run.hero, run.weapon) : undefined,
       )
   }
   flow.echoes.length = pending
@@ -401,6 +422,7 @@ export function tickCraft(run, dt) {
       if (e.hp > 0 && overlaps(point, e, point.r)) run.damage(e, point.power, RUNES.prism.color)
   }
   trails.length = kept
+  tickSideSpells(run, dt, skillHit, castCraft)
   if (m.orbit) {
     let occupied = 0
     for (const s of run.shots) if (s.craft?.phase === 'star') occupied |= 1 << s.craft.slot

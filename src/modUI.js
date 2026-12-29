@@ -1,6 +1,7 @@
 import { icon } from './icons.js'
 import { MODS, modRanks } from './modifiers.js'
 import { canReroll, levelBands } from './progression.js'
+import { sideSpells, linkRanks } from './sideSpells.js'
 import './modUI.css'
 
 // Extend the workshop's existing rune art on the same 16-pixel grid.
@@ -190,13 +191,14 @@ export function oddsPanel(level) {
   <p>Maxed upgrades leave the pool. When you own every Unique, Rare cards take their place while available.</p>`
 }
 
-function rewardCard(mod, rank, key) {
+function rewardCard(mod, rank, key, link) {
   const { id, rarity, name, max } = mod
   const next = rank + 1
   return `<button class="mod-offer mod-frame mod-${rarity}" data-do="learn-${id}" data-mod-id="${id}">
     ${rarity === 'unique' ? sparkle() : ''}
     <span aria-hidden="true" class="mod-key">${key}</span>
     ${seal(id)}
+    ${link ? `<span class="link-note">${link}</span>` : ''}
     <span class="mod-badge">${rarity === 'unique' ? icon('crown') : ''}${tierName(rarity)}</span>
     <span class="mod-name">${name}</span>
     <span class="mod-effect">${description(mod, next)}</span>
@@ -211,7 +213,23 @@ function pageButtons(page, count) {
     <button class="square" aria-label="Next page" data-do="modpage-${(page + 1) % count}">${icon('play')}</button></div>`
 }
 
-export function rewardPanel({ level, ranks, choices, rerolls = 0, kind = 'level', page = 0 }) {
+function linkHint(spells, ranks, mod) {
+  const key = spells.find((id) => sideSpells[id].links.includes(mod))
+  if (!key) return ''
+  const total = linkRanks(key, ranks)
+  if (total >= 3) return ''
+  return sideSpells[key].name + (total === 2 ? ' ★' : ' ' + (total + 1) + '/3')
+}
+
+export function rewardPanel({
+  level,
+  ranks,
+  choices,
+  spells = [],
+  rerolls = 0,
+  kind = 'level',
+  page = 0,
+}) {
   const current = modRanks(ranks)
   const options = choices.map((id) => MODS[id])
   if (kind === 'all') {
@@ -236,7 +254,7 @@ export function rewardPanel({ level, ranks, choices, rerolls = 0, kind = 'level'
   return `${head(kicker, choose ? 'Choose any unique' : 'Choose an upgrade', true)}
     <div class="mod-offers">${options
       .slice(start, start + 3)
-      .map((mod, i) => rewardCard(mod, current[mod.id], i + 1))
+      .map((mod, i) => rewardCard(mod, current[mod.id], i + 1, linkHint(spells, current, mod.id)))
       .join('')}</div>
     ${footer}`
 }

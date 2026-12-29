@@ -5,6 +5,7 @@ import { initSites, tickSites, regionAt } from './sites.js'
 import { saveSites, restoreSites } from './worldState.js'
 import { CombatLog } from './report.js'
 import { captureLog, restoreLog } from './battleSave.js'
+import { sendEscorts, strengthenEnemy, rewardPacts, savePacts, restorePacts } from './pacts.js'
 
 const boss = (enemy) => enemy.type === 'knight' || enemy.type === 'king'
 const clamp = (n, a, b) => Math.max(a, Math.min(n, b))
@@ -59,6 +60,8 @@ export class Campaign extends Run {
   constructor(seed = 777, difficulty = 'normal', hero = 'hero', restoring = false) {
     super(seed, difficulty, hero)
     this.campaign = true
+    this.pacts = []
+    this.pactRemainders = { score: 0, xp: 0 }
     this.world = world
     this.zoomIndex = defaultZoom
     this.unlocked = Object.keys(RUNES)
@@ -89,10 +92,12 @@ export class Campaign extends Run {
   // Use the same deterministic sequence of packs on every screen. The
   // original lanes define bearings, with packs arriving around the moving
   // player instead of spawning thousands of units back at the starting point.
-  spawnScheduled({ type, x, y }) {
+  spawnScheduled(entry) {
+    const { type, x, y } = entry
     const heading = Math.atan2((y - 360) / 322, (x - 640) / 616)
     const distance = type === 'king' || type === 'knight' ? 625 : this.wave === 1 ? 410 : 515
-    this.arrive(type, heading, distance)
+    const leader = this.arrive(type, heading, distance)
+    if (this.pacts.length) sendEscorts(this, entry, leader, heading)
     // Keep one schedule entry per old spawn, so previously saved wave
     // cursors still match. Later waves also send a flanking pack around
     // the formation. It arrives from a different angle and slightly later.
@@ -114,14 +119,26 @@ export class Campaign extends Run {
     // player. Clamp only after reflection to avoid distorting the pack.
     if (p.x + dx < b.ex || p.x + dx > b.ex2) dx = -dx
     if (p.y + dy < b.ey || p.y + dy > b.ey2) dy = -dy
-    this.spawn(type, clamp(p.x + dx, b.ex, b.ex2), clamp(p.y + dy, b.ey, b.ey2))
+    return this.spawn(type, clamp(p.x + dx, b.ex, b.ex2), clamp(p.y + dy, b.ey, b.ey2))
   }
 
   spawn(type, x, y) {
     const e = super.spawn(type, x, y)
     e.speed *= 1.4
     if (boss(e)) e.maxHp = e.hp = Math.min(95000, Math.round(e.maxHp * 1.3))
+    if (this.pacts.length) strengthenEnemy(this.pacts, e)
     return e
+  }
+
+  rewardPacts(points, xp) {
+    rewardPacts(this, points, xp)
+  }
+
+  heal(amount) {
+    // clearWave changes status before healing. Pickups, shrines and life
+    // drain during combat still work with Drought.
+    if (this.status === 'reward' && this.pacts.includes('drought')) return
+    super.heal(amount)
   }
 
   moveEnemies(dt) {
@@ -157,6 +174,7 @@ export class Campaign extends Run {
     if (!data) return null
     return {
       ...data,
+      ...savePacts(this),
       ...saveSites(this),
       pulse: this.pulse && { ...this.pulse },
       log: captureLog(this.log),
@@ -167,6 +185,7 @@ export class Campaign extends Run {
     const run = super.loadCampaign(data)
     if (data.version < 6) migrateArena(run)
     else {
+      restorePacts(run, data)
       restoreSites(run, data)
       run.log = restoreLog(data.log)
       if (data.pulse != null) {

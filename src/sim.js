@@ -1,9 +1,11 @@
 // Positions are in arena or scrolling-world units. Times are seconds. The renderer
 // owns its particles and consumes events without affecting the simulation.
 import { HEROES, activateSkill, tickSkill, resetSkill } from './heroes.js'
+import { weaponFor, weaponInterval } from './weapons.js'
 import {
   boltSpeed,
   castCraft,
+  castWeapon,
   compactShots,
   craftDamage,
   moveCraftShot,
@@ -315,6 +317,9 @@ export class Run {
     this.difficulty = difficulty
     this.mode = MODES[difficulty] ?? MODES.normal
     this.hero = typeof hero === 'string' && Object.hasOwn(HEROES, hero) ? hero : 'hero'
+    this.weapon = weaponFor(this.hero).id
+    this.weaponCasts = 0
+    this.awakened = false
     this.runes = [...HEROES[this.hero].pair]
     this.unlockOrder = [
       ...this.runes,
@@ -799,7 +804,8 @@ export class Run {
         if (this.levels.echo && this.casts % 4 === 0)
           this.castSpell(this.mods ? this.runes : [...this.runes].reverse(), true)
       }
-      this.cast = this.castInterval = this.castCD * (p.haste ? 0.68 : 1)
+      const interval = this.mods ? weaponInterval(this) : 1
+      this.cast = this.castInterval = this.castCD * interval * (p.haste ? 0.68 : 1)
     }
   }
 
@@ -822,6 +828,7 @@ export class Run {
     const p = this.player
     let target = this.nearest(p.x, p.y)
     if (!target) return false
+    if (this.mods && !secondary) return castWeapon(this, target)
     if (secondary) target = this.nearest(p.x, p.y, new Set([target.id])) || target
     const travel = Math.min(0.48, Math.sqrt(dist2(p.x, p.y, target)) / boltSpeed(this))
     const angle = Math.atan2(

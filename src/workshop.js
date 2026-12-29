@@ -4,6 +4,8 @@ import { HEROES } from './heroes.js'
 import { icon } from './icons.js'
 import { rows } from './spellArt.js'
 import './workshop.css'
+import { showcases } from './showcases.js'
+import { armoryEntry } from './armoryUI.js'
 
 export function sandboxTools(slow, touch) {
   return `<button class="plate row loadouts" data-do="workshop">${icon('tools')}Presets${touch ? '' : '<kbd>F2</kbd>'}</button>
@@ -47,8 +49,11 @@ export const presets = [
   ['All 34 max', 'blast', maxRanks],
 ].map(([name, art, ranks]) => ({ name, art, mods: modRanks(ranks) }))
 
+const namedBuilds = [...presets, ...Object.values(showcases)]
 export function presetName(mods) {
-  return presets.find((p) => modIds.every((id) => p.mods[id] === (mods[id] || 0)))?.name || 'Custom'
+  return (
+    namedBuilds.find((p) => modIds.every((id) => p.mods[id] === (mods[id] || 0)))?.name || 'Custom'
+  )
 }
 
 export function workshop(draft, { close, btn, touch, hasKey, portrait, asset }, restart) {
@@ -81,6 +86,7 @@ export function workshop(draft, { close, btn, touch, hasKey, portrait, asset }, 
     <div class="lab-tags">${current} · ${activeMods(draft.mods).length} modifiers · ${n} ${n === 1 ? 'bolt' : 'bolts'} per cast</div>
     <div class="presets fill">${picks}</div>
     <div class="lab-crew fill">${crew}</div>
+    ${armoryEntry(draft.hero, draft)}
     <div class="lab-options fill">${choice('power', 'Cast power', { run: 'Standard', max: 'Boosted', chaos: 'Chaos' })}${choice('threat', 'Enemy threat', { training: 'Training', onslaught: 'Onslaught', cataclysm: 'Cataclysm' })}</div>
     <div class="lab-flags fill">${toggle('immortal', 'Invincible', draft.immortal)}${toggle('crowd', '2K crowd', draft.legion)}</div>
     <div class="lab-actions fill">${btn('mods', 'Edit ranks', 'tools')}${btn('apply', restart ? 'Restart & play' : 'Apply & play', 'play', 'gold')}</div>`

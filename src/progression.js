@@ -1,3 +1,5 @@
+import { weaponInterval } from './weapons.js'
+import { equip, awakeningLevels, gearSnapshot, loadGear } from './armory.js'
 import { MODS, modIds, modRanks, starterRanks, validateRanks } from './modifiers.js'
 
 const pools = Object.fromEntries(
@@ -108,6 +110,7 @@ export function advance(run) {
     else {
       run.xp -= xpCost(run.level)
       run.level++
+      if (run.campaign && run.level >= awakeningLevels[run.temper]) run.awakened = true
     }
     if (!run.complete) {
       run.offer = draw(run, chest)
@@ -136,18 +139,20 @@ export function setModifiers(run, ranks) {
   const p = run.player
   p.hp = Math.min(p.maxHp, p.hp + Math.max(0, p.maxHp - max))
   p.cooldown = Math.min(p.cooldown, p.dashCD)
-  run.castInterval = run.castCD * (p.haste ? 0.68 : 1)
+  run.castInterval = run.castCD * weaponInterval(run) * (p.haste ? 0.68 : 1)
   run.cast = Math.min(run.cast, run.castInterval)
 }
 function drop(e) {
   const boss = ['knight', 'king', 'moth', 'dragon'].includes(e.type)
   if (boss) this.chests++
   this.gems.push({ x: e.x, y: e.y, value: boss ? 6 : e.points >= 40 ? 2 : 1, age: 0 })
+  this.rewardPacts?.(e.points, this.gems.at(-1).value)
 }
 export function enableProgress(run, ranks = starterRanks(run.runes)) {
   if (run.mods) return
   Object.assign(run, { level: 1, xp: 0, rerolls: 3, chests: 0, deals: 0, offer: null, gems: [] })
   if (!run.sandbox && !run.hunt && !run.practice) run.onDefeat = drop
+  if (run.campaign || (run.sandbox && run.world)) equip(run)
   setModifiers(run, ranks)
 }
 export function collectXP(run, dt) {
@@ -177,6 +182,7 @@ export function saveProgress(run) {
   const { level, xp, rerolls, chests, deals, offer } = run
   return {
     spellbook: {
+      gear: gearSnapshot(run),
       level,
       xp,
       rerolls,
@@ -209,6 +215,7 @@ export function readProgress(run, book) {
   check(!run.sandbox || (!offer && !gems.length && !chests && !xp))
   enableProgress(run, ranks)
   Object.assign(run, { level, xp, rerolls, chests, deals })
+  loadGear(run, book.gear)
   run.complete = modIds.every((key) => ranks[key] === MODS[key].max)
   run.gems = gems.map(({ x, y, value, age }) => {
     check(

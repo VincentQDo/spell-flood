@@ -1,6 +1,15 @@
-# Spell Flood 2.1.3
+# Spell Flood 2.2.0
 
 Choose a hero and explore the Moonwell in **Campaign** or **Sandbox**. Both use the same 8192 × 6144 map. The camera follows your hero. The game runs locally in a web browser using Phaser 3.90, WebGL 2 and Canvas.
+
+## Weapon Awakenings
+
+**Heroes & gear → Armory** lets you choose one of three weapons per hero, two automatic side spells and up to four Campaign pacts. Level 3 activates the first side spell. Level 7 activates the second. Three combined ranks in a spell’s linked modifiers unlock its enhanced effect. Each weapon awakens at level 10, or earlier after you earn permanent marks at the three Campaign boss waves.
+
+**Try a full build immediately.** In Sandbox, tap Presets → Raik → Armory → Storm Tonfa → Load Live Wire build → Apply & play. Dash close before the second spark. To try a different style, choose Yuzu and load Night Lantern’s Blue Flame build. Sandbox starts awakened and lets you turn the effect off for comparison. Build → Armory shows your equipment and link progress during play.
+
+- [Complete field notes, weapon data, research and future design plan](docs/weapon-awakenings.md)
+- [Campaign balance and checkpoint results](tests/arsenal.md)
 
 ## Play on your phone or computer
 
@@ -247,6 +256,10 @@ Use `npm run dev` for live code changes. Vite uses its own port for development 
 
 ### Testing
 
+- `npm run test:armory` drives hero selection, linked spells, pacts, equipment and Sandbox showcases with emulated touch. Start the play server first.
+- `npm run test:arsenal` simulates all 15 weapons with every pact on. The [test report](tests/arsenal.md) includes options for other seeds, difficulties and stationary play.
+- `npm run guide:armory` renders the illustrated weapon guide in `release/` using local Chromium and the game data.
+
 - `npm run test:local` checks the production build with the Node server after `npm run build`.
 - `npm test` runs the automated simulation, save, progression, viewport and gameplay tests.
 - `node --test src/spellcraft.test.js` checks the immediate fan, return collisions, stacked effects, save round trips and maximum-rank Sandbox gameplay.
@@ -269,6 +282,9 @@ The portable HTML includes the artwork, audio, fonts and third-party notices. Se
 | `server/settings.mjs` | Options, validation and network binding |
 | `server/static-site.mjs` | Static build files, MIME types and audio range requests |
 | `scripts/package-local.mjs` | Ready-to-play folder and Windows shortcuts |
+| `src/weapons.js`, `src/sideSpells.js`, `src/showcases.js` | Weapon sequences, linked attacks and showcase builds |
+| `src/armory.js`, `src/armoryUI.js`, `src/armory.css` | Loadouts, progression, save validation and touch controls |
+| `src/pacts.js` | Optional Campaign threats and extra rewards |
 | `src/campaign.js` | Scrolling campaign, pursuit, waves and old checkpoint migration |
 | `src/buildUI.js`, `src/buildUI.css`, `src/openWorld.css` | Build inspector and responsive controls |
 | `src/sim.js` | Seeded spawns, combat, enemy behavior, campaign waves and scaling |
@@ -315,6 +331,7 @@ python3 -B art/sprites/dragon.py
 python3 -B art/sprites/depths.py
 python3 -B art/sprites/wildlings.py
 python3 -B art/skills/emblems.py
+python3 -B art/weapons/build.py
 python3 -B art/bolts/build.py
 python3 -B art/arena/paint.py
 python3 -B art/arena/observatory.py
