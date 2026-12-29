@@ -1,0 +1,308 @@
+# Spell Flood 2.1.2
+
+Choose a hero and explore the Moonwell in **Campaign** or **Sandbox**. Both use the same 8192 × 6144 map. The camera follows your hero. The game runs locally in a web browser using Phaser 3.90, WebGL 2 and Canvas.
+
+## Run locally
+
+With Node.js 24 installed, run these commands in the project folder.
+
+```sh
+npm ci
+npm start
+```
+
+Open [http://localhost:3000/](http://localhost:3000/). For a phone on the same trusted Wi-Fi, stop the server, run `npm start -- --lan` and open the printed network address. The ready-to-play Local ZIP needs just `node server.mjs`.
+
+[Local setup, phone play, Vercel deployment and save transfers](HOSTING.md)
+
+## What's new in 2.1.2
+
+Spell Engineer is now **Spell Flood**. Existing saves on the same origin still work. You can import earlier backup files under Settings → Saves. This version adds a dependency-free local server for the production build.
+
+## Movement in 2.1.1
+
+The hero and camera now move together between simulation ticks. Combat still runs at 60 ticks per second. On touch screens, a small dead zone filters thumb tremor. Keep your movement thumb down while you dash, pinch to zoom, or resize the screen.
+
+## Try the Boomerang build
+
+1. Open **Sandbox**. New sessions start with Fork, Recall, Blast and Pierce. To switch back from a saved build, tap **Presets → Boomerang → Apply & play**.
+2. Each cast fires three bolts immediately. Every bolt explodes on enemies it passes through. When it turns back, move sideways to sweep a different path through the crowd. Enemies can take another hit on the way back.
+3. Tap **Build** to pause, see all ranks and inspect any active effect. Tap your hero’s emblem inside the panel for their skill and passive. Try **Edit modifiers**, remove Pierce and watch each bolt return at first contact, then disappear after its next hit.
+4. Try **Presets → All 34 max**, cast your hero skill and tap **Nova**. To see the entire crowd, pinch inward to 38%. The optional **2K crowd** setting demands more from your device.
+
+Each upgrade stays active for the whole run. Hero spells, spirit volleys, dash attacks, reflections and Nova all use the current build. Bolt art cycles through your effects automatically.
+
+## Install and play on a phone
+
+Open the hosted game over HTTPS. On the title screen, **Offline ready** means the service worker has verified the game files. Open the installed copy while connected at least once and wait for that status before disconnecting.
+
+- **iPhone and iPad** — In Safari, use **Share → Add to Home Screen**. Enable **Open as Web App** if offered.
+- **Android** — In Chrome, use **Install app** or **Add to Home screen**. The game also offers **Settings → Saves → Install game** when the browser supplies an installation prompt.
+- **Fullscreen** — The battlefield adapts to the available phone viewport in portrait and landscape. The mobile camera follows your hero, and controls account for cutouts and the home indicator. Use the fullscreen button where supported. Launching the installed app from the home screen also removes the browser toolbar. The operating system controls any remaining system bars.
+- **Touch** — Drag anywhere away from buttons with one thumb. Use the other to dash or cast your skill. Switching apps pauses combat.
+- **Offline repairs and updates** — If a download is incomplete, tap the status below the title menu and choose **Retry download** while connected. When an update is ready, close all tabs and the installed copy, then reopen.
+
+The service worker caches the code, art, fonts, music and sound effects in Cache Storage. Saves use localStorage. Some phones give the installed app a separate storage area. Before installing, export a backup in **Settings → Saves**, then import it from the installed game's title screen if needed.
+
+## Controls
+
+| Action | Keyboard | Pointer or touch |
+| --- | --- | --- |
+| Move and auto-aim | WASD or arrows | Drag away from buttons |
+| Dash in your facing direction | Space or Shift | Tap Dash |
+| Open or close My build | Q | Tap Build or Back |
+| Use your hero skill | Z | Tap the skill emblem |
+| Pick a level-up card | 1, 2 or 3 on the current page | Tap a card |
+| Inspect modifiers | Tab to the XP bar and press Enter | Tap the XP bar |
+| Open Sandbox or set up a build | F2 | Choose Sandbox or tap Presets |
+| Select a Sandbox preset | 1–9, 0 | Tap a preset |
+| Cast Nova in Sandbox | Enter | Tap Nova |
+| Take a Sandbox photo | C, then Save PNG | Tap the camera, then Save PNG |
+| Open or close the world map | G | Tap the minimap or Resume |
+| Change zoom | − or + | Pinch, scroll or tap − / + |
+| Pause or resume | Esc or P | Tap pause or Resume |
+| Restart a campaign | R, then confirm | Pause, then Restart |
+| Mute or toggle fullscreen | M or F | Title screen icons |
+
+**Settings → Controls** lets you reassign movement, dash, build, skill and pause. Choosing an assigned key exchanges the bindings. Arrow keys, Shift and Escape always work. **Settings → Auto skill** casts when the skill is ready and enemies are present. Nova remains manual.
+
+## Levels, gems and guaranteed rewards
+
+In Campaign, defeated enemies drop XP gems. Get close to draw them in, or keep dodging and the gems will come to you. Clearing a wave collects the remaining gems. Ordinary gems give 1 XP, tougher enemies worth at least 40 points give 2, and bosses give 6 plus a chest. A boss chest gives a separate pick with a guaranteed Rare option while available.
+
+Start at level 1. The next level costs **8 + your current level** XP, capped at 40 XP. Combat pauses for the choice. Pick one card to equip it immediately. Each run gives **three rerolls** shared across level and chest offers. A reroll keeps the milestone guarantee and favors different cards when possible. The special pick-any and take-all rewards skip rerolls.
+
+Open **Grimoire → Odds** or tap the book on any reward screen to see the odds and milestones. The next milestone appears beside the XP bar.
+
+### Odds for each random slot
+
+| Level reached | Normal | Rare | Unique |
+| --- | ---: | ---: | ---: |
+| 2–10 | 70% | 25% | 5% |
+| 11–25 | 60% | 32% | 8% |
+| 26–50 | 50% | 40% | 10% |
+| 51–75 | 40% | 45% | 15% |
+| 76+ | 30% | 50% | 20% |
+
+### Milestones
+
+The game reserves guaranteed cards before rolling the remaining slots. When milestones overlap, use the last matching row.
+
+| Level reached | Guaranteed reward |
+| --- | --- |
+| 5 | At least one Rare option |
+| Every level ending in 5 after level 5 | At least two Rare options |
+| Multiples of 10 | One Unique and one Rare option |
+| Multiples of 20 | Choose one of three Uniques |
+| Multiples of 50 | Choose any remaining Unique |
+| Multiples of 100 | Equip all remaining Uniques |
+
+Each offer uses distinct cards. Maxed ranks and collected Uniques leave the pool. If a tier runs out, the game fills open slots from available tiers. You may see fewer than three cards near completion. After you max every rank, XP continues to count without interrupting combat for empty rewards.
+
+## All 34 modifiers
+
+Open the XP bar to inspect ranks during a run, or see the catalog in the Grimoire. Normal upgrades raise stats. Rares change how your spells travel or hit. Every Unique has one rank and can coexist with every other Unique.
+
+### Normal
+
+| Modifier | Max rank | Effect |
+| --- | ---: | --- |
+| Fork | 10 | Fire three bolts at rank 1, then one extra per rank, up to 12. |
+| Power | 10 | +15% damage per rank. |
+| Haste | 8 | +10% cast rate per rank. |
+| Velocity | 5 | +15% bolt speed per rank. |
+| Magnify | 5 | +15% bolt size per rank. |
+| Critical Strike | 10 | +5 percentage points of critical chance per rank. |
+| Precision | 5 | Add 0.25× damage per rank to the base 2× critical multiplier. |
+| Vitality | 5 | Gain a maximum heart and heal one heart per rank. |
+| Agility | 5 | +10% movement speed per rank. |
+| Quickstep | 5 | −10% dash cooldown per rank. |
+
+### Rare
+
+| Modifier | Max rank | Effect |
+| --- | ---: | --- |
+| Recall | 1 | Turn back toward the moving hero after a hit or at the edge of a flight. |
+| Pierce | 1 | Pass through enemies and strike each once per leg. |
+| Blast | 5 | Explode on impact. Ranks widen the blast. |
+| Chain | 5 | Jump to one additional nearby enemy per rank. |
+| Ricochet | 5 | Bounce off a wall once per rank before returning or fading. |
+| Homing | 3 | Steer toward enemies. Chain lightning that jumps to a marked enemy splits into three rays. |
+| Frost | 5 | Chill enemies for 50% extra incoming damage. Each rank adds 12 percentage points of freeze chance. |
+| Ember | 5 | Ignite targets. Burn damage increases with rank. |
+| Poison | 5 | Stack up to three doses of venom. Higher ranks strengthen each dose. |
+| Fragmentation | 3 | Release two short-lived shards per rank when a bolt breaks. |
+| Orbit | 5 | Add one star per rank circling your hero. |
+| Knockback | 3 | Push moving enemies farther with each rank. Bosses resist displacement. |
+
+### Unique
+
+| Modifier | Effect |
+| --- | --- |
+| Mirror Universe | Fire a matching volley behind you. |
+| Temporal Echo | Repeat the volley after 0.3 seconds at 60% power. |
+| Singularity | Pull nearby enemies toward explosions. |
+| Corpse Detonation | Defeated enemies damage their neighbors. |
+| Absolute Zero | Frozen enemies shatter into five ice shards on death. |
+| Inferno | Spread fire from burning enemies. |
+| Overcharge | Every fifth volley deals triple damage. |
+| Vampirism | Heal one heart per 600 actual damage while wounded, with a three-second cooldown. |
+| Phantom Trail | Leave damaging afterimages along the flight path. |
+| Celestial Rain | Critical hits call down a strike from above. |
+| Chain Reaction | Enemies killed by explosions trigger a secondary blast. |
+| Event Horizon | Bolts that return to your hands circle you once before fading. |
+
+Some modifiers give a smaller version of their setup effect when taken alone. Precision and Celestial Rain give 5% critical chance without Critical Strike. Singularity and Chain Reaction provide a small blast without Blast. Absolute Zero gives a 20% freeze chance without Frost. Inferno can ignite one hit in three without Ember. Event Horizon can recall one bolt in three without Recall.
+
+Max Fork, Mirror Universe and Temporal Echo produce **48 bolts per cast** across both volleys. At the projectile limit, auto-fire waits until a complete fan fits. Large radial skills can combine adjacent rays to preserve their total damage budget. Fragments cannot split again, and secondary death blasts stop after one generation. The 2K crowd setting tightens some area effects to account for dense formations.
+
+## Heroes and mastery
+
+All five heroes are available from the start. Clear the Campaign with a hero to earn their celestial crown. Continuing an existing save keeps its original hero.
+
+| Hero | Campaign starting modifiers | Passive | Skill and base cooldown |
+| --- | --- | --- | --- |
+| Orin | Fork + Recall | Perfect dodges cut 2 seconds from skill recharge. | **Starfall** · 10s. Fire three rotating rings. |
+| Briar | Pierce + Fork | Deal 25% more damage beyond 240 units. | **Thorn Rain** · 9s. Strike five areas with slowing arrows and volleys. |
+| Valka | Blast + Orbit | Gain one extra heart. | **Sunward** · 13s. Block damage for 3 seconds and clear arrows with three pulses. |
+| Yuzu | Blast + Frost + Singularity | Dash recharges 20% sooner. | **Foxfire** · 12s. Summon two spirits that cast your spell for 4 seconds. |
+| Raik | Chain + Recall | Move 15% faster. | **Tempest** · 10s. Refresh dash, fire three volleys and chain lightning through up to eight foes. |
+
+## Campaign
+
+Defeat the Ash King in wave nine. Apprentice, Adept and Master affect new campaigns. You can move between regions, level up and collect blessings throughout a run. At victory, choose **Finish** for your results or **Continue** to keep the same hero, position and upgrades against increasingly strong waves. Both choices credit the victory.
+
+## Sandbox
+
+Start a new Sandbox or resume your saved session. Invincibility starts on. Tap **Presets** to choose from ten builds, select a hero and tune cast power, enemy threat, invincibility and crowd size. Training holds enemy pressure at level one. Onslaught raises it every 12 seconds and Cataclysm every nine seconds, up to level five.
+
+- **Apply & play** updates the build in place. Changing hero, threat or crowd size restarts the fight. The button changes to **Restart & play** to make this clear.
+- **Edit build** on the bottom bar opens the rank editor. **Save** stores one custom preset on the device. **Load** brings back its ranks. Apply to keep changes. If you came from Presets, confirm the draft there too.
+- **Nova** fires the current spell in rings. The clock toggles 0.35× speed. **Pause → Report** shows recent damage, defeats, reactions and reflections. The camera button freezes a frame for stepping or export.
+- **2K crowd** increases the target population. The number in view depends on zoom, phone shape, your position and how fast the build clears enemies. The counter counts living enemy centers in the viewport.
+
+## Map and navigation
+
+The default zoom in both modes is 75%. **Settings → Zoom** and the in-game controls share the same saved setting. The available steps display as 38%, 50%, 63%, 75%, 88% and 100%. The minimap rectangle shows your view. Tap the map and select a shrine to guide your hero toward it.
+
+Visit all four outer shrines, then return to the Moonwell. Each outer shrine heals up to two hearts, refreshes your skill and any Nova cooldown, grants 1.5 seconds of protection and releases a damaging pulse. Blessings last for the run.
+
+| Shrine | Direction from the Moonwell | Blessing |
+| --- | --- | --- |
+| Thornveil Wood | Northwest | Walk 20% faster. |
+| Glimmerfen | Northeast | Recharge your hero skill 50% faster. |
+| Cinder Scar | Southwest | Deal 20% more damage. |
+| Sunpetal Vale | Southeast | Recover one heart every eight seconds. |
+| Moonwell Crossroads | Center, after all four | Fully heal, release a large pulse and gain another star pulse every 15 seconds. |
+
+## Graphics and sound
+
+Use **Auto** for adaptive quality on phones. The renderer tries hardware WebGL 2 and falls back to Canvas. On mobile it fits the screen and targets 60 FPS with a variable pixel budget. **GPU** requests WebGL 2 with a 1080p pixel budget. **Full** uses full-detail Canvas and **Fast** favors lower power consumption. **Show FPS** displays the active renderer and frame rate. Performance varies by device and extreme builds can drop frames.
+
+**Settings → Sound test** previews projectile launches, impact sounds, skills and Nova. Music and effects have separate levels.
+
+## Checkpoints and migration
+
+Campaign and Sandbox have separate device-local saves. The game saves on a timer during play and at key transitions, including pause, backgrounding and upgrade choices. Campaign preserves the running battle. Sandbox keeps your position, build, hero, stats, cooldowns, active boss health and shrine progress. The surrounding crowd reforms when you resume.
+
+Older campaign checkpoints move onto the large map. Older two-slot spell combinations become starting modifier ranks if a saved build is absent. An old custom action binding carries over to Build. When no Sandbox slot exists, the game looks for the previous Wildlands save first and the previous Legion save second. Retired challenge modes have no launch or resume route. Older local entries remain on the original device.
+
+Use **Settings → Saves → Export save** before changing devices or clearing site data. The backup covers both playable saves, your custom build, settings, records and hero progress. Import from the title screen. Restoring replaces the current saves. Browser storage belongs to a particular site and browser profile. Private browsing, blocked storage or clearing site data can remove progress.
+
+## Build from source
+
+Use Node.js 22.12+ or 24 and npm. Run these commands in the project directory.
+
+```sh
+npm ci
+npm run dev
+```
+
+- `npm run build` creates the static site in `dist/`. Serve that folder as the site root. Relative paths also support a subdirectory. Use HTTPS or localhost for the PWA. Serve `sw.js` as JavaScript with revalidation and `manifest.webmanifest` as `application/manifest+json`. Publish the whole directory together. Use a stable origin to keep saves accessible. The Vite development server deliberately skips worker registration.
+- `npm run bundle` creates both the site and `release/Spell-Flood.html`.
+- `npm run preview` runs a local server for the site after a build.
+
+### Testing
+
+- `npm run test:local` checks the production build with the Node server after `npm run build`.
+- `npm test` runs the automated simulation, save, progression, viewport and gameplay tests.
+- `node --test src/spellcraft.test.js` checks the immediate fan, return collisions, stacked effects, save round trips and maximum-rank Sandbox gameplay.
+- `npm run test:campaign` simulates all five heroes on all three difficulties and round-trips saves throughout each run.
+- `npm run test:progression` checks the Grimoire, milestone offers, rerolls, post-victory waves and saved Sandbox builds against the web preview. Set `PREVIEW` to override the default at port 3000.
+- `npm run test:browser` plays the standalone HTML in desktop and touch layouts with external requests blocked.
+- `npm run test:mobile` exercises the production PWA in Chromium. Device emulation cannot measure performance on a physical phone.
+- `node tests/movement.mjs` plays a steady touch drag against the built preview with uneven frame times. It checks camera stability, hero speed and skipped frames. Set `PREVIEW` to override port 3000.
+- `node tests/layout.mjs` checks menu tap targets across five phone and tablet sizes. `node tests/mobile-render.mjs` covers orientation and quality changes on both rendering paths.
+- `npm run test:webgl` and `npm run test:legion` use a preview at port 3000 or the URL in `PREVIEW`. Start one after building with `npm run preview -- --host 127.0.0.1 --port 3000 --strictPort`. Set `CHROMIUM` to your browser executable if needed.
+
+The portable HTML includes the artwork, audio, fonts and third-party notices. See the [desktop build notes](desktop/README.md) for the Windows Electron package. The desktop version uses its own save location.
+
+## Project map
+
+| Path | Contents |
+| --- | --- |
+| `src/campaign.js` | Scrolling campaign, pursuit, waves and old checkpoint migration |
+| `src/buildUI.js`, `src/buildUI.css`, `src/openWorld.css` | Build inspector and responsive controls |
+| `src/sim.js` | Seeded spawns, combat, enemy behavior, campaign waves and scaling |
+| `src/spellcraft.js` | Stacked volleys, outbound and return collisions, echoes, elemental effects and Unique interactions |
+| `src/modifiers.js`, `src/progression.js` | Modifier catalog, rank caps, XP, rarity odds, guaranteed rewards and rerolls |
+| `src/modUI.js`, `src/modUI.css` | Reward cards, rank inspector and Sandbox editor |
+| `src/viewport.js` | Shared zoom, map size and phone viewport sizing |
+| `src/saves.js`, `src/battleSave.js`, `src/expeditionSave.js` | Local save slots, backups and checkpoint validation |
+| `src/elements.js`, `src/elementArt.js` | Element interactions, ongoing damage, reactions, visual effects and enemy markings |
+| `src/report.js` | Effective damage, rolling history and end-of-fight report |
+| `src/mobs.js` | Specialist enemy behavior, elite traits and shield damage reduction |
+| `src/heroes.js`, `src/heroArt.js` | Hero definitions, skills and their visual effects |
+| `src/roster.js`, `src/roster.css` | Hero selection and mastery display |
+| `src/sandbox.js` | Power presets, threat progression and Nova |
+| `src/wildlands.js` | Roaming hordes, pursuit, boss spawns and dash attacks |
+| `src/sites.js` | Shrine guidance, pulses and blessings |
+| `src/spatial.js` | Uniform grid for nearby enemies, crowd separation, projectile hits and area effects |
+| `src/motion.js`, `src/stick.js` | Fixed simulation ticks, interpolated hero position and touch stick filtering |
+| `src/worldArt.js` | Scrolling camera, terrain, crowd rendering and shrine effects |
+| `src/glBatch.js`, `src/glPaint.js` | WebGL 2 instanced drawing, texture arrays, geometry and glyphs |
+| `desktop/` | Electron desktop shell, Windows x64 packaging script and smoke test |
+| `src/framePacing.js`, `src/crowd.js` | Adaptive graphics, FPS sampling and the software sprite renderer |
+| `src/cartography.js`, `src/wildlands.css` | Minimap, world map and navigation controls |
+| `src/workshop.js`, `src/workshop.css`, `src/onslaught.css` | Sandbox editor, build presets, shot previews and extra HUD controls |
+| `src/spellArt.js`, `src/sorcery.js` | Shot animation, projectile trails, sky effects, Nova, ice, fire, lightning and vortices |
+| `src/engine.js`, `src/impact.js` | Phaser scene, adaptive Canvas rendering, animated characters, impact effects and particles |
+| `src/controls.js`, `src/controls.css` | Key remapping, defaults and conflict resolution |
+| `src/main.js` | Input, menus, Grimoire, progression, saves and fixed 60 Hz simulation loop |
+| `src/logo.js`, `src/icons.js`, `src/style.css` | Custom pixel lettering, icons and responsive interface |
+| `src/sound.js`, `src/combatMix.js` | Music playback, priority mixing, stereo placement and combat feedback |
+| `src/soundBank.js`, `public/sfx/arsenal.mp3` | Cue offsets, take lengths and the 48 kHz stereo bank |
+| `src/soundTest.js`, `src/soundTest.css` | Sound test and volume controls |
+| `public/` | All runtime assets and third-party notices |
+| `art/` | Editable generators for characters, six fixed arenas, the Wildlands map, spell art, skill emblems and perk icons |
+| `scripts/portable.mjs` | Standalone HTML packager |
+
+The PNGs are checked in. To regenerate the programmatic artwork, use Python 3 with Pillow and NumPy and run these commands from the project root.
+
+```sh
+python3 -B art/sprites/build.py
+python3 -B art/sprites/moth.py
+python3 -B art/sprites/heroes.py
+python3 -B art/sprites/dragon.py
+python3 -B art/sprites/depths.py
+python3 -B art/sprites/wildlings.py
+python3 -B art/skills/emblems.py
+python3 -B art/bolts/build.py
+python3 -B art/arena/paint.py
+python3 -B art/arena/observatory.py
+python3 -B art/arena/sanctuaries.py
+python3 -B art/arena/wildlands.py
+python3 -B art/perks/paint.py
+```
+
+The Wildlands map is a 2048 × 1536 PNG. Each pixel spans four world units on each axis. The four animated Wildlands variants use the base wisp and bat sheets from `art/sprites/build.py`. Two new looks for each enemy keep its original collision radius. Use `python3 -B art/sprites/wildlings.py --proof /tmp/wildlings.png` to generate a comparison sheet.
+
+## Credits and licenses
+
+The game develops the Boomerang concept from the supplied Spell Engineer proposal. OpenAI image generation produced the original night and dawn illustrations. The editable Python art sources above draw the pixel sprites, arenas, spell atlas, perk icons and skill emblems. The interface lettering, icons and combat effects are drawn in the source modules.
+
+**Music** — Sound created four original instrumental tracks for the title (`moon.mp3`), campaign (`fight.mp3`), Sandbox (`eclipse.mp3`) and post-victory waves (`rift.mp3`).
+
+**Effects** — Combat audio was designed from two original Sound recordings with custom layering, filtering, resonances, fades and stereo processing. The packaged bank contains 91 clips. The book and recruitment sounds use three samples from Kenney.nl’s [50 RPG Sound Effects](https://opengameart.org/content/50-rpg-sound-effects) under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+Phaser and EventEmitter3 use the MIT license. Jersey 10, Silkscreen and Space Grotesk use the SIL Open Font License 1.1. See [third-party notices](public/NOTICES.txt) for the complete license texts and individual sample names.

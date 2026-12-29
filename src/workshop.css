@@ -1,0 +1,483 @@
+/* Endgame Sandbox */
+#navigation {
+  gap: 10px;
+  margin-top: 25px;
+}
+#navigation .main {
+  height: 57px;
+}
+#navigation .gold.main i:before,
+#navigation .gold.main i:after {
+  top: 23px;
+}
+#navigation .laboratory {
+  --upper: #145360;
+  --lower: #152e52;
+  --shine: #2b7685;
+  --shade: #102345;
+  --edge: #73e8dc;
+  --bottom: #247484;
+  color: #d6fff1;
+}
+.laboratory .icon {
+  color: #86ffeb;
+}
+.laboratory kbd {
+  position: absolute;
+  right: 25px;
+  top: 13px;
+  background: #174058;
+  color: #8efeea;
+  border-color: #3b808f;
+  font-size: 20px;
+  padding: 3px 6px 2px;
+}
+@media (min-aspect-ratio: 1001/1000) {
+  #menu {
+    top: calc(50% - 309px);
+  }
+  #menu:has(#fresh) {
+    top: calc(50% - 330px);
+  }
+}
+.presets {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.spellpick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 66px;
+  gap: 6px;
+  border: 2px solid #444b84;
+  background:
+    radial-gradient(
+      ellipse at 5% 55%,
+      color-mix(in srgb, var(--tone) 20%, transparent),
+      transparent 71%
+    ),
+    #0b1030;
+  padding: 3px 5px 5px 4px;
+}
+.spellpick:hover {
+  border-color: var(--tone);
+}
+.spellpick[aria-pressed='true'] {
+  border-color: var(--gold);
+  box-shadow: inset 0 -3px #ffcd57;
+  background: linear-gradient(95deg, color-mix(in srgb, var(--tone) 28%, #141238), #27254a);
+}
+.spellpick kbd {
+  position: absolute;
+  top: 6px;
+  right: 5px;
+  font-size: 17px;
+  color: #c2c9ec;
+  background: #131735a1;
+  border: 1px solid #626997;
+  padding: 1px 4px;
+}
+.combo {
+  color: white;
+  font-size: 24px;
+  line-height: 1.02;
+}
+.combo small {
+  display: block;
+  font-size: 20px;
+  color: #c2c9ec;
+  margin-top: 4px;
+}
+.spellpick[aria-pressed='true'] .combo {
+  color: var(--gold);
+}
+.mini-shot {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 38px;
+  height: 38px;
+  background-image: var(--atlas);
+  background-size: 400% calc(var(--rows) * 100%);
+  image-rendering: pixelated;
+  background-position: 0 calc(100% * var(--index) / (var(--rows) - 1));
+  transform: rotate(-22deg);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tone) 47%, transparent));
+  animation: boltcycle 0.54s steps(4) infinite;
+}
+.mini-shot + .mini-shot {
+  left: 23px;
+  top: 17px;
+  animation-delay: -0.23s;
+}
+@keyframes boltcycle {
+  to {
+    background-position-x: 133.33333%;
+  }
+}
+.setup {
+  gap: 5px;
+}
+.workshopfoot p {
+  text-align: left;
+  font-size: 17px;
+}
+.workshopfoot .gold {
+  min-width: 218px;
+}
+.workshopfoot kbd {
+  background-color: #ffec9b;
+  border-color: #c67c3a;
+  color: #6b392b;
+  font-size: 20px;
+  text-shadow: none;
+  margin-left: 13px;
+  vertical-align: 2px;
+}
+body.sandbox .wave {
+  white-space: nowrap;
+}
+body.sandbox .vital {
+  min-width: 0;
+}
+body.sandbox #health {
+  font-size: 29px;
+  color: #93fff3;
+  gap: 10px;
+}
+body.sandbox .points .icon {
+  color: #ffb2a1;
+}
+body.sandbox .points .square .icon {
+  color: #fff;
+}
+body.sandbox #buff {
+  font-size: 20px;
+}
+body.sandbox .hotbar {
+  gap: 10px;
+}
+body.sandbox .loadouts {
+  color: #bcfff3;
+  --edge: #4acdc1;
+  order: -1;
+}
+body.sandbox #nova {
+  color: #ffe478;
+  --edge: #dfad4b;
+  min-width: 166px;
+}
+body.sandbox #nova.waiting {
+  color: #b8bdd7;
+  --edge: #746691;
+}
+#nova i {
+  position: absolute;
+  left: 8%;
+  bottom: 6px;
+  width: 84%;
+  height: 3px;
+  background: linear-gradient(to right, #ffdd65 var(--charge), #3c506f 0);
+}
+#pace {
+  min-width: 109px;
+  gap: 8px;
+}
+#pace[aria-pressed='true'] {
+  color: #8de7ff;
+  --edge: #79d1fa;
+}
+body.sandbox .hotbar .plate {
+  padding-inline: 16px;
+  gap: 11px;
+}
+body.sandbox .hotbar .plate:hover {
+  filter: brightness(1.22);
+}
+body.sandbox[data-screen='build'] .panel {
+  padding-block: 21px;
+  gap: 9px;
+}
+body.sandbox[data-screen='build'] .stats {
+  padding-block: 7px;
+}
+body.sandbox #health .icon {
+  width: 23px;
+  height: 23px;
+}
+body.sandbox .hotbar .plate:active {
+  filter: brightness(1.55);
+}
+@media (pointer: coarse) {
+  body.sandbox .hotbar {
+    right: 50%;
+    transform: translateX(50%);
+  }
+  body.sandbox #nova {
+    min-width: 134px;
+  }
+  body.sandbox #pace {
+    min-width: 123px;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  body.sandbox .hotbar {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    gap: 9px;
+    right: 50%;
+    left: auto;
+    transform: translateX(50%) scale(1.61);
+    bottom: -185px;
+  }
+  body.sandbox #buildButton {
+    grid-column: 1/3;
+    grid-row: 1;
+  }
+  body.sandbox #dash {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  body.sandbox .hotbar .plate {
+    padding-inline: 16px;
+  }
+  body.sandbox .hotbar .loadouts {
+    grid-row: 2;
+  }
+  body.sandbox .hotbar #nova {
+    grid-row: 2;
+  }
+  body.sandbox .hotbar #pace {
+    grid-row: 2;
+  }
+  body.sandbox #health .icon {
+    width: 18px;
+    height: 18px;
+  }
+  body.sandbox #health {
+    gap: 3px;
+  }
+  body.sandbox .vital {
+    padding-inline: 9px;
+  }
+  body.sandbox .wave {
+    font-size: 26px;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  body.sandbox .hotbar {
+    bottom: -302px;
+    transform: translateX(50%) scale(1.82);
+  }
+}
+@media (max-aspect-ratio: 2/3) {
+  body.sandbox .hotbar {
+    bottom: -510px;
+    transform: translateX(50%) scale(2);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  body.game:is([data-screen='workshop'], [data-screen='reward']) #over {
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  /* The playfield is lifted above touch controls. Center the open panel. */
+  body.game:is([data-screen='workshop'], [data-screen='reward']) #over {
+    transform: translateY(calc(9dvh / var(--scale)));
+  }
+}
+@media (aspect-ratio < 3/5) {
+  body.game[data-screen='workshop'] #over .panel.wide {
+    gap: 10px;
+    width: 655px;
+    padding: 25px 24px;
+  }
+  .presets {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .spellpick {
+    min-height: 72px;
+    padding-left: 10px;
+    gap: 14px;
+  }
+  .combo {
+    font-size: 29px;
+  }
+  .combo small {
+    font-size: 23px;
+  }
+  body[data-screen='workshop'] .tab {
+    height: 54px;
+    font-size: 24px;
+  }
+  .workshopfoot .gold {
+    white-space: nowrap;
+    min-width: 172px;
+    font-size: 28px;
+    padding-inline: 14px;
+    gap: 6px;
+  }
+  .workshopfoot p {
+    font-size: 18px;
+  }
+}
+@media (max-aspect-ratio: 12/25) {
+  body[data-screen='workshop'] .tab {
+    height: 62px;
+    font-size: 26px;
+  }
+  .spellpick {
+    min-height: 76px;
+  }
+}
+@media (13/25 < aspect-ratio < 3/5) {
+  body.game[data-screen='workshop'] #over .panel.wide {
+    transform: scale(1.6);
+  }
+}
+/* Tablets have space to keep the hero names, with art above preset names. */
+@media (3/5 <= aspect-ratio <= 1/1) {
+  body.game[data-screen='workshop'] #over .panel.wide {
+    max-height: none;
+    transform: scale(min(1.34, var(--port-scale) / var(--scale)));
+    width: 896px;
+    gap: 13px;
+    padding: 26px;
+  }
+  .spellpick {
+    flex-direction: column;
+    padding: 7px 2px 10px;
+    text-align: center;
+  }
+  body[data-screen='workshop'] .tab {
+    height: 55px;
+    font-size: 23px;
+  }
+  .workshopfoot .gold {
+    height: 62px;
+  }
+}
+
+body:not([data-screen='photo']) .photo-tools,
+body[data-screen='photo'] #hud > :not(.photo-tools),
+body[data-screen='photo'] #battle::after {
+  display: none;
+}
+body.sandbox .photo-tools {
+  display: flex;
+}
+body.sandbox:not([data-screen='photo']) .photo-tools {
+  display: none;
+}
+body.sandbox #nova:disabled {
+  filter: none;
+  opacity: 1;
+}
+body.sandbox #health .nova-star {
+  color: var(--sky);
+}
+@media (max-aspect-ratio: 1/1) {
+  body.sandbox .photo-tools .btn {
+    padding-inline: 15px;
+    font-size: 26px;
+    height: 64px;
+    gap: 8px;
+  }
+  body.sandbox .points {
+    gap: 8px;
+  }
+  body.sandbox .points .plate {
+    min-width: 92px;
+  }
+}
+body[data-screen='reward'] .panel.wide:has(.expanded) {
+  padding-block: 26px 30px;
+  gap: 15px;
+}
+@media (3/4 < aspect-ratio <= 1/1) {
+  body.game[data-screen='reward'] #over .panel.wide:has(.expanded) {
+    transform: scale(1.29);
+  }
+}
+@media (max-aspect-ratio: 3/4) {
+  body[data-screen='guide'] .panel > .row:has([data-do='labsandbox']) .btn {
+    padding-inline: 14px;
+    gap: 6px;
+    font-size: 28px;
+  }
+}
+body.sandbox #health .nova-star {
+  filter: drop-shadow(0 2px #2968a1);
+}
+body.sandbox .points .square[title^='Photo'] .icon {
+  width: 26px;
+  height: 26px;
+}
+
+/* Sandbox party and scenery picker */
+.sandbox-look {
+  display: grid;
+  grid-template-columns: 1fr 337px;
+  gap: 12px;
+}
+.sandbox-crew {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.sandbox-crew button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 59px;
+  font-size: 24px;
+  color: var(--pale);
+  background: #0b1030;
+  border: 2px solid #444b84;
+}
+.sandbox-crew button:hover,
+.sandbox-crew button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--hero) 16%, #0b1030);
+  color: var(--hero);
+  border-color: var(--hero);
+}
+.sandbox-crew button[aria-pressed='true'] {
+  box-shadow: inset 0 -3px var(--hero);
+}
+.sandbox-crew .avatar {
+  width: 54px;
+  height: 54px;
+  margin-left: -6px;
+}
+@media (3/5 <= aspect-ratio <= 1/1) {
+  .sandbox-look {
+    grid-template-columns: 1fr 273px;
+  }
+}
+@media (aspect-ratio < 3/5) {
+  .sandbox-look {
+    grid-template-columns: 1fr 273px;
+    gap: 8px;
+  }
+  .sandbox-crew {
+    gap: 4px;
+  }
+  .sandbox-crew button {
+    height: 69px;
+  }
+  .sandbox-crew .avatar {
+    width: 58px;
+    height: 58px;
+    margin: 0;
+  }
+  .sandbox-crew button span {
+    display: none;
+  }
+}

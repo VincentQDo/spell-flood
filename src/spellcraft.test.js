@@ -1,0 +1,290 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { tickElements } from './elements.js'
+import { Run } from './sim.js'
+import { Sandbox } from './sandbox.js'
+import { Wildlands } from './wildlands.js'
+import { maxRanks } from './modifiers.js'
+import { enableProgress } from './progression.js'
+import { castCraft } from './spellcraft.js'
+
+function arena(ranks, seed = 2) {
+  const run = new Run(seed)
+  enableProgress(run, ranks)
+  return run
+}
+function dummy(run, x, y = 366, hp = 2000) {
+  const e = run.spawn('brute', x, y)
+  e.hp = e.maxHp = hp
+  return e
+}
+function advance(run, ticks) {
+  for (let i = 0; i < ticks; i++) run.moveShots(1 / 60)
+}
+const bursts = (run) => run.events.filter((e) => e.type === 'burst' && e.rune === 'blast')
+const json = (v) => JSON.parse(JSON.stringify(v))
+
+test('Fork fires three immediate returning bolts and one more per added rank', () => {
+  for (const rank of [1, 2, 10]) {
+    const run = arena({ fork: rank, recall: 1 })
+    dummy(run, 960)
+    run.castSpell(run.runes)
+    assert.equal(run.shots.length, rank + 2)
+    assert.equal(new Set(run.shots.map((s) => s.vy)).size, rank + 2)
+    assert.ok(run.shots.every((s) => s.craft.phase === 'out' && s.vx > 0))
+    advance(run, 200)
+    assert.equal(run.shots.length, 0)
+    assert.equal(run.events.filter((e) => e.type === 'gate').length, rank + 2)
+  }
+})
+
+test('Recall explodes at impact, clears the first enemy, hits a newcomer on return and ends', () => {
+  const run = arena({ blast: 1, recall: 1 })
+  const first = dummy(run, 970)
+  run.castSpell(run.runes)
+  advance(run, 29)
+  assert.equal(run.shots[0].craft.phase, 'back')
+  assert.equal(first.hp, first.maxHp - 34)
+  assert.equal(bursts(run).length, 1)
+  const returning = dummy(run, 750)
+  advance(run, 25)
+  assert.equal(run.shots.length, 0)
+  assert.equal(returning.hp, returning.maxHp - 34)
+  assert.equal(first.hp, first.maxHp - 34)
+  assert.equal(bursts(run).length, 2)
+})
+
+test('The turning enemy can re-enter the return path after separation', () => {
+  const run = arena({ recall: 1 })
+  const first = dummy(run, 970)
+  run.castSpell(run.runes)
+  advance(run, 35)
+  assert.equal(first.hp, first.maxHp - 20)
+  first.x = 780
+  advance(run, 15)
+  assert.equal(first.hp, first.maxHp - 40)
+  assert.equal(run.shots.length, 0)
+})
+
+test('Pierce and Blast hit each enemy once per leg, with a fresh leg at the wall', () => {
+  const run = arena({ pierce: 1, blast: 1, recall: 1 })
+  const enemies = [760, 940, 1120].map((x) => dummy(run, x))
+  run.castSpell(run.runes)
+  advance(run, 61)
+  assert.equal(run.shots[0].craft.phase, 'back')
+  assert.ok(enemies.every((e) => e.hp === e.maxHp - 34))
+  assert.equal(bursts(run).length, 4)
+  advance(run, 65)
+  assert.ok(enemies.every((e) => e.hp === e.maxHp - 68))
+  assert.equal(bursts(run).length, 7)
+  assert.equal(run.shots.length, 0)
+})
+
+test('Ricochet spends its wall bounces before Recall and Event Horizon completes one lap', () => {
+  const run = arena({ ricochet: 1, pierce: 1, recall: 1, horizon: 1 })
+  castCraft(run, 0)
+  advance(run, 60)
+  const s = run.shots[0]
+  assert.equal(s.craft.walls, 0)
+  assert.equal(s.craft.phase, 'out')
+  assert.ok(s.vx < 0)
+  advance(run, 94)
+  assert.equal(s.craft.phase, 'back')
+  advance(run, 35)
+  assert.equal(s.craft.phase, 'horizon')
+  advance(run, 66)
+  assert.equal(run.shots.length, 0)
+})
+
+test('Echo repeats Mirror after 0.3 s. Every fifth primary volley is overcharged', () => {
+  const run = arena({ fork: 1, mirror: 1, echo: 1, overcharge: 1 })
+  castCraft(run, 0)
+  assert.equal(run.shots.length, 6)
+  assert.equal(run.shots.filter((s) => s.vx < 0).length, 3)
+  advance(run, 17)
+  assert.equal(run.shots.length, 6)
+  advance(run, 1)
+  assert.equal(run.shots.length, 12)
+  assert.ok(run.shots.slice(-6).every((s) => s.power === 12))
+  for (let i = 0; i < 4; i++) castCraft(run, 0)
+  assert.ok(run.shots.slice(-6).every((s) => s.power === 60))
+  advance(run, 18)
+  assert.ok(run.shots.slice(-6).every((s) => s.power === 36))
+  assert.equal(run.craftState.casts, 5)
+})
+
+test('Velocity, Magnify, Power, critical damage, Celestial Rain and Knockback stack', () => {
+  const run = arena({
+    velocity: 4,
+    magnify: 2,
+    power: 5,
+    crit: 10,
+    precision: 5,
+    celestial: 1,
+    knockback: 2,
+  })
+  const e = dummy(run, 805)
+  run.castSpell(run.runes)
+  assert.equal(run.shots[0].speed, 1040)
+  assert.equal(run.shots[0].r, 10.4)
+  advance(run, 10)
+  assert.equal(run.events.find((e) => e.type === 'hit').damage, 114)
+  assert.equal(run.events.filter((e) => e.type === 'lightning').length, 1)
+  assert.ok(e.x > 805)
+})
+
+test('Homing bends the flight and one Chain rank adds one distinct secondary target', () => {
+  const run = arena({ homing: 3, chain: 2 })
+  const targets = [dummy(run, 778, 415), dummy(run, 854, 432), dummy(run, 962, 432)]
+  castCraft(run, 0)
+  advance(run, 2)
+  assert.ok(run.shots[0].vy > 0)
+  advance(run, 20)
+  assert.equal(run.events.filter((e) => e.type === 'arc').length, 2)
+  assert.deepEqual(
+    targets.map((e) => e.maxHp - e.hp),
+    [20, 11, 11],
+  )
+})
+
+test('Orbit maintains one star per rank. Fragmentation branches only once', () => {
+  const run = arena({ orbit: 3, fragmentation: 3 })
+  dummy(run, 878)
+  run.castSpell(run.runes)
+  advance(run, 23)
+  assert.equal(run.shots.filter((s) => s.craft?.phase === 'star').length, 3)
+  assert.equal(run.shots.filter((s) => s.kind === 'fork').length, 6)
+  advance(run, 180)
+  assert.equal(run.shots.length, 3)
+  assert.ok(run.shots.every((s) => s.craft.phase === 'star'))
+})
+
+test('A bolt can poison, burn, freeze, spread fire and shatter on the same target', () => {
+  const run = arena({ ember: 5, toxin: 5, frost: 5, absolute: 1, inferno: 1 })
+  const foe = dummy(run, 720)
+  const neighbor = dummy(run, 720, 430)
+  run.castSpell(run.runes)
+  advance(run, 7)
+  assert.equal(foe.venom, 1)
+  assert.ok(foe.frozen > 0 && foe.chill > 0 && foe.burn > 0)
+  assert.ok(neighbor.burn > 0)
+  const x = foe.x
+  run.moveEnemies(1 / 60)
+  assert.equal(foe.x, x)
+  run.damage(foe, 3000, '#ffffff')
+  assert.equal(run.shots.filter((s) => s.art === 'frost').length, 5)
+})
+
+test('Ember and Poison each do more damage per tick at higher ranks', () => {
+  for (const rank of [1, 5]) {
+    const run = arena({ ember: rank, toxin: rank })
+    const target = dummy(run, 710)
+    run.castSpell(run.runes)
+    advance(run, 6)
+    const hp = target.hp
+    tickElements(run, 0.25)
+    assert.equal(hp - target.hp, rank === 1 ? 7 : 21)
+  }
+})
+
+test('Death effects stop at one generation and Vampirism heals from actual damage with a cooldown', () => {
+  const run = arena({ corpse: 1, vampirism: 1 })
+  run.player.hp -= 2
+  const origin = dummy(run, 810, 366, 600)
+  const victim = dummy(run, 880, 366, 15)
+  const beyond = dummy(run, 950)
+  run.damage(origin, 9000, '#ffffff')
+  assert.equal(run.kills, 2)
+  assert.equal(victim.hp, 0)
+  assert.equal(beyond.hp, beyond.maxHp)
+  assert.equal(run.player.hp, run.player.maxHp - 1)
+  run.damage(beyond, 600, '#ffffff')
+  assert.equal(run.player.hp, run.player.maxHp - 1)
+  advance(run, 181)
+  run.damage(beyond, 600, '#ffffff')
+  assert.equal(run.player.hp, run.player.maxHp)
+})
+
+test('Singularity pulls and explosion kills cause secondary blasts with Chain Reaction', () => {
+  const run = arena({ blast: 2, reaction: 1, singularity: 1 })
+  dummy(run, 825)
+  const victim = dummy(run, 865, 366, 10)
+  const beyond = dummy(run, 900)
+  run.castSpell(run.runes)
+  advance(run, 18)
+  assert.equal(victim.hp, 0)
+  assert.ok(beyond.x < 900)
+  assert.equal(bursts(run).length, 2)
+})
+
+test('Phantom Trail strikes enemies that step behind a bolt', () => {
+  const run = arena({ phantom: 1 })
+  castCraft(run, 0)
+  advance(run, 7)
+  const foe = dummy(run, 675)
+  advance(run, 10)
+  assert.equal(foe.hp, foe.maxHp - 6)
+})
+
+test('Checkpoints preserve in-flight modifiers, echo timing, hit sets and delayed trails', () => {
+  const run = arena({
+    pierce: 1,
+    recall: 1,
+    echo: 1,
+    phantom: 1,
+    orbit: 1,
+    frost: 5,
+    homing: 1,
+    velocity: 3,
+  })
+  run.time = run.elapsed = 1
+  dummy(run, 747)
+  run.castSpell(run.runes)
+  advance(run, 9)
+  const save = run.saveCampaign()
+  const before = json(save)
+  const loaded = Run.loadCampaign(json(save))
+  assert.deepEqual(json(loaded.saveCampaign()), before)
+  advance(run, 110)
+  advance(loaded, 110)
+  assert.deepEqual(json(run.saveCampaign()), json(loaded.saveCampaign()))
+  assert.deepEqual(json(save), before)
+  const invalid = json(save)
+  invalid.battle.shots[0].craft.phase = 'loop'
+  assert.throws(() => Run.loadCampaign(invalid))
+  const invalidEcho = json(save)
+  invalidEcho.battle.craft.echoes[0].power = 10000
+  assert.throws(() => Run.loadCampaign(invalidEcho))
+})
+
+test('Chaos uses a single immediate fan, and Legion keeps branches bounded with all modifiers', () => {
+  const chaos = new Sandbox({ power: 'chaos', immortal: true })
+  enableProgress(chaos, { fork: 1, recall: 1 })
+  chaos.castSpell(chaos.runes)
+  assert.equal(chaos.shots.length, 3)
+  const run = new Wildlands({ legion: true, power: 'chaos', immortal: true })
+  enableProgress(run, maxRanks)
+  for (let i = 0; i < 75; i++) {
+    run.step(1 / 60, {})
+    run.events.length = 0
+    assert.ok(run.shots.length <= 220)
+    assert.ok(run.craftState.trails.length <= 256)
+    assert.ok(run.shots.every((s) => Number.isFinite(s.x + s.y + s.vx + s.vy + s.life)))
+  }
+  assert.ok(run.kills > 100)
+})
+
+test('A Homing hit marks a foe for Refraction from a second Chain target', () => {
+  const run = arena({ homing: 1, chain: 1 })
+  const marked = dummy(run, 780)
+  castCraft(run, 0)
+  advance(run, 14)
+  assert.equal(marked.marked, 2.5)
+  const other = dummy(run, 735)
+  castCraft(run, 0)
+  advance(run, 9)
+  assert.equal(run.reactionCounts.spectrum, 1)
+  assert.equal(marked.marked, 0)
+  assert.equal(other.marked, 2.5)
+  assert.equal(run.shots.filter((s) => s.art === 'prism' && s.kind === 'pierce').length, 3)
+})

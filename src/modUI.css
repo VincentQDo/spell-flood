@@ -1,0 +1,730 @@
+/* Both the title scene and a paused battle use the same 1280 × 720 units here. */
+body:not(.game) #stage:has(#over .mod-panel) {
+  --menu-scale: var(--scale);
+}
+#stage #over:has(.mod-panel) {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: visible;
+}
+body #stage #over .panel.mod-panel {
+  width: 1200px;
+  max-height: none;
+  gap: 16px;
+  padding: 24px 32px 30px;
+  transform: none;
+}
+.mod-normal {
+  --tier: #8bf7db;
+  --base: #184055;
+  --shade-mod: #101d3c;
+  --rim: #458e98;
+}
+.mod-rare {
+  --tier: #c3a6ff;
+  --base: #493681;
+  --shade-mod: #201942;
+  --rim: #8564d3;
+}
+.mod-unique {
+  --tier: #ffd26c;
+  --base: #714039;
+  --shade-mod: #321b37;
+  --rim: #d88f4d;
+}
+.mod-top {
+  width: 100%;
+  position: relative;
+}
+.mod-kicker,
+.mod-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font: 21px/1.15 var(--small);
+  color: var(--gold);
+  text-shadow: 0 3px #171233;
+}
+.mod-kicker .icon {
+  width: 20px;
+  height: 20px;
+}
+.mod-panel .mod-top h2 {
+  font: 58px/0.9 var(--block);
+  margin: 4px 0 0;
+}
+.mod-panel .square {
+  width: 76px;
+  height: 76px;
+  font-size: 59px;
+  padding-bottom: 7px;
+}
+.mod-panel .square .icon {
+  width: 31px;
+  height: 31px;
+  margin: 3px 0 0;
+}
+.mod-panel .mod-exit {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.mod-panel .btn {
+  height: 76px;
+  font-size: 37px;
+  white-space: nowrap;
+}
+.mod-panel .btn .icon {
+  width: 28px;
+  height: 28px;
+}
+.mod-glyph {
+  display: inline-flex;
+  color: var(--glyph);
+  filter: drop-shadow(0 3px #120c31) drop-shadow(0 -2px #fff9);
+  width: 1em;
+  height: 1em;
+}
+.mod-glyph .icon {
+  width: 100%;
+  height: 100%;
+}
+.mod-seal {
+  position: relative;
+  color: var(--tier);
+  width: 192px;
+  aspect-ratio: 48/40;
+  display: grid;
+  place-items: center;
+}
+.mod-seal > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mod-seal .mod-glyph {
+  width: 33.33%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.mod-frame {
+  isolation: isolate;
+  position: relative;
+}
+.mod-frame::before,
+.mod-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: var(--clip);
+  z-index: -1;
+}
+.mod-frame::before {
+  background: linear-gradient(var(--tier), var(--rim) 65%);
+}
+.mod-frame::after {
+  inset: 3px 3px 6px;
+  background: radial-gradient(ellipse at 50% 28%, var(--base), var(--shade-mod) 80%);
+}
+.mod-name {
+  display: block;
+  color: var(--cream);
+  font-size: 41px;
+  line-height: 0.96;
+  text-shadow: 0 4px #120b2c;
+}
+.mod-effect {
+  display: block;
+  color: #e6eaff;
+  font: 500 21px/1.24 var(--body);
+  text-wrap: pretty;
+}
+.mod-pips {
+  display: flex;
+  gap: 5px;
+  width: 176px;
+  height: 9px;
+  margin: 8px auto 0;
+}
+.mod-pips i {
+  background: #080a27;
+  flex: 1;
+}
+.mod-pips i.on {
+  background: var(--tier);
+  box-shadow: inset 0 -3px var(--rim);
+}
+
+/* Rewards */
+.mod-offers,
+.mod-bounty {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+}
+.mod-offer {
+  flex: 0 0 calc((100% - 36px) / 3);
+  display: grid;
+  grid-template-rows: 34px 168px 53px 1fr 29px 18px;
+  height: 432px;
+  padding: 16px 19px 24px;
+  place-items: center;
+}
+.mod-offer .mod-seal {
+  grid-row: 2;
+}
+.mod-key {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  width: 34px;
+  height: 34px;
+  line-height: 29px;
+  background: #0a0d2a99;
+  color: var(--tier);
+  border: 2px solid var(--rim);
+}
+.mod-badge {
+  gap: 8px;
+  color: var(--tier);
+}
+.mod-badge .icon {
+  width: 23px;
+  height: 23px;
+}
+.mod-offer .mod-effect {
+  align-self: start;
+  text-wrap: balance;
+}
+.mod-rank {
+  grid-row: 5;
+  color: var(--tier);
+  font-size: 27px;
+}
+.mod-offer .mod-pips {
+  grid-row: 6;
+}
+.mod-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  font-size: 40px;
+}
+.mod-pages button:first-child .icon {
+  transform: scaleX(-1);
+}
+.mod-bounty {
+  flex-wrap: wrap;
+  gap: 12px;
+  position: relative;
+}
+.mod-bounty .mod-frame {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 18px;
+  font-size: 33px;
+  padding: 10px 18px 13px;
+  height: 96px;
+  flex: 0 0 calc((100% - 24px) / 3);
+}
+.mod-bounty .mod-glyph {
+  font-size: 46px;
+}
+.mod-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  clip-path: var(--clip);
+}
+.mod-sparks i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #ffed8e;
+  box-shadow: 0 0 8px #ff9c45;
+  opacity: 0;
+  animation: mod-rise 1.35s ease-out;
+}
+.mod-sparks i:nth-child(3n) {
+  width: 15px;
+  height: 15px;
+  background: #fffadf;
+  clip-path: polygon(
+    35% 0,
+    65% 0,
+    65% 35%,
+    100% 35%,
+    100% 65%,
+    65% 65%,
+    65% 100%,
+    35% 100%,
+    35% 65%,
+    0 65%,
+    0 35%,
+    35% 35%
+  );
+}
+@keyframes mod-rise {
+  0% {
+    transform: translate(0, 50px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-16px, -220px);
+    opacity: 0;
+  }
+}
+
+/* Editor and read-only collection */
+.mod-tabs,
+.mod-actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+.mod-actions .btn {
+  flex: 1;
+}
+.mod-actions .btn:last-child {
+  flex: 1.35;
+}
+.mod-cat {
+  flex: 1;
+  height: 69px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: var(--tier);
+  font-size: 36px;
+  background: #0b1032;
+  box-shadow: inset 0 -4px var(--rim);
+}
+.mod-cat[aria-pressed='true'] {
+  background: var(--base);
+  box-shadow:
+    inset 0 0 0 3px var(--tier),
+    inset 0 -7px var(--tier);
+}
+.mod-cat span {
+  font-size: 27px;
+}
+.mod-workspace {
+  display: grid;
+  grid-template-columns: 1fr 396px;
+  width: 100%;
+  gap: 18px;
+  height: 356px;
+}
+.mod-grid {
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(4, 1fr);
+  gap: 10px;
+}
+.mod-slot {
+  background: linear-gradient(#20295c, #151941);
+  box-shadow: inset 0 0 0 2px #535997;
+  display: grid;
+  grid-template-rows: 57px 1fr;
+  padding: 4px;
+  place-items: center;
+  color: var(--pale);
+}
+.mod-slot .mod-glyph {
+  font-size: 42px;
+  opacity: 0.73;
+}
+.mod-slot.mod-active {
+  background: linear-gradient(var(--base), var(--shade-mod));
+  box-shadow: inset 0 0 0 2px var(--rim);
+  color: #fff;
+}
+.mod-slot[aria-pressed='true'] {
+  background: var(--base);
+  box-shadow: inset 0 0 0 4px var(--tier);
+  color: var(--cream);
+}
+.mod-slot[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  border: 9px solid transparent;
+  border-top-color: var(--tier);
+  border-left-color: var(--tier);
+}
+.mod-slot:is(.mod-active, [aria-pressed='true']) .mod-glyph {
+  opacity: 1;
+}
+.mod-label {
+  font-size: 27px;
+  line-height: 0.8;
+  text-wrap: balance;
+}
+.mod-counter {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 4px;
+  background: var(--tier);
+  color: var(--shade-mod);
+  display: grid;
+  place-items: center;
+}
+.mod-counter .icon {
+  width: 20px;
+  height: 20px;
+}
+.mod-inspector {
+  display: grid;
+  grid-template-rows: 110px 1fr 76px;
+  padding: 12px 18px 20px;
+  place-items: center;
+}
+.mod-inspector .mod-seal {
+  width: 132px;
+}
+.mod-details {
+  align-self: start;
+}
+.mod-details .mod-effect {
+  margin-top: 6px;
+}
+.mod-stepper {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+}
+.mod-stepper span:only-child {
+  margin: auto;
+}
+.mod-stepper > span {
+  font-size: 34px;
+  color: var(--tier);
+}
+.mod-stepper .square:not(:disabled) {
+  --edge: var(--tier);
+  --upper: var(--base);
+  --lower: var(--shade-mod);
+  --shine: var(--rim);
+  --bottom: var(--rim);
+}
+/* Show save feedback over the editor heading, clear of all tap targets. */
+body[data-screen='modifiers'] #toast {
+  top: calc(50% + var(--mod-shift, 0px) - var(--mod-head-y, 260px) * var(--mod-scale, 1));
+  bottom: auto;
+  transform: translate(-50%, -50%) scale(var(--mod-scale, 1));
+  width: 456px;
+  min-height: 82px;
+  display: grid;
+  place-items: center;
+  font-size: 35px;
+  color: var(--cream);
+  background: #111736;
+  border: 3px solid var(--gold);
+}
+@media (hover: hover) {
+  .mod-offer:hover,
+  .mod-cat:hover,
+  .mod-slot:hover {
+    filter: brightness(1.22);
+  }
+  .mod-offer:hover {
+    transform: translateY(-4px);
+  }
+}
+.mod-offer:active,
+.mod-slot:active {
+  transform: translateY(3px);
+}
+@media (pointer: coarse) {
+  .mod-key {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mod-sparks {
+    display: none;
+  }
+}
+
+/* A wide phone has room to enlarge the text without reducing card height. */
+@media (min-aspect-ratio: 2/1) {
+  body:is([data-screen='levelup'], [data-screen='modifiers'], [data-screen='odds']) #stage {
+    overflow: visible;
+  }
+  body #stage #over .panel.mod-panel {
+    width: clamp(1200px, var(--safe-width) / var(--scale) - 64px, 1440px);
+  }
+  .mod-offer {
+    grid-template-rows: 34px 154px 53px 1fr 31px 18px;
+  }
+  .mod-offer .mod-seal {
+    width: 180px;
+  }
+  .mod-effect {
+    font-size: 23px;
+  }
+  .mod-label,
+  .mod-rank {
+    font-size: 29px;
+  }
+  .mod-workspace {
+    grid-template-columns: 1fr 37%;
+  }
+  .mod-inspector {
+    grid-template-rows: 102px 1fr 76px;
+  }
+  .mod-inspector .mod-seal {
+    width: 120px;
+  }
+}
+
+/* Portrait uses a vertical hand, keeping both the spell and its effect in view. */
+@media (max-aspect-ratio: 4/5) {
+  body:is([data-screen='levelup'], [data-screen='modifiers'], [data-screen='odds']) #stage {
+    --mod-shift: calc(0.09 * var(--safe-height, 100dvh) / var(--scale));
+    --mod-scale: min(1.86, var(--height-ratio) * 1.1);
+    --mod-head-y: 480px;
+  }
+  body.game #stage #over:has(.mod-panel) {
+    transform: translateY(var(--mod-shift));
+  }
+  body #stage #over .panel.mod-panel {
+    width: 664px;
+    transform: scale(var(--mod-scale));
+    padding: 24px 20px 30px;
+    gap: 14px;
+  }
+  .mod-panel .mod-top h2 {
+    font-size: 53px;
+  }
+  .mod-offers {
+    flex-direction: column;
+    gap: 14px;
+  }
+  .mod-offers:has(+ .mod-pages) {
+    min-height: 826px;
+  }
+  .mod-offer {
+    flex: none;
+    width: 100%;
+    height: 266px;
+    grid-template-columns: 158px 1fr;
+    grid-template-rows: 33px 53px 1fr 34px;
+    column-gap: 13px;
+    justify-items: start;
+    padding: 17px 20px 24px 12px;
+    text-align: left;
+  }
+  .mod-offer::after {
+    background: radial-gradient(ellipse at 15% 50%, var(--base), var(--shade-mod) 90%);
+  }
+  .mod-offer .mod-seal {
+    grid-row: 1/-1;
+    grid-column: 1;
+    width: 158px;
+  }
+  .mod-offer .mod-name {
+    font-size: 47px;
+  }
+  .mod-offer .mod-effect {
+    font-size: 25px;
+    text-wrap: pretty;
+  }
+  .mod-rank {
+    grid-row: 4;
+    font-size: 32px;
+  }
+  .mod-offer .mod-pips {
+    grid-row: 4;
+    grid-column: 1;
+    width: 145px;
+  }
+  .mod-bounty .mod-frame {
+    flex: 0 0 calc(50% - 6px);
+    height: 113px;
+    font-size: 34px;
+  }
+  .mod-workspace {
+    grid-template: 488px 260px/1fr;
+    gap: 12px;
+    height: auto;
+  }
+  .mod-grid {
+    grid-template: repeat(4, 1fr) / repeat(3, 1fr);
+    gap: 8px;
+  }
+  .mod-slot .mod-glyph {
+    font-size: 46px;
+  }
+  .mod-label {
+    font-size: 30px;
+  }
+  .mod-counter {
+    font-size: 30px;
+    min-width: 34px;
+    height: 34px;
+  }
+  .mod-cat {
+    gap: 8px;
+    height: 76px;
+  }
+  .mod-cat span {
+    font-size: 30px;
+  }
+  .mod-inspector {
+    grid-template: 1fr 76px/156px 1fr;
+    padding: 12px 20px 18px 8px;
+    column-gap: 12px;
+  }
+  .mod-inspector .mod-seal {
+    width: 156px;
+    grid-row: 1/3;
+  }
+  .mod-details {
+    text-align: left;
+    align-self: center;
+    justify-self: start;
+  }
+  .mod-details .mod-name {
+    font-size: 44px;
+  }
+  .mod-details .mod-effect {
+    font-size: 24px;
+  }
+  .mod-actions,
+  .mod-tabs {
+    gap: 8px;
+  }
+  .mod-actions .btn {
+    padding: 0 8px 4px;
+    font-size: 33px;
+    gap: 5px;
+  }
+  .mod-actions .btn:last-child {
+    flex: 1.4;
+  }
+}
+@media (max-aspect-ratio: 9/17) {
+  body:is([data-screen='levelup'], [data-screen='modifiers'], [data-screen='odds']) #stage {
+    --mod-scale: min(1.86, var(--height-ratio) * 1.045);
+    --mod-head-y: 529px;
+  }
+  .mod-offers:has(+ .mod-pages) {
+    min-height: 925px;
+  }
+  .mod-offer {
+    height: 299px;
+    padding-block: 23px 29px;
+    grid-template-rows: 36px 57px 1fr 34px;
+  }
+  .mod-offer .mod-effect {
+    font-size: 27px;
+  }
+  .mod-badge {
+    font-size: 24px;
+  }
+  .mod-workspace {
+    grid-template: 560px 286px/1fr;
+  }
+  .mod-slot {
+    grid-template-rows: 68px 1fr;
+  }
+  .mod-slot .mod-glyph {
+    font-size: 51px;
+  }
+  .mod-label {
+    font-size: 33px;
+  }
+  .mod-details .mod-effect {
+    font-size: 26px;
+  }
+}
+.mod-panel .mod-exit.mod-info {
+  left: 0;
+  right: auto;
+  color: var(--gold);
+}
+.mod-panel.odds-panel .rewards-info {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+.rewards-info > div {
+  padding: 12px 15px;
+  background: #0b1232;
+  border: 2px solid #3f5180;
+}
+.rewards-info h3 {
+  font: 40px/1 var(--block);
+  margin: 5px 0 12px;
+  color: var(--cream);
+}
+.rewards-info table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 500 23px/1.15 var(--body);
+}
+.rewards-info tr:nth-child(odd) {
+  background: #161b40;
+}
+.rewards-info td,
+.rewards-info th {
+  font-weight: 500;
+  padding: 10px 0;
+}
+.rewards-info th {
+  color: #c2cced;
+}
+.rewards-info .here {
+  background: #333762;
+  outline: 2px solid var(--gold);
+}
+.rewards-info div:first-child :is(th, td):nth-child(2) {
+  color: #8bf7db;
+}
+.rewards-info div:first-child :is(th, td):nth-child(3) {
+  color: #c3a6ff;
+}
+.rewards-info div:first-child :is(th, td):nth-child(4),
+.rewards-info div:last-child td {
+  color: #ffd26c;
+}
+.rewards-info div:last-child th {
+  font-size: 21px;
+}
+.mod-panel.odds-panel p {
+  font: 500 21px/1.22 var(--body);
+  margin: 0 auto;
+  max-width: 96%;
+  text-wrap: balance;
+}
+@media (max-aspect-ratio: 4/5) {
+  .mod-panel.odds-panel .rewards-info {
+    grid-template-columns: auto;
+    gap: 14px;
+  }
+  .rewards-info h3 {
+    font-size: 37px;
+  }
+  .rewards-info td,
+  .rewards-info th {
+    padding: 8px 0;
+  }
+  .mod-panel.odds-panel p {
+    font-size: 23px;
+  }
+}

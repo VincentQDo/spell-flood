@@ -1,0 +1,245 @@
+#pressure {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #0d1137e8;
+  border: 2px solid #645080;
+  padding: 4px 9px 5px;
+  font-size: 22px;
+  color: #ffcc96;
+}
+#pressure b {
+  font-weight: 400;
+}
+.threat-meter {
+  display: flex;
+  gap: 4px;
+  transform: skewX(-14deg);
+}
+.threat-meter i {
+  width: 9px;
+  height: 14px;
+  background: #414669;
+}
+.threat-meter .filled {
+  background: #ffc356;
+}
+.threat-meter .filled:nth-child(n + 3) {
+  background: #ff7e4f;
+}
+.threat-meter .filled:last-child {
+  background: #ff405e;
+}
+
+.bestiary.packs .row {
+  min-height: 80px;
+}
+.champions {
+  grid-column: 1/-1;
+  background: #0e1339;
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px 20px;
+}
+.champions h3 {
+  grid-column: 1/-1;
+  color: var(--gold);
+}
+.champions div {
+  color: var(--tint);
+  font-size: 25px;
+}
+.champions .icon {
+  width: 23px;
+  height: 23px;
+  margin-right: 9px;
+  vertical-align: middle;
+}
+.champions p {
+  margin-top: 3px;
+}
+.reaction-list {
+  gap: 5px;
+}
+.reaction-list p {
+  margin: 0 0 6px;
+}
+.reaction-list .combo-hint {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 265px 1fr;
+  align-items: center;
+  min-height: 59px;
+  text-align: left;
+  padding: 3px 14px;
+  color: var(--tint);
+  background: linear-gradient(102deg, #252654, #111943);
+  font-size: 30px;
+  border: 2px solid #383e74;
+}
+.reaction-list .combo-hint:hover,
+.reaction-list .combo-hint:focus-visible {
+  border-color: var(--tint);
+  background: #2a3063;
+}
+.recipe-pair {
+  font-size: 24px;
+  color: #908dbc;
+  gap: 7px;
+  justify-content: flex-start;
+}
+.recipe-pair span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.recipe-pair .mini-shot {
+  position: static;
+  width: 34px;
+  height: 34px;
+}
+.formula {
+  display: flex;
+  flex-direction: column;
+}
+.formula strong {
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+}
+.formula span {
+  font:
+    500 16px/1.25 'Space Grotesk',
+    sans-serif;
+  color: #e1e6ff;
+}
+@media (max-aspect-ratio: 3/4) {
+  .reaction-list {
+    gap: 9px;
+  }
+  .reaction-list .combo-hint {
+    grid-template-columns: 1fr;
+    padding: 8px 14px;
+    gap: 3px;
+  }
+  .recipe-pair {
+    grid-column: 1/-1;
+    font-size: 28px;
+  }
+  .formula strong {
+    font-size: 30px;
+  }
+  .formula span {
+    font-size: 21px;
+  }
+  .bestiary.packs .row {
+    padding: 6px 12px;
+  }
+  .champions {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .champions div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .champions p {
+    flex: 1;
+    text-align: left;
+    margin-top: 0;
+  }
+  .champions span {
+    width: 70px;
+    text-align: left;
+  }
+}
+
+body[data-screen='report'] .panel {
+  gap: 15px;
+}
+.combat-chart {
+  padding: 9px 15px;
+  background: #0b1032;
+  border: 2px solid #383e74;
+  font-size: 23px;
+  color: #bbcbff;
+}
+.combat-chart .tabs {
+  background: #1b2450;
+}
+.combat-chart .tab {
+  font-size: 24px;
+  min-width: 100px;
+  height: 34px;
+}
+.combat-chart b {
+  font-size: 29px;
+  font-weight: 400;
+  color: var(--gold);
+}
+.combat-bars {
+  margin-block: 10px 6px;
+  height: 128px;
+  display: flex;
+  align-items: end;
+  justify-content: flex-start;
+  gap: 5px;
+  border-bottom: 2px solid #6779a8;
+  background: repeating-linear-gradient(0deg, transparent 0 30px, #2a3161 30px 32px);
+}
+.combat-bars i {
+  display: block;
+  background: linear-gradient(#69f8ff 8%, #3984ee 98%);
+  flex: 1;
+  box-shadow: inset 0 3px #ccffff;
+}
+.combat-bars i.best {
+  background: linear-gradient(#ffe37c 5%, #f57f4f 95%);
+  box-shadow: inset 0 3px #fff5b9;
+}
+.reactions-total {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.reactions-total div {
+  background: #242853;
+  color: #929bcc;
+  font-size: 21px;
+  line-height: 1.1;
+  padding: 9px 0;
+}
+.reactions-total b {
+  display: block;
+  font-size: 32px;
+  font-weight: 400;
+}
+.reactions-total .active {
+  color: var(--tint);
+  box-shadow: inset 0 -3px var(--tint);
+}
+@media (max-aspect-ratio: 3/4) {
+  .reactions-total {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .reactions-total div {
+    grid-column: span 2;
+  }
+  .reactions-total div:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .reactions-total div {
+    font-size: 24px;
+  }
+  .combat-bars {
+    gap: 3px;
+  }
+  .combat-chart .tab {
+    min-width: 92px;
+  }
+}

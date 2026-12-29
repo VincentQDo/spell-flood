@@ -1,0 +1,107 @@
+#xp {
+  display: none;
+  position: fixed;
+  z-index: 6;
+  bottom: calc(var(--safe-bottom, 0px) + 2px);
+  left: calc(var(--safe-left, 0px) + var(--safe-width, 100vw) / 2);
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  padding: 0 9px;
+  height: 25px;
+  gap: 10px;
+  width: min(calc(var(--safe-width, 100vw) - 14px), 530px);
+  border: 1px solid #7069ab;
+  border-radius: 6px;
+  color: #e0ebff;
+  background: linear-gradient(#1f2350ed, #090e30ed);
+  font: 500 12px/1 var(--body);
+  box-shadow: 0 2px 4px #03011da8;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+body.game:is([data-screen='ready'], [data-screen='play']):not(.testing) #xp:not([hidden]) {
+  display: flex;
+}
+#xp strong,
+#xp b {
+  font: 400 19px/1 var(--block);
+  color: #85fce7;
+}
+#xp b {
+  color: var(--cream);
+}
+#xp b::after {
+  content: ' ›';
+  color: var(--gold);
+}
+#xpGoal {
+  color: var(--gold);
+}
+#xpTrack {
+  flex: 1;
+  height: 7px;
+  background: #020721;
+  box-shadow: 0 0 0 1px #566287;
+}
+#xpTrack i {
+  display: block;
+  background: linear-gradient(#bafffc 0 30%, #41e6da 30% 75%, #2286bb 75%);
+  height: 100%;
+  width: 0;
+  transition: width 120ms ease-out;
+}
+.reduced #xpTrack i {
+  transition: none;
+}
+#xp[data-lab] #xpTrack {
+  display: none;
+}
+#xp[data-lab] {
+  justify-content: space-around;
+}
+#xp:hover,
+#xp:focus-visible {
+  border-color: #ffcd66;
+}
+#xp:active {
+  filter: brightness(1.35);
+}
+body.game:not([data-screen='photo']) #hud:has(#health .icon:nth-child(10)) #health {
+  display: grid;
+  grid-template-columns: repeat(7, auto);
+  gap: 1px;
+}
+.wave-clear .emblem {
+  margin: 0;
+}
+.wave-clear .emblem .icon {
+  color: var(--gold);
+  width: 66px;
+  height: 66px;
+}
+.wave-clear .summary {
+  font: 500 21px var(--body);
+  color: #aefaf3;
+}
+@media (max-width: 480px) {
+  #xp {
+    gap: 6px;
+    font-size: 10px;
+    padding: 0 6px;
+  }
+  #xp strong,
+  #xp b {
+    font-size: 16px;
+  }
+}
+@media (max-width: 365px) {
+  #xp:not([data-lab]) #xpCount {
+    display: none;
+  }
+}
+@media (pointer: fine) and (min-width: 800px) {
+  body.game:is([data-screen='play'], [data-screen='ready']) #hud .hotbar:not(.photo-tools) {
+    bottom: calc(12px + 27px / var(--scale));
+  }
+}

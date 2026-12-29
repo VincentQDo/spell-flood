@@ -1,0 +1,395 @@
+.exploring #survey {
+  position: absolute;
+  left: 20px;
+  top: 111px;
+  display: grid;
+  gap: 3px;
+  width: 152px;
+  transition: opacity 0.17s;
+}
+#fps {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  margin-top: 4px;
+  padding: 3px 7px 4px;
+  border: 2px solid #456280;
+  background: #0b1539eb;
+  color: #ccdef2;
+  font: 18px/1 var(--block);
+  white-space: nowrap;
+  pointer-events: none;
+}
+#fps b {
+  display: inline-block;
+  min-width: 25px;
+  color: #9fffd0;
+  font-size: 23px;
+  font-weight: 400;
+  text-align: right;
+}
+#renderer {
+  grid-column: 1 / -1;
+  font-size: 17px;
+}
+body:not([data-screen='play']) #fps {
+  display: none;
+}
+/* Keep changing counters and cooldowns local. The portrait controls and
+   pressure label overflow these boxes, so their paint must remain visible. */
+.exploring #hud,
+.exploring #survey,
+.exploring .points,
+.exploring .hotbar {
+  contain: layout style;
+}
+/* The bottom step of each plate is inset by 8px. Draw its 3px shadow
+   directly, without filtering the live readout and every meter frame. */
+.exploring .points .plate,
+.exploring .hotbar .plate,
+.exploring .wave {
+  filter: none;
+  box-shadow: 0 11px 0 -8px #060720ad;
+}
+.exploring #skill.charged {
+  box-shadow:
+    0 11px 0 -8px #060720ad,
+    0 0 14px color-mix(in srgb, var(--hero) 24%, transparent);
+}
+#survey > button,
+#survey > .row {
+  background: #0f133bee;
+  border: 2px solid #7281b4;
+  box-shadow: 0 3px #070c23;
+  color: var(--cream);
+  font-size: 22px;
+}
+#survey > button {
+  padding: 2px;
+  display: grid;
+  place-items: center;
+}
+#survey > button:hover {
+  border-color: #78ffd9;
+}
+#survey canvas {
+  width: 144px;
+  height: 108px;
+}
+#quest {
+  display: block;
+  line-height: 23px;
+  height: 25px;
+  color: #ffe59f;
+}
+#survey > .row {
+  justify-content: space-between;
+  gap: 0;
+  font-size: 21px;
+}
+#survey > .row button {
+  font: 29px/1 var(--block);
+  width: 42px;
+  height: 34px;
+  background: #2a375e;
+  color: var(--sky);
+}
+#survey > .row button:hover {
+  background: #406595;
+  color: #fff;
+}
+#survey > .row :disabled {
+  opacity: 0.33;
+}
+.points .plate.in-view {
+  min-width: 131px;
+  gap: 7px;
+  color: #9fffd0;
+}
+.in-view small {
+  font-size: 22px;
+  color: #cce5ea;
+}
+#survey.faded:not(:hover),
+#hud.south-edge .hotbar:not(:hover),
+#hud.north-edge > :is(.vital, .wave, .points, #boss):not(:hover) {
+  opacity: 0.26;
+}
+.world-layout {
+  display: grid;
+  grid-template-columns: 1.46fr 1fr;
+  gap: 14px;
+}
+.world-chart {
+  position: relative;
+  align-self: center;
+  aspect-ratio: 4/3;
+  background-color: #071331;
+  background-image: var(--overworld);
+  background-size: cover;
+  image-rendering: pixelated;
+  border: 3px solid #637bae;
+  outline: 3px solid #0c1033;
+}
+.atlas-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 52px;
+  height: 52px;
+  border: 3px solid var(--ink);
+  background: #0d1139f5;
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 0 0 3px #0a0c2096,
+    0 0 16px var(--ink);
+  color: var(--ink);
+}
+.atlas-pin .icon {
+  width: 29px;
+  height: 29px;
+}
+.atlas-pin:hover,
+.atlas-pin[aria-pressed='true'] {
+  background: #262b58;
+  outline: 3px solid #ffe783;
+  outline-offset: 4px;
+}
+.world-chart .you {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border: 2px solid #291b1f;
+  box-shadow: 0 0 0 2px #ffe190;
+  transform: translate(-50%, -50%);
+  background: #ffdf72;
+  pointer-events: none;
+  border-radius: 100%;
+}
+.world-chart .view-box {
+  position: absolute;
+  border: 2px solid #ccffffc7;
+  background: #7cffff1f;
+  pointer-events: none;
+}
+.places {
+  display: grid;
+  gap: 5px;
+}
+.place.row {
+  background: #101338c9;
+  border: 2px solid #3a4873;
+  gap: 13px;
+  padding: 8px 12px;
+  color: var(--ink);
+  justify-content: flex-start;
+  font: 26px/1 var(--block);
+  text-align: left;
+}
+.place[aria-pressed='true'],
+.place:hover {
+  background: #263060;
+  border-color: var(--ink);
+}
+.place small {
+  display: block;
+  font:
+    500 15px/1.35 'Space Grotesk',
+    sans-serif;
+  color: #dce7ff;
+  padding-top: 3px;
+}
+.place .icon {
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+}
+body[data-screen='atlas'] .panel {
+  gap: 13px;
+}
+@media (max-aspect-ratio: 1/1) {
+  /* Leave space for up to ten hearts and the additional crowd count. */
+  body.sandbox.exploring .vital {
+    transform: scale(1.35);
+  }
+  body.sandbox.exploring #health {
+    gap: 2px;
+  }
+  body.sandbox.exploring #health .icon:not(.nova-star) {
+    width: 16px;
+    height: 16px;
+  }
+  .exploring .wave {
+    left: 310px;
+    transform-origin: left;
+    transform: scale(1.25);
+  }
+  .exploring .points {
+    transform: scale(1.4);
+  }
+  .exploring .points .plate {
+    padding-inline: 10px;
+  }
+  .world-layout {
+    grid-template-columns: 1fr;
+  }
+  .world-chart {
+    width: 90%;
+    justify-self: center;
+  }
+  .places {
+    grid-template-columns: 1fr 1fr;
+  }
+  .places .place:last-child {
+    grid-column: 1/-1;
+    justify-content: center;
+  }
+  .place.row {
+    gap: 8px;
+    padding: 6px 8px;
+  }
+  .place small {
+    font-size: 17px;
+  }
+  .place .icon {
+    width: 22px;
+    height: 22px;
+  }
+  body[data-screen='atlas'] .panel {
+    gap: 11px;
+    padding-block: 21px;
+  }
+  body[data-screen='atlas'] .panel p {
+    font-size: 20px;
+  }
+}
+@media (max-aspect-ratio: 3/5) {
+  /* On tall phones, put touch controls in the sky above the playfield. */
+  .exploring #survey {
+    top: -212px;
+    left: 50%;
+    transform-origin: bottom center;
+    transform: translate(-50%, -100%) scale(1.72);
+    grid-template-columns: 152px 172px;
+    width: 332px;
+    column-gap: 8px;
+  }
+  #survey > button[data-do='atlas'] {
+    grid-row: 1 / 4;
+  }
+  #survey:not(:has(#fps)) > .row {
+    grid-row: 2;
+  }
+  #survey #fps {
+    margin-top: 0;
+    font-size: 21px;
+  }
+  #survey #renderer {
+    font-size: 20px;
+  }
+  #survey.faded:not(:hover),
+  #hud.north-edge > :is(.vital, .wave, .points):not(:hover) {
+    opacity: 1;
+  }
+  .world-chart {
+    width: 82%;
+  }
+}
+@media (max-aspect-ratio: 8/15) {
+  .exploring #survey {
+    transform: translate(-50%, -100%) scale(2.2);
+  }
+}
+@media (pointer: coarse) {
+  #survey > .row button {
+    height: 47px;
+    width: 48px;
+  }
+}
+
+/* Keep animated title art out of gameplay's paint tree. A static frame gives
+   letterboxed and portrait views the same dark night border. */
+body.game:not(.victory) #sky {
+  background-image: linear-gradient(#030724c9, #030724ec), var(--night);
+  filter: none;
+}
+body.game:not(.victory) #sky > i {
+  display: none;
+}
+@media (aspect-ratio: 16/9) {
+  body.game:not(.victory) #sky {
+    display: none;
+  }
+}
+.world-chart .you {
+  z-index: 4;
+}
+
+/* Leave room for the Wildlands controls within the 720px stage. */
+body[data-screen='settings'] #over .panel {
+  gap: 12px;
+  padding-block: 25px;
+}
+body[data-screen='settings'] #over .group {
+  padding-inline: 17px;
+}
+body[data-screen='settings'] #over .play-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 22px;
+}
+.play-options .toggle,
+.world-options .toggle {
+  gap: 6px;
+  white-space: nowrap;
+}
+.play-options .toggle span:last-child,
+.world-options .toggle span:last-child {
+  min-width: 54px;
+}
+.world-options .tabs {
+  flex: 1;
+}
+.world-options .toggle {
+  width: auto;
+}
+.world-options .tab.selected {
+  background: #164459;
+  color: #93ffce;
+  box-shadow: inset 0 -3px #69ffc8;
+}
+.world-options > .row {
+  gap: 10px;
+}
+.world-options .tabs {
+  gap: 2px;
+}
+#over .world-options #graphics-hint {
+  font-size: 16px;
+}
+#graphics-status {
+  display: block;
+  font: 21px/1.1 var(--block);
+  color: #9fffd0;
+}
+.world-options:has([data-do='graphics-gpu'].selected) #graphics-status {
+  color: #ffdf9d;
+}
+.difficulty-options {
+  gap: 6px;
+}
+@media (max-aspect-ratio: 1/1) {
+  body[data-screen='settings'] #over .panel {
+    padding-block: 20px;
+    gap: 10px;
+  }
+  body[data-screen='settings'] #over .toggle {
+    font-size: 27px;
+  }
+  body[data-screen='settings'] #over .tab {
+    height: 45px;
+  }
+  body[data-screen='settings'] #over p {
+    font-size: 19px;
+  }
+}

@@ -1,0 +1,194 @@
+// Hero magic uses the simulation's pulse times, positions and damage radii.
+// All motion is local to the scene clock so slow motion and frame stepping work.
+const { sin, cos, PI, round } = Math
+const TAU = 2 * PI
+function stroke(c, color, width) {
+  c.lineWidth = width
+  c.strokeStyle = color
+  c.stroke()
+}
+function ring(c, r, color, width = 2) {
+  c.beginPath()
+  c.arc(0, 0, r, 0, TAU)
+  stroke(c, color, width)
+}
+function polygon(c, r, n, phase, color, width = 2, inner = r) {
+  c.beginPath()
+  for (let i = 0; i < n * 2; i++) {
+    const a = (i * PI) / n + phase,
+      length = i % 2 ? inner : r
+    c.lineTo(cos(a) * length, sin(a) * length)
+  }
+  c.closePath()
+  stroke(c, color, width)
+}
+function diamond(c, x, y, w, h, fill) {
+  c.fillStyle = fill
+  c.beginPath()
+  c.moveTo(x, y - h)
+  c.lineTo(x + w, y)
+  c.lineTo(x, y + h)
+  c.lineTo(x - w, y)
+  c.fill()
+}
+function bolt(c, height, seed, shade) {
+  c.beginPath()
+  c.moveTo(0, 0)
+  for (let j = 1; j <= 11; j++) {
+    const v = j / 11,
+      x = round(sin(seed + j * 7.72) * height * 0.09 * (0.45 + v))
+    c.lineTo(x, -v * height)
+    if (j === 3 || j === 6) {
+      const dir = j === 6 ? 1 : -1
+      c.lineTo(x + dir * 20, -v * height - 8)
+      c.lineTo(x + dir * 35, -v * height - 46)
+      c.moveTo(x, -v * height)
+    }
+  }
+  stroke(c, shade + '45', 17)
+  stroke(c, shade, 7)
+  stroke(c, '#f5ffff', 3)
+}
+function arrows(c, t, r, calm) {
+  ring(c, r, '#8fffad', 2)
+  ring(c, r * (1 - t * 0.8), '#caff9f', 2)
+  if (calm) return
+  for (let j = 0; j < 7; j++) {
+    const a = j * 2.4,
+      d = j ? 54 : 0,
+      h = Math.max(0, 1 - t * 1.45 + j * 0.067)
+    const x = cos(a) * d + 106 * h,
+      y = sin(a) * d - 370 * h
+    c.save()
+    c.translate(x, y)
+    c.rotate(0.28)
+    c.fillStyle = '#3affa455'
+    c.fillRect(-4, -85, 8, 90)
+    c.fillStyle = '#f2ff97'
+    c.fillRect(-1, -70, 3, 70)
+    c.fillStyle = '#46ffd2'
+    c.fillRect(-5, -75, 10, 11)
+    diamond(c, 0, 0, 7, 14, '#eaffae')
+    diamond(c, 0, 0, 4, 9, '#56ffbb')
+    c.restore()
+  }
+}
+function sunflower(c, t, r, n, color, phase) {
+  const distance = r * (1 - (1 - t) ** 3)
+  ring(c, distance, color, 4)
+  ring(c, distance * 0.91, '#fff6ac', 1.5)
+  c.rotate(phase)
+  for (let j = 0; j < n; j++) {
+    c.rotate(TAU / n)
+    diamond(c, distance, 0, 10 + (1 - t) * 14, 6, color)
+    diamond(c, distance, 0, 12, 3, '#fffbea')
+  }
+}
+export function paintSkill(c, f, calm) {
+  const t = f.age / f.life,
+    q = 1 - t,
+    { color, hero, r } = f
+  c.save()
+  c.translate(round(f.x), round(f.y))
+  c.globalAlpha = calm ? 0.45 * q : Math.min(1, q * 1.6)
+  if (f.type === 'skillMark') arrows(c, t, r, calm)
+  else if (calm) {
+    ring(c, r, color, 3)
+  } else if (f.type === 'skill') {
+    c.scale(1, 0.48)
+    c.translate(0, 45)
+    ring(c, 88, color, 3)
+    polygon(c, 82, 8, t * 1.3, '#fffcdf', 2, 52)
+    ring(c, 49, color)
+    for (let j = 0; j < 8; j++) {
+      c.rotate(PI / 4)
+      diamond(c, 88, 0, 14, 8, color)
+      diamond(c, 88, 0, 7, 4, '#ffffff')
+    }
+  } else if (hero === 'hero') {
+    const a = f.angle + t * 0.55
+    ring(c, r * (1 - q * q), color, 4)
+    polygon(c, r * (1 - q * q), 6, a, '#e7ceff', 2, r * 0.48)
+    polygon(c, r * (1 - q * q) * 0.94, 6, a + PI / 6, color, 3, r * 0.5)
+    sunflower(c, t, r, 6, '#df9bff', a)
+  } else if (hero === 'ranger') {
+    sunflower(c, t, r, 10, '#75ffb1', t * 0.3)
+    for (let j = 0; j < 13; j++) {
+      const a = j * 2.4,
+        d = 18 + sin(j * 3) * 16 + 40 * t
+      diamond(c, cos(a) * d, sin(a) * d - 84 * t, 5, 11, j % 2 ? '#8fffbc' : '#fbffa4')
+    }
+  } else if (hero === 'knightess') {
+    sunflower(c, t, r, 20, '#ffbe3c', -0.25 * t)
+    polygon(c, r * 0.9, 12, t * 0.55, '#fff0a2', 3, r * 0.52)
+    polygon(c, r * 0.72, 12, -t * 0.55, '#ffbb53', 2, r * 0.48)
+  } else if (hero === 'kitsune') {
+    c.rotate(f.angle)
+    for (let j = 0; j < 5; j++) {
+      c.rotate(TAU / 5)
+      diamond(c, 40 * t, 0, 19, 9, '#fa56ab')
+      diamond(c, 40 * t, 0, 14, 5, '#fff2e3')
+    }
+  } else {
+    bolt(c, hero === 'tempest' ? 158 : Math.min(510, 120 + f.y), f.seed + Math.floor(t * 3), color)
+    sunflower(c, t, r || 72, 8, color, 0)
+  }
+  c.restore()
+}
+// Two tiny fox familiars with different tints cast in opposite orders.
+const spirit = [
+  '100000001',
+  '130000031',
+  '133111331',
+  '133333331',
+  '132333231',
+  '133313331',
+  '011333110',
+  '000111000',
+]
+export function companions(c, run, t, calm, glow, hero = run.player) {
+  const { x, y } = hero
+  if (run.hero === 'knightess' && run.skillActive > 0) {
+    glow(c, x, y, 70, '#ffb936', 0.34)
+    c.save()
+    c.translate(x, y)
+    polygon(c, 46, 6, PI / 2, '#ffbd4a', 4, 40)
+    polygon(c, 43, 6, PI / 2, '#fff7ce', 1.7, 37)
+    for (let j = 0; j < 6; j++) {
+      const a = (j * PI) / 3 + (calm ? 0 : t * 2)
+      diamond(c, 51 * cos(a), 51 * sin(a), 5, 9, '#ffdd78')
+    }
+    c.restore()
+  }
+  if (run.spirits?.length) {
+    for (let i = 0; i < 2; i++) {
+      const s = run.spirits[i],
+        tint = i ? '#ff92c6' : '#7dfaff'
+      glow(c, s.x, s.y, 42, tint, 0.68)
+      if (!calm)
+        for (let j = 7; j >= 1; j--) {
+          const a = s.angle - j * 0.087
+          diamond(c, x + cos(a) * 72, y + sin(a) * 72, 10 - j, 12 - j, tint + (j < 4 ? 'ac' : '62'))
+        }
+      const palette = ['', tint, '#4a204d', '#fff6e8']
+      for (let j = 0; j < 8; j++)
+        for (let k = 0; k < 9; k++) {
+          const index = spirit[j][k]
+          if (index !== '0') {
+            c.fillStyle = palette[index]
+            c.fillRect(round(s.x) - 13 + 3 * k, round(s.y) - 12 + 3 * j, 3, 3)
+          }
+        }
+    }
+  }
+  if (run.ascended) {
+    c.save()
+    c.translate(x - 12, y - 51 + (calm ? 0 : round(3 * sin(t * 3))))
+    c.fillStyle = '#ffdf72'
+    c.fillRect(1, 9, 22, 3)
+    c.fillRect(4, 5, 16, 4)
+    for (let i = 0; i < 3; i++) diamond(c, 3 + i * 9, i === 1 ? 2 : 4, 4, 6, '#fff1a9')
+    diamond(c, 12, 6, 2, 3, '#47dcff')
+    c.restore()
+  }
+}

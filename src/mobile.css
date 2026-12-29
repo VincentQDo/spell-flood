@@ -1,0 +1,673 @@
+/* Measurements here are in the game's scaled coordinates. Keep the
+   campaign and Sandbox actions in the same place across modes. */
+@media (pointer: coarse) {
+  /* Only the world goes under notches and the home indicator. Input and
+     menus stay on the safe, scaled stage. Photo mode previews its 16:9 crop. */
+  body.game:not([data-screen='photo']) #world {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    width: 100vw;
+    height: 100dvh;
+    transform: none;
+  }
+  body.game:not([data-screen='photo']) #world canvas {
+    width: 100% !important;
+    height: 100% !important;
+  }
+  body.game:not(.victory, [data-screen='photo']) #sky {
+    visibility: hidden;
+  }
+  body.game #battle::after {
+    display: none;
+  }
+  /* Dim the full background, including the areas around screen cutouts. */
+  #stage:has(#over:not([hidden])) {
+    overflow: visible;
+  }
+  body:not(.victory) #over {
+    background: transparent;
+  }
+  body:not(.victory) #over::before {
+    content: '';
+    position: absolute;
+    inset: -200% -100%;
+    background: #030521c9;
+  }
+  #stick {
+    --pad-radius: clamp(46px, 36px / var(--scale), 132px);
+    width: calc(var(--pad-radius) * 8 / 3);
+    height: auto;
+    aspect-ratio: 1;
+    background: #15285a80;
+    border: max(3px, 1.5px / var(--scale)) solid #c2dcffb0;
+    z-index: 1;
+  }
+  #stick i {
+    width: 44%;
+    height: 44%;
+    background: #a4eaffde;
+    box-shadow: 0 0 16px #5597fb;
+  }
+  #hud button:active {
+    filter: brightness(1.5);
+  }
+  #tools .square {
+    width: 74px;
+    height: 74px;
+  }
+  #tools .icon,
+  #over .panel .close .icon {
+    width: 31px;
+    height: 31px;
+  }
+  #over .panel .close {
+    width: 62px;
+    height: 62px;
+    top: 14px;
+    right: 14px;
+    z-index: 1;
+  }
+}
+
+/* Group companion entries in the menu to avoid shrinking the touch targets. */
+@media (pointer: coarse) and (max-width: 700px), (pointer: coarse) and (max-height: 540px) {
+  #menu #navigation {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(5, var(--entry-height, 73px));
+    width: 500px;
+    gap: 12px;
+  }
+  #navigation .subnav,
+  #navigation .gold {
+    grid-column: 1 / -1;
+  }
+  #navigation:has(#fresh) .gold,
+  #navigation .select-hero {
+    grid-column: 1;
+  }
+  #navigation .laboratory {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  #navigation #fresh {
+    grid-column: 2;
+    grid-row: 1;
+    padding-bottom: 3px;
+    border: 3px solid #a79ad5;
+    box-shadow: inset 0 -7px #454377;
+    background: #252455;
+    text-decoration: none;
+    font-size: 34px;
+    clip-path: var(--clip);
+  }
+  #menu #navigation .btn {
+    height: 100%;
+    font-size: 34px;
+  }
+  #menu #navigation .subnav {
+    gap: 12px;
+  }
+  #navigation .laboratory > .icon,
+  #navigation:has(#fresh) .main > .icon {
+    left: 18px;
+  }
+  #navigation .gold.main i::before,
+  #navigation .gold.main i::after {
+    top: calc(50% - 5px);
+  }
+  #navigation:has(#fresh) .gold.main i {
+    display: none;
+  }
+  #navigation .main.laboratory {
+    padding-inline: 0;
+  }
+  #navigation .select-hero .avatar {
+    position: static;
+    width: 63px;
+    height: 63px;
+  }
+  #navigation .select-hero {
+    display: grid;
+    grid-template-columns: 68px 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 0 8px;
+    padding-inline: 22px;
+  }
+  #navigation .select-hero > .avatar {
+    grid-row: 1 / -1;
+    align-self: center;
+  }
+  #navigation .select-hero b {
+    position: static;
+    align-self: start;
+    line-height: 0.85;
+  }
+  #navigation .select-hero span {
+    align-self: end;
+  }
+}
+
+@media (pointer: coarse) and (max-aspect-ratio: 1/1) {
+  #home #menu,
+  #home #menu:has(#fresh) {
+    bottom: 84px;
+  }
+  #home #version {
+    bottom: 9px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+}
+@media (pointer: coarse) and (max-width: 700px) and (max-aspect-ratio: 1/1) {
+  #sky {
+    background-size: auto 59%;
+  }
+  #sky::after {
+    background: linear-gradient(transparent 34%, #05082a 59%, #040625);
+  }
+}
+@media (pointer: coarse) and (max-width: 700px) and (1/2 < aspect-ratio <= 1/1) {
+  #sky {
+    background-size: auto 51%;
+  }
+  #sky::after {
+    background: linear-gradient(transparent 27%, #05082a 51%, #040625);
+  }
+}
+
+@media (pointer: coarse) and (aspect-ratio > 1/1) and (max-height: 540px) {
+  #home #menu {
+    top: 50%;
+    transform: translateY(-50%);
+    --entry-height: 72px;
+  }
+  #home #version {
+    left: auto;
+    right: 24px;
+  }
+}
+
+/* Let the thumbs use opposite sides of the phone. The left guide yields to
+   the floating stick wherever a drag begins, including on the board. */
+@media (pointer: coarse) and (max-aspect-ratio: 2/3) {
+  .game #battle {
+    --deck-y: calc(360px + (var(--safe-height, 100dvh) * 0.42 - 21px) / var(--scale));
+    --button-height: clamp(119px, 55px / var(--scale), 190px);
+  }
+  body.game:not([data-screen='photo']) #battle:has(#stick[hidden])::before {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    top: var(--deck-y);
+    left: 230px;
+    transform: translate(-50%, -50%);
+    width: 330px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 5px solid #596da5;
+    box-shadow:
+      inset 0 0 0 14px #0b1335,
+      inset 0 0 0 18px #364677;
+    background:
+      radial-gradient(circle, #5c77bf 0 24%, #334988 24% 29%, #748bca 29% 31%, transparent 32%),
+      linear-gradient(90deg, transparent 46%, #32457b 46% 54%, transparent 54%),
+      linear-gradient(transparent 46%, #32457b 46% 54%, transparent 54%), #141f49;
+  }
+  #hud .hotbar:not(.photo-tools) {
+    top: var(--deck-y);
+    bottom: auto;
+    left: auto;
+    right: 38px;
+    width: 754px;
+    transform: translateY(-50%);
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 22px;
+    font-size: 47px;
+  }
+  #hud .hotbar button.plate {
+    min-width: 0;
+    min-height: var(--button-height);
+    grid-column: span 2;
+    grid-row: 3;
+    padding: 0 6px 10px;
+    gap: 12px;
+    --line: 5px;
+  }
+  #hud .hotbar .icon {
+    width: 44px;
+    height: 44px;
+  }
+  #hud #buildButton {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    font-size: 50px;
+    gap: 20px;
+  }
+  #hud #buildButton small {
+    color: #c8cfed;
+  }
+  #hud #skill,
+  #hud #dash {
+    grid-column: span 3;
+    grid-row: 2;
+    font-size: 57px;
+  }
+  #hud #skill {
+    font-size: 49px;
+  }
+  #hud #skill .automagic {
+    font-size: 36px;
+  }
+  #hud #skill .emblem {
+    width: 73px;
+    height: 73px;
+  }
+  #hud #buildButton .castbar,
+  #hud #skill .meter,
+  #hud #dash i,
+  #hud #nova i {
+    height: 7px;
+    bottom: 16px;
+    left: 7%;
+    width: 86%;
+  }
+  body.sandbox #hud .photo-tools {
+    top: var(--deck-y);
+    bottom: auto;
+    transform: translate(50%, -50%) scale(2.3);
+  }
+  #battle:has(.south-edge)::before,
+  #hud #survey.faded:not(:hover),
+  #hud.north-edge > :is(.vital, .wave, .points):not(:hover) {
+    opacity: 0.28;
+  }
+  .game .flash {
+    top: 755px;
+    bottom: auto;
+    max-width: 1150px;
+    font-size: 43px;
+  }
+  #announcement .prompt {
+    width: 850px;
+    top: calc(360px + var(--safe-height, 100dvh) * 0.105 / var(--scale));
+    transform: translateX(-50%) scale(1.37);
+    font-size: 32px;
+  }
+  #announcement .prompt p {
+    font-size: 26px;
+  }
+  #announcement .prompt .action {
+    font-size: 48px;
+  }
+}
+
+/* The time and wave stack so a long build name cannot push Pause off the right edge. */
+@media (pointer: coarse) and (max-aspect-ratio: 2/3) {
+  #hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding-inline: 22px;
+    --hud-height: 136px;
+    --hud-top: calc(360px + (10px - var(--safe-height, 100dvh) * 0.41) / var(--scale));
+  }
+  body.game #hud > :is(.vital, .wave, .points) {
+    position: relative;
+    top: var(--hud-top);
+    left: auto;
+    right: auto;
+    transform: none;
+    height: var(--hud-height);
+    opacity: 1;
+  }
+  #hud .vital {
+    min-width: 306px;
+    padding-inline: 22px;
+  }
+  #hud #health {
+    gap: 9px;
+    font-size: 49px;
+  }
+  #hud #health .icon {
+    width: 42px;
+    height: 42px;
+  }
+  #hud #health:has(:nth-child(7)) {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  body.game #hud .wave {
+    flex: 1;
+    max-width: 385px;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 49px;
+    line-height: 0.95;
+  }
+  #hud .wave i {
+    display: none;
+  }
+  #hud .points {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: 1fr 1fr;
+    gap: 7px 15px;
+  }
+  #hud .points > * {
+    grid-row: 1 / -1;
+  }
+  #hud .points:has(.in-view) .plate {
+    grid-row: span 1;
+    font-size: 41px;
+  }
+  #hud .points .plate {
+    font-size: 50px;
+    padding-inline: 20px;
+    min-width: 170px;
+    gap: 10px;
+    align-self: stretch;
+  }
+  #hud .in-view small {
+    font-size: 33px;
+  }
+  #hud .points .square {
+    width: var(--hud-height);
+    height: var(--hud-height);
+  }
+  #hud .points .icon {
+    width: 40px;
+    height: 40px;
+  }
+  #hud .points .square .icon {
+    width: 56px;
+    height: 56px;
+  }
+  #hud #boss {
+    top: calc(var(--hud-top) + var(--hud-height) + 18px);
+  }
+  #hud #buff,
+  #hud #pressure {
+    font-size: 38px;
+  }
+  #pressure .threat-meter i {
+    width: 13px;
+    height: 21px;
+  }
+  .exploring #survey {
+    top: calc(var(--hud-top) + var(--hud-height) + 72px);
+    left: 50%;
+    transform-origin: top center;
+    --survey-scale: 2.25;
+    transform: translateX(-50%) scale(var(--survey-scale));
+    grid-template-columns: 166px 202px;
+    width: 376px;
+    column-gap: 8px;
+    opacity: 1;
+  }
+  #survey > button[data-do='atlas'] {
+    grid-row: 1 / 4;
+  }
+  #survey:not(:has(#fps)) > .row {
+    grid-row: 2;
+  }
+  #survey > .row button {
+    width: 60px;
+    height: 57px;
+  }
+  #hud #survey #fps {
+    font-size: 20px;
+  }
+}
+@media (pointer: coarse) and (1/2 < aspect-ratio <= 2/3) {
+  .exploring #survey {
+    --survey-scale: 2.1;
+    width: auto;
+    grid-template-columns: 144px 184px;
+  }
+  .exploring #survey:has(#fps) {
+    grid-template-columns: 144px 184px 194px;
+  }
+  #survey > button[data-do='atlas'],
+  #survey > .row,
+  #survey:not(:has(#fps)) > .row {
+    grid-row: 1 / 3;
+  }
+  #survey canvas {
+    width: 92px;
+    height: 69px;
+  }
+  #survey > .row button {
+    height: 100%;
+  }
+  #hud #survey #fps {
+    margin: 0;
+    padding-block: 0;
+  }
+  #survey #renderer {
+    font-size: 18px;
+  }
+}
+/* Larger portrait tablets have enough room for the minimap on the left. */
+@media (pointer: coarse) and (2/3 < aspect-ratio <= 1/1) {
+  #hud {
+    --anchor: 0.5;
+    --inset-y: calc(360px - var(--anchor) * var(--safe-height, 100dvh) / var(--scale));
+  }
+  @media (max-aspect-ratio: 4/5) {
+    #hud {
+      --anchor: 0.41;
+    }
+  }
+  #hud > :is(.vital, .wave, .points) {
+    top: calc(var(--inset-y) + 40px);
+  }
+  #hud #boss {
+    top: calc(var(--inset-y) + 132px);
+  }
+  #hud #survey {
+    top: calc(var(--inset-y) + 195px);
+    width: 184px;
+  }
+  #hud #survey > .row button {
+    height: 70px;
+    min-width: 65px;
+  }
+  #hud .hotbar:not(.photo-tools) {
+    bottom: calc(
+      400px - (1 - var(--anchor)) * var(--safe-height, 100dvh) / var(--scale) + 34px / var(--scale)
+    );
+    transform-origin: bottom;
+  }
+  #announcement .prompt {
+    top: calc(360px + var(--safe-height, 100dvh) * 0.105 / var(--scale));
+  }
+}
+/* Keep wide phone controls close to the safe viewport edges. */
+@media (pointer: coarse) and (aspect-ratio > 1/1) {
+  body.game #stage {
+    overflow: visible;
+  }
+  #hud {
+    --inset-x: min(20px, 30px + 640px - var(--safe-width, 100vw) * 0.5 / var(--scale));
+    --inset-y: calc(360px - var(--safe-height, 100dvh) * 0.5 / var(--scale));
+    --tap: clamp(66px, 44px / var(--scale), 98px);
+  }
+  #hud > :is(.vital, .wave, .points) {
+    top: calc(var(--inset-y) + 15px);
+  }
+  #hud #boss {
+    top: calc(var(--inset-y) + 68px);
+  }
+  #hud .vital,
+  #hud #survey {
+    left: var(--inset-x);
+  }
+  #hud .points {
+    right: var(--inset-x);
+  }
+  #hud .points .square {
+    width: var(--tap);
+    height: var(--tap);
+  }
+  #hud .points .square .icon {
+    width: 32px;
+    height: 32px;
+  }
+  #hud .hotbar:not(.photo-tools) {
+    transform: none;
+    right: var(--inset-x);
+    bottom: calc(var(--inset-y) + 32px / var(--scale));
+    left: auto;
+  }
+  #hud .hotbar .plate {
+    min-height: var(--tap);
+  }
+  #hud #survey {
+    top: calc(var(--inset-y) + 111px);
+    width: 184px;
+  }
+  #hud #survey > .row button {
+    width: 66px;
+    height: 62px;
+  }
+  .game .flash {
+    bottom: calc(
+      360px - var(--safe-height, 100dvh) * 0.5 / var(--scale) +
+        clamp(66px, 44px / var(--scale), 98px) + 40px / var(--scale)
+    );
+    font-size: 26px;
+  }
+  #announcement .prompt {
+    top: auto;
+    bottom: calc(
+      360px - var(--safe-height, 100dvh) * 0.5 / var(--scale) +
+        clamp(66px, 44px / var(--scale), 98px) + 40px / var(--scale)
+    );
+    gap: 8px;
+    padding-block: 13px 16px;
+    width: 765px;
+  }
+  #hud #survey #fps {
+    font-size: 22px;
+  }
+}
+
+/* Use the full height in portrait and two columns in landscape so the
+   audio sliders, switches and footer work without precision taps. */
+@media (pointer: coarse) and (max-aspect-ratio: 2/3),
+  (pointer: coarse) and (min-aspect-ratio: 1001/1000) {
+  body:is([data-screen='settings'], [data-screen='pause']) #over {
+    --tap: 72px;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  body:is([data-screen='settings'], [data-screen='pause']) #over .btn {
+    min-height: var(--tap);
+    font-size: 33px;
+    padding-inline: 20px;
+  }
+  .pausebuttons .row .btn {
+    flex: 1;
+    white-space: nowrap;
+  }
+  body[data-screen='settings'] #over .panel {
+    padding: 27px;
+    gap: 15px;
+  }
+  body[data-screen='settings'] #over :is(.group input, .toggle, .tab) {
+    height: var(--tap);
+  }
+  body[data-screen='settings'] #over .toggle span:last-child {
+    padding: 6px;
+  }
+  body[data-screen='settings'] #over .panel > .row:last-child {
+    width: 100%;
+    gap: 11px;
+  }
+  body[data-screen='settings'] #over .panel > .row:last-child > .btn {
+    flex: 1;
+    padding-inline: 6px;
+    gap: 6px;
+  }
+  body[data-screen='settings'] #over .world-options > .row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    text-align: left;
+  }
+  body[data-screen='settings'] #over .world-options .tabs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@media (pointer: coarse) and (max-aspect-ratio: 2/3) {
+  body:is([data-screen='settings'], [data-screen='pause']) #over {
+    --tap: clamp(56px, var(--safe-height, 100dvh) * 0.031 / var(--scale), 78px);
+  }
+  body:is([data-screen='settings'], [data-screen='pause']) #over .panel {
+    max-height: none;
+  }
+  #over .pausebuttons {
+    min-width: 440px;
+  }
+  body[data-screen='settings'] #over .tab {
+    font-size: 31px;
+  }
+  body[data-screen='settings'] #over .play-options {
+    column-gap: 16px;
+  }
+  body[data-screen='settings'] #over .group input {
+    width: 290px;
+  }
+  body[data-screen='settings'] #over #graphics-hint {
+    font-size: 20px;
+  }
+  body[data-screen='settings'] #graphics-status {
+    font-size: 25px;
+  }
+}
+@media (pointer: coarse) and (min-aspect-ratio: 1001/1000) {
+  body[data-screen='pause'] #over .panel {
+    width: 784px;
+  }
+  #over .pausebuttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 582px;
+  }
+  body.sandbox #over .pausebuttons > [data-do='settings'],
+  #over .pausebuttons > .row {
+    grid-column: 1 / -1;
+  }
+  body[data-screen='settings'] #over .panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 1156px;
+    padding-block: 23px;
+    gap: 13px;
+    --tap: 65px;
+  }
+  body[data-screen='settings'] #over :is(h2, .panel > .row:last-child) {
+    grid-column: 1 / -1;
+  }
+  body[data-screen='settings'] #over .panel > .play-options {
+    align-self: stretch;
+  }
+  body[data-screen='settings'] #over .panel > .world-options .toggle {
+    height: 44px;
+  }
+}
+
+@media (pointer: coarse) and (max-aspect-ratio: 4/5) {
+  body.game:is([data-screen='workshop'], [data-screen='reward']) #over {
+    transform: translateY(calc(0.09 * var(--safe-height, 100dvh) / var(--scale)));
+  }
+}
+@media (pointer: coarse) and (aspect-ratio < 3/5) {
+  body.game[data-screen='workshop'] #over .panel.wide {
+    /* Account for cutouts and the Home indicator on a standalone launch. */
+    transform: scale(min(1.84, var(--height-ratio, 1.75) * 0.89));
+  }
+}

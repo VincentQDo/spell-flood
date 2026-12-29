@@ -1,0 +1,158 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Run } from './sim.js'
+import { Campaign } from './campaign.js'
+import { HEROES } from './heroes.js'
+import { collectXP, enableProgress, learn, setModifiers } from './progression.js'
+import { tickSites } from './sites.js'
+import { snapshot, slotFor, restore } from './saves.js'
+
+const dt = 1 / 60
+const copy = (value) => JSON.parse(JSON.stringify(value))
+const save = (run) => copy(snapshot(run))
+const load = (run) => restore(slotFor(run), save(run))
+
+test('every hero starts on the world map, moves beyond the old bounds and resumes a live skill', () => {
+  for (const hero of Object.keys(HEROES)) {
+    const run = new Campaign(945, 'normal', hero)
+    assert.equal(slotFor(run), 'save')
+    assert.equal(run.zoomIndex, 3)
+    assert.deepEqual(run.world, { width: 8192, height: 6144 })
+    assert.equal(run.player.x, 4096)
+    assert.equal(run.player.y, 3072)
+    assert.ok(run.grid && run.mods && run.onDefeat)
+    for (let i = 0; i < 160; i++) run.step(dt, { x: 1 })
+    assert.ok(run.player.x > 4900)
+    run.useSkill()
+    const data = save(run)
+    assert.equal(data.version, 6)
+    assert.ok(!('runes' in data || 'unlocked' in data || 'choices' in data))
+    assert.ok(data.battle.shots.every((s) => !('runes' in s)))
+    const live = Campaign.loadCampaign(data)
+    assert.equal(live.hero, hero)
+    assert.equal(live.skillActive, run.skillActive)
+    assert.deepEqual(save(live), data)
+    for (let i = 0; i < 260; i++) {
+      const input = { x: Math.sin(i * dt), y: 1, dash: i === 30 }
+      for (const game of [run, live]) {
+        game.step(dt, input)
+        collectXP(game, dt)
+      }
+    }
+    assert.deepEqual(save(live), save(run))
+  }
+})
+
+test('tracking, site rewards, a travelling pulse and wave clocks survive saves and Endless', () => {
+  let run = new Campaign()
+  run.wave = 9
+  run.time = run.elapsed = 30
+  run.spawnIndex = run.schedule.length
+  for (const site of run.sites) {
+    Object.assign(run.player, { x: site.x, y: site.y })
+    tickSites(run, dt)
+  }
+  const boss = run.spawn('king', run.player.x + 70, run.player.y)
+  tickSites(run, dt)
+  assert.ok(boss.wave)
+  const hp = boss.hp
+  run.beacon = 3
+  run = load(run)
+  assert.equal(run.boss.wave, run.pulse)
+  assert.equal(run.sitePower, true)
+  assert.equal(run.siteHaste, true)
+  assert.equal(run.beacon, 3)
+  assert.equal(run.homecoming, true)
+  assert.equal(run.litSites, 4)
+  tickSites(run, dt)
+  assert.equal(run.boss.hp, hp)
+  run.enemies = []
+  run.player.x = 6030
+  run.player.y = 5312
+  run.clearWave()
+  run = load(run)
+  assert.equal(run.status, 'reward')
+  run.startWave()
+  assert.equal(run.wave, 10)
+  assert.equal(run.nextPulse, 15)
+  assert.equal(run.nextBloom, 8)
+  assert.ok(run.schedule.length > 50)
+  assert.equal(run.player.x, 6030)
+  assert.equal(run.player.y, 5312)
+  assert.ok(run.sites.every((s) => s.active))
+  assert.equal(load(run).wave, 10)
+})
+
+test('old live arena saves translate attack paths, gems, enemies and player without restarting', () => {
+  const old = new Run(723, 'hard', 'ranger')
+  enableProgress(old, { pierce: 1, fork: 2 })
+  old.step(dt, { x: 1 })
+  const e = old.spawn('brute', 125, 79)
+  old.telegraph(e, 'charge')
+  old.gems.push({ x: 101, y: 129, age: 0, value: 2 })
+  const data = save(old)
+  const live = Campaign.loadCampaign(data)
+  const offset = { x: 4096 - 640, y: 3072 - 366 }
+  assert.equal(live.time, old.time)
+  assert.equal(live.spawnIndex, old.spawnIndex)
+  assert.deepEqual(live.mods, old.mods)
+  for (const axis of ['x', 'y']) {
+    assert.equal(live.player[axis], old.player[axis] + offset[axis])
+    assert.equal(live.gems[0][axis], old.gems[0][axis] + offset[axis])
+    assert.equal(live.enemies.at(-1)[axis], e[axis] + offset[axis])
+    assert.equal(live.enemies.at(-1).aim[0]['t' + axis], e.aim[0]['t' + axis] + offset[axis])
+  }
+  const moved = live.enemies.at(-1)
+  assert.ok(live.nearby(moved.x, moved.y, 100).includes(moved))
+  assert.deepEqual(save(load(live)), save(live))
+})
+
+test('an old pending perk becomes one bonus chest, never another equipment prompt', () => {
+  const old = new Run()
+  old.time = old.elapsed = 30
+  old.clearWave()
+  assert.equal(old.choices.length, 3)
+  const game = load(old)
+  assert.equal(game.choices.length, 0)
+  assert.equal(game.offer.kind, 'chest')
+  assert.deepEqual(load(game).offer, game.offer)
+  assert.ok(learn(game, game.offer.choices[0]))
+  game.startWave()
+  assert.equal(game.wave, 2)
+  assert.equal(load(game).offer, null)
+})
+
+test('far-side gems and echoes restore safely, invalid world checkpoints are rejected', () => {
+  const run = new Campaign()
+  Object.assign(run.player, { x: 8080, y: 6020 })
+  setModifiers(run, { fork: 3, echo: 1, phantom: 1, blast: 1 })
+  run.useSkill()
+  run.gems.push({ x: 8110, y: 6005, age: 0.2, value: 2 })
+  const data = save(run)
+  assert.ok(data.battle.craft.echoes.length)
+  assert.deepEqual(save(load(run)), data)
+  data.spellbook.gems[0].x = 9000
+  assert.throws(() => Campaign.loadCampaign(data))
+  const bad = save(run)
+  bad.shrines[4] = true
+  assert.throws(() => Campaign.loadCampaign(bad))
+  assert.throws(() => Campaign.loadCampaign({ ...data, player: { ...data.player, x: 99999 } }))
+})
+
+test('a stranded enemy can close the entire map, and edge packs spawn at safe distance', () => {
+  const run = new Campaign()
+  const b = run.bounds
+  Object.assign(run.player, { x: b.px, y: b.py })
+  const foe = run.spawn('wisp', b.ex2, b.ey2)
+  run.time = run.duration
+  for (let i = 0; i < 60 * 18; i++) run.pursue(foe, dt)
+  assert.ok(Math.hypot(foe.x - run.player.x, foe.y - run.player.y) < 180)
+  run.wave = 8
+  run.startWave()
+  run.player.moving = true
+  for (const entry of run.schedule) run.spawnScheduled(entry)
+  for (const e of run.enemies) {
+    assert.ok(e.x >= b.ex && e.x <= b.ex2 && e.y >= b.ey && e.y <= b.ey2)
+    assert.ok(Math.hypot(e.x - run.player.x, e.y - run.player.y) > 300)
+  }
+})

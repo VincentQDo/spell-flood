@@ -1,0 +1,328 @@
+import { RUNES } from './sim.js'
+
+const tau = Math.PI * 2
+// Each row is four hand-pixelled poses facing right. Keep the row contract
+// independent of the inventory's layout or a future rune sorting option.
+export const rows = [
+  'fork',
+  'recall',
+  'blast',
+  'frost',
+  'chain',
+  'pierce',
+  'vortex',
+  'orbit',
+  'archer',
+  'knight',
+  'king',
+  'moth',
+  'dragon',
+  'ricochet',
+  'ember',
+  'toxin',
+  'prism',
+  'gunner',
+]
+const palette = {
+  fork: ['#ff892d', '#fff49b'],
+  recall: ['#0878e9', '#a0fff8'],
+  blast: ['#ed3428', '#ffdf44'],
+  frost: ['#366fff', '#efffff'],
+  chain: ['#8930ff', '#f9e0ff'],
+  pierce: ['#18c992', '#eaff85'],
+  vortex: ['#8b1ada', '#ffacf7'],
+  orbit: ['#ff973e', '#fff9ba'],
+  archer: ['#ff3653', '#ff9379'],
+  knight: ['#ce1e4a', '#ff9975'],
+  king: ['#ff2028', '#ffca7b'],
+  moth: ['#e4176d', '#ff9bc9'],
+  dragon: ['#ef254e', '#fff79c'],
+  ricochet: ['#0075a8', '#abffe1'],
+  ember: ['#ff3025', '#ffef8b'],
+  toxin: ['#569f14', '#e2ff83'],
+  prism: ['#9e5dff', '#fff0fc'],
+  gunner: ['#ff4237', '#ffd28c'],
+}
+
+const nameOf = (shot) =>
+  shot.art || (shot.hostile ? shot.source || 'archer' : shot.kind === 'bolt' ? shot.runes[0] : shot.kind)
+
+export function addTrails(live, shots, dt, calm, dense = false) {
+  for (const [key, trail] of live) {
+    const pts = trail.points
+    for (const p of pts) p.age += dt
+    while (pts.length && pts[0].age > trail.life) pts.shift()
+    if (!pts.length) live.delete(key)
+  }
+  for (const s of shots) {
+    let trail = live.get(s.id)
+    if (!trail) {
+      const school = nameOf(s)
+      const tail = s.kind === 'bolt' ? s.runes[1] : s.runes?.[0]
+      trail = {
+        school,
+        points: [],
+        color: s.color,
+        second: RUNES[tail]?.color,
+        r: s.r,
+        id: s.id,
+        hostile: s.hostile,
+        life: calm ? 0.085 : s.hostile ? 0.16 : school === 'recall' ? 0.25 : 0.19,
+      }
+      live.set(s.id, trail)
+    }
+    if (s.lit) {
+      trail.color = s.color
+      trail.second = '#fff150'
+    }
+    const last = trail.points.at(-1)
+    if (last && s.x === last.x && s.y === last.y) continue
+    // Keep the tip on the projectile. In heavy volleys, retain one older
+    // sample per 1/30 s, preserving the full length without doubling geometry.
+    const prior = trail.points[trail.points.length - 2]
+    if (dense && !s.hostile && prior && prior.age < 0.033) {
+      last.x = s.x
+      last.y = s.y
+      last.age = 0
+    } else trail.points.push({ x: s.x, y: s.y, age: 0, nx: 0, ny: 0, fade: 1 })
+  }
+}
+
+// Build tapered strips from the path the shot actually travelled. The second
+// rune colors the sparks at the edge even if the player has since swapped.
+function ribbon(c, pts, width, offset, shade, opacity) {
+  c.beginPath()
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i],
+      r = p.fade * (width + offset)
+    c.lineTo(p.x + p.nx * r, p.y + p.ny * r)
+  }
+  for (let i = pts.length - 1; i >= 0; i--) {
+    const p = pts[i],
+      r = p.fade * (offset - width)
+    c.lineTo(p.x + p.nx * r, p.y + p.ny * r)
+  }
+  c.globalAlpha = opacity
+  c.fillStyle = shade
+  if (c.fillRibbon) c.fillRibbon()
+  else c.fill()
+}
+
+export function drawTrails(c, live, calm, dense = false, fast = false) {
+  c.save()
+  for (const trail of live.values()) {
+    const { points: pts, r, id, life, school, hostile, color, second } = trail
+    const n = pts.length
+    if (n < 2) continue
+    if (fast && !hostile) {
+      const a = pts[0],
+        b = pts[n - 1]
+      c.globalAlpha = 0.85 * (1 - b.age / life)
+      c.strokeStyle = color
+      c.lineWidth = Math.min(9, r)
+      c.beginPath()
+      c.moveTo(a.x, a.y)
+      for (let j = 1; j < n - 1; j++) c.lineTo(pts[j].x, pts[j].y)
+      c.lineTo(b.x, b.y)
+      c.stroke()
+      continue
+    }
+    for (let i = 0; i < n; i++) {
+      const p = pts[i],
+        prev = pts[i - 1] || p,
+        next = pts[i + 1] || p
+      const x = next.x - prev.x,
+        y = next.y - prev.y,
+        len = Math.sqrt(x * x + y * y) || 1
+      p.nx = -y / len
+      p.ny = x / len
+      p.fade = (1 - p.age / life) * Math.min(1, (i + 1) / 3)
+    }
+    const q = 1 - pts[n - 1].age / life
+    const [rim, core] = palette[school] || palette.archer
+    const w = hostile ? r * 0.75 : Math.min(14, r)
+    if (!dense || hostile) ribbon(c, pts, w * 1.15, 0, rim, q * (calm ? 0.32 : 0.46))
+    ribbon(c, pts, w * 0.54, 0, color, q * 0.81)
+    ribbon(c, pts, w * 0.21, 0, core, q * 0.91)
+    if (hostile || calm || (dense && (q < 0.75 || id % 2 === 0))) continue
+    if (school === 'prism') {
+      ribbon(c, pts, w * 0.14, w * 0.8, '#71fbff', q * 0.89)
+      ribbon(c, pts, w * 0.14, -w * 0.8, '#ffe088', q * 0.89)
+    }
+    if (school === 'chain') {
+      c.beginPath()
+      for (let i = 0; i < n; i++) {
+        const p = pts[i],
+          jitter = (i % 2 === 0 ? -1 : 1) * (1 - p.fade) * 11
+        c.lineTo(p.x + p.nx * jitter, p.y + p.ny * jitter)
+      }
+      c.lineWidth = 2
+      c.strokeStyle = core
+      c.stroke()
+    } else if (school === 'recall' || school === 'pierce' || school === 'fork') {
+      ribbon(c, pts, 1.3, w + 4, second || core, q * 0.89)
+      ribbon(c, pts, 1.3, -w - 4, second || core, q * 0.89)
+    }
+    for (let i = 1; i < n - 1; i += 2) {
+      const p = pts[i],
+        side = (Math.sin(i * 19 + id) + 1.5) * ((i + id) % 4 >= 2 ? -1 : 1)
+      const jitter = side * (4 + (1 - p.fade) * 9)
+      const x = Math.round(p.x + jitter * p.nx),
+        y = Math.round(p.y + jitter * p.ny)
+      c.fillStyle = (i % 4 === 1 ? second : core) || color
+      c.globalAlpha = 0.32 * p.fade + 0.55 * q
+      const size = school === 'blast' ? 3 + Math.floor(4 * p.fade) : 3
+      if (school === 'orbit' || school === 'frost') {
+        c.fillRect(x - 1, y - 4, 2, 8)
+        c.fillRect(x - 4, y - 1, 8, 2)
+      } else if (school === 'vortex') {
+        c.fillRect(x - 2, y - 2, 5, 5)
+        c.fillStyle = '#44054f'
+        c.fillRect(x, y, 3, 3)
+      } else c.fillRect(x, y, size, size)
+    }
+  }
+  c.restore()
+}
+
+export function drawShot(c, s, sheet, t, calm, glow) {
+  const school = nameOf(s)
+  const index = rows.indexOf(school)
+  const x = Math.round(s.x),
+    y = Math.round(s.y)
+  const size = Math.round(s.hostile ? Math.min(42, 22 + s.r * 1.55) : Math.min(64, 18 + s.r * 2.32))
+  const angle =
+    s.orbitTime > 0 ? s.angle + (1 - s.orbitTime / 0.84) * tau + Math.PI / 2 : Math.atan2(s.vy, s.vx)
+  const frame = calm ? 0 : Math.floor(t * 13 + s.id) % 4
+  if (glow) glow(c, x, y, size * 0.99, s.color, s.hostile ? 0.83 : 0.57)
+  c.save()
+  c.translate(x, y)
+  if (s.parry) {
+    circle(c, size * 0.53, '#ffffbd', 2.5)
+    circle(c, size * 0.6, '#ffba32', 1.5)
+  }
+  if (s.lit) {
+    circle(c, size * 0.39, '#ff772b', 3)
+    circle(c, size * 0.36, '#fffa82', 1.5)
+  }
+  if (school === 'ricochet') {
+    if (!calm) c.rotate(t * 10)
+  } else if (school === 'orbit' || school === 'vortex' || school === 'moth') {
+    if (!calm) c.rotate((s.id % 7) + t * (school === 'moth' ? 2 : 4.5))
+  } else c.rotate(angle)
+  c.drawImage(sheet, frame * 32, Math.max(index, 0) * 32, 32, 32, -size / 2, -size / 2, size, size)
+  c.restore()
+}
+
+function circle(c, r, color, w) {
+  c.beginPath()
+  c.arc(0, 0, r, 0, tau)
+  c.strokeStyle = color
+  c.lineWidth = w
+  c.stroke()
+}
+function spike(c, base, tip, w, color) {
+  c.beginPath()
+  c.moveTo(base - w, 0)
+  c.lineTo(base, w * 0.55)
+  c.lineTo(tip, 0)
+  c.lineTo(base, -w * 0.55)
+  c.closePath()
+  c.fillStyle = color
+  c.fill()
+}
+
+// Fast rune flares and dash wakes share a compact set of crown-like shapes.
+export function bloom(c, f, calm) {
+  const p = f.age / f.life,
+    q = 1 - p
+  c.save()
+  c.translate(Math.round(f.x), Math.round(f.y))
+  c.rotate(f.angle || 0)
+  c.globalAlpha = q * 0.85
+  if (f.kind === 'portal') {
+    c.scale(0.44, 1)
+    const r = 26 + p * 21
+    circle(c, r, '#49c6ff', 4)
+    circle(c, r * 0.85, '#abffff', 2)
+    if (!calm)
+      for (let i = -2; i <= 2; i++) {
+        c.save()
+        c.translate(0, i * 9)
+        spike(c, p * 68, (80 + 80 * p) * (3 - Math.abs(i)), 6 * q, '#b4ffff')
+        c.restore()
+      }
+  } else if (f.kind === 'fan') {
+    for (const d of [-0.43, 0, 0.43]) {
+      c.save()
+      c.rotate(d)
+      spike(c, 16 + p * 48, 54 + p * 64, 10 * q, '#ff9b42')
+      spike(c, 13 + p * 48, 46 + p * 64, 5 * q, '#fff6ae')
+      c.restore()
+    }
+  } else if (f.kind === 'gate') {
+    const color = f.color
+    c.scale(0.5, 1)
+    circle(c, 11 + p * 27, color, 3)
+    if (!calm) {
+      circle(c, 17 + p * 29, color, 1)
+      for (let i = 0; i < 6; i++) {
+        c.rotate(tau / 6)
+        spike(c, 17 + p * 29, 31 + p * 23, 6, '#fffdeb')
+      }
+    }
+  } else if (f.kind === 'cast') {
+    c.globalAlpha = calm ? 0.32 * q : 0.68 * q
+    c.scale(1, 0.43)
+    const r = 32 + 16 * p
+    circle(c, r, f.color, 3)
+    if (!calm) {
+      c.rotate(p * 0.83)
+      for (let i = 0; i < 8; i++) {
+        c.rotate(tau / 8)
+        spike(c, r, r + 13, 7, f.second)
+      }
+    }
+  }
+  c.restore()
+}
+
+// A two-color wheel for orbiting stars and the sandbox Nova. A set of
+// interlocking star polygons expands from the cast position and sheds rays.
+export function corona(c, x, y, t, strength, calm, nova = false) {
+  c.save()
+  c.translate(x, y)
+  const p = nova ? 1 - strength : 0
+  const r = nova ? 65 + 260 * (1 - strength ** 3) : 92
+  const count = nova ? 16 : 8
+  if (!calm) c.rotate(nova ? p * 1.5 : t * 0.69)
+  c.globalAlpha = (nova ? 0.88 : 0.42) * strength
+  circle(c, r, '#ffdd78', nova ? 4 : 2)
+  circle(c, r - 9, '#ffe4c1', 1)
+  if (nova) {
+    circle(c, r * 0.68, '#7beeff', 2)
+    circle(c, r * 0.7, '#98dfff', 1)
+    c.globalAlpha = 0.38 * strength
+    c.beginPath()
+    for (let i = 0; i <= count; i++) {
+      const a = (i * tau * 5) / count
+      c.lineTo(Math.cos(a) * r, Math.sin(a) * r)
+    }
+    c.lineWidth = 2
+    c.strokeStyle = '#ffe894'
+    c.stroke()
+  }
+  c.globalAlpha = (nova ? 1 : 0.78) * strength
+  for (let i = 0; i < count; i++) {
+    c.rotate(tau / count)
+    const col = nova ? RUNES[rows[i % 8]].color : '#ffdd86'
+    spike(c, r - 3, r + (nova ? 50 : 10), nova ? 18 : 7, col)
+    spike(c, r - 3, r + (nova ? 23 : 5), nova ? 8 : 4, '#fffbd1')
+    if (nova && !calm) {
+      c.fillStyle = col
+      c.fillRect(r + 42 * p, -2, 17, 4)
+      c.fillRect(r + 68 * p, -2, 5, 5)
+    }
+  }
+  c.restore()
+}

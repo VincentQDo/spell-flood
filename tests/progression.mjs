@@ -1,0 +1,210 @@
+// Check the actual app from signed-off wave boundaries via regular local saves.
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+import { Campaign } from '../src/campaign.js'
+import { advance, xpCost } from '../src/progression.js'
+import { modIds, MODS } from '../src/modifiers.js'
+
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
+})
+const page = await browser.newPage({
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  isMobile: true,
+  serviceWorkers: 'block',
+})
+const errors = []
+page.on('pageerror', (e) => errors.push(String(e)))
+page.setDefaultTimeout(12000)
+const tap = (action) =>
+  page
+    .locator('[data-do="' + action + '"]:visible:not([inert] *)')
+    .first()
+    .tap()
+const screen = (name) =>
+  page.waitForSelector('body[data-screen="' + name + '"]', { state: 'attached' })
+const get = (key) => page.evaluate((key) => JSON.parse(localStorage.getItem('speng1.' + key)), key)
+const capture = async (name) => {
+  if (process.env.CAPTURE_DIR)
+    await page.screenshot({ path: process.env.CAPTURE_DIR + '/' + name + '.png' })
+}
+async function load(run) {
+  if (run && (await page.evaluate(() => document.body.dataset.screen === 'play')))
+    await tap('pause')
+  if (run)
+    await page.evaluate(
+      (data) => localStorage.setItem('speng1.save', JSON.stringify(data)),
+      run.saveCampaign(),
+    )
+  await page.reload()
+  await tap('start')
+}
+function reward(level) {
+  const run = new Campaign(52)
+  run.level = level - 1
+  run.xp = xpCost(run.level)
+  advance(run)
+  return run
+}
+try {
+  await page.goto(process.env.PREVIEW || 'http://127.0.0.1:3000/')
+  await tap('guide')
+  await tap('mods')
+  await screen('modifiers')
+  await tap('modcat-unique')
+  assert.equal(await page.locator('.mod-slot').count(), 12)
+  await tap('back')
+  await screen('guide')
+  await tap('back')
+  await load(reward(10))
+  await screen('levelup')
+  const tiers = () =>
+    page.locator('[data-do^=learn-]').evaluateAll((cards) => cards.map((c) => c.dataset.modId))
+  assert.deepEqual(
+    (await tiers()).slice(0, 2).map((id) => MODS[id].rarity),
+    ['unique', 'rare'],
+  )
+  await tap('reroll')
+  const next = await tiers()
+  assert.deepEqual(
+    next.slice(0, 2).map((id) => MODS[id].rarity),
+    ['unique', 'rare'],
+  )
+  await capture('milestone')
+  await tap('odds')
+  await screen('odds')
+  await capture('odds')
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+    [844, 390],
+    [1280, 720],
+    [768, 1024],
+  ]) {
+    await page.setViewportSize({ width, height })
+    const box = await page.locator('.odds-panel').boundingBox()
+    assert.ok(
+      box.y >= -1 &&
+        box.x >= -1 &&
+        box.x + box.width <= width + 1 &&
+        box.y + box.height <= height + 1,
+      JSON.stringify({ width, height, box }),
+    )
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  await tap('back')
+  assert.deepEqual(await tiers(), next)
+  await tap('pause')
+  await screen('pause')
+  await tap('back')
+  await screen('levelup')
+  await load()
+  await screen('levelup')
+  assert.deepEqual(await tiers(), next)
+  assert.equal((await get('save')).spellbook.rerolls, 2)
+  await tap('learn-' + next[0])
+  await screen('play')
+  assert.equal((await get('save')).spellbook.mods[next[0]], 1)
+  await tap('build')
+  await screen('build')
+  await tap('inspect-' + next[0])
+  assert.equal(await page.locator('.build-detail:visible').getAttribute('data-effect'), next[0])
+  await tap('mods')
+  await screen('modifiers')
+  assert.equal(await page.locator('[data-do=modapply]').count(), 0)
+  await tap('back')
+  await screen('build')
+  await tap('back')
+  await screen('play')
+  await load(reward(50))
+  await screen('levelup')
+  await tap('modpage-3')
+  assert.ok((await tiers()).includes('horizon'))
+  await tap('learn-horizon')
+  await screen('play')
+  assert.equal((await get('save')).spellbook.mods.horizon, 1)
+  await load(reward(100))
+  await screen('levelup')
+  await tap('grantall')
+  await screen('play')
+  const saved = await get('save')
+  assert.ok(
+    modIds
+      .filter((id) => MODS[id].rarity === 'unique')
+      .every((id) => saved.spellbook.mods[id] === 1),
+  )
+  const cleared = new Campaign(336)
+  cleared.wave = 9
+  cleared.time = 30
+  cleared.elapsed = 270
+  cleared.clearWave()
+  await load(cleared)
+  await screen('reward')
+  await capture('wave9')
+  await tap('next')
+  await screen('ready')
+  assert.equal((await get('records')).normal.wins, 1)
+  await tap('dash')
+  await screen('play')
+  await page.waitForTimeout(600)
+  await tap('pause')
+  await tap('menu')
+  await tap('start')
+  await screen('ready')
+  assert.equal((await get('save')).version, 6)
+  assert.equal((await get('save')).wave, 10)
+  await tap('pause')
+  await tap('menu')
+  await tap('sandbox')
+  await screen('play')
+  await tap('build')
+  await tap('mods')
+  await tap('modclear')
+  await tap('plus-fork')
+  await tap('modcat-rare')
+  for (const id of ['recall', 'pierce', 'blast']) {
+    await page.locator('.mod-slot[data-mod-id="' + id + '"]').tap()
+    await tap('plus-' + id)
+  }
+  await tap('modsave')
+  await tap('modall')
+  await tap('modapply')
+  await screen('build')
+  assert.equal(await page.locator('.build-slot').count(), modIds.length)
+  await tap('inspect-fork')
+  assert.ok(
+    (await page.locator('.build-detail:visible').innerText()).includes(
+      'Rank ' + MODS.fork.max + '/',
+    ),
+  )
+  await capture('fullBuild')
+  await tap('back')
+  await screen('play')
+  await page.waitForTimeout(700)
+  await capture('maxSandbox')
+  await tap('pause')
+  await tap('menu')
+  await tap('sandbox')
+  await tap('continue-sandbox')
+  await screen('pause')
+  await tap('back')
+  await tap('mods')
+  await tap('modload')
+  await capture('savedBuild')
+  await tap('modapply')
+  await screen('play')
+  const before = await get('sandbox')
+  assert.equal(before.spellbook.mods.fork, 1)
+  assert.deepEqual(before.spellbook.mods, await get('modPreset'))
+  assert.equal((await get('save')).wave, 10)
+  assert.deepEqual(errors, [])
+  console.log(
+    'Mobile Grimoire, level 10 reroll and reload, levels 50 and 100, bonus waves, Sandbox editor and build save passed.',
+  )
+} finally {
+  if (errors.length) console.error(errors)
+  console.log((await page.locator('body').innerText()).slice(0, 190))
+  await capture('last')
+  await browser.close()
+}

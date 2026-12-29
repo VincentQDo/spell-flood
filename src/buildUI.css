@@ -1,0 +1,473 @@
+/* The glyphs are a readout, not separate touch targets. The whole plate opens the sheet. */
+#hud #buildButton {
+  min-width: 182px;
+  gap: 10px;
+  padding-inline: 14px;
+  --edge: #8b92cf;
+}
+#buildButton .build-chips,
+#buildButton .build-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#buildButton .build-chip {
+  gap: 3px;
+  line-height: 1;
+}
+#buildButton .build-chip b {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--tier);
+}
+#hud #buildButton .mod-glyph,
+#hud #buildButton .mod-glyph .icon {
+  width: 0.84em;
+  height: 0.84em;
+}
+#buildButton .build-chips > span:last-child:not(.build-chip) {
+  color: var(--gold);
+}
+#buildButton .castbar {
+  --hero-accent: #8bf7db;
+  --charge: 0%;
+}
+@media (pointer: coarse) and (max-aspect-ratio: 2/3) {
+  #hud #buildButton {
+    gap: 38px;
+  }
+  #buildButton .build-chips {
+    gap: 28px;
+  }
+  #buildButton .build-chip {
+    gap: 7px;
+  }
+  #hud #buildButton .mod-glyph,
+  #hud #buildButton .mod-glyph .icon {
+    width: 1em;
+    height: 1em;
+  }
+}
+@media (pointer: coarse) and (aspect-ratio>1/1) {
+  #hud #buildButton {
+    font-size: 30px;
+  }
+}
+
+body.game[data-screen='build'] #stage {
+  overflow: visible;
+}
+body.game #stage #over:has(.build-panel) {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: visible;
+}
+body.game #stage #over .panel.build-panel {
+  width: clamp(1200px, var(--safe-width) / var(--scale) - 64px, 1420px);
+  padding: 20px 28px 26px;
+  gap: 14px;
+  transform: none;
+  max-height: none;
+}
+body #stage #over .build-panel .close {
+  width: 76px;
+  height: 76px;
+  top: 18px;
+  right: 22px;
+}
+#over .build-panel .close .icon {
+  width: 32px;
+  height: 32px;
+}
+.build-title {
+  position: relative;
+  width: 100%;
+  min-height: 74px;
+  display: grid;
+  align-items: center;
+}
+.build-title .skill-recap {
+  position: absolute;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 74px;
+  padding: 0 18px 0 12px;
+  background: #101236;
+  border: 2px solid #474d84;
+  color: var(--hero);
+  clip-path: var(--clip);
+}
+.build-title .skill-recap strong {
+  font: 34px/1 var(--block);
+}
+.build-title .skill-recap[aria-pressed='true'] {
+  border-color: var(--hero);
+}
+.build-title .skill-recap:hover {
+  background: #1d2550;
+}
+.build-title .build-count {
+  position: absolute;
+  right: 104px;
+  color: var(--gold);
+  font: 21px/1 var(--small);
+}
+.build-panel .build-stats {
+  width: 100%;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  background: #0a0e30;
+  box-shadow: inset 0 3px #060923;
+  padding: 9px 0 13px;
+  gap: 0;
+}
+.build-stats div + div {
+  border-left: 2px solid #2a3361;
+}
+.build-stats strong {
+  font: 44px/0.92 var(--block);
+  color: #faf0c9;
+}
+.build-stats div:first-child strong {
+  color: var(--gold);
+}
+.build-stats div:last-child strong {
+  color: #8bf7db;
+}
+.build-stats span {
+  font: 500 21px/1 var(--body);
+  color: #c3cfee;
+  white-space: nowrap;
+}
+.build-tiers {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+}
+.build-tier {
+  display: grid;
+  grid-template-columns: 143px minmax(0, 1fr);
+  align-items: center;
+  min-height: 86px;
+  gap: 10px;
+  padding: 6px 8px 6px 16px;
+  background: linear-gradient(90deg, var(--shade-mod), #0a102e 70%);
+  border-left: 5px solid var(--tier);
+}
+.build-panel .build-tier h3 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font: 34px/1 var(--block);
+  color: var(--tier);
+}
+.build-tier h3 span {
+  font: 28px/1 var(--block);
+  color: var(--cream);
+  background: #080c26;
+  border-radius: 4px;
+  padding: 2px 7px;
+}
+.build-tier > p {
+  text-align: left;
+  color: var(--pale);
+  font: 500 21px/1.2 var(--body);
+}
+.build-grid {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.build-grid.named {
+  grid-template-columns: repeat(var(--slots), minmax(0, 1fr));
+  max-width: min(100%, calc(250px + var(--slots) * 235px));
+}
+.build-slot {
+  position: relative;
+  min-width: 0;
+  min-height: 74px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(var(--base), var(--shade-mod));
+  border: 3px solid var(--rim);
+  color: var(--cream);
+  clip-path: var(--clip);
+  box-shadow: inset 0 -5px #04072670;
+}
+.build-slot[aria-pressed='true'] {
+  background: linear-gradient(var(--base), #202447);
+  border-color: var(--tier);
+  box-shadow: inset 0 -6px var(--rim);
+}
+.build-slot[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  border: 7px solid transparent;
+  border-left-color: var(--tier);
+  border-top-color: var(--tier);
+}
+.build-slot:focus-visible {
+  box-shadow: inset 0 0 0 4px white;
+}
+.build-slot:hover {
+  filter: brightness(1.2);
+}
+.build-slot:active {
+  transform: translateY(2px);
+}
+.build-slot .mod-glyph {
+  font-size: 36px;
+  transform: translate(-4px, -4px);
+}
+.build-slot small {
+  display: none;
+}
+.build-slot b {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  min-width: 24px;
+  text-align: center;
+  font: 30px/0.82 var(--block);
+  padding: 0 4px 3px;
+  color: #0b1030;
+  background: var(--tier);
+}
+.build-name {
+  display: none;
+}
+.build-grid.named .build-slot:first-child:last-child small {
+  display: inline;
+  font-size: 27px;
+  color: #c2cce5;
+}
+.build-grid.named .build-slot {
+  gap: 12px;
+  padding: 2px 13px;
+}
+.build-grid.named .mod-glyph {
+  transform: none;
+}
+.build-grid.named .build-name {
+  display: block;
+  text-align: left;
+  flex: 1;
+  font: 31px/0.9 var(--block);
+}
+.build-grid.named b {
+  position: static;
+  background: none;
+  color: var(--tier);
+  font-size: 38px;
+}
+.build-footer {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px;
+}
+.build-focus {
+  display: grid;
+  align-content: center;
+  background: #0b1031;
+  border: 2px solid #3d497c;
+  padding: 10px 20px;
+  min-height: 156px;
+  text-align: left;
+}
+.build-detail h3 {
+  display: flex;
+  align-items: center;
+  color: var(--tier);
+  font: 40px/0.98 var(--block);
+  gap: 14px;
+  margin: 0 0 6px;
+}
+.build-detail h3 .mod-glyph {
+  font-size: 32px;
+}
+.build-detail h3 > span:last-child {
+  margin-left: auto;
+  color: var(--cream);
+  font: 31px/0.95 var(--block);
+  white-space: nowrap;
+}
+#over .build-detail p {
+  font: 500 22px/1.2 var(--body);
+  color: #d9e4ff;
+}
+#over .build-detail .build-synergy {
+  margin-top: 6px;
+  color: #ffe4a7;
+}
+.build-synergy .mod-glyph {
+  font-size: 21px;
+  vertical-align: -0.15em;
+  margin-right: 9px;
+}
+.build-synergy b {
+  font-weight: 500;
+  color: var(--gold);
+}
+.build-actions {
+  display: grid;
+  gap: 10px;
+  align-content: center;
+  min-width: 264px;
+}
+.build-panel .build-actions .btn {
+  font-size: 35px;
+  height: 74px;
+  padding-inline: 16px;
+}
+
+@media (max-aspect-ratio: 4/5) {
+  body.game #stage #over:has(.build-panel) {
+    transform: translateY(calc(0.09 * var(--safe-height, 100dvh) / var(--scale)));
+  }
+  body.game #stage #over .panel.build-panel {
+    width: 680px;
+    transform: scale(min(1.806, var(--height-ratio) * 0.983));
+    padding: 22px 20px 26px;
+    gap: 14px;
+  }
+  .build-panel .build-title {
+    height: 97px;
+    align-content: center;
+    gap: 5px;
+  }
+  .build-title .skill-recap {
+    left: 0;
+    height: 94px;
+    padding: 0 14px;
+  }
+  .build-title .skill-recap img {
+    width: 56px;
+    height: 56px;
+  }
+  .build-title .skill-recap strong {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .build-title .build-count {
+    position: static;
+    font-size: 22px;
+  }
+  body #stage #over .build-panel .close {
+    width: 92px;
+    height: 92px;
+    right: 20px;
+    top: 24px;
+  }
+  .build-panel .build-stats {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 16px;
+  }
+  .build-stats strong {
+    font-size: 49px;
+  }
+  .build-stats span {
+    font-size: 24px;
+  }
+  .build-stats div:nth-child(4) {
+    border: none;
+  }
+  .build-tier {
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: 10px;
+    padding: 7px 10px 7px 8px;
+    min-height: 90px;
+  }
+  .build-panel .build-tier h3 {
+    flex-direction: column;
+    font-size: 33px;
+    gap: 3px;
+  }
+  .build-tier h3 span {
+    font-size: 30px;
+  }
+  #over .build-tier > p {
+    font-size: 24px;
+  }
+  .build-grid,
+  .build-grid.named:not(.short) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .build-slot {
+    min-height: 76px;
+  }
+  .build-grid.named:not(.short) .build-slot {
+    padding: 0;
+  }
+  .build-grid.named:not(.short) .mod-glyph {
+    transform: translate(-4px, -4px);
+  }
+  .build-grid.named:not(.short) .build-name {
+    display: none;
+  }
+  .build-grid.named:not(.short) b {
+    position: absolute;
+    background: var(--tier);
+    color: #0b1030;
+    font-size: 30px;
+  }
+  .build-grid.short .build-slot {
+    gap: 8px;
+    padding: 3px 8px;
+  }
+  .build-grid.short .mod-glyph {
+    font-size: 30px;
+    flex-shrink: 0;
+  }
+  .build-grid.short .build-slot:first-child:last-child {
+    padding: 3px 18px;
+    gap: 18px;
+  }
+  .build-grid.short .build-slot:first-child:last-child .mod-glyph {
+    font-size: 42px;
+  }
+  .build-grid.short .build-slot:first-child:last-child .build-name {
+    font-size: 38px;
+  }
+  .build-grid.short .build-slot:first-child:last-child small {
+    font-size: 31px;
+  }
+  .build-grid.short .build-name {
+    font-size: 30px;
+  }
+  .build-grid.short b {
+    font-size: 35px;
+  }
+  .build-footer {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .build-focus {
+    min-height: 236px;
+    padding: 16px;
+  }
+  .build-detail h3 {
+    font-size: 41px;
+    margin-bottom: 10px;
+  }
+  #over .build-detail p {
+    font-size: 25px;
+  }
+  #over .build-detail .build-synergy {
+    margin-top: 9px;
+  }
+  .build-actions {
+    grid-template-columns: 1fr 1.4fr;
+    gap: 16px;
+  }
+  .build-panel .build-actions .btn {
+    height: 84px;
+    font-size: 38px;
+  }
+}

@@ -1,0 +1,351 @@
+/* Shared map, camera controls and Sandbox loadouts */
+.scale-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.scale-grid .btn {
+  width: 100%;
+  min-height: 68px;
+}
+.camera-setting {
+  border: 2px solid #556496;
+  background: #242e59;
+  color: #a3fcff;
+  min-width: 132px;
+}
+.signature {
+  gap: 5px;
+  font-size: 21px;
+}
+.signature > span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.signature .mod-glyph {
+  font-size: 20px;
+}
+.signature:has(> span:nth-child(3)) {
+  font-size: 19px;
+}
+.combo-hint .recipe-pair {
+  color: #ffda8e;
+}
+.combo-hint .icon {
+  width: 23px;
+  height: 23px;
+}
+body.game[data-screen='workshop'] #stage #over {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  transform: none;
+  overflow: visible;
+}
+body #stage #over .panel.forge-panel {
+  width: 1184px;
+  max-height: none;
+  gap: 14px;
+  padding: 20px 30px 27px;
+  transform: none;
+}
+#over .forge-panel h2 {
+  font-size: 53px;
+}
+#over .forge-panel .close {
+  width: 64px;
+  height: 64px;
+  top: 18px;
+  right: 18px;
+}
+.lab-tags {
+  font-size: 26px;
+  color: #8debe3;
+  line-height: 1;
+}
+.forge-panel .presets {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+}
+#over .forge-panel .spellpick {
+  display: flex;
+  min-height: 68px;
+  padding: 0 4px 0 8px;
+  gap: 5px;
+}
+#over .forge-panel .spellpick .combo {
+  font-size: 26px;
+}
+#over .forge-panel .mini-shot {
+  position: static;
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+#over .forge-panel .spellpick kbd {
+  top: 3px;
+  right: 3px;
+  font-size: 14px;
+}
+.lab-crew,
+.lab-flags,
+.lab-options,
+.lab-actions,
+.lab-group {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+}
+.lab-crew {
+  grid-template-columns: repeat(5, 1fr);
+}
+.lab-hero,
+.lab-toggle,
+.lab-group .tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #0d1436;
+  color: #d0d7ff;
+  font-size: 29px;
+  border: 2px solid #394279;
+  height: 66px;
+}
+.lab-hero .avatar {
+  width: 52px;
+  height: 52px;
+}
+.lab-hero[aria-pressed='true'] {
+  border-color: var(--hero);
+  color: var(--hero);
+  background: color-mix(in srgb, var(--hero) 16%, #101539);
+}
+.lab-options {
+  gap: 20px;
+}
+.lab-choice .eyebrow {
+  margin-bottom: 8px;
+}
+.lab-group {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+#over .lab-group .tab {
+  height: 62px;
+  font-size: 27px;
+}
+.lab-group .tab[aria-pressed='true'] {
+  border-color: #e9ba69;
+  color: #ffe398;
+  background: #332842;
+  box-shadow: inset 0 -3px #e9ba69;
+}
+.lab-toggle {
+  height: 60px;
+  gap: 18px;
+}
+.lab-toggle b {
+  font-weight: 400;
+  color: #abb3e0;
+  font-size: 25px;
+  background: #29335b;
+  padding: 0 8px;
+}
+.lab-toggle[aria-pressed='true'] {
+  color: #a4ffea;
+  border-color: #388c9e;
+  background: #16344d;
+}
+.lab-toggle[aria-pressed='true'] b {
+  background: #65edca;
+  color: #0e2643;
+}
+#over .lab-actions .btn {
+  width: 100%;
+  height: 68px;
+  font-size: 34px;
+}
+:is(.lab-hero, .lab-toggle, .lab-group .tab):hover {
+  border-color: #dfe6ff;
+}
+@media (max-aspect-ratio: 4/5) {
+  body.game[data-screen='workshop'] #stage #over {
+    transform: translateY(calc(0.09 * var(--safe-height, 100dvh) / var(--scale)));
+  }
+  body #stage #over .panel.forge-panel {
+    width: 662px;
+    transform: scale(min(1.84, var(--height-ratio) * 1.125));
+    padding: 23px;
+    gap: 14px;
+  }
+  #over .forge-panel h2 {
+    font-size: 64px;
+  }
+  .forge-panel .lab-tags {
+    font-size: 28px;
+  }
+  .forge-panel .presets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #over .forge-panel .spellpick {
+    min-height: 73px;
+    padding-left: 14px;
+    gap: 12px;
+  }
+  #over .forge-panel .spellpick .combo {
+    font-size: 32px;
+  }
+  #over .forge-panel .mini-shot {
+    width: 53px;
+    height: 53px;
+  }
+  .lab-hero {
+    flex-direction: column;
+    gap: 0;
+    height: 98px;
+  }
+  .lab-options {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  #over .lab-group .tab,
+  .lab-toggle {
+    height: 72px;
+    font-size: 32px;
+  }
+  #over .lab-actions .btn {
+    height: 85px;
+  }
+}
+
+/* Give the two ways to play equal room, even after a checkpoint exists. */
+@media (pointer: coarse) and (max-width: 700px), (pointer: coarse) and (max-height: 540px) {
+  #menu #navigation {
+    grid-template-rows: repeat(4, var(--entry-height, 84px));
+  }
+  #menu #navigation .laboratory,
+  #menu #navigation .select-hero {
+    grid-column: 1/-1;
+  }
+  #menu #navigation .select-hero {
+    display: flex;
+    align-items: center;
+  }
+  #menu #navigation .select-hero span {
+    align-self: center;
+  }
+  #menu #navigation .select-hero .avatar {
+    position: absolute;
+    left: 19px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  #menu #navigation .select-hero b {
+    position: absolute;
+    right: 24px;
+    align-self: center;
+    font-size: 31px;
+  }
+  #menu #navigation .main {
+    font-size: 41px;
+  }
+  #menu #navigation:has(#fresh) .gold.main {
+    font-size: 30px;
+    padding: 0 4px 6px;
+  }
+  #menu #navigation:has(#fresh) .gold.main .icon {
+    display: none;
+  }
+  #menu #navigation .main.laboratory .icon {
+    left: 27px;
+  }
+}
+@media (pointer: fine) and (aspect-ratio>1/1) {
+  #home #menu {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  #menu #navigation .main {
+    height: 62px;
+  }
+  #menu #navigation .gold.main i::before,
+  #menu #navigation .gold.main i::after {
+    top: 26px;
+  }
+  #menu #navigation .laboratory kbd {
+    top: 16px;
+  }
+  #menu #navigation .select-hero .avatar {
+    top: -4px;
+  }
+}
+/* Compact the minimap into the space below health. A clear center matters
+   when moving vertically on a narrow screen. */
+@media (pointer: coarse) and (max-aspect-ratio: 2/3) {
+  .exploring #hud #survey {
+    top: calc(var(--hud-top) + var(--hud-height) + 16px);
+    left: 22px;
+    width: 152px;
+    grid-template-columns: 152px;
+    gap: 3px;
+    transform: scale(2);
+    transform-origin: top left;
+  }
+  #hud #survey > button[data-do='atlas'] {
+    grid-row: 1;
+  }
+  #hud #survey canvas {
+    width: 114px;
+    height: 85.5px;
+  }
+  #hud #survey > .row {
+    grid-row: 2;
+  }
+  #hud #survey > .row button {
+    height: 63px;
+    width: 55px;
+    font-size: 34px;
+  }
+  #hud #survey #zoomLevel {
+    font-size: 20px;
+  }
+  #hud #survey #fps {
+    margin: 0;
+    grid-column: 1;
+    grid-row: 3;
+    padding: 4px;
+  }
+  #hud #survey #renderer {
+    font-size: 15px;
+  }
+  #hud #buff:not(:empty) {
+    top: calc(100% + 381px);
+  }
+  #hud:has(#fps) #buff:not(:empty) {
+    top: calc(100% + 492px);
+  }
+  #announcement .prompt {
+    top: calc(360px + var(--safe-height, 100dvh) * 0.195 / var(--scale));
+  }
+  #xp {
+    height: 36px;
+    bottom: calc(var(--safe-bottom, 0px) + 4px);
+  }
+  #xp strong,
+  #xp b {
+    font-size: 18px;
+  }
+}
+@media (pointer: coarse) and (max-width: 365px) {
+  #xp[data-lab] #xpCount {
+    display: none;
+  }
+}
+/* Keep the title clear of the close target, including on a wide desktop. */
+#over .panel .close {
+  z-index: 5;
+}
+#over .forge-panel button.spellpick {
+  flex-direction: row;
+  justify-content: flex-start;
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#060929" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Spell Flood" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="apple-touch-icon" href="./icons/spell-180.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>Spell Flood</title>
+    <meta name="description" content="Build a spell that splits, explodes and returns to you. Fight through nine waves or stack every upgrade in Sandbox. Play Spell Flood offline." />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23111742' d='M0 0H16V16H0z'/%3E%3Cpath fill='%23ffda7c' d='M8 0L14 8L8 16L2 8z'/%3E%3Cpath fill='%2331dffc' d='M8 3L11 8L8 13L5 8z'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div id="sky"></div>
+    <div id="world"></div>
+    <main id="stage">
+      <section id="home" aria-label="Spell Flood">
+        <div id="menu">
+          <h1 aria-label="Spell Flood">
+            <canvas id="logo" width="562" height="242" aria-hidden="true"></canvas>
+          </h1>
+          <nav id="navigation" aria-label="Main menu"></nav>
+        </div>
+        <div id="version"><span>v2.1.2</span><button id="offlineBadge" data-do="device" aria-label="Offline play and saves"></button></div>
+        <div id="tools"></div>
+      </section>
+      <section id="battle" hidden aria-label="Battle controls">
+        <div id="hud"></div>
+        <div id="announcement"></div>
+        <div id="stick" hidden><i></i></div>
+      </section>
+      <div id="over" hidden></div>
+      <div id="toast" role="status"></div>
+    </main>
+    <button id="xp" data-do="mods" aria-label="View modifiers">
+      <strong id="xpLevel"></strong><span id="xpTrack"><i></i></span>
+      <span id="xpCount"></span><span id="xpGoal"></span><b id="xpMods"></b>
+    </button>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

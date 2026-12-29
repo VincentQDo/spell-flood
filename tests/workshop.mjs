@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict'
+
+export async function exerciseSandbox(page) {
+  const key = (k) => page.keyboard.press(k)
+  const action = (id) =>
+    page
+      .locator('[data-do="' + id + '"]:visible:not([inert] *)')
+      .first()
+      .click()
+  const screen = (id) =>
+    page.waitForSelector('body[data-screen="' + id + '"]', { state: 'attached' })
+  const read = (id) => page.evaluate((k) => JSON.parse(localStorage.getItem('speng1.' + k)), id)
+  const checkpoint = await read('save')
+  await screen('home')
+  assert.equal(
+    await page
+      .locator('[data-do=trial],[data-do=rift],[data-do=wildlands],[data-do=legion],[data-do=duel]')
+      .count(),
+    0,
+  )
+  await key('F2')
+  await screen('play')
+  assert.equal(await page.locator('#swap').count(), 0)
+  assert.equal(await page.locator('#waveName').textContent(), 'Boomerang')
+  await key('q')
+  await screen('build')
+  for (const id of ['fork', 'blast', 'pierce', 'recall']) await action('inspect-' + id)
+  await key('Escape')
+  await key('F2')
+  await screen('workshop')
+  for (let i = 0; i < 10; i++) {
+    await key(String((i + 1) % 10))
+    assert.equal(
+      await page.locator('[data-do=preset-' + i + ']').getAttribute('aria-pressed'),
+      'true',
+    )
+  }
+  await action('castas-kitsune')
+  await action('power-max')
+  await action('threat-training')
+  await action('mods')
+  await action('modclear')
+  await action('plus-fork')
+  await action('modsave')
+  await action('modall')
+  await action('modload')
+  await action('modapply')
+  await action('apply')
+  await screen('play')
+  const sandbox = await read('sandbox')
+  assert.equal(sandbox.hero, 'kitsune')
+  assert.equal(sandbox.spellbook.mods.fork, 1)
+  assert.equal(sandbox.spellbook.mods.recall, 0)
+  assert.ok(!('runes' in sandbox))
+  await key('2')
+  assert.equal(await page.locator('#waveName').textContent(), 'Stormsplitter')
+  await key('Enter')
+  await page.waitForSelector('#nova.waiting')
+  await action('pace')
+  await key('c')
+  await screen('photo')
+  await action('step')
+  const dl = page.waitForEvent('download', { timeout: 20000 })
+  await action('capture')
+  assert.match((await dl).suggestedFilename(), /^Spell-Flood-.+\.png$/)
+  await key('Escape')
+  await key('Escape')
+  await action('graph-damage')
+  await screen('report')
+  await key('Escape')
+  await action('menu')
+  await action('sandbox')
+  await action('continue-sandbox')
+  await screen('pause')
+  await action('back')
+  await screen('play')
+  assert.equal(await page.locator('#waveName').textContent(), 'Stormsplitter')
+  assert.deepEqual(await read('save'), checkpoint)
+  console.log(
+    'Ten presets, rank editor, hero, Nova, photo, report, resume and campaign isolation passed.',
+  )
+}
