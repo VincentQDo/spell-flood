@@ -1,0 +1,3302 @@
+[
+  {
+    "file": "astrolabe/S.png",
+    "actor": "Orin",
+    "direction": "S",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "action": "Technique",
+    "title": "Orin · Moonwell Rod · S",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Moonwell Rod",
+      "S"
+    ],
+    "note": "Lift the rod and cast a star. Main release on frame 9.",
+    "releaseFrame": 8,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "astrolabe/SE.png",
+    "actor": "Orin",
+    "direction": "SE",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "action": "Technique",
+    "title": "Orin · Moonwell Rod · SE",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Moonwell Rod",
+      "SE"
+    ],
+    "note": "Lift the rod and cast a star. Main release on frame 9.",
+    "releaseFrame": 8,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "astrolabe/E.png",
+    "actor": "Orin",
+    "direction": "E",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "action": "Technique",
+    "title": "Orin · Moonwell Rod · E",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Moonwell Rod",
+      "E"
+    ],
+    "note": "Lift the rod and cast a star. Main release on frame 9.",
+    "releaseFrame": 8,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "astrolabe/NE.png",
+    "actor": "Orin",
+    "direction": "NE",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "action": "Technique",
+    "title": "Orin · Moonwell Rod · NE",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Moonwell Rod",
+      "NE"
+    ],
+    "note": "Lift the rod and cast a star. Main release on frame 9.",
+    "releaseFrame": 8,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "astrolabe/N.png",
+    "actor": "Orin",
+    "direction": "N",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "action": "Technique",
+    "title": "Orin · Moonwell Rod · N",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Moonwell Rod",
+      "N"
+    ],
+    "note": "Lift the rod and cast a star. Main release on frame 9.",
+    "releaseFrame": 8,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "astrolabe/NW.png",
+    "actor": "Orin",
+    "direction": "NW",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "action": "Technique",
+    "title": "Orin · Moonwell Rod · NW",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Moonwell Rod",
+      "NW"
+    ],
+    "note": "Lift the rod and cast a star. Main release on frame 9.",
+    "releaseFrame": 8,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "astrolabe/W.png",
+    "actor": "Orin",
+    "direction": "W",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "action": "Technique",
+    "title": "Orin · Moonwell Rod · W",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Moonwell Rod",
+      "W"
+    ],
+    "note": "Lift the rod and cast a star. Main release on frame 9.",
+    "releaseFrame": 8,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "astrolabe/SW.png",
+    "actor": "Orin",
+    "direction": "SW",
+    "weapon": "Moonwell Rod",
+    "weaponId": "astrolabe",
+    "action": "Technique",
+    "title": "Orin · Moonwell Rod · SW",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Moonwell Rod",
+      "SW"
+    ],
+    "note": "Lift the rod and cast a star. Main release on frame 9.",
+    "releaseFrame": 8,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "sundial/S.png",
+    "actor": "Orin",
+    "direction": "S",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "action": "Technique",
+    "title": "Orin · Noon Dial · S",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Noon Dial",
+      "S"
+    ],
+    "note": "Wind the disk back, then release a ring. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "sundial/SE.png",
+    "actor": "Orin",
+    "direction": "SE",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "action": "Technique",
+    "title": "Orin · Noon Dial · SE",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Noon Dial",
+      "SE"
+    ],
+    "note": "Wind the disk back, then release a ring. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "sundial/E.png",
+    "actor": "Orin",
+    "direction": "E",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "action": "Technique",
+    "title": "Orin · Noon Dial · E",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Noon Dial",
+      "E"
+    ],
+    "note": "Wind the disk back, then release a ring. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "sundial/NE.png",
+    "actor": "Orin",
+    "direction": "NE",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "action": "Technique",
+    "title": "Orin · Noon Dial · NE",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Noon Dial",
+      "NE"
+    ],
+    "note": "Wind the disk back, then release a ring. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "sundial/N.png",
+    "actor": "Orin",
+    "direction": "N",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "action": "Technique",
+    "title": "Orin · Noon Dial · N",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Noon Dial",
+      "N"
+    ],
+    "note": "Wind the disk back, then release a ring. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "sundial/NW.png",
+    "actor": "Orin",
+    "direction": "NW",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "action": "Technique",
+    "title": "Orin · Noon Dial · NW",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Noon Dial",
+      "NW"
+    ],
+    "note": "Wind the disk back, then release a ring. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "sundial/W.png",
+    "actor": "Orin",
+    "direction": "W",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "action": "Technique",
+    "title": "Orin · Noon Dial · W",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Noon Dial",
+      "W"
+    ],
+    "note": "Wind the disk back, then release a ring. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "sundial/SW.png",
+    "actor": "Orin",
+    "direction": "SW",
+    "weapon": "Noon Dial",
+    "weaponId": "sundial",
+    "action": "Technique",
+    "title": "Orin · Noon Dial · SW",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Noon Dial",
+      "SW"
+    ],
+    "note": "Wind the disk back, then release a ring. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "rift/S.png",
+    "actor": "Orin",
+    "direction": "S",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "action": "Technique",
+    "title": "Orin · Rift Quill · S",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Rift Quill",
+      "S"
+    ],
+    "note": "Write a gate in the air with a quick flick. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 28
+  },
+  {
+    "file": "rift/SE.png",
+    "actor": "Orin",
+    "direction": "SE",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "action": "Technique",
+    "title": "Orin · Rift Quill · SE",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Rift Quill",
+      "SE"
+    ],
+    "note": "Write a gate in the air with a quick flick. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 28
+  },
+  {
+    "file": "rift/E.png",
+    "actor": "Orin",
+    "direction": "E",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "action": "Technique",
+    "title": "Orin · Rift Quill · E",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Rift Quill",
+      "E"
+    ],
+    "note": "Write a gate in the air with a quick flick. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 28
+  },
+  {
+    "file": "rift/NE.png",
+    "actor": "Orin",
+    "direction": "NE",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "action": "Technique",
+    "title": "Orin · Rift Quill · NE",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Rift Quill",
+      "NE"
+    ],
+    "note": "Write a gate in the air with a quick flick. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 28
+  },
+  {
+    "file": "rift/N.png",
+    "actor": "Orin",
+    "direction": "N",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "action": "Technique",
+    "title": "Orin · Rift Quill · N",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Rift Quill",
+      "N"
+    ],
+    "note": "Write a gate in the air with a quick flick. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 28
+  },
+  {
+    "file": "rift/NW.png",
+    "actor": "Orin",
+    "direction": "NW",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "action": "Technique",
+    "title": "Orin · Rift Quill · NW",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Rift Quill",
+      "NW"
+    ],
+    "note": "Write a gate in the air with a quick flick. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 28
+  },
+  {
+    "file": "rift/W.png",
+    "actor": "Orin",
+    "direction": "W",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "action": "Technique",
+    "title": "Orin · Rift Quill · W",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Rift Quill",
+      "W"
+    ],
+    "note": "Write a gate in the air with a quick flick. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 28
+  },
+  {
+    "file": "rift/SW.png",
+    "actor": "Orin",
+    "direction": "SW",
+    "weapon": "Rift Quill",
+    "weaponId": "rift",
+    "action": "Technique",
+    "title": "Orin · Rift Quill · SW",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Rift Quill",
+      "SW"
+    ],
+    "note": "Write a gate in the air with a quick flick. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 28
+  },
+  {
+    "file": "longbow/S.png",
+    "actor": "Briar",
+    "direction": "S",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "action": "Technique",
+    "title": "Briar · Thistle Bow · S",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Thistle Bow",
+      "S"
+    ],
+    "note": "Draw and loose a straight shot. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "longbow/SE.png",
+    "actor": "Briar",
+    "direction": "SE",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "action": "Technique",
+    "title": "Briar · Thistle Bow · SE",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Thistle Bow",
+      "SE"
+    ],
+    "note": "Draw and loose a straight shot. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "longbow/E.png",
+    "actor": "Briar",
+    "direction": "E",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "action": "Technique",
+    "title": "Briar · Thistle Bow · E",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Thistle Bow",
+      "E"
+    ],
+    "note": "Draw and loose a straight shot. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "longbow/NE.png",
+    "actor": "Briar",
+    "direction": "NE",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "action": "Technique",
+    "title": "Briar · Thistle Bow · NE",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Thistle Bow",
+      "NE"
+    ],
+    "note": "Draw and loose a straight shot. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "longbow/N.png",
+    "actor": "Briar",
+    "direction": "N",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "action": "Technique",
+    "title": "Briar · Thistle Bow · N",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Thistle Bow",
+      "N"
+    ],
+    "note": "Draw and loose a straight shot. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "longbow/NW.png",
+    "actor": "Briar",
+    "direction": "NW",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "action": "Technique",
+    "title": "Briar · Thistle Bow · NW",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Thistle Bow",
+      "NW"
+    ],
+    "note": "Draw and loose a straight shot. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "longbow/W.png",
+    "actor": "Briar",
+    "direction": "W",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "action": "Technique",
+    "title": "Briar · Thistle Bow · W",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Thistle Bow",
+      "W"
+    ],
+    "note": "Draw and loose a straight shot. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "longbow/SW.png",
+    "actor": "Briar",
+    "direction": "SW",
+    "weapon": "Thistle Bow",
+    "weaponId": "longbow",
+    "action": "Technique",
+    "title": "Briar · Thistle Bow · SW",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Thistle Bow",
+      "SW"
+    ],
+    "note": "Draw and loose a straight shot. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "briartrap/S.png",
+    "actor": "Briar",
+    "direction": "S",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "action": "Technique",
+    "title": "Briar · Bramble Snare · S",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Bramble Snare",
+      "S"
+    ],
+    "note": "Place a slowing snare. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "briartrap/SE.png",
+    "actor": "Briar",
+    "direction": "SE",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "action": "Technique",
+    "title": "Briar · Bramble Snare · SE",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Bramble Snare",
+      "SE"
+    ],
+    "note": "Place a slowing snare. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "briartrap/E.png",
+    "actor": "Briar",
+    "direction": "E",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "action": "Technique",
+    "title": "Briar · Bramble Snare · E",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Bramble Snare",
+      "E"
+    ],
+    "note": "Place a slowing snare. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "briartrap/NE.png",
+    "actor": "Briar",
+    "direction": "NE",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "action": "Technique",
+    "title": "Briar · Bramble Snare · NE",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Bramble Snare",
+      "NE"
+    ],
+    "note": "Place a slowing snare. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "briartrap/N.png",
+    "actor": "Briar",
+    "direction": "N",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "action": "Technique",
+    "title": "Briar · Bramble Snare · N",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Bramble Snare",
+      "N"
+    ],
+    "note": "Place a slowing snare. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "briartrap/NW.png",
+    "actor": "Briar",
+    "direction": "NW",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "action": "Technique",
+    "title": "Briar · Bramble Snare · NW",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Bramble Snare",
+      "NW"
+    ],
+    "note": "Place a slowing snare. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "briartrap/W.png",
+    "actor": "Briar",
+    "direction": "W",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "action": "Technique",
+    "title": "Briar · Bramble Snare · W",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Bramble Snare",
+      "W"
+    ],
+    "note": "Place a slowing snare. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "briartrap/SW.png",
+    "actor": "Briar",
+    "direction": "SW",
+    "weapon": "Bramble Snare",
+    "weaponId": "briartrap",
+    "action": "Technique",
+    "title": "Briar · Bramble Snare · SW",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Bramble Snare",
+      "SW"
+    ],
+    "note": "Place a slowing snare. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "hawk/S.png",
+    "actor": "Briar",
+    "direction": "S",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "action": "Technique",
+    "title": "Briar · Hawk Talon · S",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Hawk Talon",
+      "S"
+    ],
+    "note": "Slash across the opposite flank. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "hawk/SE.png",
+    "actor": "Briar",
+    "direction": "SE",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "action": "Technique",
+    "title": "Briar · Hawk Talon · SE",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Hawk Talon",
+      "SE"
+    ],
+    "note": "Slash across the opposite flank. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "hawk/E.png",
+    "actor": "Briar",
+    "direction": "E",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "action": "Technique",
+    "title": "Briar · Hawk Talon · E",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Hawk Talon",
+      "E"
+    ],
+    "note": "Slash across the opposite flank. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "hawk/NE.png",
+    "actor": "Briar",
+    "direction": "NE",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "action": "Technique",
+    "title": "Briar · Hawk Talon · NE",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Hawk Talon",
+      "NE"
+    ],
+    "note": "Slash across the opposite flank. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "hawk/N.png",
+    "actor": "Briar",
+    "direction": "N",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "action": "Technique",
+    "title": "Briar · Hawk Talon · N",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Hawk Talon",
+      "N"
+    ],
+    "note": "Slash across the opposite flank. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "hawk/NW.png",
+    "actor": "Briar",
+    "direction": "NW",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "action": "Technique",
+    "title": "Briar · Hawk Talon · NW",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Hawk Talon",
+      "NW"
+    ],
+    "note": "Slash across the opposite flank. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "hawk/W.png",
+    "actor": "Briar",
+    "direction": "W",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "action": "Technique",
+    "title": "Briar · Hawk Talon · W",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Hawk Talon",
+      "W"
+    ],
+    "note": "Slash across the opposite flank. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "hawk/SW.png",
+    "actor": "Briar",
+    "direction": "SW",
+    "weapon": "Hawk Talon",
+    "weaponId": "hawk",
+    "action": "Technique",
+    "title": "Briar · Hawk Talon · SW",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Hawk Talon",
+      "SW"
+    ],
+    "note": "Slash across the opposite flank. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "maul/S.png",
+    "actor": "Valka",
+    "direction": "S",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "action": "Technique",
+    "title": "Valka · Dawn Maul · S",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Dawn Maul",
+      "S"
+    ],
+    "note": "Hold the maul overhead and drive down. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 20
+  },
+  {
+    "file": "maul/SE.png",
+    "actor": "Valka",
+    "direction": "SE",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "action": "Technique",
+    "title": "Valka · Dawn Maul · SE",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Dawn Maul",
+      "SE"
+    ],
+    "note": "Hold the maul overhead and drive down. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 20
+  },
+  {
+    "file": "maul/E.png",
+    "actor": "Valka",
+    "direction": "E",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "action": "Technique",
+    "title": "Valka · Dawn Maul · E",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Dawn Maul",
+      "E"
+    ],
+    "note": "Hold the maul overhead and drive down. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 20
+  },
+  {
+    "file": "maul/NE.png",
+    "actor": "Valka",
+    "direction": "NE",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "action": "Technique",
+    "title": "Valka · Dawn Maul · NE",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Dawn Maul",
+      "NE"
+    ],
+    "note": "Hold the maul overhead and drive down. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 20
+  },
+  {
+    "file": "maul/N.png",
+    "actor": "Valka",
+    "direction": "N",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "action": "Technique",
+    "title": "Valka · Dawn Maul · N",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Dawn Maul",
+      "N"
+    ],
+    "note": "Hold the maul overhead and drive down. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 20
+  },
+  {
+    "file": "maul/NW.png",
+    "actor": "Valka",
+    "direction": "NW",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "action": "Technique",
+    "title": "Valka · Dawn Maul · NW",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Dawn Maul",
+      "NW"
+    ],
+    "note": "Hold the maul overhead and drive down. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 20
+  },
+  {
+    "file": "maul/W.png",
+    "actor": "Valka",
+    "direction": "W",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "action": "Technique",
+    "title": "Valka · Dawn Maul · W",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Dawn Maul",
+      "W"
+    ],
+    "note": "Hold the maul overhead and drive down. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 20
+  },
+  {
+    "file": "maul/SW.png",
+    "actor": "Valka",
+    "direction": "SW",
+    "weapon": "Dawn Maul",
+    "weaponId": "maul",
+    "action": "Technique",
+    "title": "Valka · Dawn Maul · SW",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Dawn Maul",
+      "SW"
+    ],
+    "note": "Hold the maul overhead and drive down. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 20
+  },
+  {
+    "file": "bulwark/S.png",
+    "actor": "Valka",
+    "direction": "S",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "action": "Technique",
+    "title": "Valka · Citadel · S",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Citadel",
+      "S"
+    ],
+    "note": "Brace behind twin shields, then shove. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "bulwark/SE.png",
+    "actor": "Valka",
+    "direction": "SE",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "action": "Technique",
+    "title": "Valka · Citadel · SE",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Citadel",
+      "SE"
+    ],
+    "note": "Brace behind twin shields, then shove. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "bulwark/E.png",
+    "actor": "Valka",
+    "direction": "E",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "action": "Technique",
+    "title": "Valka · Citadel · E",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Citadel",
+      "E"
+    ],
+    "note": "Brace behind twin shields, then shove. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "bulwark/NE.png",
+    "actor": "Valka",
+    "direction": "NE",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "action": "Technique",
+    "title": "Valka · Citadel · NE",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Citadel",
+      "NE"
+    ],
+    "note": "Brace behind twin shields, then shove. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "bulwark/N.png",
+    "actor": "Valka",
+    "direction": "N",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "action": "Technique",
+    "title": "Valka · Citadel · N",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Citadel",
+      "N"
+    ],
+    "note": "Brace behind twin shields, then shove. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "bulwark/NW.png",
+    "actor": "Valka",
+    "direction": "NW",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "action": "Technique",
+    "title": "Valka · Citadel · NW",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Citadel",
+      "NW"
+    ],
+    "note": "Brace behind twin shields, then shove. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "bulwark/W.png",
+    "actor": "Valka",
+    "direction": "W",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "action": "Technique",
+    "title": "Valka · Citadel · W",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Citadel",
+      "W"
+    ],
+    "note": "Brace behind twin shields, then shove. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "bulwark/SW.png",
+    "actor": "Valka",
+    "direction": "SW",
+    "weapon": "Citadel",
+    "weaponId": "bulwark",
+    "action": "Technique",
+    "title": "Valka · Citadel · SW",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Citadel",
+      "SW"
+    ],
+    "note": "Brace behind twin shields, then shove. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "glaive/S.png",
+    "actor": "Valka",
+    "direction": "S",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "action": "Technique",
+    "title": "Valka · Sun Glaive · S",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Sun Glaive",
+      "S"
+    ],
+    "note": "Sweep the glaive across the lane. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 27
+  },
+  {
+    "file": "glaive/SE.png",
+    "actor": "Valka",
+    "direction": "SE",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "action": "Technique",
+    "title": "Valka · Sun Glaive · SE",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Sun Glaive",
+      "SE"
+    ],
+    "note": "Sweep the glaive across the lane. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 27
+  },
+  {
+    "file": "glaive/E.png",
+    "actor": "Valka",
+    "direction": "E",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "action": "Technique",
+    "title": "Valka · Sun Glaive · E",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Sun Glaive",
+      "E"
+    ],
+    "note": "Sweep the glaive across the lane. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 27
+  },
+  {
+    "file": "glaive/NE.png",
+    "actor": "Valka",
+    "direction": "NE",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "action": "Technique",
+    "title": "Valka · Sun Glaive · NE",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Sun Glaive",
+      "NE"
+    ],
+    "note": "Sweep the glaive across the lane. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 27
+  },
+  {
+    "file": "glaive/N.png",
+    "actor": "Valka",
+    "direction": "N",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "action": "Technique",
+    "title": "Valka · Sun Glaive · N",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Sun Glaive",
+      "N"
+    ],
+    "note": "Sweep the glaive across the lane. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 27
+  },
+  {
+    "file": "glaive/NW.png",
+    "actor": "Valka",
+    "direction": "NW",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "action": "Technique",
+    "title": "Valka · Sun Glaive · NW",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Sun Glaive",
+      "NW"
+    ],
+    "note": "Sweep the glaive across the lane. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 27
+  },
+  {
+    "file": "glaive/W.png",
+    "actor": "Valka",
+    "direction": "W",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "action": "Technique",
+    "title": "Valka · Sun Glaive · W",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Sun Glaive",
+      "W"
+    ],
+    "note": "Sweep the glaive across the lane. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 27
+  },
+  {
+    "file": "glaive/SW.png",
+    "actor": "Valka",
+    "direction": "SW",
+    "weapon": "Sun Glaive",
+    "weaponId": "glaive",
+    "action": "Technique",
+    "title": "Valka · Sun Glaive · SW",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Sun Glaive",
+      "SW"
+    ],
+    "note": "Sweep the glaive across the lane. Main release on frame 8.",
+    "releaseFrame": 7,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 27
+  },
+  {
+    "file": "fan/S.png",
+    "actor": "Yuzu",
+    "direction": "S",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "action": "Technique",
+    "title": "Yuzu · Blossom Fan · S",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Blossom Fan",
+      "S"
+    ],
+    "note": "Open the fan on a petal flick. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "fan/SE.png",
+    "actor": "Yuzu",
+    "direction": "SE",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "action": "Technique",
+    "title": "Yuzu · Blossom Fan · SE",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Blossom Fan",
+      "SE"
+    ],
+    "note": "Open the fan on a petal flick. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "fan/E.png",
+    "actor": "Yuzu",
+    "direction": "E",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "action": "Technique",
+    "title": "Yuzu · Blossom Fan · E",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Blossom Fan",
+      "E"
+    ],
+    "note": "Open the fan on a petal flick. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "fan/NE.png",
+    "actor": "Yuzu",
+    "direction": "NE",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "action": "Technique",
+    "title": "Yuzu · Blossom Fan · NE",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Blossom Fan",
+      "NE"
+    ],
+    "note": "Open the fan on a petal flick. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "fan/N.png",
+    "actor": "Yuzu",
+    "direction": "N",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "action": "Technique",
+    "title": "Yuzu · Blossom Fan · N",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Blossom Fan",
+      "N"
+    ],
+    "note": "Open the fan on a petal flick. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "fan/NW.png",
+    "actor": "Yuzu",
+    "direction": "NW",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "action": "Technique",
+    "title": "Yuzu · Blossom Fan · NW",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Blossom Fan",
+      "NW"
+    ],
+    "note": "Open the fan on a petal flick. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "fan/W.png",
+    "actor": "Yuzu",
+    "direction": "W",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "action": "Technique",
+    "title": "Yuzu · Blossom Fan · W",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Blossom Fan",
+      "W"
+    ],
+    "note": "Open the fan on a petal flick. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "fan/SW.png",
+    "actor": "Yuzu",
+    "direction": "SW",
+    "weapon": "Blossom Fan",
+    "weaponId": "fan",
+    "action": "Technique",
+    "title": "Yuzu · Blossom Fan · SW",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Blossom Fan",
+      "SW"
+    ],
+    "note": "Open the fan on a petal flick. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "lantern/S.png",
+    "actor": "Yuzu",
+    "direction": "S",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "action": "Technique",
+    "title": "Yuzu · Night Lantern · S",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Night Lantern",
+      "S"
+    ],
+    "note": "Lift the spirit light and let it swing. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "lantern/SE.png",
+    "actor": "Yuzu",
+    "direction": "SE",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "action": "Technique",
+    "title": "Yuzu · Night Lantern · SE",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Night Lantern",
+      "SE"
+    ],
+    "note": "Lift the spirit light and let it swing. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "lantern/E.png",
+    "actor": "Yuzu",
+    "direction": "E",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "action": "Technique",
+    "title": "Yuzu · Night Lantern · E",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Night Lantern",
+      "E"
+    ],
+    "note": "Lift the spirit light and let it swing. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "lantern/NE.png",
+    "actor": "Yuzu",
+    "direction": "NE",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "action": "Technique",
+    "title": "Yuzu · Night Lantern · NE",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Night Lantern",
+      "NE"
+    ],
+    "note": "Lift the spirit light and let it swing. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "lantern/N.png",
+    "actor": "Yuzu",
+    "direction": "N",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "action": "Technique",
+    "title": "Yuzu · Night Lantern · N",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Night Lantern",
+      "N"
+    ],
+    "note": "Lift the spirit light and let it swing. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "lantern/NW.png",
+    "actor": "Yuzu",
+    "direction": "NW",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "action": "Technique",
+    "title": "Yuzu · Night Lantern · NW",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Night Lantern",
+      "NW"
+    ],
+    "note": "Lift the spirit light and let it swing. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "lantern/W.png",
+    "actor": "Yuzu",
+    "direction": "W",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "action": "Technique",
+    "title": "Yuzu · Night Lantern · W",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Night Lantern",
+      "W"
+    ],
+    "note": "Lift the spirit light and let it swing. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "lantern/SW.png",
+    "actor": "Yuzu",
+    "direction": "SW",
+    "weapon": "Night Lantern",
+    "weaponId": "lantern",
+    "action": "Technique",
+    "title": "Yuzu · Night Lantern · SW",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Night Lantern",
+      "SW"
+    ],
+    "note": "Lift the spirit light and let it swing. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 22
+  },
+  {
+    "file": "bell/S.png",
+    "actor": "Yuzu",
+    "direction": "S",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "action": "Technique",
+    "title": "Yuzu · Dream Chime · S",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Dream Chime",
+      "S"
+    ],
+    "note": "Sound the chime in a rising arc. Main release on frame 9.",
+    "releaseFrame": 8,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "bell/SE.png",
+    "actor": "Yuzu",
+    "direction": "SE",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "action": "Technique",
+    "title": "Yuzu · Dream Chime · SE",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Dream Chime",
+      "SE"
+    ],
+    "note": "Sound the chime in a rising arc. Main release on frame 9.",
+    "releaseFrame": 8,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "bell/E.png",
+    "actor": "Yuzu",
+    "direction": "E",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "action": "Technique",
+    "title": "Yuzu · Dream Chime · E",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Dream Chime",
+      "E"
+    ],
+    "note": "Sound the chime in a rising arc. Main release on frame 9.",
+    "releaseFrame": 8,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "bell/NE.png",
+    "actor": "Yuzu",
+    "direction": "NE",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "action": "Technique",
+    "title": "Yuzu · Dream Chime · NE",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Dream Chime",
+      "NE"
+    ],
+    "note": "Sound the chime in a rising arc. Main release on frame 9.",
+    "releaseFrame": 8,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "bell/N.png",
+    "actor": "Yuzu",
+    "direction": "N",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "action": "Technique",
+    "title": "Yuzu · Dream Chime · N",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Dream Chime",
+      "N"
+    ],
+    "note": "Sound the chime in a rising arc. Main release on frame 9.",
+    "releaseFrame": 8,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "bell/NW.png",
+    "actor": "Yuzu",
+    "direction": "NW",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "action": "Technique",
+    "title": "Yuzu · Dream Chime · NW",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Dream Chime",
+      "NW"
+    ],
+    "note": "Sound the chime in a rising arc. Main release on frame 9.",
+    "releaseFrame": 8,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "bell/W.png",
+    "actor": "Yuzu",
+    "direction": "W",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "action": "Technique",
+    "title": "Yuzu · Dream Chime · W",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Dream Chime",
+      "W"
+    ],
+    "note": "Sound the chime in a rising arc. Main release on frame 9.",
+    "releaseFrame": 8,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "bell/SW.png",
+    "actor": "Yuzu",
+    "direction": "SW",
+    "weapon": "Dream Chime",
+    "weaponId": "bell",
+    "action": "Technique",
+    "title": "Yuzu · Dream Chime · SW",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Dream Chime",
+      "SW"
+    ],
+    "note": "Sound the chime in a rising arc. Main release on frame 9.",
+    "releaseFrame": 8,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 24
+  },
+  {
+    "file": "tonfa/S.png",
+    "actor": "Raik",
+    "direction": "S",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "action": "Technique",
+    "title": "Raik · Storm Tonfa · S",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Storm Tonfa",
+      "S"
+    ],
+    "note": "Two punches with the first on frame 5. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "tonfa/SE.png",
+    "actor": "Raik",
+    "direction": "SE",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "action": "Technique",
+    "title": "Raik · Storm Tonfa · SE",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Storm Tonfa",
+      "SE"
+    ],
+    "note": "Two punches with the first on frame 5. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "tonfa/E.png",
+    "actor": "Raik",
+    "direction": "E",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "action": "Technique",
+    "title": "Raik · Storm Tonfa · E",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Storm Tonfa",
+      "E"
+    ],
+    "note": "Two punches with the first on frame 5. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "tonfa/NE.png",
+    "actor": "Raik",
+    "direction": "NE",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "action": "Technique",
+    "title": "Raik · Storm Tonfa · NE",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Storm Tonfa",
+      "NE"
+    ],
+    "note": "Two punches with the first on frame 5. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "tonfa/N.png",
+    "actor": "Raik",
+    "direction": "N",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "action": "Technique",
+    "title": "Raik · Storm Tonfa · N",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Storm Tonfa",
+      "N"
+    ],
+    "note": "Two punches with the first on frame 5. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "tonfa/NW.png",
+    "actor": "Raik",
+    "direction": "NW",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "action": "Technique",
+    "title": "Raik · Storm Tonfa · NW",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Storm Tonfa",
+      "NW"
+    ],
+    "note": "Two punches with the first on frame 5. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "tonfa/W.png",
+    "actor": "Raik",
+    "direction": "W",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "action": "Technique",
+    "title": "Raik · Storm Tonfa · W",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Storm Tonfa",
+      "W"
+    ],
+    "note": "Two punches with the first on frame 5. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "tonfa/SW.png",
+    "actor": "Raik",
+    "direction": "SW",
+    "weapon": "Storm Tonfa",
+    "weaponId": "tonfa",
+    "action": "Technique",
+    "title": "Raik · Storm Tonfa · SW",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Storm Tonfa",
+      "SW"
+    ],
+    "note": "Two punches with the first on frame 5. Main release on frame 10.",
+    "releaseFrame": 9,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "drum/S.png",
+    "actor": "Raik",
+    "direction": "S",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "action": "Technique",
+    "title": "Raik · Thunder Drum · S",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Thunder Drum",
+      "S"
+    ],
+    "note": "Tap the drum twice, with the first beat on frame 5. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 26
+  },
+  {
+    "file": "drum/SE.png",
+    "actor": "Raik",
+    "direction": "SE",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "action": "Technique",
+    "title": "Raik · Thunder Drum · SE",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Thunder Drum",
+      "SE"
+    ],
+    "note": "Tap the drum twice, with the first beat on frame 5. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 26
+  },
+  {
+    "file": "drum/E.png",
+    "actor": "Raik",
+    "direction": "E",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "action": "Technique",
+    "title": "Raik · Thunder Drum · E",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Thunder Drum",
+      "E"
+    ],
+    "note": "Tap the drum twice, with the first beat on frame 5. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 26
+  },
+  {
+    "file": "drum/NE.png",
+    "actor": "Raik",
+    "direction": "NE",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "action": "Technique",
+    "title": "Raik · Thunder Drum · NE",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Thunder Drum",
+      "NE"
+    ],
+    "note": "Tap the drum twice, with the first beat on frame 5. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 26
+  },
+  {
+    "file": "drum/N.png",
+    "actor": "Raik",
+    "direction": "N",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "action": "Technique",
+    "title": "Raik · Thunder Drum · N",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Thunder Drum",
+      "N"
+    ],
+    "note": "Tap the drum twice, with the first beat on frame 5. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 26
+  },
+  {
+    "file": "drum/NW.png",
+    "actor": "Raik",
+    "direction": "NW",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "action": "Technique",
+    "title": "Raik · Thunder Drum · NW",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Thunder Drum",
+      "NW"
+    ],
+    "note": "Tap the drum twice, with the first beat on frame 5. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 26
+  },
+  {
+    "file": "drum/W.png",
+    "actor": "Raik",
+    "direction": "W",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "action": "Technique",
+    "title": "Raik · Thunder Drum · W",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Thunder Drum",
+      "W"
+    ],
+    "note": "Tap the drum twice, with the first beat on frame 5. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 26
+  },
+  {
+    "file": "drum/SW.png",
+    "actor": "Raik",
+    "direction": "SW",
+    "weapon": "Thunder Drum",
+    "weaponId": "drum",
+    "action": "Technique",
+    "title": "Raik · Thunder Drum · SW",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Thunder Drum",
+      "SW"
+    ],
+    "note": "Tap the drum twice, with the first beat on frame 5. Main release on frame 11.",
+    "releaseFrame": 10,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 26
+  },
+  {
+    "file": "needle/S.png",
+    "actor": "Raik",
+    "direction": "S",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "action": "Technique",
+    "title": "Raik · Sky Needle · S",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Sky Needle",
+      "S"
+    ],
+    "note": "Drive the needle straight ahead. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "needle/SE.png",
+    "actor": "Raik",
+    "direction": "SE",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "action": "Technique",
+    "title": "Raik · Sky Needle · SE",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Sky Needle",
+      "SE"
+    ],
+    "note": "Drive the needle straight ahead. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "needle/E.png",
+    "actor": "Raik",
+    "direction": "E",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "action": "Technique",
+    "title": "Raik · Sky Needle · E",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Sky Needle",
+      "E"
+    ],
+    "note": "Drive the needle straight ahead. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "needle/NE.png",
+    "actor": "Raik",
+    "direction": "NE",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "action": "Technique",
+    "title": "Raik · Sky Needle · NE",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Sky Needle",
+      "NE"
+    ],
+    "note": "Drive the needle straight ahead. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "needle/N.png",
+    "actor": "Raik",
+    "direction": "N",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "action": "Technique",
+    "title": "Raik · Sky Needle · N",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Sky Needle",
+      "N"
+    ],
+    "note": "Drive the needle straight ahead. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "needle/NW.png",
+    "actor": "Raik",
+    "direction": "NW",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "action": "Technique",
+    "title": "Raik · Sky Needle · NW",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Sky Needle",
+      "NW"
+    ],
+    "note": "Drive the needle straight ahead. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "needle/W.png",
+    "actor": "Raik",
+    "direction": "W",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "action": "Technique",
+    "title": "Raik · Sky Needle · W",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Sky Needle",
+      "W"
+    ],
+    "note": "Drive the needle straight ahead. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "needle/SW.png",
+    "actor": "Raik",
+    "direction": "SW",
+    "weapon": "Sky Needle",
+    "weaponId": "needle",
+    "action": "Technique",
+    "title": "Raik · Sky Needle · SW",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Sky Needle",
+      "SW"
+    ],
+    "note": "Drive the needle straight ahead. Main release on frame 7.",
+    "releaseFrame": 6,
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "loop": false,
+    "fps": 30
+  },
+  {
+    "file": "plates/00-release.png",
+    "title": "Signature techniques",
+    "note": "Five moments of each attack facing southeast. Release refers to the highlighted event in the original strip.",
+    "kind": "sheet",
+    "tags": [
+      "loadouts",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/01-Orin.png",
+    "title": "Orin   /   Weapon techniques",
+    "note": "The main release pose in all eight directions. Compare the handle, forward silhouette and off hand.",
+    "kind": "sheet",
+    "tags": [
+      "loadouts",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/02-Briar.png",
+    "title": "Briar   /   Weapon techniques",
+    "note": "The main release pose in all eight directions. Compare the handle, forward silhouette and off hand.",
+    "kind": "sheet",
+    "tags": [
+      "loadouts",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/03-Valka.png",
+    "title": "Valka   /   Weapon techniques",
+    "note": "The main release pose in all eight directions. Compare the handle, forward silhouette and off hand.",
+    "kind": "sheet",
+    "tags": [
+      "loadouts",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/04-Yuzu.png",
+    "title": "Yuzu   /   Weapon techniques",
+    "note": "The main release pose in all eight directions. Compare the handle, forward silhouette and off hand.",
+    "kind": "sheet",
+    "tags": [
+      "loadouts",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/05-Raik.png",
+    "title": "Raik   /   Weapon techniques",
+    "note": "The main release pose in all eight directions. Compare the handle, forward silhouette and off hand.",
+    "kind": "sheet",
+    "tags": [
+      "loadouts",
+      "Reference board"
+    ]
+  }
+]

@@ -1,0 +1,116 @@
+[
+  {
+    "file": "plates/00-telegraphs.png",
+    "title": "Reading the battlefield",
+    "note": "Eight encounters progress from warning to impact and safe passage.",
+    "kind": "sheet",
+    "tags": [
+      "telegraph",
+      "overview"
+    ]
+  },
+  {
+    "file": "strips/H01-charge-lane.png",
+    "title": "Oathbreaker · Charge lane",
+    "note": "Step across a rail before the sword passes.",
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "tags": [
+      "telegraph",
+      "Oathbreaker",
+      "Charge lane"
+    ]
+  },
+  {
+    "file": "strips/H02-shield-flare.png",
+    "title": "Oathbreaker · Shield flare",
+    "note": "Leave the marked disk before the shield erupts.",
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "tags": [
+      "telegraph",
+      "Oathbreaker",
+      "Shield flare"
+    ]
+  },
+  {
+    "file": "strips/H03-golden-passage.png",
+    "title": "Eclipse Moth · Golden passage",
+    "note": "Pass between the two golden wing tips.",
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "tags": [
+      "telegraph",
+      "Eclipse Moth",
+      "Golden passage"
+    ]
+  },
+  {
+    "file": "strips/H04-eclipse-wheel.png",
+    "title": "Eclipse Moth · Eclipse wheel",
+    "note": "Cross the violet wheel at the golden opening.",
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "tags": [
+      "telegraph",
+      "Eclipse Moth",
+      "Eclipse wheel"
+    ]
+  },
+  {
+    "file": "strips/H05-storm-breath.png",
+    "title": "Thunder Wyrm · Storm breath",
+    "note": "Clear the line between the charged points.",
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "tags": [
+      "telegraph",
+      "Thunder Wyrm",
+      "Storm breath"
+    ]
+  },
+  {
+    "file": "strips/H06-split-current.png",
+    "title": "Thunder Wyrm · Split current",
+    "note": "Take cover between the two branches.",
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "tags": [
+      "telegraph",
+      "Thunder Wyrm",
+      "Split current"
+    ]
+  },
+  {
+    "file": "strips/H07-cinder-rings.png",
+    "title": "Ash King · Cinder rings",
+    "note": "Stand inside the central eye or between the two rings.",
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "tags": [
+      "telegraph",
+      "Ash King",
+      "Cinder rings"
+    ]
+  },
+  {
+    "file": "strips/H08-meteor-rain.png",
+    "title": "Ash King · Meteor rain",
+    "note": "Leave all three marked impact zones.",
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "tags": [
+      "telegraph",
+      "Ash King",
+      "Meteor rain"
+    ]
+  }
+]

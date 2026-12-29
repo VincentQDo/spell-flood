@@ -1,0 +1,948 @@
+{
+  "strips/H01-charge-lane.png": {
+    "width": 192,
+    "height": 192,
+    "anchor": [
+      96,
+      96
+    ],
+    "alpha": "straight",
+    "creature": "Oathbreaker",
+    "poses": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 192,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 384,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 576,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 768,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 90,
+        "state": "active"
+      },
+      {
+        "x": 960,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 90,
+        "state": "active"
+      },
+      {
+        "x": 1152,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 100,
+        "state": "safe"
+      },
+      {
+        "x": 1344,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 140,
+        "state": "safe"
+      }
+    ],
+    "clips": {
+      "warning": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "active": [
+        4,
+        5
+      ],
+      "safe": [
+        6,
+        7
+      ]
+    },
+    "loop": false,
+    "hitAreas": [
+      {
+        "shape": "rect",
+        "x": 12,
+        "y": 75,
+        "w": 168,
+        "h": 42
+      }
+    ],
+    "axes": "Local pixels from top left. Positive x points right. Positive y points down. Angles run clockwise from the positive x axis.",
+    "activeMs": [
+      720,
+      900
+    ],
+    "interval": "start inclusive, end exclusive"
+  },
+  "strips/H02-shield-flare.png": {
+    "width": 192,
+    "height": 192,
+    "anchor": [
+      96,
+      96
+    ],
+    "alpha": "straight",
+    "creature": "Oathbreaker",
+    "poses": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 192,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 384,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 576,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 768,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 90,
+        "state": "active"
+      },
+      {
+        "x": 960,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 90,
+        "state": "active"
+      },
+      {
+        "x": 1152,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 100,
+        "state": "safe"
+      },
+      {
+        "x": 1344,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 140,
+        "state": "safe"
+      }
+    ],
+    "clips": {
+      "warning": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "active": [
+        4,
+        5
+      ],
+      "safe": [
+        6,
+        7
+      ]
+    },
+    "loop": false,
+    "hitAreas": [
+      {
+        "shape": "circle",
+        "center": [
+          96,
+          96
+        ],
+        "radius": 60
+      }
+    ],
+    "axes": "Local pixels from top left. Positive x points right. Positive y points down. Angles run clockwise from the positive x axis.",
+    "activeMs": [
+      720,
+      900
+    ],
+    "interval": "start inclusive, end exclusive"
+  },
+  "strips/H03-golden-passage.png": {
+    "width": 192,
+    "height": 192,
+    "anchor": [
+      96,
+      96
+    ],
+    "alpha": "straight",
+    "creature": "Eclipse Moth",
+    "poses": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 192,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 384,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 576,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 768,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 90,
+        "state": "active"
+      },
+      {
+        "x": 960,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 90,
+        "state": "active"
+      },
+      {
+        "x": 1152,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 100,
+        "state": "safe"
+      },
+      {
+        "x": 1344,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 140,
+        "state": "safe"
+      }
+    ],
+    "clips": {
+      "warning": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "active": [
+        4,
+        5
+      ],
+      "safe": [
+        6,
+        7
+      ]
+    },
+    "loop": false,
+    "hitAreas": [
+      {
+        "shape": "sector",
+        "center": [
+          96,
+          22
+        ],
+        "near": 37,
+        "far": 136,
+        "startRad": 0.9307963267948965,
+        "endRad": 1.4641296601282299
+      },
+      {
+        "shape": "sector",
+        "center": [
+          96,
+          22
+        ],
+        "near": 37,
+        "far": 136,
+        "startRad": 1.6774629934615632,
+        "endRad": 2.2107963267948967
+      }
+    ],
+    "axes": "Local pixels from top left. Positive x points right. Positive y points down. Angles run clockwise from the positive x axis.",
+    "activeMs": [
+      720,
+      900
+    ],
+    "interval": "start inclusive, end exclusive"
+  },
+  "strips/H04-eclipse-wheel.png": {
+    "width": 192,
+    "height": 192,
+    "anchor": [
+      96,
+      96
+    ],
+    "alpha": "straight",
+    "creature": "Eclipse Moth",
+    "poses": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 192,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 384,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 576,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 768,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 90,
+        "state": "active"
+      },
+      {
+        "x": 960,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 90,
+        "state": "active"
+      },
+      {
+        "x": 1152,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 100,
+        "state": "safe"
+      },
+      {
+        "x": 1344,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 140,
+        "state": "safe"
+      }
+    ],
+    "clips": {
+      "warning": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "active": [
+        4,
+        5
+      ],
+      "safe": [
+        6,
+        7
+      ]
+    },
+    "loop": false,
+    "hitAreas": [
+      {
+        "shape": "sector",
+        "center": [
+          96,
+          96
+        ],
+        "near": 24,
+        "far": 81,
+        "startRad": 2.356194490192345,
+        "endRad": 7.0685834705770345
+      }
+    ],
+    "axes": "Local pixels from top left. Positive x points right. Positive y points down. Angles run clockwise from the positive x axis.",
+    "activeMs": [
+      720,
+      900
+    ],
+    "interval": "start inclusive, end exclusive"
+  },
+  "strips/H05-storm-breath.png": {
+    "width": 192,
+    "height": 192,
+    "anchor": [
+      96,
+      96
+    ],
+    "alpha": "straight",
+    "creature": "Thunder Wyrm",
+    "poses": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 192,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 384,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 576,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 768,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 90,
+        "state": "active"
+      },
+      {
+        "x": 960,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 90,
+        "state": "active"
+      },
+      {
+        "x": 1152,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 100,
+        "state": "safe"
+      },
+      {
+        "x": 1344,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 140,
+        "state": "safe"
+      }
+    ],
+    "clips": {
+      "warning": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "active": [
+        4,
+        5
+      ],
+      "safe": [
+        6,
+        7
+      ]
+    },
+    "loop": false,
+    "hitAreas": [
+      {
+        "shape": "segment",
+        "start": [
+          16,
+          96
+        ],
+        "end": [
+          176,
+          96
+        ],
+        "halfWidth": 9
+      }
+    ],
+    "axes": "Local pixels from top left. Positive x points right. Positive y points down. Angles run clockwise from the positive x axis.",
+    "activeMs": [
+      720,
+      900
+    ],
+    "interval": "start inclusive, end exclusive"
+  },
+  "strips/H06-split-current.png": {
+    "width": 192,
+    "height": 192,
+    "anchor": [
+      96,
+      96
+    ],
+    "alpha": "straight",
+    "creature": "Thunder Wyrm",
+    "poses": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 192,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 384,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 576,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 768,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 90,
+        "state": "active"
+      },
+      {
+        "x": 960,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 90,
+        "state": "active"
+      },
+      {
+        "x": 1152,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 100,
+        "state": "safe"
+      },
+      {
+        "x": 1344,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 140,
+        "state": "safe"
+      }
+    ],
+    "clips": {
+      "warning": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "active": [
+        4,
+        5
+      ],
+      "safe": [
+        6,
+        7
+      ]
+    },
+    "loop": false,
+    "hitAreas": [
+      {
+        "shape": "segment",
+        "start": [
+          96,
+          20
+        ],
+        "end": [
+          96,
+          69
+        ],
+        "halfWidth": 9
+      },
+      {
+        "shape": "segment",
+        "start": [
+          96,
+          69
+        ],
+        "end": [
+          24,
+          158
+        ],
+        "halfWidth": 9
+      },
+      {
+        "shape": "segment",
+        "start": [
+          96,
+          69
+        ],
+        "end": [
+          168,
+          158
+        ],
+        "halfWidth": 9
+      }
+    ],
+    "axes": "Local pixels from top left. Positive x points right. Positive y points down. Angles run clockwise from the positive x axis.",
+    "activeMs": [
+      720,
+      900
+    ],
+    "interval": "start inclusive, end exclusive"
+  },
+  "strips/H07-cinder-rings.png": {
+    "width": 192,
+    "height": 192,
+    "anchor": [
+      96,
+      96
+    ],
+    "alpha": "straight",
+    "creature": "Ash King",
+    "poses": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 192,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 384,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 576,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 768,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 90,
+        "state": "active"
+      },
+      {
+        "x": 960,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 90,
+        "state": "active"
+      },
+      {
+        "x": 1152,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 100,
+        "state": "safe"
+      },
+      {
+        "x": 1344,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 140,
+        "state": "safe"
+      }
+    ],
+    "clips": {
+      "warning": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "active": [
+        4,
+        5
+      ],
+      "safe": [
+        6,
+        7
+      ]
+    },
+    "loop": false,
+    "hitAreas": [
+      {
+        "shape": "ring",
+        "center": [
+          96,
+          96
+        ],
+        "inner": 30,
+        "outer": 44
+      },
+      {
+        "shape": "ring",
+        "center": [
+          96,
+          96
+        ],
+        "inner": 69,
+        "outer": 83
+      }
+    ],
+    "axes": "Local pixels from top left. Positive x points right. Positive y points down. Angles run clockwise from the positive x axis.",
+    "activeMs": [
+      720,
+      900
+    ],
+    "interval": "start inclusive, end exclusive"
+  },
+  "strips/H08-meteor-rain.png": {
+    "width": 192,
+    "height": 192,
+    "anchor": [
+      96,
+      96
+    ],
+    "alpha": "straight",
+    "creature": "Ash King",
+    "poses": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 192,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 384,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 576,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 180,
+        "state": "warning"
+      },
+      {
+        "x": 768,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 90,
+        "state": "active"
+      },
+      {
+        "x": 960,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 90,
+        "state": "active"
+      },
+      {
+        "x": 1152,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 100,
+        "state": "safe"
+      },
+      {
+        "x": 1344,
+        "y": 0,
+        "w": 192,
+        "h": 192,
+        "ms": 140,
+        "state": "safe"
+      }
+    ],
+    "clips": {
+      "warning": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "active": [
+        4,
+        5
+      ],
+      "safe": [
+        6,
+        7
+      ]
+    },
+    "loop": false,
+    "hitAreas": [
+      {
+        "shape": "circle",
+        "center": [
+          96,
+          60
+        ],
+        "radius": 30
+      },
+      {
+        "shape": "circle",
+        "center": [
+          50,
+          132
+        ],
+        "radius": 30
+      },
+      {
+        "shape": "circle",
+        "center": [
+          142,
+          132
+        ],
+        "radius": 30
+      }
+    ],
+    "axes": "Local pixels from top left. Positive x points right. Positive y points down. Angles run clockwise from the positive x axis.",
+    "activeMs": [
+      720,
+      900
+    ],
+    "interval": "start inclusive, end exclusive"
+  }
+}

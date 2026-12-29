@@ -1,0 +1,3120 @@
+[
+  {
+    "file": "sheets/00-modifier-seals.png",
+    "title": "Modifier seals / All 34",
+    "note": "Tier and rank limits for every campaign upgrade.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Modifiers",
+      "Menu"
+    ],
+    "width": 1884,
+    "height": 2035
+  },
+  {
+    "file": "sheets/01-armory.png",
+    "title": "Weapon selection / All 15",
+    "note": "Each hero owns three weapons with different attack patterns.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Weapons",
+      "Menu"
+    ],
+    "width": 2016,
+    "height": 1623
+  },
+  {
+    "file": "sheets/02-compact-glyphs.png",
+    "title": "Compact glyphs / All 49",
+    "note": "Transparent symbols for narrow panels and the combat HUD.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Modifiers",
+      "Weapons",
+      "HUD"
+    ],
+    "width": 1944,
+    "height": 1837
+  },
+  {
+    "file": "sheets/03-normal-selections.png",
+    "title": "Normal selections",
+    "note": "Eight frames of lift, reflection and settling for each menu item.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Sequence",
+      "Normal",
+      "Menu"
+    ],
+    "width": 2307,
+    "height": 2366
+  },
+  {
+    "file": "sheets/04-rare-selections.png",
+    "title": "Rare selections",
+    "note": "Eight frames of lift, reflection and settling for each menu item.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Sequence",
+      "Rare",
+      "Menu"
+    ],
+    "width": 2307,
+    "height": 2768
+  },
+  {
+    "file": "sheets/05-unique-selections.png",
+    "title": "Unique selections",
+    "note": "Eight frames of lift, reflection and settling for each menu item.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Sequence",
+      "Unique",
+      "Menu"
+    ],
+    "width": 2307,
+    "height": 2768
+  },
+  {
+    "file": "sheets/06-weapon-selections.png",
+    "title": "Weapon selections",
+    "note": "Eight frames of lift, reflection and settling for each menu item.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Sequence",
+      "Weapon",
+      "Menu"
+    ],
+    "width": 2307,
+    "height": 3371
+  },
+  {
+    "file": "sheets/07-selection-motion.png",
+    "title": "Selection motion",
+    "note": "Paired menu and HUD animations show the half-second selection cue.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Sequence",
+      "Menu",
+      "HUD"
+    ],
+    "width": 2226,
+    "height": 2056
+  },
+  {
+    "file": "menu/modifiers/fork.png",
+    "id": "icon-menu-fork",
+    "title": "Fork / Menu",
+    "kind": "sprite",
+    "note": "Fire three bolts in a fan. Each extra rank adds one bolt.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Normal"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "fork",
+    "rarity": "normal",
+    "maxRank": 10
+  },
+  {
+    "file": "menu/modifiers/power.png",
+    "id": "icon-menu-power",
+    "title": "Power / Menu",
+    "kind": "sprite",
+    "note": "Deal 15% more damage per rank.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Normal"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "power",
+    "rarity": "normal",
+    "maxRank": 10
+  },
+  {
+    "file": "menu/modifiers/haste.png",
+    "id": "icon-menu-haste",
+    "title": "Haste / Menu",
+    "kind": "sprite",
+    "note": "Cast 10% faster per rank.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Normal"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "haste",
+    "rarity": "normal",
+    "maxRank": 8
+  },
+  {
+    "file": "menu/modifiers/velocity.png",
+    "id": "icon-menu-velocity",
+    "title": "Velocity / Menu",
+    "kind": "sprite",
+    "note": "Bolts travel 15% faster per rank.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Normal"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "velocity",
+    "rarity": "normal",
+    "maxRank": 5
+  },
+  {
+    "file": "menu/modifiers/magnify.png",
+    "id": "icon-menu-magnify",
+    "title": "Magnify / Menu",
+    "kind": "sprite",
+    "note": "Increase projectile size by 15% per rank.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Normal"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "magnify",
+    "rarity": "normal",
+    "maxRank": 5
+  },
+  {
+    "file": "menu/modifiers/crit.png",
+    "id": "icon-menu-crit",
+    "title": "Critical Strike / Menu",
+    "kind": "sprite",
+    "note": "Add 5% critical chance per rank.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Normal"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "crit",
+    "rarity": "normal",
+    "maxRank": 10
+  },
+  {
+    "file": "menu/modifiers/precision.png",
+    "id": "icon-menu-precision",
+    "title": "Precision / Menu",
+    "kind": "sprite",
+    "note": "Add 25% critical damage per rank.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Normal"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "precision",
+    "rarity": "normal",
+    "maxRank": 5
+  },
+  {
+    "file": "menu/modifiers/vitality.png",
+    "id": "icon-menu-vitality",
+    "title": "Vitality / Menu",
+    "kind": "sprite",
+    "note": "Gain one maximum heart and heal one heart.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Normal"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "vitality",
+    "rarity": "normal",
+    "maxRank": 5
+  },
+  {
+    "file": "menu/modifiers/agility.png",
+    "id": "icon-menu-agility",
+    "title": "Agility / Menu",
+    "kind": "sprite",
+    "note": "Move 10% faster per rank.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Normal"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "agility",
+    "rarity": "normal",
+    "maxRank": 5
+  },
+  {
+    "file": "menu/modifiers/quickstep.png",
+    "id": "icon-menu-quickstep",
+    "title": "Quickstep / Menu",
+    "kind": "sprite",
+    "note": "Reduce dash cooldown by 10% per rank.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Normal"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "quickstep",
+    "rarity": "normal",
+    "maxRank": 5
+  },
+  {
+    "file": "menu/modifiers/recall.png",
+    "id": "icon-menu-recall",
+    "title": "Recall / Menu",
+    "kind": "sprite",
+    "note": "Bolts turn back after impact or at full range. They can hit again on the return.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "recall",
+    "rarity": "rare",
+    "maxRank": 1
+  },
+  {
+    "file": "menu/modifiers/pierce.png",
+    "id": "icon-menu-pierce",
+    "title": "Pierce / Menu",
+    "kind": "sprite",
+    "note": "Pass through foes and trigger each hit. Works both ways with Recall.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "pierce",
+    "rarity": "rare",
+    "maxRank": 1
+  },
+  {
+    "file": "menu/modifiers/blast.png",
+    "id": "icon-menu-blast",
+    "title": "Blast / Menu",
+    "kind": "sprite",
+    "note": "Explode at each impact. Extra ranks widen the blast.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "blast",
+    "rarity": "rare",
+    "maxRank": 5
+  },
+  {
+    "file": "menu/modifiers/chain.png",
+    "id": "icon-menu-chain",
+    "title": "Chain / Menu",
+    "kind": "sprite",
+    "note": "Lightning jumps to one more nearby foe per rank.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "chain",
+    "rarity": "rare",
+    "maxRank": 5
+  },
+  {
+    "file": "menu/modifiers/ricochet.png",
+    "id": "icon-menu-ricochet",
+    "title": "Ricochet / Menu",
+    "kind": "sprite",
+    "note": "Bounce off a wall once per rank.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "ricochet",
+    "rarity": "rare",
+    "maxRank": 5
+  },
+  {
+    "file": "menu/modifiers/homing.png",
+    "id": "icon-menu-homing",
+    "title": "Homing / Menu",
+    "kind": "sprite",
+    "note": "Turn toward foes. With Chain, mark them for splitting lightning.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "homing",
+    "rarity": "rare",
+    "maxRank": 3
+  },
+  {
+    "file": "menu/modifiers/frost.png",
+    "id": "icon-menu-frost",
+    "title": "Frost / Menu",
+    "kind": "sprite",
+    "note": "Chill enemies on hit. Extra ranks increase freezing power.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "frost",
+    "rarity": "rare",
+    "maxRank": 5
+  },
+  {
+    "file": "menu/modifiers/ember.png",
+    "id": "icon-menu-ember",
+    "title": "Ember / Menu",
+    "kind": "sprite",
+    "note": "Ignite foes for burning damage that grows with each rank.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "ember",
+    "rarity": "rare",
+    "maxRank": 5
+  },
+  {
+    "file": "menu/modifiers/toxin.png",
+    "id": "icon-menu-toxin",
+    "title": "Poison / Menu",
+    "kind": "sprite",
+    "note": "Apply venom on hit. Extra ranks strengthen the poison.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "toxin",
+    "rarity": "rare",
+    "maxRank": 5
+  },
+  {
+    "file": "menu/modifiers/fragmentation.png",
+    "id": "icon-menu-fragmentation",
+    "title": "Fragmentation / Menu",
+    "kind": "sprite",
+    "note": "Release two shards per rank when a bolt breaks.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "fragmentation",
+    "rarity": "rare",
+    "maxRank": 3
+  },
+  {
+    "file": "menu/modifiers/orbit.png",
+    "id": "icon-menu-orbit",
+    "title": "Orbit / Menu",
+    "kind": "sprite",
+    "note": "Add one orbiting star per rank.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "orbit",
+    "rarity": "rare",
+    "maxRank": 5
+  },
+  {
+    "file": "menu/modifiers/knockback.png",
+    "id": "icon-menu-knockback",
+    "title": "Knockback / Menu",
+    "kind": "sprite",
+    "note": "Push enemies back farther with each rank.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "knockback",
+    "rarity": "rare",
+    "maxRank": 3
+  },
+  {
+    "file": "menu/modifiers/mirror.png",
+    "id": "icon-menu-mirror",
+    "title": "Mirror Universe / Menu",
+    "kind": "sprite",
+    "note": "Fire a matching volley behind you.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "mirror",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "menu/modifiers/echo.png",
+    "id": "icon-menu-echo",
+    "title": "Temporal Echo / Menu",
+    "kind": "sprite",
+    "note": "Repeat each volley after 0.3 seconds at reduced damage.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "echo",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "menu/modifiers/singularity.png",
+    "id": "icon-menu-singularity",
+    "title": "Singularity / Menu",
+    "kind": "sprite",
+    "note": "Pull foes into your blasts. Adds a small blast on its own.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "singularity",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "menu/modifiers/corpse.png",
+    "id": "icon-menu-corpse",
+    "title": "Corpse Detonation / Menu",
+    "kind": "sprite",
+    "note": "Defeated foes explode and damage their neighbors.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "corpse",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "menu/modifiers/absolute.png",
+    "id": "icon-menu-absolute",
+    "title": "Absolute Zero / Menu",
+    "kind": "sprite",
+    "note": "Freeze foes and shatter them into ice shards on death.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "absolute",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "menu/modifiers/inferno.png",
+    "id": "icon-menu-inferno",
+    "title": "Inferno / Menu",
+    "kind": "sprite",
+    "note": "Ignite foes and spread fire to nearby enemies.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "inferno",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "menu/modifiers/overcharge.png",
+    "id": "icon-menu-overcharge",
+    "title": "Overcharge / Menu",
+    "kind": "sprite",
+    "note": "Every fifth volley deals triple damage.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "overcharge",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "menu/modifiers/vampirism.png",
+    "id": "icon-menu-vampirism",
+    "title": "Vampirism / Menu",
+    "kind": "sprite",
+    "note": "Heal 1 heart per 600 damage. Cooldown 8s in Campaign, 3s in Sandbox.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "vampirism",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "menu/modifiers/phantom.png",
+    "id": "icon-menu-phantom",
+    "title": "Phantom Trail / Menu",
+    "kind": "sprite",
+    "note": "Leave damaging afterimages behind your bolts.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "phantom",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "menu/modifiers/celestial.png",
+    "id": "icon-menu-celestial",
+    "title": "Celestial Rain / Menu",
+    "kind": "sprite",
+    "note": "Critical strikes call down falling stars.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "celestial",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "menu/modifiers/reaction.png",
+    "id": "icon-menu-reaction",
+    "title": "Chain Reaction / Menu",
+    "kind": "sprite",
+    "note": "Blast kills cause a second explosion. Adds a small blast.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "reaction",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "menu/modifiers/horizon.png",
+    "id": "icon-menu-horizon",
+    "title": "Event Horizon / Menu",
+    "kind": "sprite",
+    "note": "Some shots return and orbit you. Recall brings them all back.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "horizon",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "menu/weapons/astrolabe.png",
+    "id": "icon-menu-astrolabe",
+    "title": "Moonwell Rod / Menu",
+    "kind": "sprite",
+    "note": "Send a balanced volley straight at the nearest foe.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Weapons",
+      "Orin"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "astrolabe",
+    "actor": "Orin"
+  },
+  {
+    "file": "menu/weapons/sundial.png",
+    "id": "icon-menu-sundial",
+    "title": "Noon Dial / Menu",
+    "kind": "sprite",
+    "note": "Wide sun disks. Every third cast burns a ring around you.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Weapons",
+      "Orin"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "sundial",
+    "actor": "Orin"
+  },
+  {
+    "file": "menu/weapons/rift.png",
+    "id": "icon-menu-rift",
+    "title": "Rift Quill / Menu",
+    "kind": "sprite",
+    "note": "Write a gate behind nearby enemies and shoot back through them.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Weapons",
+      "Orin"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "rift",
+    "actor": "Orin"
+  },
+  {
+    "file": "menu/weapons/longbow.png",
+    "id": "icon-menu-longbow",
+    "title": "Thistle Bow / Menu",
+    "kind": "sprite",
+    "note": "Rapid arrows in a narrow fan. Best at long range.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Weapons",
+      "Briar"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "longbow",
+    "actor": "Briar"
+  },
+  {
+    "file": "menu/weapons/briartrap.png",
+    "id": "icon-menu-briartrap",
+    "title": "Bramble Snare / Menu",
+    "kind": "sprite",
+    "note": "Every third cast tangles the target and its neighbors in slowing vines.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Weapons",
+      "Briar"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "briartrap",
+    "actor": "Briar"
+  },
+  {
+    "file": "menu/weapons/hawk.png",
+    "id": "icon-menu-hawk",
+    "title": "Hawk Talon / Menu",
+    "kind": "sprite",
+    "note": "Alternate between left and right flanks to cross enemy lines.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Weapons",
+      "Briar"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "hawk",
+    "actor": "Briar"
+  },
+  {
+    "file": "menu/weapons/maul.png",
+    "id": "icon-menu-maul",
+    "title": "Dawn Maul / Menu",
+    "kind": "sprite",
+    "note": "Heavy bolts. Every second swing slams the ground ahead.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Weapons",
+      "Valka"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "maul",
+    "actor": "Valka"
+  },
+  {
+    "file": "menu/weapons/bulwark.png",
+    "id": "icon-menu-bulwark",
+    "title": "Citadel / Menu",
+    "kind": "sprite",
+    "note": "Throw a broad shield. Every third cast breaks nearby enemy shots.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Weapons",
+      "Valka"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "bulwark",
+    "actor": "Valka"
+  },
+  {
+    "file": "menu/weapons/glaive.png",
+    "id": "icon-menu-glaive",
+    "title": "Sun Glaive / Menu",
+    "kind": "sprite",
+    "note": "Quick blades. Every second throw sweeps a half circle in front.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Weapons",
+      "Valka"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "glaive",
+    "actor": "Valka"
+  },
+  {
+    "file": "menu/weapons/fan.png",
+    "id": "icon-menu-fan",
+    "title": "Blossom Fan / Menu",
+    "kind": "sprite",
+    "note": "Flick quick petals. Fork opens to alternating sides of your target.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Weapons",
+      "Yuzu"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "fan",
+    "actor": "Yuzu"
+  },
+  {
+    "file": "menu/weapons/lantern.png",
+    "id": "icon-menu-lantern",
+    "title": "Night Lantern / Menu",
+    "kind": "sprite",
+    "note": "Fire from a spirit light that circles you in six steps.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Weapons",
+      "Yuzu"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "lantern",
+    "actor": "Yuzu"
+  },
+  {
+    "file": "menu/weapons/bell.png",
+    "id": "icon-menu-bell",
+    "title": "Dream Chime / Menu",
+    "kind": "sprite",
+    "note": "Every third note slows enemies in a circle around you.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Weapons",
+      "Yuzu"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "bell",
+    "actor": "Yuzu"
+  },
+  {
+    "file": "menu/weapons/tonfa.png",
+    "id": "icon-menu-tonfa",
+    "title": "Storm Tonfa / Menu",
+    "kind": "sprite",
+    "note": "Alternate fists. Every second cast sparks against a close foe.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Weapons",
+      "Raik"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "tonfa",
+    "actor": "Raik"
+  },
+  {
+    "file": "menu/weapons/drum.png",
+    "id": "icon-menu-drum",
+    "title": "Thunder Drum / Menu",
+    "kind": "sprite",
+    "note": "Two quick beats, then a thunderclap around the target.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Weapons",
+      "Raik"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "drum",
+    "actor": "Raik"
+  },
+  {
+    "file": "menu/weapons/needle.png",
+    "id": "icon-menu-needle",
+    "title": "Sky Needle / Menu",
+    "kind": "sprite",
+    "note": "Fast spears. Every third cast skips lightning across two foes.",
+    "tags": [
+      "Icon",
+      "Menu",
+      "Weapons",
+      "Raik"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "needle",
+    "actor": "Raik"
+  },
+  {
+    "file": "hud/modifiers/fork.png",
+    "id": "icon-hud-fork",
+    "title": "Fork / HUD",
+    "kind": "sprite",
+    "note": "Fire three bolts in a fan. Each extra rank adds one bolt.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Normal"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "fork",
+    "rarity": "normal",
+    "maxRank": 10
+  },
+  {
+    "file": "hud/modifiers/power.png",
+    "id": "icon-hud-power",
+    "title": "Power / HUD",
+    "kind": "sprite",
+    "note": "Deal 15% more damage per rank.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Normal"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "power",
+    "rarity": "normal",
+    "maxRank": 10
+  },
+  {
+    "file": "hud/modifiers/haste.png",
+    "id": "icon-hud-haste",
+    "title": "Haste / HUD",
+    "kind": "sprite",
+    "note": "Cast 10% faster per rank.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Normal"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "haste",
+    "rarity": "normal",
+    "maxRank": 8
+  },
+  {
+    "file": "hud/modifiers/velocity.png",
+    "id": "icon-hud-velocity",
+    "title": "Velocity / HUD",
+    "kind": "sprite",
+    "note": "Bolts travel 15% faster per rank.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Normal"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "velocity",
+    "rarity": "normal",
+    "maxRank": 5
+  },
+  {
+    "file": "hud/modifiers/magnify.png",
+    "id": "icon-hud-magnify",
+    "title": "Magnify / HUD",
+    "kind": "sprite",
+    "note": "Increase projectile size by 15% per rank.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Normal"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "magnify",
+    "rarity": "normal",
+    "maxRank": 5
+  },
+  {
+    "file": "hud/modifiers/crit.png",
+    "id": "icon-hud-crit",
+    "title": "Critical Strike / HUD",
+    "kind": "sprite",
+    "note": "Add 5% critical chance per rank.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Normal"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "crit",
+    "rarity": "normal",
+    "maxRank": 10
+  },
+  {
+    "file": "hud/modifiers/precision.png",
+    "id": "icon-hud-precision",
+    "title": "Precision / HUD",
+    "kind": "sprite",
+    "note": "Add 25% critical damage per rank.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Normal"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "precision",
+    "rarity": "normal",
+    "maxRank": 5
+  },
+  {
+    "file": "hud/modifiers/vitality.png",
+    "id": "icon-hud-vitality",
+    "title": "Vitality / HUD",
+    "kind": "sprite",
+    "note": "Gain one maximum heart and heal one heart.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Normal"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "vitality",
+    "rarity": "normal",
+    "maxRank": 5
+  },
+  {
+    "file": "hud/modifiers/agility.png",
+    "id": "icon-hud-agility",
+    "title": "Agility / HUD",
+    "kind": "sprite",
+    "note": "Move 10% faster per rank.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Normal"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "agility",
+    "rarity": "normal",
+    "maxRank": 5
+  },
+  {
+    "file": "hud/modifiers/quickstep.png",
+    "id": "icon-hud-quickstep",
+    "title": "Quickstep / HUD",
+    "kind": "sprite",
+    "note": "Reduce dash cooldown by 10% per rank.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Normal"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "quickstep",
+    "rarity": "normal",
+    "maxRank": 5
+  },
+  {
+    "file": "hud/modifiers/recall.png",
+    "id": "icon-hud-recall",
+    "title": "Recall / HUD",
+    "kind": "sprite",
+    "note": "Bolts turn back after impact or at full range. They can hit again on the return.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "recall",
+    "rarity": "rare",
+    "maxRank": 1
+  },
+  {
+    "file": "hud/modifiers/pierce.png",
+    "id": "icon-hud-pierce",
+    "title": "Pierce / HUD",
+    "kind": "sprite",
+    "note": "Pass through foes and trigger each hit. Works both ways with Recall.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "pierce",
+    "rarity": "rare",
+    "maxRank": 1
+  },
+  {
+    "file": "hud/modifiers/blast.png",
+    "id": "icon-hud-blast",
+    "title": "Blast / HUD",
+    "kind": "sprite",
+    "note": "Explode at each impact. Extra ranks widen the blast.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "blast",
+    "rarity": "rare",
+    "maxRank": 5
+  },
+  {
+    "file": "hud/modifiers/chain.png",
+    "id": "icon-hud-chain",
+    "title": "Chain / HUD",
+    "kind": "sprite",
+    "note": "Lightning jumps to one more nearby foe per rank.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "chain",
+    "rarity": "rare",
+    "maxRank": 5
+  },
+  {
+    "file": "hud/modifiers/ricochet.png",
+    "id": "icon-hud-ricochet",
+    "title": "Ricochet / HUD",
+    "kind": "sprite",
+    "note": "Bounce off a wall once per rank.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "ricochet",
+    "rarity": "rare",
+    "maxRank": 5
+  },
+  {
+    "file": "hud/modifiers/homing.png",
+    "id": "icon-hud-homing",
+    "title": "Homing / HUD",
+    "kind": "sprite",
+    "note": "Turn toward foes. With Chain, mark them for splitting lightning.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "homing",
+    "rarity": "rare",
+    "maxRank": 3
+  },
+  {
+    "file": "hud/modifiers/frost.png",
+    "id": "icon-hud-frost",
+    "title": "Frost / HUD",
+    "kind": "sprite",
+    "note": "Chill enemies on hit. Extra ranks increase freezing power.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "frost",
+    "rarity": "rare",
+    "maxRank": 5
+  },
+  {
+    "file": "hud/modifiers/ember.png",
+    "id": "icon-hud-ember",
+    "title": "Ember / HUD",
+    "kind": "sprite",
+    "note": "Ignite foes for burning damage that grows with each rank.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "ember",
+    "rarity": "rare",
+    "maxRank": 5
+  },
+  {
+    "file": "hud/modifiers/toxin.png",
+    "id": "icon-hud-toxin",
+    "title": "Poison / HUD",
+    "kind": "sprite",
+    "note": "Apply venom on hit. Extra ranks strengthen the poison.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "toxin",
+    "rarity": "rare",
+    "maxRank": 5
+  },
+  {
+    "file": "hud/modifiers/fragmentation.png",
+    "id": "icon-hud-fragmentation",
+    "title": "Fragmentation / HUD",
+    "kind": "sprite",
+    "note": "Release two shards per rank when a bolt breaks.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "fragmentation",
+    "rarity": "rare",
+    "maxRank": 3
+  },
+  {
+    "file": "hud/modifiers/orbit.png",
+    "id": "icon-hud-orbit",
+    "title": "Orbit / HUD",
+    "kind": "sprite",
+    "note": "Add one orbiting star per rank.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "orbit",
+    "rarity": "rare",
+    "maxRank": 5
+  },
+  {
+    "file": "hud/modifiers/knockback.png",
+    "id": "icon-hud-knockback",
+    "title": "Knockback / HUD",
+    "kind": "sprite",
+    "note": "Push enemies back farther with each rank.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Rare"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "knockback",
+    "rarity": "rare",
+    "maxRank": 3
+  },
+  {
+    "file": "hud/modifiers/mirror.png",
+    "id": "icon-hud-mirror",
+    "title": "Mirror Universe / HUD",
+    "kind": "sprite",
+    "note": "Fire a matching volley behind you.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "mirror",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "hud/modifiers/echo.png",
+    "id": "icon-hud-echo",
+    "title": "Temporal Echo / HUD",
+    "kind": "sprite",
+    "note": "Repeat each volley after 0.3 seconds at reduced damage.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "echo",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "hud/modifiers/singularity.png",
+    "id": "icon-hud-singularity",
+    "title": "Singularity / HUD",
+    "kind": "sprite",
+    "note": "Pull foes into your blasts. Adds a small blast on its own.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "singularity",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "hud/modifiers/corpse.png",
+    "id": "icon-hud-corpse",
+    "title": "Corpse Detonation / HUD",
+    "kind": "sprite",
+    "note": "Defeated foes explode and damage their neighbors.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "corpse",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "hud/modifiers/absolute.png",
+    "id": "icon-hud-absolute",
+    "title": "Absolute Zero / HUD",
+    "kind": "sprite",
+    "note": "Freeze foes and shatter them into ice shards on death.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "absolute",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "hud/modifiers/inferno.png",
+    "id": "icon-hud-inferno",
+    "title": "Inferno / HUD",
+    "kind": "sprite",
+    "note": "Ignite foes and spread fire to nearby enemies.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "inferno",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "hud/modifiers/overcharge.png",
+    "id": "icon-hud-overcharge",
+    "title": "Overcharge / HUD",
+    "kind": "sprite",
+    "note": "Every fifth volley deals triple damage.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "overcharge",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "hud/modifiers/vampirism.png",
+    "id": "icon-hud-vampirism",
+    "title": "Vampirism / HUD",
+    "kind": "sprite",
+    "note": "Heal 1 heart per 600 damage. Cooldown 8s in Campaign, 3s in Sandbox.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "vampirism",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "hud/modifiers/phantom.png",
+    "id": "icon-hud-phantom",
+    "title": "Phantom Trail / HUD",
+    "kind": "sprite",
+    "note": "Leave damaging afterimages behind your bolts.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "phantom",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "hud/modifiers/celestial.png",
+    "id": "icon-hud-celestial",
+    "title": "Celestial Rain / HUD",
+    "kind": "sprite",
+    "note": "Critical strikes call down falling stars.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "celestial",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "hud/modifiers/reaction.png",
+    "id": "icon-hud-reaction",
+    "title": "Chain Reaction / HUD",
+    "kind": "sprite",
+    "note": "Blast kills cause a second explosion. Adds a small blast.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "reaction",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "hud/modifiers/horizon.png",
+    "id": "icon-hud-horizon",
+    "title": "Event Horizon / HUD",
+    "kind": "sprite",
+    "note": "Some shots return and orbit you. Recall brings them all back.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Modifiers",
+      "Unique"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "modifierId": "horizon",
+    "rarity": "unique",
+    "maxRank": 1
+  },
+  {
+    "file": "hud/weapons/astrolabe.png",
+    "id": "icon-hud-astrolabe",
+    "title": "Moonwell Rod / HUD",
+    "kind": "sprite",
+    "note": "Send a balanced volley straight at the nearest foe.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Weapons",
+      "Orin"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "astrolabe",
+    "actor": "Orin"
+  },
+  {
+    "file": "hud/weapons/sundial.png",
+    "id": "icon-hud-sundial",
+    "title": "Noon Dial / HUD",
+    "kind": "sprite",
+    "note": "Wide sun disks. Every third cast burns a ring around you.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Weapons",
+      "Orin"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "sundial",
+    "actor": "Orin"
+  },
+  {
+    "file": "hud/weapons/rift.png",
+    "id": "icon-hud-rift",
+    "title": "Rift Quill / HUD",
+    "kind": "sprite",
+    "note": "Write a gate behind nearby enemies and shoot back through them.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Weapons",
+      "Orin"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "rift",
+    "actor": "Orin"
+  },
+  {
+    "file": "hud/weapons/longbow.png",
+    "id": "icon-hud-longbow",
+    "title": "Thistle Bow / HUD",
+    "kind": "sprite",
+    "note": "Rapid arrows in a narrow fan. Best at long range.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Weapons",
+      "Briar"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "longbow",
+    "actor": "Briar"
+  },
+  {
+    "file": "hud/weapons/briartrap.png",
+    "id": "icon-hud-briartrap",
+    "title": "Bramble Snare / HUD",
+    "kind": "sprite",
+    "note": "Every third cast tangles the target and its neighbors in slowing vines.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Weapons",
+      "Briar"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "briartrap",
+    "actor": "Briar"
+  },
+  {
+    "file": "hud/weapons/hawk.png",
+    "id": "icon-hud-hawk",
+    "title": "Hawk Talon / HUD",
+    "kind": "sprite",
+    "note": "Alternate between left and right flanks to cross enemy lines.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Weapons",
+      "Briar"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "hawk",
+    "actor": "Briar"
+  },
+  {
+    "file": "hud/weapons/maul.png",
+    "id": "icon-hud-maul",
+    "title": "Dawn Maul / HUD",
+    "kind": "sprite",
+    "note": "Heavy bolts. Every second swing slams the ground ahead.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Weapons",
+      "Valka"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "maul",
+    "actor": "Valka"
+  },
+  {
+    "file": "hud/weapons/bulwark.png",
+    "id": "icon-hud-bulwark",
+    "title": "Citadel / HUD",
+    "kind": "sprite",
+    "note": "Throw a broad shield. Every third cast breaks nearby enemy shots.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Weapons",
+      "Valka"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "bulwark",
+    "actor": "Valka"
+  },
+  {
+    "file": "hud/weapons/glaive.png",
+    "id": "icon-hud-glaive",
+    "title": "Sun Glaive / HUD",
+    "kind": "sprite",
+    "note": "Quick blades. Every second throw sweeps a half circle in front.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Weapons",
+      "Valka"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "glaive",
+    "actor": "Valka"
+  },
+  {
+    "file": "hud/weapons/fan.png",
+    "id": "icon-hud-fan",
+    "title": "Blossom Fan / HUD",
+    "kind": "sprite",
+    "note": "Flick quick petals. Fork opens to alternating sides of your target.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Weapons",
+      "Yuzu"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "fan",
+    "actor": "Yuzu"
+  },
+  {
+    "file": "hud/weapons/lantern.png",
+    "id": "icon-hud-lantern",
+    "title": "Night Lantern / HUD",
+    "kind": "sprite",
+    "note": "Fire from a spirit light that circles you in six steps.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Weapons",
+      "Yuzu"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "lantern",
+    "actor": "Yuzu"
+  },
+  {
+    "file": "hud/weapons/bell.png",
+    "id": "icon-hud-bell",
+    "title": "Dream Chime / HUD",
+    "kind": "sprite",
+    "note": "Every third note slows enemies in a circle around you.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Weapons",
+      "Yuzu"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "bell",
+    "actor": "Yuzu"
+  },
+  {
+    "file": "hud/weapons/tonfa.png",
+    "id": "icon-hud-tonfa",
+    "title": "Storm Tonfa / HUD",
+    "kind": "sprite",
+    "note": "Alternate fists. Every second cast sparks against a close foe.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Weapons",
+      "Raik"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "tonfa",
+    "actor": "Raik"
+  },
+  {
+    "file": "hud/weapons/drum.png",
+    "id": "icon-hud-drum",
+    "title": "Thunder Drum / HUD",
+    "kind": "sprite",
+    "note": "Two quick beats, then a thunderclap around the target.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Weapons",
+      "Raik"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "drum",
+    "actor": "Raik"
+  },
+  {
+    "file": "hud/weapons/needle.png",
+    "id": "icon-hud-needle",
+    "title": "Sky Needle / HUD",
+    "kind": "sprite",
+    "note": "Fast spears. Every third cast skips lightning across two foes.",
+    "tags": [
+      "Icon",
+      "HUD",
+      "Weapons",
+      "Raik"
+    ],
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "fps": 16,
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "loop": false,
+    "durationMs": 500,
+    "previewFrame": 0,
+    "peakFrame": 4,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "weaponId": "needle",
+    "actor": "Raik"
+  }
+]

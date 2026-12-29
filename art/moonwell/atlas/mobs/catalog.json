@@ -1,0 +1,644 @@
+[
+  {
+    "file": "plates/00-bestiary.png",
+    "title": "Creatures of the Moonwell",
+    "note": "Twelve regional enemies and four shrine champions.",
+    "kind": "sheet",
+    "tags": [
+      "overview",
+      "bestiary"
+    ]
+  },
+  {
+    "file": "plates/R1-thornveil-wood.png",
+    "title": "Thornveil Wood · Movement",
+    "note": "Travel, windup and release for each pack creature and its champion.",
+    "kind": "sheet",
+    "tags": [
+      "Thornveil Wood",
+      "poses"
+    ]
+  },
+  {
+    "file": "plates/R2-glimmerfen.png",
+    "title": "Glimmerfen · Movement",
+    "note": "Travel, windup and release for each pack creature and its champion.",
+    "kind": "sheet",
+    "tags": [
+      "Glimmerfen",
+      "poses"
+    ]
+  },
+  {
+    "file": "plates/R3-cinder-scar.png",
+    "title": "Cinder Scar · Movement",
+    "note": "Travel, windup and release for each pack creature and its champion.",
+    "kind": "sheet",
+    "tags": [
+      "Cinder Scar",
+      "poses"
+    ]
+  },
+  {
+    "file": "plates/R4-sunpetal-vale.png",
+    "title": "Sunpetal Vale · Movement",
+    "note": "Travel, windup and release for each pack creature and its champion.",
+    "kind": "sheet",
+    "tags": [
+      "Sunpetal Vale",
+      "poses"
+    ]
+  },
+  {
+    "file": "strips/M01-briar-guard-action.png",
+    "title": "Briar Guard · Action",
+    "note": "Find the opening between the split leaf shields.",
+    "kind": "sprite",
+    "tags": [
+      "Thornveil Wood",
+      "Briar Guard",
+      "action"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/M01-briar-guard-defeat.png",
+    "title": "Briar Guard · Defeat",
+    "note": "Briar Guard breaks apart into Thornveil Wood particles.",
+    "kind": "sprite",
+    "tags": [
+      "Thornveil Wood",
+      "Briar Guard",
+      "defeat"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "cards/M01-briar-guard.png",
+    "title": "Briar Guard",
+    "note": "Forms a mobile wall with the rest of its pack.",
+    "kind": "sheet",
+    "tags": [
+      "Thornveil Wood",
+      "Briar Guard",
+      "model"
+    ]
+  },
+  {
+    "file": "strips/M02-charging-treant-action.png",
+    "title": "Charging Treant · Action",
+    "note": "Move sideways when the two mossy fists rise.",
+    "kind": "sprite",
+    "tags": [
+      "Thornveil Wood",
+      "Charging Treant",
+      "action"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/M02-charging-treant-defeat.png",
+    "title": "Charging Treant · Defeat",
+    "note": "Charging Treant breaks apart into Thornveil Wood particles.",
+    "kind": "sprite",
+    "tags": [
+      "Thornveil Wood",
+      "Charging Treant",
+      "defeat"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "cards/M02-charging-treant.png",
+    "title": "Charging Treant",
+    "note": "Plants its feet and charges along one fixed line.",
+    "kind": "sheet",
+    "tags": [
+      "Thornveil Wood",
+      "Charging Treant",
+      "model"
+    ]
+  },
+  {
+    "file": "strips/M03-sporecap-action.png",
+    "title": "Sporecap · Action",
+    "note": "The cap releases a ring of lime sparks.",
+    "kind": "sprite",
+    "tags": [
+      "Thornveil Wood",
+      "Sporecap",
+      "action"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/M03-sporecap-defeat.png",
+    "title": "Sporecap · Defeat",
+    "note": "Sporecap breaks apart into Thornveil Wood particles.",
+    "kind": "sprite",
+    "tags": [
+      "Thornveil Wood",
+      "Sporecap",
+      "defeat"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "cards/M03-sporecap.png",
+    "title": "Sporecap",
+    "note": "Leaves a short trail of poisonous spores.",
+    "kind": "sheet",
+    "tags": [
+      "Thornveil Wood",
+      "Sporecap",
+      "model"
+    ]
+  },
+  {
+    "file": "strips/M04-crownroot-hart-action.png",
+    "title": "Crownroot Hart · Action",
+    "note": "The blue crest flares before the roots break ground.",
+    "kind": "sprite",
+    "tags": [
+      "Thornveil Wood",
+      "Crownroot Hart",
+      "action"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/M04-crownroot-hart-defeat.png",
+    "title": "Crownroot Hart · Defeat",
+    "note": "Crownroot Hart breaks apart into Thornveil Wood particles.",
+    "kind": "sprite",
+    "tags": [
+      "Thornveil Wood",
+      "Crownroot Hart",
+      "defeat"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "cards/M04-crownroot-hart.png",
+    "title": "Crownroot Hart",
+    "note": "Roots spread out from the tips of its antlers.",
+    "kind": "sheet",
+    "tags": [
+      "Thornveil Wood",
+      "Crownroot Hart",
+      "model"
+    ]
+  },
+  {
+    "file": "strips/M05-glass-skater-action.png",
+    "title": "Glass Skater · Action",
+    "note": "Follow the crystal tip and cross the path behind it.",
+    "kind": "sprite",
+    "tags": [
+      "Glimmerfen",
+      "Glass Skater",
+      "action"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/M05-glass-skater-defeat.png",
+    "title": "Glass Skater · Defeat",
+    "note": "Glass Skater breaks apart into Glimmerfen particles.",
+    "kind": "sprite",
+    "tags": [
+      "Glimmerfen",
+      "Glass Skater",
+      "defeat"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "cards/M05-glass-skater.png",
+    "title": "Glass Skater",
+    "note": "Glides past its target without turning.",
+    "kind": "sheet",
+    "tags": [
+      "Glimmerfen",
+      "Glass Skater",
+      "model"
+    ]
+  },
+  {
+    "file": "strips/M06-fen-illusionist-action.png",
+    "title": "Fen Illusionist · Action",
+    "note": "A red forehead gem singles out the caster.",
+    "kind": "sprite",
+    "tags": [
+      "Glimmerfen",
+      "Fen Illusionist",
+      "action"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/M06-fen-illusionist-defeat.png",
+    "title": "Fen Illusionist · Defeat",
+    "note": "Fen Illusionist breaks apart into Glimmerfen particles.",
+    "kind": "sprite",
+    "tags": [
+      "Glimmerfen",
+      "Fen Illusionist",
+      "defeat"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "cards/M06-fen-illusionist.png",
+    "title": "Fen Illusionist",
+    "note": "Casts echoes from two floating pearls.",
+    "kind": "sheet",
+    "tags": [
+      "Glimmerfen",
+      "Fen Illusionist",
+      "model"
+    ]
+  },
+  {
+    "file": "strips/M07-lightning-wisp-action.png",
+    "title": "Lightning Wisp · Action",
+    "note": "Look for the eyes to flash gold.",
+    "kind": "sprite",
+    "tags": [
+      "Glimmerfen",
+      "Lightning Wisp",
+      "action"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/M07-lightning-wisp-defeat.png",
+    "title": "Lightning Wisp · Defeat",
+    "note": "Lightning Wisp breaks apart into Glimmerfen particles.",
+    "kind": "sprite",
+    "tags": [
+      "Glimmerfen",
+      "Lightning Wisp",
+      "defeat"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "cards/M07-lightning-wisp.png",
+    "title": "Lightning Wisp",
+    "note": "Sends a short arc through nearby wisps.",
+    "kind": "sheet",
+    "tags": [
+      "Glimmerfen",
+      "Lightning Wisp",
+      "model"
+    ]
+  },
+  {
+    "file": "strips/M08-opal-basilisk-action.png",
+    "title": "Opal Basilisk · Action",
+    "note": "The two crystals in its hood turn pink as it aims.",
+    "kind": "sprite",
+    "tags": [
+      "Glimmerfen",
+      "Opal Basilisk",
+      "action"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/M08-opal-basilisk-defeat.png",
+    "title": "Opal Basilisk · Defeat",
+    "note": "Opal Basilisk breaks apart into Glimmerfen particles.",
+    "kind": "sprite",
+    "tags": [
+      "Glimmerfen",
+      "Opal Basilisk",
+      "defeat"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "cards/M08-opal-basilisk.png",
+    "title": "Opal Basilisk",
+    "note": "Sweeps the marsh with a pair of crossing beams.",
+    "kind": "sheet",
+    "tags": [
+      "Glimmerfen",
+      "Opal Basilisk",
+      "model"
+    ]
+  },
+  {
+    "file": "strips/M09-coal-beetle-action.png",
+    "title": "Coal Beetle · Action",
+    "note": "Lead it into a crowd as the dorsal fuse ignites.",
+    "kind": "sprite",
+    "tags": [
+      "Cinder Scar",
+      "Coal Beetle",
+      "action"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/M09-coal-beetle-defeat.png",
+    "title": "Coal Beetle · Defeat",
+    "note": "Coal Beetle breaks apart into Cinder Scar particles.",
+    "kind": "sprite",
+    "tags": [
+      "Cinder Scar",
+      "Coal Beetle",
+      "defeat"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "cards/M09-coal-beetle.png",
+    "title": "Coal Beetle",
+    "note": "Bursts on defeat and staggers its own pack.",
+    "kind": "sheet",
+    "tags": [
+      "Cinder Scar",
+      "Coal Beetle",
+      "model"
+    ]
+  },
+  {
+    "file": "strips/M10-lava-golem-action.png",
+    "title": "Lava Golem · Action",
+    "note": "The lava core brightens before the strike.",
+    "kind": "sprite",
+    "tags": [
+      "Cinder Scar",
+      "Lava Golem",
+      "action"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/M10-lava-golem-defeat.png",
+    "title": "Lava Golem · Defeat",
+    "note": "Lava Golem breaks apart into Cinder Scar particles.",
+    "kind": "sprite",
+    "tags": [
+      "Cinder Scar",
+      "Lava Golem",
+      "defeat"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "cards/M10-lava-golem.png",
+    "title": "Lava Golem",
+    "note": "Hammers the ground with both fists.",
+    "kind": "sheet",
+    "tags": [
+      "Cinder Scar",
+      "Lava Golem",
+      "model"
+    ]
+  },
+  {
+    "file": "strips/M11-firebound-knight-action.png",
+    "title": "Firebound Knight · Action",
+    "note": "Read the raised blade and step across the thrust.",
+    "kind": "sprite",
+    "tags": [
+      "Cinder Scar",
+      "Firebound Knight",
+      "action"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/M11-firebound-knight-defeat.png",
+    "title": "Firebound Knight · Defeat",
+    "note": "Firebound Knight breaks apart into Cinder Scar particles.",
+    "kind": "sprite",
+    "tags": [
+      "Cinder Scar",
+      "Firebound Knight",
+      "defeat"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "cards/M11-firebound-knight.png",
+    "title": "Firebound Knight",
+    "note": "Lunges from behind a burning kite shield.",
+    "kind": "sheet",
+    "tags": [
+      "Cinder Scar",
+      "Firebound Knight",
+      "model"
+    ]
+  },
+  {
+    "file": "strips/M12-the-crucible-action.png",
+    "title": "The Crucible · Action",
+    "note": "When its fists rise, move clear of the grate.",
+    "kind": "sprite",
+    "tags": [
+      "Cinder Scar",
+      "The Crucible",
+      "action"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/M12-the-crucible-defeat.png",
+    "title": "The Crucible · Defeat",
+    "note": "The Crucible breaks apart into Cinder Scar particles.",
+    "kind": "sprite",
+    "tags": [
+      "Cinder Scar",
+      "The Crucible",
+      "defeat"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "cards/M12-the-crucible.png",
+    "title": "The Crucible",
+    "note": "Pours a stream of molten ore through its grate.",
+    "kind": "sheet",
+    "tags": [
+      "Cinder Scar",
+      "The Crucible",
+      "model"
+    ]
+  },
+  {
+    "file": "strips/M13-lantern-moth-action.png",
+    "title": "Lantern Moth · Action",
+    "note": "Pass through the gap between the glowing wing tips.",
+    "kind": "sprite",
+    "tags": [
+      "Sunpetal Vale",
+      "Lantern Moth",
+      "action"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/M13-lantern-moth-defeat.png",
+    "title": "Lantern Moth · Defeat",
+    "note": "Lantern Moth breaks apart into Sunpetal Vale particles.",
+    "kind": "sprite",
+    "tags": [
+      "Sunpetal Vale",
+      "Lantern Moth",
+      "defeat"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "cards/M13-lantern-moth.png",
+    "title": "Lantern Moth",
+    "note": "Forms a paired flock with an opening in the middle.",
+    "kind": "sheet",
+    "tags": [
+      "Sunpetal Vale",
+      "Lantern Moth",
+      "model"
+    ]
+  },
+  {
+    "file": "strips/M14-snapbloom-action.png",
+    "title": "Snapbloom · Action",
+    "note": "Leave the circle when the petals draw inward.",
+    "kind": "sprite",
+    "tags": [
+      "Sunpetal Vale",
+      "Snapbloom",
+      "action"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/M14-snapbloom-defeat.png",
+    "title": "Snapbloom · Defeat",
+    "note": "Snapbloom breaks apart into Sunpetal Vale particles.",
+    "kind": "sprite",
+    "tags": [
+      "Sunpetal Vale",
+      "Snapbloom",
+      "defeat"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "cards/M14-snapbloom.png",
+    "title": "Snapbloom",
+    "note": "Folds its petals into a ring of teeth.",
+    "kind": "sheet",
+    "tags": [
+      "Sunpetal Vale",
+      "Snapbloom",
+      "model"
+    ]
+  },
+  {
+    "file": "strips/M15-bloom-spirit-action.png",
+    "title": "Bloom Spirit · Action",
+    "note": "Watch for green stars beneath the wings.",
+    "kind": "sprite",
+    "tags": [
+      "Sunpetal Vale",
+      "Bloom Spirit",
+      "action"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/M15-bloom-spirit-defeat.png",
+    "title": "Bloom Spirit · Defeat",
+    "note": "Bloom Spirit breaks apart into Sunpetal Vale particles.",
+    "kind": "sprite",
+    "tags": [
+      "Sunpetal Vale",
+      "Bloom Spirit",
+      "defeat"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "cards/M15-bloom-spirit.png",
+    "title": "Bloom Spirit",
+    "note": "Restores a nearby pack with a pulse of light.",
+    "kind": "sheet",
+    "tags": [
+      "Sunpetal Vale",
+      "Bloom Spirit",
+      "model"
+    ]
+  },
+  {
+    "file": "strips/M16-sunpetal-matron-action.png",
+    "title": "Sunpetal Matron · Action",
+    "note": "The breast jewel turns blue before the wings open.",
+    "kind": "sprite",
+    "tags": [
+      "Sunpetal Vale",
+      "Sunpetal Matron",
+      "action"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/M16-sunpetal-matron-defeat.png",
+    "title": "Sunpetal Matron · Defeat",
+    "note": "Sunpetal Matron breaks apart into Sunpetal Vale particles.",
+    "kind": "sprite",
+    "tags": [
+      "Sunpetal Vale",
+      "Sunpetal Matron",
+      "defeat"
+    ],
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "cards/M16-sunpetal-matron.png",
+    "title": "Sunpetal Matron",
+    "note": "Sends alternating waves of gilded pinions.",
+    "kind": "sheet",
+    "tags": [
+      "Sunpetal Vale",
+      "Sunpetal Matron",
+      "model"
+    ]
+  }
+]

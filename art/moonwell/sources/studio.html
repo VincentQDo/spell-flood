@@ -1,0 +1,317 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Spell Flood · Motion atlas</title>
+<style>
+@font-face{font-family:Title;src:url(JERSEY_FILE)}@font-face{font-family:Body;src:url(GROTESK_FILE)}
+:root{color-scheme:dark;--cream:#fff2d4;--gold:#ffc86a;--blue:#7af2dd;--mist:#b1b6d7;--line:#393655;--dark:#0c0d1d;--panel:#16162d}
+*{box-sizing:border-box}body{margin:0;color:var(--cream);background:radial-gradient(ellipse at 30% -10%,#292044 0,transparent 60%),#090a17;min-height:100dvh;font:15px/1.38 Body,system-ui,sans-serif}
+h1,h2,h3,p{margin:0}h1,h2,h3{font:normal 40px/.93 Title,sans-serif}h1{font-size:clamp(39px,4.4vw,59px);color:var(--gold)}h2{font-size:clamp(32px,3vw,42px)}h3{font-size:26px}
+main{max-width:1420px;margin:auto;padding:16px clamp(13px,3vw,48px) 25px}header,section,.row,nav,footer,.tools{display:flex;gap:10px;align-items:center}.grow{flex:1}section{gap:16px}header{padding:0 0 12px}small,.flag{font:12px/1.5 Body,sans-serif;color:var(--blue);text-transform:uppercase;letter-spacing:1.7px}
+b{font-weight:500;color:var(--gold)}.muted,footer{color:var(--mist);font-size:13px}
+button,input,select,a{background:#21223e;border:1px solid #3b395c;border-radius:8px;font:inherit;color:inherit;padding:9px 12px;text-decoration:none;min-height:41px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:hover,a:hover,select:hover{border-color:#978cca}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}button.active,.accent{color:#1d1230;background:var(--gold);border-color:#ffdd94}.tools{gap:6px;flex-wrap:wrap}
+nav{gap:4px;overflow:auto;padding:5px 0 12px;scrollbar-width:thin}nav button{min-height:37px;background:transparent;color:#d3d4f0;border-color:transparent;padding:6px 11px;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(330px,1fr);gap:18px}.panel{background:#131426ee;border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+#stage{height:clamp(290px,44vh,525px);position:relative;background:radial-gradient(ellipse at 50% 65%,#35265a 0,#1b1a37 48%,#101122 100%);display:grid;place-items:center;isolation:isolate;overflow:hidden}
+#stage.grid{background-color:#262940;background-image:linear-gradient(45deg,#1e2036 25%,transparent 25%,transparent 75%,#1e2036 75%),linear-gradient(45deg,#1e2036 25%,transparent 25%,transparent 75%,#1e2036 75%);background-size:32px 32px;background-position:0 0,16px 16px}
+#stage.pale{background:#bcd7d5}#stage.flat{background:#090c17}
+#stage.magic:before,#stage.magic:after{content:"";z-index:-1;width:min(64%,37vh);aspect-ratio:1;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:1px solid #9284d632;border-radius:50%;outline:1px dashed #ffc86a32;outline-offset:10px}
+#stage.magic:after{width:min(78%,48vh);border-color:#bea2ff19;outline:0}
+#stage canvas{display:block;image-rendering:pixelated;max-width:100%;max-height:100%;position:absolute}
+#stage canvas.art{image-rendering:auto}
+#tag,#state{background:#101022cf;border:1px solid #4f4766;color:#bbf7ee;border-radius:6px;position:absolute;top:12px;left:12px;padding:4px 9px;font-size:12px;letter-spacing:.9px}
+#state{left:auto;right:12px;color:#ffda90;text-transform:uppercase}
+.pad{padding:15px 17px}.details{display:grid;gap:10px}.desc{color:#c1c6e1;min-height:2.7em}.night{border-top:1px solid var(--line);background:#0f1022}
+#scrub{flex:1;min-width:40px;height:34px;padding:0;margin:0;accent-color:var(--gold)}#counter{font-variant-numeric:tabular-nums;text-align:right;min-width:55px}
+#frames{display:flex;overflow-x:auto;gap:4px;padding-top:10px;scrollbar-width:thin}
+#frames button{display:grid;place-items:center;padding:0;background:#1b1c35;flex:1 0 34px;max-width:94px;min-width:0;height:55px;border-radius:6px;position:relative}
+#frames .active{background:#39314b;border-color:var(--gold);box-shadow:inset 0 -3px var(--gold)}
+#frames canvas{max-height:100%;max-width:100%;image-rendering:pixelated;position:absolute}
+#compass{position:absolute;right:14px;bottom:14px;display:grid;grid-template-columns:repeat(3,37px);gap:4px;align-items:center;justify-items:center}
+#compass button{background:#151732dc;width:37px;padding:0;min-height:37px;color:#eeead6}
+#compass button.active{color:#18142f;background:var(--blue);border-color:#9cffe8}
+#heroes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#heroes button{display:grid;place-items:center;padding:0 2px 5px;font-size:13px;min-width:0}
+#heroes canvas{max-width:100%;height:auto;image-rendering:pixelated}
+.selections{display:flex;gap:6px;flex-wrap:wrap}.selections button,.tools button,.tools a,.tools select{font-size:14px;padding:8px 11px}.selections button{flex:1}
+.search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 15px}
+input[type=search]{cursor:text;width:100%;min-width:0;background:#0d0e20}.tray{align-self:start}.roll{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));grid-auto-rows:minmax(130px,auto);gap:8px;padding:0 15px 15px;max-height:clamp(455px,78vh,970px);overflow:auto;align-content:start;scrollbar-color:#4f4d77 transparent}
+.roll button{display:flex;flex-direction:column;gap:6px;align-items:center;background:#1a1b34;padding:5px 5px 9px;min-width:0;color:#efedf9;font-size:13px;line-height:1.24}
+.roll button.active{background:#322943;box-shadow:inset 0 0 0 1px #ffc86a;color:#ffdd96}.roll .thumb{height:88px;width:100%;display:grid;place-items:center;overflow:hidden;border-radius:5px;background:linear-gradient(140deg,#16182d,#262044);position:relative}
+.thumb canvas,.thumb img{position:absolute;max-width:100%;max-height:100%;image-rendering:pixelated}
+.thumb img{image-rendering:auto}
+.flex{display:flex;flex-wrap:wrap;gap:8px}footer{justify-content:space-between;padding-top:15px;flex-wrap:wrap}footer a{border:none;background:none;color:var(--blue);padding:0}
+#play{min-width:76px}#open{color:var(--blue)}.sep{height:32px;width:1px;background:var(--line)}#actions button{min-width:61px}.tools select{max-width:100%}select{color:#def4ff}.badge{font:28px/1 Title;color:var(--gold)}
+#empty{grid-column:1/-1;color:var(--mist);padding:12px}#more{grid-column:1/-1;min-height:45px;justify-content:center;color:var(--blue)}
+@media(max-width:930px){
+ .layout{grid-template-columns:1fr}.roll{max-height:none;grid-template-columns:repeat(auto-fill,minmax(108px,1fr))}#stage{height:clamp(255px,40svh,420px)}
+ #heroes button{grid-template-columns:auto auto;justify-content:center}#heroes canvas{width:55px}
+}
+@media(max-width:620px){
+ main{padding:10px 10px 25px}header{gap:7px;padding-bottom:4px}.badge,.sep{display:none}header small{font-size:10px;letter-spacing:1px}
+ nav{padding:6px 0 8px}nav button{padding:7px;min-height:40px}.pad{padding:11px 10px}
+ #compass{right:6px;bottom:6px;gap:2px;grid-template-columns:repeat(3,34px)}#compass button{min-height:34px;width:34px}
+ #heroes button{display:flex;flex-direction:column;gap:1px}#heroes canvas{width:46px}
+ .row{gap:5px}.row button,.row select{padding:7px}#play{min-width:54px}#counter{min-width:48px;font-size:13px}#speed{width:65px;padding:3px}
+ #stage{height:clamp(220px,34svh,345px)}#frames button{flex-basis:40px;height:42px}#frames{padding-top:6px}
+ .details{gap:8px}.details>small{display:none}.desc{font-size:14px;min-height:auto}.tools button,.tools a,.tools select,.selections button{font-size:13px;padding:7px 9px}
+ #actions button{min-width:55px}.roll{gap:6px;padding:0 8px 10px;grid-template-columns:repeat(3,minmax(0,1fr))}.roll button{font-size:12px}.layout{gap:12px}
+}
+</style>
+<main>
+<header><h1>Spell Flood</h1><div class="sep"></div><h3>Motion atlas</h3><div class="grow"></div><small id="total"></small></header>
+<nav id="nav" aria-label="Collection"></nav>
+<div class="layout">
+<article class="panel">
+<div id="stage" class="magic"><canvas id="main" aria-label="Selected art preview"></canvas><span id="tag"></span><span id="state" hidden></span><div id="compass" aria-label="Facing"></div></div>
+<div class="pad night" id="timeline">
+<div class="row"><button id="play" class="accent">Pause</button><button id="prev" aria-label="Previous frame">‹</button>
+<input id="scrub" type="range" min="0" step="1" value="0" aria-label="Frame"><button id="next" aria-label="Next frame">›</button>
+<span id="counter"></span><select id="speed" aria-label="Speed"><option value=".25">¼×</option><option value=".5">½×</option><option selected value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
+<div id="frames"></div></div>
+<div class="details pad">
+<small id="kind"></small><h2 id="title"></h2>
+<div id="heroes"></div><div class="selections" id="actions"></div><div class="tools" id="loadout"></div>
+<p class="desc" id="desc"></p>
+<div class="tools">
+<select id="matte" aria-label="Background"><option value="magic">Moonwell</option><option value="grid">Grid</option><option value="flat">Midnight</option><option value="pale">Daylight</option></select>
+<button id="ghost" aria-pressed="false">Onion skin</button><button id="fx" class="active" aria-pressed="true">Skill FX</button>
+<div class="grow"></div><button id="save">Save frame</button><a id="open" download>Strip PNG ↓</a>
+</div></div>
+</article>
+<aside class="panel tray">
+<div class="search"><input type="search" id="search" aria-label="Search category" placeholder="Find in collection"><small id="count"></small></div>
+<div class="roll" id="roll"></div>
+</aside>
+</div>
+<footer><span id="hint"></span><span>Space to play or pause &nbsp; • &nbsp; ← → to step &nbsp; • &nbsp; Tap a frame to hold</span></footer>
+</main>
+<script id="catalog" type="application/json">LIBRARY_DATA</script>
+<script>
+const $=id=>document.getElementById(id)
+const {list,shelves,total,portable}=JSON.parse($('catalog').textContent)
+$('catalog').remove()
+const imgs=new Map(),lookup=new Map(list.map(r=>[r.path,r]))
+const distinct=(arr,k)=>[...new Set(arr.map(r=>r[k]))]
+const crew=list.filter(r=>r.shelf==='heroes'),bolts=list.filter(r=>r.shelf==='bolts')
+let current,section,frame=0,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,ms=0,prev=0,layer,stored,ghost=false,fx=true,nonce=0
+let matches,available,linkURL,viewStart
+const button=(text,fn,active=false)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;if(active)b.className='active';return b}
+const src=r=>r.src
+function load(r){
+ if(!r)return Promise.resolve(null)
+ if(imgs.has(r.path))return imgs.get(r.path)
+ const im=new Image()
+ const promise=new Promise((resolve,reject)=>{im.onload=()=>resolve(im);im.onerror=()=>reject(new Error(r.path));im.src=src(r)})
+ imgs.set(r.path,promise)
+ if(imgs.size>62)imgs.delete(imgs.keys().next().value)
+ return promise
+}
+function cell(ctx,im,r,i,dx=0,dy=0,w=r.w,h=r.h){
+ ctx.imageSmoothingEnabled=false
+ ctx.drawImage(im,i%r.x*r.w,Math.floor(i/r.x)*r.h,r.w,r.h,dx,dy,w,h)
+}
+function thumb(r,i=r.previewFrame,px=116){
+ if(r.n===1&&Math.max(r.w,r.h)>330){
+  const im=new Image();im.alt=r.title;im.loading='lazy';im.src=src(r);return im
+ }
+ const c=document.createElement('canvas'),s=Math.max(1,Math.ceil(px/Math.max(r.w,r.h)))
+ c.width=r.w*s;c.height=r.h*s
+ load(r).then(im=>cell(c.getContext('2d'),im,r,i,0,0,c.width,c.height))
+ return c
+}
+function showPlay(){ $('play').textContent=playing?'Pause':'Play' }
+function jump(n){
+ playing=false;showPlay();ms=0;frame=(n+current.n)%current.n;paint()
+}
+function paint(){
+ if(!stored)return
+ const r=current,c=$('main'),g=c.getContext('2d')
+ const center=layer&&fx
+ const w=center?Math.max(r.w,layer.r.w):r.w,h=center?Math.max(r.h,layer.r.h):r.h
+ if(c.width!==w)c.width=w
+ if(c.height!==h)c.height=h
+ g.clearRect(0,0,w,h)
+ const x=(w-r.w)/2,y=(h-r.h)/2
+ if(center)cell(g,layer.im,layer.r,frame%layer.r.n,(w-layer.r.w)/2,(h-layer.r.h)/2)
+ if(ghost&&r.n>1&&frame>0){
+  g.globalAlpha=.28;cell(g,stored,r,frame-1,x,y);g.globalAlpha=1
+ }
+ cell(g,stored,r,frame,x,y)
+ $('scrub').value=frame
+ $('counter').textContent=(frame+1)+' / '+r.n
+ $('state').hidden=!r.states?.[frame]
+ if(!$('state').hidden)$('state').textContent=r.states[frame]
+ const currentFrame=$('frames').children[frame]
+ if(currentFrame&&!currentFrame.classList.contains('active')){
+  if(!playing&&$('frames').scrollWidth>$('frames').clientWidth){
+   const center=currentFrame.getBoundingClientRect().left-$('frames').getBoundingClientRect().left+currentFrame.offsetWidth/2
+   if(center<10||center>$('frames').clientWidth-10)$('frames').scrollLeft+=center-$('frames').clientWidth/2
+  }
+  $('frames').querySelector('.active')?.classList.remove('active')
+  currentFrame.classList.add('active')
+ }
+}
+function fit(){
+ const r=current;if(!r)return
+ const stage=$('stage'),c=$('main')
+ const small=stage.clientWidth<500&&['heroes','loadouts'].includes(r.shelf)
+ const w=stage.clientWidth-(small?94:22),h=stage.clientHeight-12
+ const scale=Math.min(w/c.width,h/c.height),ratio=scale>=3?Math.floor(scale):scale
+ c.style.width=Math.round(c.width*ratio)+'px';c.style.height=Math.round(c.height*ratio)+'px'
+ c.style.transform=small?'translateX(-33px)':'none'
+ c.classList.toggle('art',r.n===1&&scale<1)
+}
+new ResizeObserver(fit).observe($('stage'))
+function animate(t){
+ const delta=Math.min(150,t-prev);prev=t
+ if(current&&stored&&playing&&current.n>1){
+  ms+=delta*+$('speed').value
+  const duration=()=>current.times?.[frame]||1000/(current.fps||12)
+  if(ms>=duration()){
+   while(ms>=duration()){ms-=duration();frame=(frame+1)%current.n}
+   paint()
+  }
+ }
+ requestAnimationFrame(animate)
+}
+function chooseHero(key,value){
+ if(section==='loadouts'){
+  const item=list.find(r=>r.shelf==='loadouts'&&r.direction===(key==='direction'?value:current.direction)&&(key==='actor'?r.actor===value:r.weapon===(key==='weapon'?value:current.weapon)))
+  select(item,true);return
+ }
+ const params={actor:current.actor,direction:current.direction,action:current.action,[key]:value}
+ const target=crew.find(r=>Object.entries(params).every(([k,v])=>r[k]===v))
+ if(target)select(target,key!=='action')
+}
+function configure(r){
+ const study=r.shelf==='loadouts',hero=r.shelf==='heroes'||study
+ for(const el of ['heroes','actions','compass']){$(el).hidden=!hero;$(el).replaceChildren()}
+ if(hero){
+  for(const actor of distinct(crew,'actor')){
+   const b=button(actor,()=>chooseHero('actor',actor),actor===r.actor)
+   b.prepend(thumb(crew.find(a=>a.actor===actor&&a.direction==='S'),1,64));$('heroes').append(b)
+  }
+  if(study){
+   for(const name of distinct(available.filter(t=>t.actor===r.actor),'weapon'))$('actions').append(button(name,()=>chooseHero('weapon',name),r.weapon===name))
+  }else for(const action of distinct(crew,'action')){
+   $('actions').append(button(action,()=>chooseHero('action',action),r.action===action))
+  }
+  for(const dir of ['NW','N','NE','W','','E','SW','S','SE']){
+   if(!dir){const mark=document.createElement('b');mark.textContent='✦';$('compass').append(mark)}
+   else $('compass').append(button(dir,()=>chooseHero('direction',dir),r.direction===dir))
+  }
+ }
+ $('loadout').replaceChildren();$('loadout').hidden=r.shelf!=='bolts'
+ if(r.shelf==='bolts')for(const k of ['weapon','recipe']){
+  const pick=document.createElement('select');pick.setAttribute('aria-label',k)
+  for(const v of distinct(bolts,k))pick.add(new Option(v,v,false,v===r[k]))
+  pick.onchange=()=>select(bolts.find(b=>b[k]===pick.value&&(k==='weapon'?b.recipe===r.recipe:b.weapon===r.weapon)),true)
+  $('loadout').append(pick)
+ }
+}
+function listing(start=0){
+ const tray=$('roll'),query=$('search').value.trim().toLowerCase()
+ if(!start){
+  matches=available.filter(r=>[r.title,r.note,...(r.tags||[]),r.path].join(' ').toLowerCase().includes(query))
+  tray.replaceChildren();tray.scrollTop=0
+  $('count').textContent=matches.length+' items'
+  if(!matches.length){const empty=button('No matches. Clear search',()=>{$('search').value='';listing()});empty.id='empty';tray.append(empty)}
+ }
+ $('more')?.remove()
+ const pageSize=['sheets','concepts'].includes(section)?12:30
+ for(let i=start;i<Math.min(start+pageSize,matches.length);i++){
+  const r=matches[i]
+  const card=button(r.title,()=>{
+   select(r)
+   if(window.innerWidth<=930)$('stage').scrollIntoView({behavior:'instant',block:'start'})
+  },current===r)
+  card.dataset.index=String(i)
+  const art=document.createElement('div');art.className='thumb';art.append(thumb(r))
+  card.prepend(art);tray.append(card)
+ }
+ if(matches.length>start+pageSize){
+  const b=button('More  +'+Math.min(pageSize,matches.length-start-pageSize),()=>listing(start+pageSize))
+  b.id='more';tray.append(b)
+ }
+}
+async function select(r,preserve=false){
+ if(!r)return
+ const version=++nonce
+ const fraction=preserve&&current?frame/current.n:0
+ current=r;stored=null;layer=null;frame=Math.round(fraction*r.n)%r.n;ms=0
+ $('title').textContent=r.title
+ $('kind').textContent=[shelves[r.group],...(r.tags||[]).slice(0,2)].join('   /   ')
+ $('desc').textContent=r.note||''
+ $('tag').textContent=r.w+' × '+r.h+(r.n===1?'':r.times?'   ·   '+r.times.reduce((s,t)=>s+t,0)+' ms':'   ·   '+r.fps+' fps')
+ $('timeline').hidden=$('ghost').hidden=$('save').hidden=r.n<2
+ $('save').hidden=r.n<2||(!portable&&location.protocol==='file:')
+ $('open').download=r.path.split('/').pop()
+ $('open').href=r.src
+ $('open').textContent=r.n>1?'Strip PNG ↓':'Full PNG ↓'
+ $('scrub').max=r.n-1
+ configure(r)
+ for(const b of $('roll').querySelectorAll('[data-index]'))b.classList.toggle('active',matches[+b.dataset.index]===r)
+ $('frames').replaceChildren()
+ if(r.n>1)for(let i=0;i<r.n;i++){
+  const b=button('',()=>jump(i));b.setAttribute('aria-label','Frame '+(i+1))
+  b.append(thumb(r,i,56));$('frames').append(b)
+ }
+ $('fx').hidden=!(r.action==='Skill'||r.overlayFor)
+ $('fx').textContent=r.overlayFor?'Show base':'Skill FX'
+ const pair=r.overlayFor?lookup.get(r.overlayFor):r.action==='Skill'&&list.find(k=>k.group==='effects'&&k.tags[0]===r.actor&&['caster','orbit example'].includes(k.placement))
+ const [base,under]=await Promise.all([load(r),load(pair)])
+ if(version!==nonce)return
+ if(under)layer={im:under,r:pair}
+ stored=base;paint();fit()
+}
+function go(k){
+ section=k
+ available=list.filter(r=>r.shelf===k)
+ for(const b of $('nav').children)b.classList.toggle('active',b.dataset.key===k)
+ $('search').value='';$('search').placeholder='Find in '+shelves[k].toLowerCase()
+ let first=available[0]
+ if(k==='heroes')first=available.find(r=>r.actor==='Orin'&&r.action==='Run'&&r.direction==='SE')
+ if(k==='loadouts')first=available.find(r=>r.weapon==='Dawn Maul'&&r.direction==='SE')
+ if(k==='encounters')first=available[1]
+ if(k==='bolts')first=available.find(r=>r.recipe==='Prismatic Chaos')
+ if(k==='world')first=available.find(r=>r.path.endsWith('world-map-labels.png'))
+ if(k==='sheets')first=available.find(r=>r.path.endsWith('00-turnarounds.png'))
+ if(k==='bosses')first=available.find(r=>r.path.includes('moth')&&r.path.includes('idle'))||available[9]
+ if(k==='hazards')first=available[2]
+ if(k==='ui')first=available.find(r=>r.path.includes('/rewards/')&&r.path.includes('unique'))||first
+ select(first);listing()
+}
+for(const [k,name] of Object.entries(shelves)){
+ if(!list.some(r=>r.shelf===k))continue
+ const b=button(name,()=>{go(k);b.scrollIntoView({block:'nearest',inline:'nearest'})});b.dataset.key=k;$('nav').append(b)
+}
+$('total').textContent=total.toLocaleString('en-US')+' frames'
+$('hint').textContent=portable?'Offline edition  /  Full-resolution concept art and boards are in the complete pack.':'Studio edition  /  Animation studies and visual references for Spell Flood.'
+$('play').onclick=()=>{playing=!playing;showPlay()}
+$('prev').onclick=()=>jump(frame-1);$('next').onclick=()=>jump(frame+1)
+$('scrub').oninput=()=>jump(+$('scrub').value)
+$('search').oninput=()=>listing()
+$('matte').onchange=()=>$('stage').className=$('matte').value
+for(const id of ['ghost','fx'])$(id).onclick=()=>{
+ const value=id==='fx'?fx=!fx:ghost=!ghost
+ $(id).setAttribute('aria-pressed',String(value));$(id).classList.toggle('active',value)
+ paint();fit()
+}
+$('save').onclick=()=>{
+ if(!stored)return
+ const r=current,c=document.createElement('canvas');c.width=r.w;c.height=r.h
+ cell(c.getContext('2d'),stored,r,frame)
+ const a=document.createElement('a')
+ a.download=r.path.split('/').slice(-2).join('-').slice(0,-4)+'-'+String(frame).padStart(3,'0')+'.png'
+ a.href=c.toDataURL();a.click()
+}
+window.addEventListener('keydown',e=>{
+ if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||current.n===1)return
+ if(e.code==='Space'){e.preventDefault();$('play').click()}
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();jump(frame+(e.code==='ArrowLeft'?-1:1))}
+})
+showPlay();go('heroes');requestAnimationFrame(animate)
+</script>
+</html>

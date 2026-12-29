@@ -1,0 +1,458 @@
+[
+  {
+    "id": "fork",
+    "name": "Fork",
+    "rank": 10,
+    "description": "Fire three bolts in a fan. Each extra rank adds one bolt.",
+    "tier": "normal",
+    "color": "#ffda64",
+    "path": "M7 0h2v1h1v1h1v2H9v6h1V9h1V8h1V6h-1V5h5v5h-1V9h-2v1h-1v1h-1v1h-1v1H9v3H7v-3H6v-1H5v-1H4v-1H3V9H1v1H0V5h5v1H4v2h1v1h1v1h1V4H5V2h1V1h1z"
+  },
+  {
+    "id": "power",
+    "name": "Power",
+    "rank": 10,
+    "description": "Deal 15% more damage per rank.",
+    "tier": "normal",
+    "color": "#ff8868",
+    "path": "M11 1h4v4h-1v1h-1v1h-1v1h-1v1h-1v1H9v1H8v1h1v2H7v-1H6v-1H5v1H4v1H3v1H1v-2h1v-1h1v-1h1v-1H3V9H2V7h2v1h1V7h1V6h1V5h1V4h1V3h1V2h1zM12 3v1h-1v1h-1v1H9v1H8v1H7v1h1V8h1V7h1V6h1V5h1V4h1V3z"
+  },
+  {
+    "id": "haste",
+    "name": "Haste",
+    "rank": 8,
+    "description": "Cast 10% faster per rank.",
+    "tier": "normal",
+    "color": "#86f3de",
+    "path": "M1 3h3v1h1v1h1v1h1v1h1v2H7v1H6v1H5v1H4v1H1v-2h1v-1h1V9h1V7H3V6H2V5H1zM8 3h3v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1H8v-2h1v-1h1V9h1V7h-1V6H9V5H8z"
+  },
+  {
+    "id": "velocity",
+    "name": "Velocity",
+    "rank": 5,
+    "description": "Bolts travel 15% faster per rank.",
+    "tier": "normal",
+    "color": "#6fd8ff",
+    "path": "M9 3h4v1h2v2h1v4h-1v2h-2v1H3v-2h5v-1H4V9H0V7h7V6H5V5h4zM11 6v1h-1v2h1v1h2V9h1V7h-1V6zM0 3h4v2H0zM0 11h2v2H0z"
+  },
+  {
+    "id": "magnify",
+    "name": "Magnify",
+    "rank": 5,
+    "description": "Increase projectile size by 15% per rank.",
+    "tier": "normal",
+    "color": "#ff9ada",
+    "path": "M4 0h5v1h2v2h1v6h-1v1h1v1h2v1h1v1h1v2h-1v1h-2v-1h-1v-1h-1v-2h-1v-1H9v1H3v-1H1V9H0V4h1V2h1V1h2zM4 2v1H3v1H2v4h1v1h1v1h4V9h1V8h1V4H9V3H8V2zM5 3h2v2h2v2H7v2H5V7H3V5h2z"
+  },
+  {
+    "id": "crit",
+    "name": "Critical Strike",
+    "rank": 10,
+    "description": "Add 5% critical chance per rank.",
+    "tier": "normal",
+    "color": "#ff697c",
+    "path": "M7 0h2v3h1v2h2V3h2V2h1v3h-2v2h3v2h-3v1h-2v1h2v2h1v1h-2v-1h-2v-2H9v5H7v-3H6v-2H5v2H3v1H2v-2h1v-2h2V9H0V7h3V6h2V5H3V3H2V2h2v1h2v2h1zM7 6v1H6v2h1v1h2V9h1V7H9V6z"
+  },
+  {
+    "id": "precision",
+    "name": "Precision",
+    "rank": 5,
+    "description": "Add 25% critical damage per rank.",
+    "tier": "normal",
+    "color": "#ffbe65",
+    "path": "M7 0h2v2h2v1h2v2h1v2h2v2h-2v2h-1v2h-2v1H9v2H7v-2H5v-1H3v-2H2V9H0V7h2V5h1V3h2V2h2zM5 4v1H4v2h1v2H4v2h1v1h2v-1h2v1h2v-1h1V9h-1V7h1V5h-1V4H9v1H7V4zM7 7h2v2H7z"
+  },
+  {
+    "id": "vitality",
+    "name": "Vitality",
+    "rank": 5,
+    "description": "Gain one maximum heart and heal one heart.",
+    "tier": "normal",
+    "color": "#ff6e95",
+    "path": "M2 2h4v1h1v1h2V3h1V2h4v1h1v1h1v4h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H9v1H7v-1H6v-1H5v-1H4v-1H3v-1H2V9H1V8H0V4h1V3h1z"
+  },
+  {
+    "id": "agility",
+    "name": "Agility",
+    "rank": 5,
+    "description": "Move 10% faster per rank.",
+    "tier": "normal",
+    "color": "#b6fa98",
+    "path": "M14 1h2v3h-1v1h-2v1h-2v1h3v1h-1v1h-2v1H8v1h3v1h-1v1H8v1H5v1H1v-3h1V9h1V7h1V6h2V5h3V4h2V3h2V2h1z"
+  },
+  {
+    "id": "quickstep",
+    "name": "Quickstep",
+    "rank": 5,
+    "description": "Reduce dash cooldown by 10% per rank.",
+    "tier": "normal",
+    "color": "#aeafff",
+    "path": "M6 0h4v1h2v1h2v2h1v2h1v4h-1v2h-1v2h-2v1h-2v1H6v-1H4v-1H2v-2H1v-2H0V6h1V4h1V2h2V1h2zM5 3v1H4v1H3v6h1v1h1v1h6v-1h1v-1h1V5h-1V4h-1V3zM7 4h2v4h2v2H7z"
+  },
+  {
+    "id": "recall",
+    "name": "Recall",
+    "rank": 1,
+    "description": "Bolts turn back after impact or at full range. They can hit again on the return.",
+    "tier": "rare",
+    "color": "#54ffec",
+    "path": "M1 3h2v2h1V4h1V3h2V2h5v1h2v2h1v6h-1v2h-2v1H6v-2h5v-1h1V9h1V6h-1V5h-2V4H8v1H6v1H5v1h2v2H1z"
+  },
+  {
+    "id": "pierce",
+    "name": "Pierce",
+    "rank": 1,
+    "description": "Pass through foes and trigger each hit. Works both ways with Recall.",
+    "tier": "rare",
+    "color": "#baff6d",
+    "path": "M9 1h6v6h-2V5h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v1H5v2H4v1H0v-1h1v-1h1v-1H1v-2h3V9h1V8h1V7h1V6h1V5h1V4h1V3H9zM4 1h2v3H4zM12 10h3v2h-3z"
+  },
+  {
+    "id": "blast",
+    "name": "Blast",
+    "rank": 5,
+    "description": "Explode at each impact. Extra ranks widen the blast.",
+    "tier": "rare",
+    "color": "#ff815c",
+    "path": "M8 0h2v2h1v2h1v3h1V5h1v2h1v5h-1v2h-2v1h-2v-3H9v-2H8V8H7v3H6v1H5v3H4v-1H2v-2H1V7h1V5h1v2h1v1h1V5h1V4h1V3h1z"
+  },
+  {
+    "id": "chain",
+    "name": "Chain",
+    "rank": 5,
+    "description": "Lightning jumps to one more nearby foe per rank.",
+    "tier": "rare",
+    "color": "#cf8aff",
+    "path": "M8 0h5v2h-1v1h-1v2h-1v1h5v1h-1v1h-1v1h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v1H4v-2h1v-2h1v-2h1V9H2V8h1V7h1V5h1V4h1V3h1V1h1z"
+  },
+  {
+    "id": "ricochet",
+    "name": "Ricochet",
+    "rank": 5,
+    "description": "Bounce off a wall once per rank.",
+    "tier": "rare",
+    "color": "#ff85cf",
+    "path": "M7 0h2v3h2v-1h1v-1h1v4h3v1h-1v1h-1v1h-1v2h1v1h1v1h-3v1h-1v1h-1v1h-1v1h-1v-3h-3v1h-1v1h-1v-5h-3v-1h1v-1h1v-1h1v-2h-1v-2h2v1h1v-2h1v-1h1zM7 6h-1v4h4v-4zM7 7h2v2h-2zM9 12h-1v1h1z"
+  },
+  {
+    "id": "homing",
+    "name": "Homing",
+    "rank": 3,
+    "description": "Turn toward foes. With Chain, mark them for splitting lightning.",
+    "tier": "rare",
+    "color": "#ffe99c",
+    "path": "M0 13h3v-1h2v-2h1V7h1V5h2V4h2V3h-1V1h6v6h-2V6h-1V5h-2v1h-1v1H9v2H8v3H7v1H6v1H4v1H0zM1 2h1V1h1v1h1v1h1v1H4v1H3v1H2V5H1V4H0V3h1zM11 11h1v-1h2v1h1v2h-1v1h-2v-1h-1z"
+  },
+  {
+    "id": "frost",
+    "name": "Frost",
+    "rank": 5,
+    "description": "Chill enemies on hit. Extra ranks increase freezing power.",
+    "tier": "rare",
+    "color": "#82cfff",
+    "path": "M7 0h2v2h2v2H9v3h3V5h2v2h2v2h-2v2h-2V9H9v3h2v2H9v2H7v-2H5v-2h2V9H4v2H2V9H0V7h2V5h2v2h3V4H5V2h2zM2 2h2v2H2zM12 2h2v2h-2zM2 12h2v2H2zM12 12h2v2h-2z"
+  },
+  {
+    "id": "ember",
+    "name": "Ember",
+    "rank": 5,
+    "description": "Ignite foes for burning damage that grows with each rank.",
+    "tier": "rare",
+    "color": "#ff8051",
+    "path": "M12 0h2v1h-1v1h-1v1h-1v1h-1v1h1v-1h1v-1h1v-1h3v1h-1v1h-1v1h-1v1h2v1h-1v1h-1v1h-2v2h-1v2h-1v1h-2v1h-4v-1h-1v-1h-1v-4h1v-2h1v-1h1v-1h1v-1h1v-1h1v-1h2v1h1v-1h1v-1h1zM12 6h-1v1h-1v1h1v-1h1zM6 8h-1v1h-1v1h-1v2h1v1h2v-1h1v-1h1v-2h-1v-1z"
+  },
+  {
+    "id": "toxin",
+    "name": "Poison",
+    "rank": 5,
+    "description": "Apply venom on hit. Extra ranks strengthen the poison.",
+    "tier": "rare",
+    "color": "#a3f452",
+    "path": "M7 0h2v2h-2zM3 1h1v1h-1zM11 1h2v2h-2zM5 3h6v2h-1v1h1v2h1v1h1v1h1v2h1v2h-1v1h-1v1h-10v-1h-1v-1h-1v-2h1v-2h1v-1h1v-1h1v-2h1v-1h-1zM8 5h-1v2h-1v2h-1v1h-1v1h2v-1h1v-1h3v-2h-1v-2zM8 11h-1v1h1zM12 12h-1v1h1zM5 13h-1v1h1z"
+  },
+  {
+    "id": "fragmentation",
+    "name": "Fragmentation",
+    "rank": 3,
+    "description": "Release two shards per rank when a bolt breaks.",
+    "tier": "rare",
+    "color": "#6dfad1",
+    "path": "M7 1h2v2h1v2H9v3H7V5H6V3h1zM0 5h2v1h2v1h1v3H3V9H2V8H1V7H0zM14 5h2v2h-1v1h-1v1h-1v1h-2V7h1V6h2zM7 10h2v1h1v3H9v1H7v-1H6v-3h1zM1 12h3v2H1zM12 12h3v2h-3z"
+  },
+  {
+    "id": "orbit",
+    "name": "Orbit",
+    "rank": 5,
+    "description": "Add one orbiting star per rank.",
+    "tier": "rare",
+    "color": "#ff9cef",
+    "path": "M11 0h4v1h1v4h-1v2h-1v1h-2V6h1V4h1V2h-3zM7 4h2v1h2v2h1v2h-1v2H9v1H7v-1H5V9H4V7h1V5h2zM2 8h2v2H3v2H2v2h3v2H1v-1H0v-4h1V9h1zM5 1h2v2H5zM8 13h2v2H8zM11 11h2v2h-2zM3 3h2v2H3z"
+  },
+  {
+    "id": "knockback",
+    "name": "Knockback",
+    "rank": 3,
+    "description": "Push enemies back farther with each rank.",
+    "tier": "rare",
+    "color": "#ffab68",
+    "path": "M6 1h3v2h1V2h2v1h1v1h2v6h-1v2h-1v3H5v-2H4v-1H3v-1H2v-1H1V9H0V6h2v1h1v1h1V3h1V2h1zM6 4v3h1V4zM9 4v3h1V4zM12 5v2h1V5zM5 8v1h4v2h1V8z"
+  },
+  {
+    "id": "mirror",
+    "name": "Mirror Universe",
+    "rank": 1,
+    "description": "Fire a matching volley behind you.",
+    "tier": "unique",
+    "color": "#7deeff",
+    "path": "M7 0h2v1h1v1h1v1h1v1h1v1h1v1h1v1h-3v-1h-1v-1h-1v-1h-1v-2h-2v2h-1v1h-1v1h-1v1h-3v-1h1v-1h1v-1h1v-1h1v-1h1v-1h1zM7 4h2v2h1v1h-4v-1h1zM1 8h3v1h1v1h1v1h1v-2h-1v-1h4v1h-1v2h-2v2h2v-2h1v-1h1v-1h1v-1h3v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1z"
+  },
+  {
+    "id": "echo",
+    "name": "Temporal Echo",
+    "rank": 1,
+    "description": "Repeat each volley after 0.3 seconds at reduced damage.",
+    "tier": "unique",
+    "color": "#c7a3ff",
+    "path": "M5 1h4v1H7v2H6v4h1v2h2v1h4v-1h2v1h-1v2h-2v1h-2v1H5v-1H3v-2H2v-2H1V6h1V4h1V3h2zM12 0h1v2h1v1h2v1h-2v1h-1v2h-1V5h-1V4H9V3h2V2h1z"
+  },
+  {
+    "id": "singularity",
+    "name": "Singularity",
+    "rank": 1,
+    "description": "Pull foes into your blasts. Adds a small blast on its own.",
+    "tier": "unique",
+    "color": "#f58bfa",
+    "path": "M4 1h9v1h2v2H5v1H3v4h1v2h2v1h5v-1h1V8h-1V7H7v2h3v1H6V9H5V6h1V5h7v1h1v1h1v5h-1v1h-2v1H5v-1H3v-1H2v-2H1V5h1V3h2z"
+  },
+  {
+    "id": "corpse",
+    "name": "Corpse Detonation",
+    "rank": 1,
+    "description": "Defeated foes explode and damage their neighbors.",
+    "tier": "unique",
+    "color": "#ffe7c0",
+    "path": "M4 2h8v1h2v2h1v6h-2v1h-2v2H9v-2H7v2H5v-2H3v-1H1V5h1V3h2zM4 6v3h3V6zM9 6v3h3V6z"
+  },
+  {
+    "id": "absolute",
+    "name": "Absolute Zero",
+    "rank": 1,
+    "description": "Freeze foes and shatter them into ice shards on death.",
+    "tier": "unique",
+    "color": "#73e2ff",
+    "path": "M7 0h2v2h1v2h1v5h-1v2H9v5H7v-5H6V9H5V4h1V2h1zM7 3v5h1V3zM0 5h1v1h2v2h1v2h1v2h1v3H4v-1H3v-1H2v-2H1V9H0zM16 5h-1v1h-2v2h-1v2h-1v2h-1v3h2v-1h1v-1h1v-2h1V9h1z"
+  },
+  {
+    "id": "inferno",
+    "name": "Inferno",
+    "rank": 1,
+    "description": "Ignite foes and spread fire to nearby enemies.",
+    "tier": "unique",
+    "color": "#ff7552",
+    "path": "M8 0h2v1h1v2h1v3h1V4h1v2h1v2h1v4h-1v2h-2v1h-2v1H5v-1H3v-1H1v-2H0V9h1V7h1V5h1v3h1V6h1V4h2V3h1zM7 6v3H6v2H5v2h1v1h4v-1h1v-3h-1v1H9V8H8V6z"
+  },
+  {
+    "id": "overcharge",
+    "name": "Overcharge",
+    "rank": 1,
+    "description": "Every fifth volley deals triple damage.",
+    "tier": "unique",
+    "color": "#fff278",
+    "path": "M6 0h4v2h2v1h2v2h1v2h1v3h-2V6h-1V5h-1V4h-1V3H5v1H4v1H3v1H2v4H0V7h1V5h1V3h2V2h2zM8 4h3v1h-1v1H9v1h4v1h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v1H5v1H4v-2h1v-2h1v-2H3V9h1V8h1V7h1V6h1V5h1zM12 12h2v2h-2zM2 11h2v2H2z"
+  },
+  {
+    "id": "vampirism",
+    "name": "Vampirism",
+    "rank": 1,
+    "description": "Heal 1 heart per 600 damage. Cooldown 8s in Campaign, 3s in Sandbox.",
+    "tier": "unique",
+    "color": "#ff5477",
+    "path": "M7 0h2v2h1v2h1v2h1v1h1v2h1v4h-1v1h-1v1h-2v1H6v-1H4v-1H3v-1H2V9h1V7h1V6h1V4h1V2h1zM5 9H4v3h1v1h1v1h2v-2H6v-1H5z"
+  },
+  {
+    "id": "phantom",
+    "name": "Phantom Trail",
+    "rank": 1,
+    "description": "Leave damaging afterimages behind your bolts.",
+    "tier": "unique",
+    "color": "#9dffc5",
+    "path": "M5 0h6v1h2v2h1v2h1v10h-2v-1h-1v-1h-1v1h-1v1H9v1H7v-1H6v-1H5v-1H4v1H3v1H1V5h1V3h1V1h2zM4 5v4h2V5zM10 5v4h2V5z"
+  },
+  {
+    "id": "celestial",
+    "name": "Celestial Rain",
+    "rank": 1,
+    "description": "Critical strikes call down falling stars.",
+    "tier": "unique",
+    "color": "#ffffb4",
+    "path": "M7 0h2v4h1v1h1v1h1v1h4v2h-4v1h-1v1h-1v1H9v4H7v-4H6v-1H5v-1H4V9H0V7h4V6h1V5h1V4h1z"
+  },
+  {
+    "id": "reaction",
+    "name": "Chain Reaction",
+    "rank": 1,
+    "description": "Blast kills cause a second explosion. Adds a small blast.",
+    "tier": "unique",
+    "color": "#ff9363",
+    "path": "M4 0h3v1h1v2H7v1H6v2H5v2h1v1h1v1h3V8h1V7h3v1h1v1h1v3h-1v1h-1v1h-3v-1h-1v-1H7v1H6v1H5v1H2v-1H1v-1H0v-3h1V9h1V8h1V5h1V4H3V1h1zM2 10v3h3v-3zM12 9v3h2V9zM12 1h2v2h-2z"
+  },
+  {
+    "id": "horizon",
+    "name": "Event Horizon",
+    "rank": 1,
+    "description": "Some shots return and orbit you. Recall brings them all back.",
+    "tier": "unique",
+    "color": "#d59cff",
+    "path": "M5 1h6v1h2v1h1v2h1v1h-2V5h-1V4h-2V3H6v1H4v1H3v2h5v1h4V7h4v2h-3v1H6V9H2v1H0V8h1V5h1V3h1V2h2zM1 11h2v1h1v1h2v1h4v-1h2v-2h3v1h-1v2h-1v1h-2v1H5v-1H3v-1H2v-1H1z"
+  },
+  {
+    "id": "astrolabe",
+    "hero": "Orin",
+    "name": "Moonwell Rod",
+    "color": "#c59aff",
+    "art": "recall",
+    "description": "Send a balanced volley straight at the nearest foe.",
+    "surge": "Every fourth cast drops a star on the target.",
+    "tier": "weapon"
+  },
+  {
+    "id": "sundial",
+    "hero": "Orin",
+    "name": "Noon Dial",
+    "color": "#ffd06b",
+    "art": "orbit",
+    "description": "Wide sun disks. Every third cast burns a ring around you.",
+    "surge": "The ring also erupts around your target.",
+    "tier": "weapon"
+  },
+  {
+    "id": "rift",
+    "hero": "Orin",
+    "name": "Rift Quill",
+    "color": "#fc79d6",
+    "art": "vortex",
+    "description": "Write a gate behind nearby enemies and shoot back through them.",
+    "surge": "Every third gate drags nearby foes into its path.",
+    "tier": "weapon"
+  },
+  {
+    "id": "longbow",
+    "hero": "Briar",
+    "name": "Thistle Bow",
+    "color": "#68eeaa",
+    "art": "pierce",
+    "description": "Rapid arrows in a narrow fan. Best at long range.",
+    "surge": "Every third cast cuts a line through the whole pack.",
+    "tier": "weapon"
+  },
+  {
+    "id": "briartrap",
+    "hero": "Briar",
+    "name": "Bramble Snare",
+    "color": "#b6ef76",
+    "art": "toxin",
+    "description": "Every third cast tangles the target and its neighbors in slowing vines.",
+    "surge": "The vines also inflict spreading poison.",
+    "tier": "weapon"
+  },
+  {
+    "id": "hawk",
+    "hero": "Briar",
+    "name": "Hawk Talon",
+    "color": "#ffe48a",
+    "art": "fork",
+    "description": "Alternate between left and right flanks to cross enemy lines.",
+    "surge": "Every second cast sends a diving strike from the opposite flank.",
+    "tier": "weapon"
+  },
+  {
+    "id": "maul",
+    "hero": "Valka",
+    "name": "Dawn Maul",
+    "color": "#ffbe4b",
+    "art": "blast",
+    "description": "Heavy bolts. Every second swing slams the ground ahead.",
+    "surge": "Slams grow wider and knock enemies back.",
+    "tier": "weapon"
+  },
+  {
+    "id": "bulwark",
+    "hero": "Valka",
+    "name": "Citadel",
+    "color": "#ff8760",
+    "art": "ricochet",
+    "description": "Throw a broad shield. Every third cast breaks nearby enemy shots.",
+    "surge": "Each shield pulse strikes harder for every shot it absorbs.",
+    "tier": "weapon"
+  },
+  {
+    "id": "glaive",
+    "hero": "Valka",
+    "name": "Sun Glaive",
+    "color": "#ffe56e",
+    "art": "ember",
+    "description": "Quick blades. Every second throw sweeps a half circle in front.",
+    "surge": "The sweep also cuts behind you.",
+    "tier": "weapon"
+  },
+  {
+    "id": "fan",
+    "hero": "Yuzu",
+    "name": "Blossom Fan",
+    "color": "#ff94c2",
+    "art": "fork",
+    "description": "Flick quick petals. Fork opens to alternating sides of your target.",
+    "surge": "Every third flick chills the enemies in front of you.",
+    "tier": "weapon"
+  },
+  {
+    "id": "lantern",
+    "hero": "Yuzu",
+    "name": "Night Lantern",
+    "color": "#86ceff",
+    "art": "frost",
+    "description": "Fire from a spirit light that circles you in six steps.",
+    "surge": "Every fourth shot lights a fire pool beneath the target.",
+    "tier": "weapon"
+  },
+  {
+    "id": "bell",
+    "hero": "Yuzu",
+    "name": "Dream Chime",
+    "color": "#ffabe7",
+    "art": "prism",
+    "description": "Every third note slows enemies in a circle around you.",
+    "surge": "The chime briefly freezes ordinary enemies in place.",
+    "tier": "weapon"
+  },
+  {
+    "id": "tonfa",
+    "hero": "Raik",
+    "name": "Storm Tonfa",
+    "color": "#64eaff",
+    "art": "chain",
+    "description": "Alternate fists. Every second cast sparks against a close foe.",
+    "surge": "Sparks strike three times as hard while dash recharges.",
+    "tier": "weapon"
+  },
+  {
+    "id": "drum",
+    "hero": "Raik",
+    "name": "Thunder Drum",
+    "color": "#88acff",
+    "art": "blast",
+    "description": "Two quick beats, then a thunderclap around the target.",
+    "surge": "Thunderclaps shave half a second off dash cooldown.",
+    "tier": "weapon"
+  },
+  {
+    "id": "needle",
+    "hero": "Raik",
+    "name": "Sky Needle",
+    "color": "#b3fcff",
+    "art": "pierce",
+    "description": "Fast spears. Every third cast skips lightning across two foes.",
+    "surge": "The lightning reaches farther and strikes up to five foes.",
+    "tier": "weapon"
+  }
+]

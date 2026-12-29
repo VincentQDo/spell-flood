@@ -1,0 +1,9152 @@
+[
+  {
+    "file": "Orin/Idle-S.png",
+    "title": "Orin · Idle · S",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Idle",
+      "S",
+      "Idle"
+    ],
+    "actor": "Orin",
+    "action": "Idle",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Orin/Idle-SE.png",
+    "title": "Orin · Idle · SE",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Idle",
+      "SE",
+      "Idle"
+    ],
+    "actor": "Orin",
+    "action": "Idle",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Orin/Idle-E.png",
+    "title": "Orin · Idle · E",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Idle",
+      "E",
+      "Idle"
+    ],
+    "actor": "Orin",
+    "action": "Idle",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Orin/Idle-NE.png",
+    "title": "Orin · Idle · NE",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Idle",
+      "NE",
+      "Idle"
+    ],
+    "actor": "Orin",
+    "action": "Idle",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Orin/Idle-N.png",
+    "title": "Orin · Idle · N",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Idle",
+      "N",
+      "Idle"
+    ],
+    "actor": "Orin",
+    "action": "Idle",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Orin/Idle-NW.png",
+    "title": "Orin · Idle · NW",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Idle",
+      "NW",
+      "Idle"
+    ],
+    "actor": "Orin",
+    "action": "Idle",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Orin/Idle-W.png",
+    "title": "Orin · Idle · W",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Idle",
+      "W",
+      "Idle"
+    ],
+    "actor": "Orin",
+    "action": "Idle",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Orin/Idle-SW.png",
+    "title": "Orin · Idle · SW",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Idle",
+      "SW",
+      "Idle"
+    ],
+    "actor": "Orin",
+    "action": "Idle",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Orin/Walk-S.png",
+    "title": "Orin · Walk · S",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Walk",
+      "S",
+      "Walk"
+    ],
+    "actor": "Orin",
+    "action": "Walk",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Orin/Walk-SE.png",
+    "title": "Orin · Walk · SE",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Walk",
+      "SE",
+      "Walk"
+    ],
+    "actor": "Orin",
+    "action": "Walk",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Orin/Walk-E.png",
+    "title": "Orin · Walk · E",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Walk",
+      "E",
+      "Walk"
+    ],
+    "actor": "Orin",
+    "action": "Walk",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Orin/Walk-NE.png",
+    "title": "Orin · Walk · NE",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Walk",
+      "NE",
+      "Walk"
+    ],
+    "actor": "Orin",
+    "action": "Walk",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Orin/Walk-N.png",
+    "title": "Orin · Walk · N",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Walk",
+      "N",
+      "Walk"
+    ],
+    "actor": "Orin",
+    "action": "Walk",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Orin/Walk-NW.png",
+    "title": "Orin · Walk · NW",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Walk",
+      "NW",
+      "Walk"
+    ],
+    "actor": "Orin",
+    "action": "Walk",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Orin/Walk-W.png",
+    "title": "Orin · Walk · W",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Walk",
+      "W",
+      "Walk"
+    ],
+    "actor": "Orin",
+    "action": "Walk",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Orin/Walk-SW.png",
+    "title": "Orin · Walk · SW",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Walk",
+      "SW",
+      "Walk"
+    ],
+    "actor": "Orin",
+    "action": "Walk",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Orin/Run-S.png",
+    "title": "Orin · Run · S",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Run",
+      "S",
+      "Run"
+    ],
+    "actor": "Orin",
+    "action": "Run",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Orin/Run-SE.png",
+    "title": "Orin · Run · SE",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Run",
+      "SE",
+      "Run"
+    ],
+    "actor": "Orin",
+    "action": "Run",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Orin/Run-E.png",
+    "title": "Orin · Run · E",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Run",
+      "E",
+      "Run"
+    ],
+    "actor": "Orin",
+    "action": "Run",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Orin/Run-NE.png",
+    "title": "Orin · Run · NE",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Run",
+      "NE",
+      "Run"
+    ],
+    "actor": "Orin",
+    "action": "Run",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Orin/Run-N.png",
+    "title": "Orin · Run · N",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Run",
+      "N",
+      "Run"
+    ],
+    "actor": "Orin",
+    "action": "Run",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Orin/Run-NW.png",
+    "title": "Orin · Run · NW",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Run",
+      "NW",
+      "Run"
+    ],
+    "actor": "Orin",
+    "action": "Run",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Orin/Run-W.png",
+    "title": "Orin · Run · W",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Run",
+      "W",
+      "Run"
+    ],
+    "actor": "Orin",
+    "action": "Run",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Orin/Run-SW.png",
+    "title": "Orin · Run · SW",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Run",
+      "SW",
+      "Run"
+    ],
+    "actor": "Orin",
+    "action": "Run",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Orin/Dash-S.png",
+    "title": "Orin · Dash · S",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Dash",
+      "S",
+      "Dash"
+    ],
+    "actor": "Orin",
+    "action": "Dash",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Orin/Dash-SE.png",
+    "title": "Orin · Dash · SE",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Dash",
+      "SE",
+      "Dash"
+    ],
+    "actor": "Orin",
+    "action": "Dash",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Orin/Dash-E.png",
+    "title": "Orin · Dash · E",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Dash",
+      "E",
+      "Dash"
+    ],
+    "actor": "Orin",
+    "action": "Dash",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Orin/Dash-NE.png",
+    "title": "Orin · Dash · NE",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Dash",
+      "NE",
+      "Dash"
+    ],
+    "actor": "Orin",
+    "action": "Dash",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Orin/Dash-N.png",
+    "title": "Orin · Dash · N",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Dash",
+      "N",
+      "Dash"
+    ],
+    "actor": "Orin",
+    "action": "Dash",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Orin/Dash-NW.png",
+    "title": "Orin · Dash · NW",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Dash",
+      "NW",
+      "Dash"
+    ],
+    "actor": "Orin",
+    "action": "Dash",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Orin/Dash-W.png",
+    "title": "Orin · Dash · W",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Dash",
+      "W",
+      "Dash"
+    ],
+    "actor": "Orin",
+    "action": "Dash",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Orin/Dash-SW.png",
+    "title": "Orin · Dash · SW",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Dash",
+      "SW",
+      "Dash"
+    ],
+    "actor": "Orin",
+    "action": "Dash",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Orin/Attack-S.png",
+    "title": "Orin · Attack · S",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Attack",
+      "S",
+      "Attack"
+    ],
+    "actor": "Orin",
+    "action": "Attack",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Orin/Attack-SE.png",
+    "title": "Orin · Attack · SE",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Attack",
+      "SE",
+      "Attack"
+    ],
+    "actor": "Orin",
+    "action": "Attack",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Orin/Attack-E.png",
+    "title": "Orin · Attack · E",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Attack",
+      "E",
+      "Attack"
+    ],
+    "actor": "Orin",
+    "action": "Attack",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Orin/Attack-NE.png",
+    "title": "Orin · Attack · NE",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Attack",
+      "NE",
+      "Attack"
+    ],
+    "actor": "Orin",
+    "action": "Attack",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Orin/Attack-N.png",
+    "title": "Orin · Attack · N",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Attack",
+      "N",
+      "Attack"
+    ],
+    "actor": "Orin",
+    "action": "Attack",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Orin/Attack-NW.png",
+    "title": "Orin · Attack · NW",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Attack",
+      "NW",
+      "Attack"
+    ],
+    "actor": "Orin",
+    "action": "Attack",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Orin/Attack-W.png",
+    "title": "Orin · Attack · W",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Attack",
+      "W",
+      "Attack"
+    ],
+    "actor": "Orin",
+    "action": "Attack",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Orin/Attack-SW.png",
+    "title": "Orin · Attack · SW",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Attack",
+      "SW",
+      "Attack"
+    ],
+    "actor": "Orin",
+    "action": "Attack",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Orin/Skill-S.png",
+    "title": "Orin · Starfall · S",
+    "note": "Signature skill performance with timed accents. Three star pulses on frames 1, 6 and 11.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Starfall",
+      "S",
+      "Skill"
+    ],
+    "actor": "Orin",
+    "action": "Skill",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 15,
+    "columns": 15,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Orin/Skill-SE.png",
+    "title": "Orin · Starfall · SE",
+    "note": "Signature skill performance with timed accents. Three star pulses on frames 1, 6 and 11.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Starfall",
+      "SE",
+      "Skill"
+    ],
+    "actor": "Orin",
+    "action": "Skill",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 15,
+    "columns": 15,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Orin/Skill-E.png",
+    "title": "Orin · Starfall · E",
+    "note": "Signature skill performance with timed accents. Three star pulses on frames 1, 6 and 11.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Starfall",
+      "E",
+      "Skill"
+    ],
+    "actor": "Orin",
+    "action": "Skill",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 15,
+    "columns": 15,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Orin/Skill-NE.png",
+    "title": "Orin · Starfall · NE",
+    "note": "Signature skill performance with timed accents. Three star pulses on frames 1, 6 and 11.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Starfall",
+      "NE",
+      "Skill"
+    ],
+    "actor": "Orin",
+    "action": "Skill",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 15,
+    "columns": 15,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Orin/Skill-N.png",
+    "title": "Orin · Starfall · N",
+    "note": "Signature skill performance with timed accents. Three star pulses on frames 1, 6 and 11.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Starfall",
+      "N",
+      "Skill"
+    ],
+    "actor": "Orin",
+    "action": "Skill",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 15,
+    "columns": 15,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Orin/Skill-NW.png",
+    "title": "Orin · Starfall · NW",
+    "note": "Signature skill performance with timed accents. Three star pulses on frames 1, 6 and 11.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Starfall",
+      "NW",
+      "Skill"
+    ],
+    "actor": "Orin",
+    "action": "Skill",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 15,
+    "columns": 15,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Orin/Skill-W.png",
+    "title": "Orin · Starfall · W",
+    "note": "Signature skill performance with timed accents. Three star pulses on frames 1, 6 and 11.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Starfall",
+      "W",
+      "Skill"
+    ],
+    "actor": "Orin",
+    "action": "Skill",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 15,
+    "columns": 15,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Orin/Skill-SW.png",
+    "title": "Orin · Starfall · SW",
+    "note": "Signature skill performance with timed accents. Three star pulses on frames 1, 6 and 11.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Starfall",
+      "SW",
+      "Skill"
+    ],
+    "actor": "Orin",
+    "action": "Skill",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 15,
+    "columns": 15,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Orin/Hurt-S.png",
+    "title": "Orin · Hurt · S",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Hurt",
+      "S",
+      "Hurt"
+    ],
+    "actor": "Orin",
+    "action": "Hurt",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Orin/Hurt-SE.png",
+    "title": "Orin · Hurt · SE",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Hurt",
+      "SE",
+      "Hurt"
+    ],
+    "actor": "Orin",
+    "action": "Hurt",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Orin/Hurt-E.png",
+    "title": "Orin · Hurt · E",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Hurt",
+      "E",
+      "Hurt"
+    ],
+    "actor": "Orin",
+    "action": "Hurt",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Orin/Hurt-NE.png",
+    "title": "Orin · Hurt · NE",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Hurt",
+      "NE",
+      "Hurt"
+    ],
+    "actor": "Orin",
+    "action": "Hurt",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Orin/Hurt-N.png",
+    "title": "Orin · Hurt · N",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Hurt",
+      "N",
+      "Hurt"
+    ],
+    "actor": "Orin",
+    "action": "Hurt",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Orin/Hurt-NW.png",
+    "title": "Orin · Hurt · NW",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Hurt",
+      "NW",
+      "Hurt"
+    ],
+    "actor": "Orin",
+    "action": "Hurt",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Orin/Hurt-W.png",
+    "title": "Orin · Hurt · W",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Hurt",
+      "W",
+      "Hurt"
+    ],
+    "actor": "Orin",
+    "action": "Hurt",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Orin/Hurt-SW.png",
+    "title": "Orin · Hurt · SW",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Hurt",
+      "SW",
+      "Hurt"
+    ],
+    "actor": "Orin",
+    "action": "Hurt",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Orin/Victory-S.png",
+    "title": "Orin · Victory · S",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Victory",
+      "S",
+      "Victory"
+    ],
+    "actor": "Orin",
+    "action": "Victory",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Orin/Victory-SE.png",
+    "title": "Orin · Victory · SE",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Victory",
+      "SE",
+      "Victory"
+    ],
+    "actor": "Orin",
+    "action": "Victory",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Orin/Victory-E.png",
+    "title": "Orin · Victory · E",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Victory",
+      "E",
+      "Victory"
+    ],
+    "actor": "Orin",
+    "action": "Victory",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Orin/Victory-NE.png",
+    "title": "Orin · Victory · NE",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Victory",
+      "NE",
+      "Victory"
+    ],
+    "actor": "Orin",
+    "action": "Victory",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Orin/Victory-N.png",
+    "title": "Orin · Victory · N",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Victory",
+      "N",
+      "Victory"
+    ],
+    "actor": "Orin",
+    "action": "Victory",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Orin/Victory-NW.png",
+    "title": "Orin · Victory · NW",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Victory",
+      "NW",
+      "Victory"
+    ],
+    "actor": "Orin",
+    "action": "Victory",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Orin/Victory-W.png",
+    "title": "Orin · Victory · W",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Victory",
+      "W",
+      "Victory"
+    ],
+    "actor": "Orin",
+    "action": "Victory",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Orin/Victory-SW.png",
+    "title": "Orin · Victory · SW",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Victory",
+      "SW",
+      "Victory"
+    ],
+    "actor": "Orin",
+    "action": "Victory",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Orin/Kneel-S.png",
+    "title": "Orin · Kneel · S",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Kneel",
+      "S",
+      "Kneel"
+    ],
+    "actor": "Orin",
+    "action": "Kneel",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Orin/Kneel-SE.png",
+    "title": "Orin · Kneel · SE",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Kneel",
+      "SE",
+      "Kneel"
+    ],
+    "actor": "Orin",
+    "action": "Kneel",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Orin/Kneel-E.png",
+    "title": "Orin · Kneel · E",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Kneel",
+      "E",
+      "Kneel"
+    ],
+    "actor": "Orin",
+    "action": "Kneel",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Orin/Kneel-NE.png",
+    "title": "Orin · Kneel · NE",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Kneel",
+      "NE",
+      "Kneel"
+    ],
+    "actor": "Orin",
+    "action": "Kneel",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Orin/Kneel-N.png",
+    "title": "Orin · Kneel · N",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Kneel",
+      "N",
+      "Kneel"
+    ],
+    "actor": "Orin",
+    "action": "Kneel",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Orin/Kneel-NW.png",
+    "title": "Orin · Kneel · NW",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Kneel",
+      "NW",
+      "Kneel"
+    ],
+    "actor": "Orin",
+    "action": "Kneel",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Orin/Kneel-W.png",
+    "title": "Orin · Kneel · W",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Kneel",
+      "W",
+      "Kneel"
+    ],
+    "actor": "Orin",
+    "action": "Kneel",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Orin/Kneel-SW.png",
+    "title": "Orin · Kneel · SW",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Orin",
+      "Kneel",
+      "SW",
+      "Kneel"
+    ],
+    "actor": "Orin",
+    "action": "Kneel",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Briar/Idle-S.png",
+    "title": "Briar · Idle · S",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Idle",
+      "S",
+      "Idle"
+    ],
+    "actor": "Briar",
+    "action": "Idle",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Briar/Idle-SE.png",
+    "title": "Briar · Idle · SE",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Idle",
+      "SE",
+      "Idle"
+    ],
+    "actor": "Briar",
+    "action": "Idle",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Briar/Idle-E.png",
+    "title": "Briar · Idle · E",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Idle",
+      "E",
+      "Idle"
+    ],
+    "actor": "Briar",
+    "action": "Idle",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Briar/Idle-NE.png",
+    "title": "Briar · Idle · NE",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Idle",
+      "NE",
+      "Idle"
+    ],
+    "actor": "Briar",
+    "action": "Idle",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Briar/Idle-N.png",
+    "title": "Briar · Idle · N",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Idle",
+      "N",
+      "Idle"
+    ],
+    "actor": "Briar",
+    "action": "Idle",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Briar/Idle-NW.png",
+    "title": "Briar · Idle · NW",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Idle",
+      "NW",
+      "Idle"
+    ],
+    "actor": "Briar",
+    "action": "Idle",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Briar/Idle-W.png",
+    "title": "Briar · Idle · W",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Idle",
+      "W",
+      "Idle"
+    ],
+    "actor": "Briar",
+    "action": "Idle",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Briar/Idle-SW.png",
+    "title": "Briar · Idle · SW",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Idle",
+      "SW",
+      "Idle"
+    ],
+    "actor": "Briar",
+    "action": "Idle",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Briar/Walk-S.png",
+    "title": "Briar · Walk · S",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Walk",
+      "S",
+      "Walk"
+    ],
+    "actor": "Briar",
+    "action": "Walk",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Briar/Walk-SE.png",
+    "title": "Briar · Walk · SE",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Walk",
+      "SE",
+      "Walk"
+    ],
+    "actor": "Briar",
+    "action": "Walk",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Briar/Walk-E.png",
+    "title": "Briar · Walk · E",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Walk",
+      "E",
+      "Walk"
+    ],
+    "actor": "Briar",
+    "action": "Walk",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Briar/Walk-NE.png",
+    "title": "Briar · Walk · NE",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Walk",
+      "NE",
+      "Walk"
+    ],
+    "actor": "Briar",
+    "action": "Walk",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Briar/Walk-N.png",
+    "title": "Briar · Walk · N",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Walk",
+      "N",
+      "Walk"
+    ],
+    "actor": "Briar",
+    "action": "Walk",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Briar/Walk-NW.png",
+    "title": "Briar · Walk · NW",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Walk",
+      "NW",
+      "Walk"
+    ],
+    "actor": "Briar",
+    "action": "Walk",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Briar/Walk-W.png",
+    "title": "Briar · Walk · W",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Walk",
+      "W",
+      "Walk"
+    ],
+    "actor": "Briar",
+    "action": "Walk",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Briar/Walk-SW.png",
+    "title": "Briar · Walk · SW",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Walk",
+      "SW",
+      "Walk"
+    ],
+    "actor": "Briar",
+    "action": "Walk",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Briar/Run-S.png",
+    "title": "Briar · Run · S",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Run",
+      "S",
+      "Run"
+    ],
+    "actor": "Briar",
+    "action": "Run",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Briar/Run-SE.png",
+    "title": "Briar · Run · SE",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Run",
+      "SE",
+      "Run"
+    ],
+    "actor": "Briar",
+    "action": "Run",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Briar/Run-E.png",
+    "title": "Briar · Run · E",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Run",
+      "E",
+      "Run"
+    ],
+    "actor": "Briar",
+    "action": "Run",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Briar/Run-NE.png",
+    "title": "Briar · Run · NE",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Run",
+      "NE",
+      "Run"
+    ],
+    "actor": "Briar",
+    "action": "Run",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Briar/Run-N.png",
+    "title": "Briar · Run · N",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Run",
+      "N",
+      "Run"
+    ],
+    "actor": "Briar",
+    "action": "Run",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Briar/Run-NW.png",
+    "title": "Briar · Run · NW",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Run",
+      "NW",
+      "Run"
+    ],
+    "actor": "Briar",
+    "action": "Run",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Briar/Run-W.png",
+    "title": "Briar · Run · W",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Run",
+      "W",
+      "Run"
+    ],
+    "actor": "Briar",
+    "action": "Run",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Briar/Run-SW.png",
+    "title": "Briar · Run · SW",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Run",
+      "SW",
+      "Run"
+    ],
+    "actor": "Briar",
+    "action": "Run",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Briar/Dash-S.png",
+    "title": "Briar · Dash · S",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Dash",
+      "S",
+      "Dash"
+    ],
+    "actor": "Briar",
+    "action": "Dash",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Briar/Dash-SE.png",
+    "title": "Briar · Dash · SE",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Dash",
+      "SE",
+      "Dash"
+    ],
+    "actor": "Briar",
+    "action": "Dash",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Briar/Dash-E.png",
+    "title": "Briar · Dash · E",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Dash",
+      "E",
+      "Dash"
+    ],
+    "actor": "Briar",
+    "action": "Dash",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Briar/Dash-NE.png",
+    "title": "Briar · Dash · NE",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Dash",
+      "NE",
+      "Dash"
+    ],
+    "actor": "Briar",
+    "action": "Dash",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Briar/Dash-N.png",
+    "title": "Briar · Dash · N",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Dash",
+      "N",
+      "Dash"
+    ],
+    "actor": "Briar",
+    "action": "Dash",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Briar/Dash-NW.png",
+    "title": "Briar · Dash · NW",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Dash",
+      "NW",
+      "Dash"
+    ],
+    "actor": "Briar",
+    "action": "Dash",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Briar/Dash-W.png",
+    "title": "Briar · Dash · W",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Dash",
+      "W",
+      "Dash"
+    ],
+    "actor": "Briar",
+    "action": "Dash",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Briar/Dash-SW.png",
+    "title": "Briar · Dash · SW",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Dash",
+      "SW",
+      "Dash"
+    ],
+    "actor": "Briar",
+    "action": "Dash",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Briar/Attack-S.png",
+    "title": "Briar · Attack · S",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Attack",
+      "S",
+      "Attack"
+    ],
+    "actor": "Briar",
+    "action": "Attack",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Briar/Attack-SE.png",
+    "title": "Briar · Attack · SE",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Attack",
+      "SE",
+      "Attack"
+    ],
+    "actor": "Briar",
+    "action": "Attack",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Briar/Attack-E.png",
+    "title": "Briar · Attack · E",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Attack",
+      "E",
+      "Attack"
+    ],
+    "actor": "Briar",
+    "action": "Attack",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Briar/Attack-NE.png",
+    "title": "Briar · Attack · NE",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Attack",
+      "NE",
+      "Attack"
+    ],
+    "actor": "Briar",
+    "action": "Attack",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Briar/Attack-N.png",
+    "title": "Briar · Attack · N",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Attack",
+      "N",
+      "Attack"
+    ],
+    "actor": "Briar",
+    "action": "Attack",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Briar/Attack-NW.png",
+    "title": "Briar · Attack · NW",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Attack",
+      "NW",
+      "Attack"
+    ],
+    "actor": "Briar",
+    "action": "Attack",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Briar/Attack-W.png",
+    "title": "Briar · Attack · W",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Attack",
+      "W",
+      "Attack"
+    ],
+    "actor": "Briar",
+    "action": "Attack",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Briar/Attack-SW.png",
+    "title": "Briar · Attack · SW",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Attack",
+      "SW",
+      "Attack"
+    ],
+    "actor": "Briar",
+    "action": "Attack",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Briar/Skill-S.png",
+    "title": "Briar · Thorn Rain · S",
+    "note": "Signature skill performance with timed accents. Release at frame 12.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Thorn Rain",
+      "S",
+      "Skill"
+    ],
+    "actor": "Briar",
+    "action": "Skill",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Briar/Skill-SE.png",
+    "title": "Briar · Thorn Rain · SE",
+    "note": "Signature skill performance with timed accents. Release at frame 12.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Thorn Rain",
+      "SE",
+      "Skill"
+    ],
+    "actor": "Briar",
+    "action": "Skill",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Briar/Skill-E.png",
+    "title": "Briar · Thorn Rain · E",
+    "note": "Signature skill performance with timed accents. Release at frame 12.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Thorn Rain",
+      "E",
+      "Skill"
+    ],
+    "actor": "Briar",
+    "action": "Skill",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Briar/Skill-NE.png",
+    "title": "Briar · Thorn Rain · NE",
+    "note": "Signature skill performance with timed accents. Release at frame 12.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Thorn Rain",
+      "NE",
+      "Skill"
+    ],
+    "actor": "Briar",
+    "action": "Skill",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Briar/Skill-N.png",
+    "title": "Briar · Thorn Rain · N",
+    "note": "Signature skill performance with timed accents. Release at frame 12.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Thorn Rain",
+      "N",
+      "Skill"
+    ],
+    "actor": "Briar",
+    "action": "Skill",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Briar/Skill-NW.png",
+    "title": "Briar · Thorn Rain · NW",
+    "note": "Signature skill performance with timed accents. Release at frame 12.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Thorn Rain",
+      "NW",
+      "Skill"
+    ],
+    "actor": "Briar",
+    "action": "Skill",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Briar/Skill-W.png",
+    "title": "Briar · Thorn Rain · W",
+    "note": "Signature skill performance with timed accents. Release at frame 12.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Thorn Rain",
+      "W",
+      "Skill"
+    ],
+    "actor": "Briar",
+    "action": "Skill",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Briar/Skill-SW.png",
+    "title": "Briar · Thorn Rain · SW",
+    "note": "Signature skill performance with timed accents. Release at frame 12.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Thorn Rain",
+      "SW",
+      "Skill"
+    ],
+    "actor": "Briar",
+    "action": "Skill",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Briar/Hurt-S.png",
+    "title": "Briar · Hurt · S",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Hurt",
+      "S",
+      "Hurt"
+    ],
+    "actor": "Briar",
+    "action": "Hurt",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Briar/Hurt-SE.png",
+    "title": "Briar · Hurt · SE",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Hurt",
+      "SE",
+      "Hurt"
+    ],
+    "actor": "Briar",
+    "action": "Hurt",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Briar/Hurt-E.png",
+    "title": "Briar · Hurt · E",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Hurt",
+      "E",
+      "Hurt"
+    ],
+    "actor": "Briar",
+    "action": "Hurt",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Briar/Hurt-NE.png",
+    "title": "Briar · Hurt · NE",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Hurt",
+      "NE",
+      "Hurt"
+    ],
+    "actor": "Briar",
+    "action": "Hurt",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Briar/Hurt-N.png",
+    "title": "Briar · Hurt · N",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Hurt",
+      "N",
+      "Hurt"
+    ],
+    "actor": "Briar",
+    "action": "Hurt",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Briar/Hurt-NW.png",
+    "title": "Briar · Hurt · NW",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Hurt",
+      "NW",
+      "Hurt"
+    ],
+    "actor": "Briar",
+    "action": "Hurt",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Briar/Hurt-W.png",
+    "title": "Briar · Hurt · W",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Hurt",
+      "W",
+      "Hurt"
+    ],
+    "actor": "Briar",
+    "action": "Hurt",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Briar/Hurt-SW.png",
+    "title": "Briar · Hurt · SW",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Hurt",
+      "SW",
+      "Hurt"
+    ],
+    "actor": "Briar",
+    "action": "Hurt",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Briar/Victory-S.png",
+    "title": "Briar · Victory · S",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Victory",
+      "S",
+      "Victory"
+    ],
+    "actor": "Briar",
+    "action": "Victory",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Briar/Victory-SE.png",
+    "title": "Briar · Victory · SE",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Victory",
+      "SE",
+      "Victory"
+    ],
+    "actor": "Briar",
+    "action": "Victory",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Briar/Victory-E.png",
+    "title": "Briar · Victory · E",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Victory",
+      "E",
+      "Victory"
+    ],
+    "actor": "Briar",
+    "action": "Victory",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Briar/Victory-NE.png",
+    "title": "Briar · Victory · NE",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Victory",
+      "NE",
+      "Victory"
+    ],
+    "actor": "Briar",
+    "action": "Victory",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Briar/Victory-N.png",
+    "title": "Briar · Victory · N",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Victory",
+      "N",
+      "Victory"
+    ],
+    "actor": "Briar",
+    "action": "Victory",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Briar/Victory-NW.png",
+    "title": "Briar · Victory · NW",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Victory",
+      "NW",
+      "Victory"
+    ],
+    "actor": "Briar",
+    "action": "Victory",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Briar/Victory-W.png",
+    "title": "Briar · Victory · W",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Victory",
+      "W",
+      "Victory"
+    ],
+    "actor": "Briar",
+    "action": "Victory",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Briar/Victory-SW.png",
+    "title": "Briar · Victory · SW",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Victory",
+      "SW",
+      "Victory"
+    ],
+    "actor": "Briar",
+    "action": "Victory",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Briar/Kneel-S.png",
+    "title": "Briar · Kneel · S",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Kneel",
+      "S",
+      "Kneel"
+    ],
+    "actor": "Briar",
+    "action": "Kneel",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Briar/Kneel-SE.png",
+    "title": "Briar · Kneel · SE",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Kneel",
+      "SE",
+      "Kneel"
+    ],
+    "actor": "Briar",
+    "action": "Kneel",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Briar/Kneel-E.png",
+    "title": "Briar · Kneel · E",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Kneel",
+      "E",
+      "Kneel"
+    ],
+    "actor": "Briar",
+    "action": "Kneel",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Briar/Kneel-NE.png",
+    "title": "Briar · Kneel · NE",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Kneel",
+      "NE",
+      "Kneel"
+    ],
+    "actor": "Briar",
+    "action": "Kneel",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Briar/Kneel-N.png",
+    "title": "Briar · Kneel · N",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Kneel",
+      "N",
+      "Kneel"
+    ],
+    "actor": "Briar",
+    "action": "Kneel",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Briar/Kneel-NW.png",
+    "title": "Briar · Kneel · NW",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Kneel",
+      "NW",
+      "Kneel"
+    ],
+    "actor": "Briar",
+    "action": "Kneel",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Briar/Kneel-W.png",
+    "title": "Briar · Kneel · W",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Kneel",
+      "W",
+      "Kneel"
+    ],
+    "actor": "Briar",
+    "action": "Kneel",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Briar/Kneel-SW.png",
+    "title": "Briar · Kneel · SW",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Briar",
+      "Kneel",
+      "SW",
+      "Kneel"
+    ],
+    "actor": "Briar",
+    "action": "Kneel",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Valka/Idle-S.png",
+    "title": "Valka · Idle · S",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Idle",
+      "S",
+      "Idle"
+    ],
+    "actor": "Valka",
+    "action": "Idle",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Valka/Idle-SE.png",
+    "title": "Valka · Idle · SE",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Idle",
+      "SE",
+      "Idle"
+    ],
+    "actor": "Valka",
+    "action": "Idle",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Valka/Idle-E.png",
+    "title": "Valka · Idle · E",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Idle",
+      "E",
+      "Idle"
+    ],
+    "actor": "Valka",
+    "action": "Idle",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Valka/Idle-NE.png",
+    "title": "Valka · Idle · NE",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Idle",
+      "NE",
+      "Idle"
+    ],
+    "actor": "Valka",
+    "action": "Idle",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Valka/Idle-N.png",
+    "title": "Valka · Idle · N",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Idle",
+      "N",
+      "Idle"
+    ],
+    "actor": "Valka",
+    "action": "Idle",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Valka/Idle-NW.png",
+    "title": "Valka · Idle · NW",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Idle",
+      "NW",
+      "Idle"
+    ],
+    "actor": "Valka",
+    "action": "Idle",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Valka/Idle-W.png",
+    "title": "Valka · Idle · W",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Idle",
+      "W",
+      "Idle"
+    ],
+    "actor": "Valka",
+    "action": "Idle",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Valka/Idle-SW.png",
+    "title": "Valka · Idle · SW",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Idle",
+      "SW",
+      "Idle"
+    ],
+    "actor": "Valka",
+    "action": "Idle",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Valka/Walk-S.png",
+    "title": "Valka · Walk · S",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Walk",
+      "S",
+      "Walk"
+    ],
+    "actor": "Valka",
+    "action": "Walk",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Valka/Walk-SE.png",
+    "title": "Valka · Walk · SE",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Walk",
+      "SE",
+      "Walk"
+    ],
+    "actor": "Valka",
+    "action": "Walk",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Valka/Walk-E.png",
+    "title": "Valka · Walk · E",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Walk",
+      "E",
+      "Walk"
+    ],
+    "actor": "Valka",
+    "action": "Walk",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Valka/Walk-NE.png",
+    "title": "Valka · Walk · NE",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Walk",
+      "NE",
+      "Walk"
+    ],
+    "actor": "Valka",
+    "action": "Walk",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Valka/Walk-N.png",
+    "title": "Valka · Walk · N",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Walk",
+      "N",
+      "Walk"
+    ],
+    "actor": "Valka",
+    "action": "Walk",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Valka/Walk-NW.png",
+    "title": "Valka · Walk · NW",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Walk",
+      "NW",
+      "Walk"
+    ],
+    "actor": "Valka",
+    "action": "Walk",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Valka/Walk-W.png",
+    "title": "Valka · Walk · W",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Walk",
+      "W",
+      "Walk"
+    ],
+    "actor": "Valka",
+    "action": "Walk",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Valka/Walk-SW.png",
+    "title": "Valka · Walk · SW",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Walk",
+      "SW",
+      "Walk"
+    ],
+    "actor": "Valka",
+    "action": "Walk",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Valka/Run-S.png",
+    "title": "Valka · Run · S",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Run",
+      "S",
+      "Run"
+    ],
+    "actor": "Valka",
+    "action": "Run",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Valka/Run-SE.png",
+    "title": "Valka · Run · SE",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Run",
+      "SE",
+      "Run"
+    ],
+    "actor": "Valka",
+    "action": "Run",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Valka/Run-E.png",
+    "title": "Valka · Run · E",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Run",
+      "E",
+      "Run"
+    ],
+    "actor": "Valka",
+    "action": "Run",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Valka/Run-NE.png",
+    "title": "Valka · Run · NE",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Run",
+      "NE",
+      "Run"
+    ],
+    "actor": "Valka",
+    "action": "Run",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Valka/Run-N.png",
+    "title": "Valka · Run · N",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Run",
+      "N",
+      "Run"
+    ],
+    "actor": "Valka",
+    "action": "Run",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Valka/Run-NW.png",
+    "title": "Valka · Run · NW",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Run",
+      "NW",
+      "Run"
+    ],
+    "actor": "Valka",
+    "action": "Run",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Valka/Run-W.png",
+    "title": "Valka · Run · W",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Run",
+      "W",
+      "Run"
+    ],
+    "actor": "Valka",
+    "action": "Run",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Valka/Run-SW.png",
+    "title": "Valka · Run · SW",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Run",
+      "SW",
+      "Run"
+    ],
+    "actor": "Valka",
+    "action": "Run",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Valka/Dash-S.png",
+    "title": "Valka · Dash · S",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Dash",
+      "S",
+      "Dash"
+    ],
+    "actor": "Valka",
+    "action": "Dash",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Valka/Dash-SE.png",
+    "title": "Valka · Dash · SE",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Dash",
+      "SE",
+      "Dash"
+    ],
+    "actor": "Valka",
+    "action": "Dash",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Valka/Dash-E.png",
+    "title": "Valka · Dash · E",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Dash",
+      "E",
+      "Dash"
+    ],
+    "actor": "Valka",
+    "action": "Dash",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Valka/Dash-NE.png",
+    "title": "Valka · Dash · NE",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Dash",
+      "NE",
+      "Dash"
+    ],
+    "actor": "Valka",
+    "action": "Dash",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Valka/Dash-N.png",
+    "title": "Valka · Dash · N",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Dash",
+      "N",
+      "Dash"
+    ],
+    "actor": "Valka",
+    "action": "Dash",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Valka/Dash-NW.png",
+    "title": "Valka · Dash · NW",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Dash",
+      "NW",
+      "Dash"
+    ],
+    "actor": "Valka",
+    "action": "Dash",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Valka/Dash-W.png",
+    "title": "Valka · Dash · W",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Dash",
+      "W",
+      "Dash"
+    ],
+    "actor": "Valka",
+    "action": "Dash",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Valka/Dash-SW.png",
+    "title": "Valka · Dash · SW",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Dash",
+      "SW",
+      "Dash"
+    ],
+    "actor": "Valka",
+    "action": "Dash",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Valka/Attack-S.png",
+    "title": "Valka · Attack · S",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Attack",
+      "S",
+      "Attack"
+    ],
+    "actor": "Valka",
+    "action": "Attack",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Valka/Attack-SE.png",
+    "title": "Valka · Attack · SE",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Attack",
+      "SE",
+      "Attack"
+    ],
+    "actor": "Valka",
+    "action": "Attack",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Valka/Attack-E.png",
+    "title": "Valka · Attack · E",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Attack",
+      "E",
+      "Attack"
+    ],
+    "actor": "Valka",
+    "action": "Attack",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Valka/Attack-NE.png",
+    "title": "Valka · Attack · NE",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Attack",
+      "NE",
+      "Attack"
+    ],
+    "actor": "Valka",
+    "action": "Attack",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Valka/Attack-N.png",
+    "title": "Valka · Attack · N",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Attack",
+      "N",
+      "Attack"
+    ],
+    "actor": "Valka",
+    "action": "Attack",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Valka/Attack-NW.png",
+    "title": "Valka · Attack · NW",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Attack",
+      "NW",
+      "Attack"
+    ],
+    "actor": "Valka",
+    "action": "Attack",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Valka/Attack-W.png",
+    "title": "Valka · Attack · W",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Attack",
+      "W",
+      "Attack"
+    ],
+    "actor": "Valka",
+    "action": "Attack",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Valka/Attack-SW.png",
+    "title": "Valka · Attack · SW",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Attack",
+      "SW",
+      "Attack"
+    ],
+    "actor": "Valka",
+    "action": "Attack",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Valka/Skill-S.png",
+    "title": "Valka · Sunward · S",
+    "note": "Signature skill performance with timed accents. Hold for three cycles.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Sunward",
+      "S",
+      "Skill"
+    ],
+    "actor": "Valka",
+    "action": "Skill",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": true
+  },
+  {
+    "file": "Valka/Skill-SE.png",
+    "title": "Valka · Sunward · SE",
+    "note": "Signature skill performance with timed accents. Hold for three cycles.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Sunward",
+      "SE",
+      "Skill"
+    ],
+    "actor": "Valka",
+    "action": "Skill",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": true
+  },
+  {
+    "file": "Valka/Skill-E.png",
+    "title": "Valka · Sunward · E",
+    "note": "Signature skill performance with timed accents. Hold for three cycles.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Sunward",
+      "E",
+      "Skill"
+    ],
+    "actor": "Valka",
+    "action": "Skill",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": true
+  },
+  {
+    "file": "Valka/Skill-NE.png",
+    "title": "Valka · Sunward · NE",
+    "note": "Signature skill performance with timed accents. Hold for three cycles.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Sunward",
+      "NE",
+      "Skill"
+    ],
+    "actor": "Valka",
+    "action": "Skill",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": true
+  },
+  {
+    "file": "Valka/Skill-N.png",
+    "title": "Valka · Sunward · N",
+    "note": "Signature skill performance with timed accents. Hold for three cycles.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Sunward",
+      "N",
+      "Skill"
+    ],
+    "actor": "Valka",
+    "action": "Skill",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": true
+  },
+  {
+    "file": "Valka/Skill-NW.png",
+    "title": "Valka · Sunward · NW",
+    "note": "Signature skill performance with timed accents. Hold for three cycles.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Sunward",
+      "NW",
+      "Skill"
+    ],
+    "actor": "Valka",
+    "action": "Skill",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": true
+  },
+  {
+    "file": "Valka/Skill-W.png",
+    "title": "Valka · Sunward · W",
+    "note": "Signature skill performance with timed accents. Hold for three cycles.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Sunward",
+      "W",
+      "Skill"
+    ],
+    "actor": "Valka",
+    "action": "Skill",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": true
+  },
+  {
+    "file": "Valka/Skill-SW.png",
+    "title": "Valka · Sunward · SW",
+    "note": "Signature skill performance with timed accents. Hold for three cycles.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Sunward",
+      "SW",
+      "Skill"
+    ],
+    "actor": "Valka",
+    "action": "Skill",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": true
+  },
+  {
+    "file": "Valka/Hurt-S.png",
+    "title": "Valka · Hurt · S",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Hurt",
+      "S",
+      "Hurt"
+    ],
+    "actor": "Valka",
+    "action": "Hurt",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Valka/Hurt-SE.png",
+    "title": "Valka · Hurt · SE",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Hurt",
+      "SE",
+      "Hurt"
+    ],
+    "actor": "Valka",
+    "action": "Hurt",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Valka/Hurt-E.png",
+    "title": "Valka · Hurt · E",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Hurt",
+      "E",
+      "Hurt"
+    ],
+    "actor": "Valka",
+    "action": "Hurt",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Valka/Hurt-NE.png",
+    "title": "Valka · Hurt · NE",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Hurt",
+      "NE",
+      "Hurt"
+    ],
+    "actor": "Valka",
+    "action": "Hurt",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Valka/Hurt-N.png",
+    "title": "Valka · Hurt · N",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Hurt",
+      "N",
+      "Hurt"
+    ],
+    "actor": "Valka",
+    "action": "Hurt",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Valka/Hurt-NW.png",
+    "title": "Valka · Hurt · NW",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Hurt",
+      "NW",
+      "Hurt"
+    ],
+    "actor": "Valka",
+    "action": "Hurt",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Valka/Hurt-W.png",
+    "title": "Valka · Hurt · W",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Hurt",
+      "W",
+      "Hurt"
+    ],
+    "actor": "Valka",
+    "action": "Hurt",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Valka/Hurt-SW.png",
+    "title": "Valka · Hurt · SW",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Hurt",
+      "SW",
+      "Hurt"
+    ],
+    "actor": "Valka",
+    "action": "Hurt",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Valka/Victory-S.png",
+    "title": "Valka · Victory · S",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Victory",
+      "S",
+      "Victory"
+    ],
+    "actor": "Valka",
+    "action": "Victory",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Valka/Victory-SE.png",
+    "title": "Valka · Victory · SE",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Victory",
+      "SE",
+      "Victory"
+    ],
+    "actor": "Valka",
+    "action": "Victory",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Valka/Victory-E.png",
+    "title": "Valka · Victory · E",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Victory",
+      "E",
+      "Victory"
+    ],
+    "actor": "Valka",
+    "action": "Victory",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Valka/Victory-NE.png",
+    "title": "Valka · Victory · NE",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Victory",
+      "NE",
+      "Victory"
+    ],
+    "actor": "Valka",
+    "action": "Victory",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Valka/Victory-N.png",
+    "title": "Valka · Victory · N",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Victory",
+      "N",
+      "Victory"
+    ],
+    "actor": "Valka",
+    "action": "Victory",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Valka/Victory-NW.png",
+    "title": "Valka · Victory · NW",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Victory",
+      "NW",
+      "Victory"
+    ],
+    "actor": "Valka",
+    "action": "Victory",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Valka/Victory-W.png",
+    "title": "Valka · Victory · W",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Victory",
+      "W",
+      "Victory"
+    ],
+    "actor": "Valka",
+    "action": "Victory",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Valka/Victory-SW.png",
+    "title": "Valka · Victory · SW",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Victory",
+      "SW",
+      "Victory"
+    ],
+    "actor": "Valka",
+    "action": "Victory",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Valka/Kneel-S.png",
+    "title": "Valka · Kneel · S",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Kneel",
+      "S",
+      "Kneel"
+    ],
+    "actor": "Valka",
+    "action": "Kneel",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Valka/Kneel-SE.png",
+    "title": "Valka · Kneel · SE",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Kneel",
+      "SE",
+      "Kneel"
+    ],
+    "actor": "Valka",
+    "action": "Kneel",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Valka/Kneel-E.png",
+    "title": "Valka · Kneel · E",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Kneel",
+      "E",
+      "Kneel"
+    ],
+    "actor": "Valka",
+    "action": "Kneel",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Valka/Kneel-NE.png",
+    "title": "Valka · Kneel · NE",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Kneel",
+      "NE",
+      "Kneel"
+    ],
+    "actor": "Valka",
+    "action": "Kneel",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Valka/Kneel-N.png",
+    "title": "Valka · Kneel · N",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Kneel",
+      "N",
+      "Kneel"
+    ],
+    "actor": "Valka",
+    "action": "Kneel",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Valka/Kneel-NW.png",
+    "title": "Valka · Kneel · NW",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Kneel",
+      "NW",
+      "Kneel"
+    ],
+    "actor": "Valka",
+    "action": "Kneel",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Valka/Kneel-W.png",
+    "title": "Valka · Kneel · W",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Kneel",
+      "W",
+      "Kneel"
+    ],
+    "actor": "Valka",
+    "action": "Kneel",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Valka/Kneel-SW.png",
+    "title": "Valka · Kneel · SW",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Valka",
+      "Kneel",
+      "SW",
+      "Kneel"
+    ],
+    "actor": "Valka",
+    "action": "Kneel",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Idle-S.png",
+    "title": "Yuzu · Idle · S",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Idle",
+      "S",
+      "Idle"
+    ],
+    "actor": "Yuzu",
+    "action": "Idle",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Idle-SE.png",
+    "title": "Yuzu · Idle · SE",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Idle",
+      "SE",
+      "Idle"
+    ],
+    "actor": "Yuzu",
+    "action": "Idle",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Idle-E.png",
+    "title": "Yuzu · Idle · E",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Idle",
+      "E",
+      "Idle"
+    ],
+    "actor": "Yuzu",
+    "action": "Idle",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Idle-NE.png",
+    "title": "Yuzu · Idle · NE",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Idle",
+      "NE",
+      "Idle"
+    ],
+    "actor": "Yuzu",
+    "action": "Idle",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Idle-N.png",
+    "title": "Yuzu · Idle · N",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Idle",
+      "N",
+      "Idle"
+    ],
+    "actor": "Yuzu",
+    "action": "Idle",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Idle-NW.png",
+    "title": "Yuzu · Idle · NW",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Idle",
+      "NW",
+      "Idle"
+    ],
+    "actor": "Yuzu",
+    "action": "Idle",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Idle-W.png",
+    "title": "Yuzu · Idle · W",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Idle",
+      "W",
+      "Idle"
+    ],
+    "actor": "Yuzu",
+    "action": "Idle",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Idle-SW.png",
+    "title": "Yuzu · Idle · SW",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Idle",
+      "SW",
+      "Idle"
+    ],
+    "actor": "Yuzu",
+    "action": "Idle",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Walk-S.png",
+    "title": "Yuzu · Walk · S",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Walk",
+      "S",
+      "Walk"
+    ],
+    "actor": "Yuzu",
+    "action": "Walk",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Walk-SE.png",
+    "title": "Yuzu · Walk · SE",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Walk",
+      "SE",
+      "Walk"
+    ],
+    "actor": "Yuzu",
+    "action": "Walk",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Walk-E.png",
+    "title": "Yuzu · Walk · E",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Walk",
+      "E",
+      "Walk"
+    ],
+    "actor": "Yuzu",
+    "action": "Walk",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Walk-NE.png",
+    "title": "Yuzu · Walk · NE",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Walk",
+      "NE",
+      "Walk"
+    ],
+    "actor": "Yuzu",
+    "action": "Walk",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Walk-N.png",
+    "title": "Yuzu · Walk · N",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Walk",
+      "N",
+      "Walk"
+    ],
+    "actor": "Yuzu",
+    "action": "Walk",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Walk-NW.png",
+    "title": "Yuzu · Walk · NW",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Walk",
+      "NW",
+      "Walk"
+    ],
+    "actor": "Yuzu",
+    "action": "Walk",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Walk-W.png",
+    "title": "Yuzu · Walk · W",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Walk",
+      "W",
+      "Walk"
+    ],
+    "actor": "Yuzu",
+    "action": "Walk",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Walk-SW.png",
+    "title": "Yuzu · Walk · SW",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Walk",
+      "SW",
+      "Walk"
+    ],
+    "actor": "Yuzu",
+    "action": "Walk",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Run-S.png",
+    "title": "Yuzu · Run · S",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Run",
+      "S",
+      "Run"
+    ],
+    "actor": "Yuzu",
+    "action": "Run",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Run-SE.png",
+    "title": "Yuzu · Run · SE",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Run",
+      "SE",
+      "Run"
+    ],
+    "actor": "Yuzu",
+    "action": "Run",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Run-E.png",
+    "title": "Yuzu · Run · E",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Run",
+      "E",
+      "Run"
+    ],
+    "actor": "Yuzu",
+    "action": "Run",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Run-NE.png",
+    "title": "Yuzu · Run · NE",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Run",
+      "NE",
+      "Run"
+    ],
+    "actor": "Yuzu",
+    "action": "Run",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Run-N.png",
+    "title": "Yuzu · Run · N",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Run",
+      "N",
+      "Run"
+    ],
+    "actor": "Yuzu",
+    "action": "Run",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Run-NW.png",
+    "title": "Yuzu · Run · NW",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Run",
+      "NW",
+      "Run"
+    ],
+    "actor": "Yuzu",
+    "action": "Run",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Run-W.png",
+    "title": "Yuzu · Run · W",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Run",
+      "W",
+      "Run"
+    ],
+    "actor": "Yuzu",
+    "action": "Run",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Run-SW.png",
+    "title": "Yuzu · Run · SW",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Run",
+      "SW",
+      "Run"
+    ],
+    "actor": "Yuzu",
+    "action": "Run",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Dash-S.png",
+    "title": "Yuzu · Dash · S",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Dash",
+      "S",
+      "Dash"
+    ],
+    "actor": "Yuzu",
+    "action": "Dash",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Dash-SE.png",
+    "title": "Yuzu · Dash · SE",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Dash",
+      "SE",
+      "Dash"
+    ],
+    "actor": "Yuzu",
+    "action": "Dash",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Dash-E.png",
+    "title": "Yuzu · Dash · E",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Dash",
+      "E",
+      "Dash"
+    ],
+    "actor": "Yuzu",
+    "action": "Dash",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Dash-NE.png",
+    "title": "Yuzu · Dash · NE",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Dash",
+      "NE",
+      "Dash"
+    ],
+    "actor": "Yuzu",
+    "action": "Dash",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Dash-N.png",
+    "title": "Yuzu · Dash · N",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Dash",
+      "N",
+      "Dash"
+    ],
+    "actor": "Yuzu",
+    "action": "Dash",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Dash-NW.png",
+    "title": "Yuzu · Dash · NW",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Dash",
+      "NW",
+      "Dash"
+    ],
+    "actor": "Yuzu",
+    "action": "Dash",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Dash-W.png",
+    "title": "Yuzu · Dash · W",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Dash",
+      "W",
+      "Dash"
+    ],
+    "actor": "Yuzu",
+    "action": "Dash",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Dash-SW.png",
+    "title": "Yuzu · Dash · SW",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Dash",
+      "SW",
+      "Dash"
+    ],
+    "actor": "Yuzu",
+    "action": "Dash",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Attack-S.png",
+    "title": "Yuzu · Attack · S",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Attack",
+      "S",
+      "Attack"
+    ],
+    "actor": "Yuzu",
+    "action": "Attack",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Attack-SE.png",
+    "title": "Yuzu · Attack · SE",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Attack",
+      "SE",
+      "Attack"
+    ],
+    "actor": "Yuzu",
+    "action": "Attack",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Attack-E.png",
+    "title": "Yuzu · Attack · E",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Attack",
+      "E",
+      "Attack"
+    ],
+    "actor": "Yuzu",
+    "action": "Attack",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Attack-NE.png",
+    "title": "Yuzu · Attack · NE",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Attack",
+      "NE",
+      "Attack"
+    ],
+    "actor": "Yuzu",
+    "action": "Attack",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Attack-N.png",
+    "title": "Yuzu · Attack · N",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Attack",
+      "N",
+      "Attack"
+    ],
+    "actor": "Yuzu",
+    "action": "Attack",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Attack-NW.png",
+    "title": "Yuzu · Attack · NW",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Attack",
+      "NW",
+      "Attack"
+    ],
+    "actor": "Yuzu",
+    "action": "Attack",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Attack-W.png",
+    "title": "Yuzu · Attack · W",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Attack",
+      "W",
+      "Attack"
+    ],
+    "actor": "Yuzu",
+    "action": "Attack",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Attack-SW.png",
+    "title": "Yuzu · Attack · SW",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Attack",
+      "SW",
+      "Attack"
+    ],
+    "actor": "Yuzu",
+    "action": "Attack",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Skill-S.png",
+    "title": "Yuzu · Foxfire · S",
+    "note": "Signature skill performance with timed accents. Hold for four cycles.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Foxfire",
+      "S",
+      "Skill"
+    ],
+    "actor": "Yuzu",
+    "action": "Skill",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Skill-SE.png",
+    "title": "Yuzu · Foxfire · SE",
+    "note": "Signature skill performance with timed accents. Hold for four cycles.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Foxfire",
+      "SE",
+      "Skill"
+    ],
+    "actor": "Yuzu",
+    "action": "Skill",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Skill-E.png",
+    "title": "Yuzu · Foxfire · E",
+    "note": "Signature skill performance with timed accents. Hold for four cycles.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Foxfire",
+      "E",
+      "Skill"
+    ],
+    "actor": "Yuzu",
+    "action": "Skill",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Skill-NE.png",
+    "title": "Yuzu · Foxfire · NE",
+    "note": "Signature skill performance with timed accents. Hold for four cycles.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Foxfire",
+      "NE",
+      "Skill"
+    ],
+    "actor": "Yuzu",
+    "action": "Skill",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Skill-N.png",
+    "title": "Yuzu · Foxfire · N",
+    "note": "Signature skill performance with timed accents. Hold for four cycles.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Foxfire",
+      "N",
+      "Skill"
+    ],
+    "actor": "Yuzu",
+    "action": "Skill",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Skill-NW.png",
+    "title": "Yuzu · Foxfire · NW",
+    "note": "Signature skill performance with timed accents. Hold for four cycles.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Foxfire",
+      "NW",
+      "Skill"
+    ],
+    "actor": "Yuzu",
+    "action": "Skill",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Skill-W.png",
+    "title": "Yuzu · Foxfire · W",
+    "note": "Signature skill performance with timed accents. Hold for four cycles.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Foxfire",
+      "W",
+      "Skill"
+    ],
+    "actor": "Yuzu",
+    "action": "Skill",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Skill-SW.png",
+    "title": "Yuzu · Foxfire · SW",
+    "note": "Signature skill performance with timed accents. Hold for four cycles.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Foxfire",
+      "SW",
+      "Skill"
+    ],
+    "actor": "Yuzu",
+    "action": "Skill",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": true
+  },
+  {
+    "file": "Yuzu/Hurt-S.png",
+    "title": "Yuzu · Hurt · S",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Hurt",
+      "S",
+      "Hurt"
+    ],
+    "actor": "Yuzu",
+    "action": "Hurt",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Hurt-SE.png",
+    "title": "Yuzu · Hurt · SE",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Hurt",
+      "SE",
+      "Hurt"
+    ],
+    "actor": "Yuzu",
+    "action": "Hurt",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Hurt-E.png",
+    "title": "Yuzu · Hurt · E",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Hurt",
+      "E",
+      "Hurt"
+    ],
+    "actor": "Yuzu",
+    "action": "Hurt",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Hurt-NE.png",
+    "title": "Yuzu · Hurt · NE",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Hurt",
+      "NE",
+      "Hurt"
+    ],
+    "actor": "Yuzu",
+    "action": "Hurt",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Hurt-N.png",
+    "title": "Yuzu · Hurt · N",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Hurt",
+      "N",
+      "Hurt"
+    ],
+    "actor": "Yuzu",
+    "action": "Hurt",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Hurt-NW.png",
+    "title": "Yuzu · Hurt · NW",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Hurt",
+      "NW",
+      "Hurt"
+    ],
+    "actor": "Yuzu",
+    "action": "Hurt",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Hurt-W.png",
+    "title": "Yuzu · Hurt · W",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Hurt",
+      "W",
+      "Hurt"
+    ],
+    "actor": "Yuzu",
+    "action": "Hurt",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Hurt-SW.png",
+    "title": "Yuzu · Hurt · SW",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Hurt",
+      "SW",
+      "Hurt"
+    ],
+    "actor": "Yuzu",
+    "action": "Hurt",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Victory-S.png",
+    "title": "Yuzu · Victory · S",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Victory",
+      "S",
+      "Victory"
+    ],
+    "actor": "Yuzu",
+    "action": "Victory",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Victory-SE.png",
+    "title": "Yuzu · Victory · SE",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Victory",
+      "SE",
+      "Victory"
+    ],
+    "actor": "Yuzu",
+    "action": "Victory",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Victory-E.png",
+    "title": "Yuzu · Victory · E",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Victory",
+      "E",
+      "Victory"
+    ],
+    "actor": "Yuzu",
+    "action": "Victory",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Victory-NE.png",
+    "title": "Yuzu · Victory · NE",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Victory",
+      "NE",
+      "Victory"
+    ],
+    "actor": "Yuzu",
+    "action": "Victory",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Victory-N.png",
+    "title": "Yuzu · Victory · N",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Victory",
+      "N",
+      "Victory"
+    ],
+    "actor": "Yuzu",
+    "action": "Victory",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Victory-NW.png",
+    "title": "Yuzu · Victory · NW",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Victory",
+      "NW",
+      "Victory"
+    ],
+    "actor": "Yuzu",
+    "action": "Victory",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Victory-W.png",
+    "title": "Yuzu · Victory · W",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Victory",
+      "W",
+      "Victory"
+    ],
+    "actor": "Yuzu",
+    "action": "Victory",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Victory-SW.png",
+    "title": "Yuzu · Victory · SW",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Victory",
+      "SW",
+      "Victory"
+    ],
+    "actor": "Yuzu",
+    "action": "Victory",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Kneel-S.png",
+    "title": "Yuzu · Kneel · S",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Kneel",
+      "S",
+      "Kneel"
+    ],
+    "actor": "Yuzu",
+    "action": "Kneel",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Kneel-SE.png",
+    "title": "Yuzu · Kneel · SE",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Kneel",
+      "SE",
+      "Kneel"
+    ],
+    "actor": "Yuzu",
+    "action": "Kneel",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Kneel-E.png",
+    "title": "Yuzu · Kneel · E",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Kneel",
+      "E",
+      "Kneel"
+    ],
+    "actor": "Yuzu",
+    "action": "Kneel",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Kneel-NE.png",
+    "title": "Yuzu · Kneel · NE",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Kneel",
+      "NE",
+      "Kneel"
+    ],
+    "actor": "Yuzu",
+    "action": "Kneel",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Kneel-N.png",
+    "title": "Yuzu · Kneel · N",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Kneel",
+      "N",
+      "Kneel"
+    ],
+    "actor": "Yuzu",
+    "action": "Kneel",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Kneel-NW.png",
+    "title": "Yuzu · Kneel · NW",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Kneel",
+      "NW",
+      "Kneel"
+    ],
+    "actor": "Yuzu",
+    "action": "Kneel",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Kneel-W.png",
+    "title": "Yuzu · Kneel · W",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Kneel",
+      "W",
+      "Kneel"
+    ],
+    "actor": "Yuzu",
+    "action": "Kneel",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Yuzu/Kneel-SW.png",
+    "title": "Yuzu · Kneel · SW",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Yuzu",
+      "Kneel",
+      "SW",
+      "Kneel"
+    ],
+    "actor": "Yuzu",
+    "action": "Kneel",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Raik/Idle-S.png",
+    "title": "Raik · Idle · S",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Idle",
+      "S",
+      "Idle"
+    ],
+    "actor": "Raik",
+    "action": "Idle",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Raik/Idle-SE.png",
+    "title": "Raik · Idle · SE",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Idle",
+      "SE",
+      "Idle"
+    ],
+    "actor": "Raik",
+    "action": "Idle",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Raik/Idle-E.png",
+    "title": "Raik · Idle · E",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Idle",
+      "E",
+      "Idle"
+    ],
+    "actor": "Raik",
+    "action": "Idle",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Raik/Idle-NE.png",
+    "title": "Raik · Idle · NE",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Idle",
+      "NE",
+      "Idle"
+    ],
+    "actor": "Raik",
+    "action": "Idle",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Raik/Idle-N.png",
+    "title": "Raik · Idle · N",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Idle",
+      "N",
+      "Idle"
+    ],
+    "actor": "Raik",
+    "action": "Idle",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Raik/Idle-NW.png",
+    "title": "Raik · Idle · NW",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Idle",
+      "NW",
+      "Idle"
+    ],
+    "actor": "Raik",
+    "action": "Idle",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Raik/Idle-W.png",
+    "title": "Raik · Idle · W",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Idle",
+      "W",
+      "Idle"
+    ],
+    "actor": "Raik",
+    "action": "Idle",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Raik/Idle-SW.png",
+    "title": "Raik · Idle · SW",
+    "note": "Quiet breath, blink and secondary cloth motion.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Idle",
+      "SW",
+      "Idle"
+    ],
+    "actor": "Raik",
+    "action": "Idle",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 10,
+    "loop": true
+  },
+  {
+    "file": "Raik/Walk-S.png",
+    "title": "Raik · Walk · S",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Walk",
+      "S",
+      "Walk"
+    ],
+    "actor": "Raik",
+    "action": "Walk",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Raik/Walk-SE.png",
+    "title": "Raik · Walk · SE",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Walk",
+      "SE",
+      "Walk"
+    ],
+    "actor": "Raik",
+    "action": "Walk",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Raik/Walk-E.png",
+    "title": "Raik · Walk · E",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Walk",
+      "E",
+      "Walk"
+    ],
+    "actor": "Raik",
+    "action": "Walk",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Raik/Walk-NE.png",
+    "title": "Raik · Walk · NE",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Walk",
+      "NE",
+      "Walk"
+    ],
+    "actor": "Raik",
+    "action": "Walk",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Raik/Walk-N.png",
+    "title": "Raik · Walk · N",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Walk",
+      "N",
+      "Walk"
+    ],
+    "actor": "Raik",
+    "action": "Walk",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Raik/Walk-NW.png",
+    "title": "Raik · Walk · NW",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Walk",
+      "NW",
+      "Walk"
+    ],
+    "actor": "Raik",
+    "action": "Walk",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Raik/Walk-W.png",
+    "title": "Raik · Walk · W",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Walk",
+      "W",
+      "Walk"
+    ],
+    "actor": "Raik",
+    "action": "Walk",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Raik/Walk-SW.png",
+    "title": "Raik · Walk · SW",
+    "note": "Deliberate stepping with alternating heel contacts.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Walk",
+      "SW",
+      "Walk"
+    ],
+    "actor": "Raik",
+    "action": "Walk",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 14,
+    "loop": true
+  },
+  {
+    "file": "Raik/Run-S.png",
+    "title": "Raik · Run · S",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Run",
+      "S",
+      "Run"
+    ],
+    "actor": "Raik",
+    "action": "Run",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Raik/Run-SE.png",
+    "title": "Raik · Run · SE",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Run",
+      "SE",
+      "Run"
+    ],
+    "actor": "Raik",
+    "action": "Run",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Raik/Run-E.png",
+    "title": "Raik · Run · E",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Run",
+      "E",
+      "Run"
+    ],
+    "actor": "Raik",
+    "action": "Run",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Raik/Run-NE.png",
+    "title": "Raik · Run · NE",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Run",
+      "NE",
+      "Run"
+    ],
+    "actor": "Raik",
+    "action": "Run",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Raik/Run-N.png",
+    "title": "Raik · Run · N",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Run",
+      "N",
+      "Run"
+    ],
+    "actor": "Raik",
+    "action": "Run",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Raik/Run-NW.png",
+    "title": "Raik · Run · NW",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Run",
+      "NW",
+      "Run"
+    ],
+    "actor": "Raik",
+    "action": "Run",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Raik/Run-W.png",
+    "title": "Raik · Run · W",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Run",
+      "W",
+      "Run"
+    ],
+    "actor": "Raik",
+    "action": "Run",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Raik/Run-SW.png",
+    "title": "Raik · Run · SW",
+    "note": "Longer stride with two airborne phases.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Run",
+      "SW",
+      "Run"
+    ],
+    "actor": "Raik",
+    "action": "Run",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": true
+  },
+  {
+    "file": "Raik/Dash-S.png",
+    "title": "Raik · Dash · S",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Dash",
+      "S",
+      "Dash"
+    ],
+    "actor": "Raik",
+    "action": "Dash",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Raik/Dash-SE.png",
+    "title": "Raik · Dash · SE",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Dash",
+      "SE",
+      "Dash"
+    ],
+    "actor": "Raik",
+    "action": "Dash",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Raik/Dash-E.png",
+    "title": "Raik · Dash · E",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Dash",
+      "E",
+      "Dash"
+    ],
+    "actor": "Raik",
+    "action": "Dash",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Raik/Dash-NE.png",
+    "title": "Raik · Dash · NE",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Dash",
+      "NE",
+      "Dash"
+    ],
+    "actor": "Raik",
+    "action": "Dash",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Raik/Dash-N.png",
+    "title": "Raik · Dash · N",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Dash",
+      "N",
+      "Dash"
+    ],
+    "actor": "Raik",
+    "action": "Dash",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Raik/Dash-NW.png",
+    "title": "Raik · Dash · NW",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Dash",
+      "NW",
+      "Dash"
+    ],
+    "actor": "Raik",
+    "action": "Dash",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Raik/Dash-W.png",
+    "title": "Raik · Dash · W",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Dash",
+      "W",
+      "Dash"
+    ],
+    "actor": "Raik",
+    "action": "Dash",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Raik/Dash-SW.png",
+    "title": "Raik · Dash · SW",
+    "note": "Drop, push off, glide and catch the ground.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Dash",
+      "SW",
+      "Dash"
+    ],
+    "actor": "Raik",
+    "action": "Dash",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 10,
+    "columns": 10,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 30,
+    "loop": false
+  },
+  {
+    "file": "Raik/Attack-S.png",
+    "title": "Raik · Attack · S",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Attack",
+      "S",
+      "Attack"
+    ],
+    "actor": "Raik",
+    "action": "Attack",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Raik/Attack-SE.png",
+    "title": "Raik · Attack · SE",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Attack",
+      "SE",
+      "Attack"
+    ],
+    "actor": "Raik",
+    "action": "Attack",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Raik/Attack-E.png",
+    "title": "Raik · Attack · E",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Attack",
+      "E",
+      "Attack"
+    ],
+    "actor": "Raik",
+    "action": "Attack",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Raik/Attack-NE.png",
+    "title": "Raik · Attack · NE",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Attack",
+      "NE",
+      "Attack"
+    ],
+    "actor": "Raik",
+    "action": "Attack",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Raik/Attack-N.png",
+    "title": "Raik · Attack · N",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Attack",
+      "N",
+      "Attack"
+    ],
+    "actor": "Raik",
+    "action": "Attack",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Raik/Attack-NW.png",
+    "title": "Raik · Attack · NW",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Attack",
+      "NW",
+      "Attack"
+    ],
+    "actor": "Raik",
+    "action": "Attack",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Raik/Attack-W.png",
+    "title": "Raik · Attack · W",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Attack",
+      "W",
+      "Attack"
+    ],
+    "actor": "Raik",
+    "action": "Attack",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Raik/Attack-SW.png",
+    "title": "Raik · Attack · SW",
+    "note": "Draw back, extend the main hand, then settle.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Attack",
+      "SW",
+      "Attack"
+    ],
+    "actor": "Raik",
+    "action": "Attack",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Raik/Skill-S.png",
+    "title": "Raik · Tempest · S",
+    "note": "Signature skill performance with timed accents. Three discharges on frames 1, 8 and 15.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Tempest",
+      "S",
+      "Skill"
+    ],
+    "actor": "Raik",
+    "action": "Skill",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 20,
+    "columns": 20,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Raik/Skill-SE.png",
+    "title": "Raik · Tempest · SE",
+    "note": "Signature skill performance with timed accents. Three discharges on frames 1, 8 and 15.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Tempest",
+      "SE",
+      "Skill"
+    ],
+    "actor": "Raik",
+    "action": "Skill",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 20,
+    "columns": 20,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Raik/Skill-E.png",
+    "title": "Raik · Tempest · E",
+    "note": "Signature skill performance with timed accents. Three discharges on frames 1, 8 and 15.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Tempest",
+      "E",
+      "Skill"
+    ],
+    "actor": "Raik",
+    "action": "Skill",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 20,
+    "columns": 20,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Raik/Skill-NE.png",
+    "title": "Raik · Tempest · NE",
+    "note": "Signature skill performance with timed accents. Three discharges on frames 1, 8 and 15.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Tempest",
+      "NE",
+      "Skill"
+    ],
+    "actor": "Raik",
+    "action": "Skill",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 20,
+    "columns": 20,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Raik/Skill-N.png",
+    "title": "Raik · Tempest · N",
+    "note": "Signature skill performance with timed accents. Three discharges on frames 1, 8 and 15.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Tempest",
+      "N",
+      "Skill"
+    ],
+    "actor": "Raik",
+    "action": "Skill",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 20,
+    "columns": 20,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Raik/Skill-NW.png",
+    "title": "Raik · Tempest · NW",
+    "note": "Signature skill performance with timed accents. Three discharges on frames 1, 8 and 15.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Tempest",
+      "NW",
+      "Skill"
+    ],
+    "actor": "Raik",
+    "action": "Skill",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 20,
+    "columns": 20,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Raik/Skill-W.png",
+    "title": "Raik · Tempest · W",
+    "note": "Signature skill performance with timed accents. Three discharges on frames 1, 8 and 15.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Tempest",
+      "W",
+      "Skill"
+    ],
+    "actor": "Raik",
+    "action": "Skill",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 20,
+    "columns": 20,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Raik/Skill-SW.png",
+    "title": "Raik · Tempest · SW",
+    "note": "Signature skill performance with timed accents. Three discharges on frames 1, 8 and 15.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Tempest",
+      "SW",
+      "Skill"
+    ],
+    "actor": "Raik",
+    "action": "Skill",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 20,
+    "columns": 20,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 20,
+    "loop": false
+  },
+  {
+    "file": "Raik/Hurt-S.png",
+    "title": "Raik · Hurt · S",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Hurt",
+      "S",
+      "Hurt"
+    ],
+    "actor": "Raik",
+    "action": "Hurt",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Raik/Hurt-SE.png",
+    "title": "Raik · Hurt · SE",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Hurt",
+      "SE",
+      "Hurt"
+    ],
+    "actor": "Raik",
+    "action": "Hurt",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Raik/Hurt-E.png",
+    "title": "Raik · Hurt · E",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Hurt",
+      "E",
+      "Hurt"
+    ],
+    "actor": "Raik",
+    "action": "Hurt",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Raik/Hurt-NE.png",
+    "title": "Raik · Hurt · NE",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Hurt",
+      "NE",
+      "Hurt"
+    ],
+    "actor": "Raik",
+    "action": "Hurt",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Raik/Hurt-N.png",
+    "title": "Raik · Hurt · N",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Hurt",
+      "N",
+      "Hurt"
+    ],
+    "actor": "Raik",
+    "action": "Hurt",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Raik/Hurt-NW.png",
+    "title": "Raik · Hurt · NW",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Hurt",
+      "NW",
+      "Hurt"
+    ],
+    "actor": "Raik",
+    "action": "Hurt",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Raik/Hurt-W.png",
+    "title": "Raik · Hurt · W",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Hurt",
+      "W",
+      "Hurt"
+    ],
+    "actor": "Raik",
+    "action": "Hurt",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Raik/Hurt-SW.png",
+    "title": "Raik · Hurt · SW",
+    "note": "Brace, recoil and plant the feet again.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Hurt",
+      "SW",
+      "Hurt"
+    ],
+    "actor": "Raik",
+    "action": "Hurt",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 8,
+    "columns": 8,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 24,
+    "loop": false
+  },
+  {
+    "file": "Raik/Victory-S.png",
+    "title": "Raik · Victory · S",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Victory",
+      "S",
+      "Victory"
+    ],
+    "actor": "Raik",
+    "action": "Victory",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Raik/Victory-SE.png",
+    "title": "Raik · Victory · SE",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Victory",
+      "SE",
+      "Victory"
+    ],
+    "actor": "Raik",
+    "action": "Victory",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Raik/Victory-E.png",
+    "title": "Raik · Victory · E",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Victory",
+      "E",
+      "Victory"
+    ],
+    "actor": "Raik",
+    "action": "Victory",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Raik/Victory-NE.png",
+    "title": "Raik · Victory · NE",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Victory",
+      "NE",
+      "Victory"
+    ],
+    "actor": "Raik",
+    "action": "Victory",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Raik/Victory-N.png",
+    "title": "Raik · Victory · N",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Victory",
+      "N",
+      "Victory"
+    ],
+    "actor": "Raik",
+    "action": "Victory",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Raik/Victory-NW.png",
+    "title": "Raik · Victory · NW",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Victory",
+      "NW",
+      "Victory"
+    ],
+    "actor": "Raik",
+    "action": "Victory",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Raik/Victory-W.png",
+    "title": "Raik · Victory · W",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Victory",
+      "W",
+      "Victory"
+    ],
+    "actor": "Raik",
+    "action": "Victory",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Raik/Victory-SW.png",
+    "title": "Raik · Victory · SW",
+    "note": "Raise the weapon and hold a victory pose.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Victory",
+      "SW",
+      "Victory"
+    ],
+    "actor": "Raik",
+    "action": "Victory",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Raik/Kneel-S.png",
+    "title": "Raik · Kneel · S",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Kneel",
+      "S",
+      "Kneel"
+    ],
+    "actor": "Raik",
+    "action": "Kneel",
+    "direction": "S",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Raik/Kneel-SE.png",
+    "title": "Raik · Kneel · SE",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Kneel",
+      "SE",
+      "Kneel"
+    ],
+    "actor": "Raik",
+    "action": "Kneel",
+    "direction": "SE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Raik/Kneel-E.png",
+    "title": "Raik · Kneel · E",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Kneel",
+      "E",
+      "Kneel"
+    ],
+    "actor": "Raik",
+    "action": "Kneel",
+    "direction": "E",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Raik/Kneel-NE.png",
+    "title": "Raik · Kneel · NE",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Kneel",
+      "NE",
+      "Kneel"
+    ],
+    "actor": "Raik",
+    "action": "Kneel",
+    "direction": "NE",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Raik/Kneel-N.png",
+    "title": "Raik · Kneel · N",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Kneel",
+      "N",
+      "Kneel"
+    ],
+    "actor": "Raik",
+    "action": "Kneel",
+    "direction": "N",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Raik/Kneel-NW.png",
+    "title": "Raik · Kneel · NW",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Kneel",
+      "NW",
+      "Kneel"
+    ],
+    "actor": "Raik",
+    "action": "Kneel",
+    "direction": "NW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Raik/Kneel-W.png",
+    "title": "Raik · Kneel · W",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Kneel",
+      "W",
+      "Kneel"
+    ],
+    "actor": "Raik",
+    "action": "Kneel",
+    "direction": "W",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "Raik/Kneel-SW.png",
+    "title": "Raik · Kneel · SW",
+    "note": "Fall to one knee and lower the weapon.",
+    "kind": "sprite",
+    "tags": [
+      "Raik",
+      "Kneel",
+      "SW",
+      "Kneel"
+    ],
+    "actor": "Raik",
+    "action": "Kneel",
+    "direction": "SW",
+    "pivot": [
+      48,
+      75
+    ],
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "fps": 16,
+    "loop": false
+  },
+  {
+    "file": "plates/00-turnarounds.png",
+    "title": "Eight ways to face the flood",
+    "note": "Five hero silhouettes in a relaxed stance. Follow each row from south through east and back around.",
+    "kind": "sheet",
+    "tags": [
+      "heroes",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/01-Orin.png",
+    "title": "Orin   /   Starfall",
+    "note": "Eight samples per action, facing southeast. The playback rate belongs to the complete strip.",
+    "kind": "sheet",
+    "tags": [
+      "heroes",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/02-Briar.png",
+    "title": "Briar   /   Thorn Rain",
+    "note": "Eight samples per action, facing southeast. The playback rate belongs to the complete strip.",
+    "kind": "sheet",
+    "tags": [
+      "heroes",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/03-Valka.png",
+    "title": "Valka   /   Sunward",
+    "note": "Eight samples per action, facing southeast. The playback rate belongs to the complete strip.",
+    "kind": "sheet",
+    "tags": [
+      "heroes",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/04-Yuzu.png",
+    "title": "Yuzu   /   Foxfire",
+    "note": "Eight samples per action, facing southeast. The playback rate belongs to the complete strip.",
+    "kind": "sheet",
+    "tags": [
+      "heroes",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/05-Raik.png",
+    "title": "Raik   /   Tempest",
+    "note": "Eight samples per action, facing southeast. The playback rate belongs to the complete strip.",
+    "kind": "sheet",
+    "tags": [
+      "heroes",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/10-Idle.png",
+    "title": "Idle   /   Direction study",
+    "note": "Compare how the weapon and silhouette change at the same point in each direction.",
+    "kind": "sheet",
+    "tags": [
+      "heroes",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/11-Walk.png",
+    "title": "Walk   /   Direction study",
+    "note": "Compare how the weapon and silhouette change at the same point in each direction.",
+    "kind": "sheet",
+    "tags": [
+      "heroes",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/12-Run.png",
+    "title": "Run   /   Direction study",
+    "note": "Compare how the weapon and silhouette change at the same point in each direction.",
+    "kind": "sheet",
+    "tags": [
+      "heroes",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/13-Dash.png",
+    "title": "Dash   /   Direction study",
+    "note": "Compare how the weapon and silhouette change at the same point in each direction.",
+    "kind": "sheet",
+    "tags": [
+      "heroes",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/14-Attack.png",
+    "title": "Attack   /   Direction study",
+    "note": "Compare how the weapon and silhouette change at the same point in each direction.",
+    "kind": "sheet",
+    "tags": [
+      "heroes",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/15-Skill.png",
+    "title": "Skill   /   Direction study",
+    "note": "Compare how the weapon and silhouette change at the same point in each direction.",
+    "kind": "sheet",
+    "tags": [
+      "heroes",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/16-Hurt.png",
+    "title": "Hurt   /   Direction study",
+    "note": "Compare how the weapon and silhouette change at the same point in each direction.",
+    "kind": "sheet",
+    "tags": [
+      "heroes",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/17-Victory.png",
+    "title": "Victory   /   Direction study",
+    "note": "Compare how the weapon and silhouette change at the same point in each direction.",
+    "kind": "sheet",
+    "tags": [
+      "heroes",
+      "Reference board"
+    ]
+  },
+  {
+    "file": "plates/18-Kneel.png",
+    "title": "Kneel   /   Direction study",
+    "note": "Compare how the weapon and silhouette change at the same point in each direction.",
+    "kind": "sheet",
+    "tags": [
+      "heroes",
+      "Reference board"
+    ]
+  }
+]

@@ -1,0 +1,472 @@
+[
+  {
+    "file": "plates/00-encounters.png",
+    "title": "Boss choreography",
+    "note": "Each guardian appears in motion, both attacks and a phase change.",
+    "tags": [
+      "boss",
+      "overview"
+    ],
+    "kind": "sheet"
+  },
+  {
+    "file": "plates/B01-oathbreaker.png",
+    "title": "Oathbreaker · Pose sheet",
+    "note": "Eight sequences run left to right in their own rows.",
+    "tags": [
+      "boss",
+      "oathbreaker",
+      "animation"
+    ],
+    "kind": "sheet"
+  },
+  {
+    "file": "plates/B02-eclipse-moth.png",
+    "title": "Eclipse Moth · Pose sheet",
+    "note": "Eight sequences run left to right in their own rows.",
+    "tags": [
+      "boss",
+      "eclipse-moth",
+      "animation"
+    ],
+    "kind": "sheet"
+  },
+  {
+    "file": "plates/B03-thunder-wyrm.png",
+    "title": "Thunder Wyrm · Pose sheet",
+    "note": "Eight sequences run left to right in their own rows.",
+    "tags": [
+      "boss",
+      "thunder-wyrm",
+      "animation"
+    ],
+    "kind": "sheet"
+  },
+  {
+    "file": "plates/B04-ash-king.png",
+    "title": "Ash King · Pose sheet",
+    "note": "Eight sequences run left to right in their own rows.",
+    "tags": [
+      "boss",
+      "ash-king",
+      "animation"
+    ],
+    "kind": "sheet"
+  },
+  {
+    "file": "strips/B01-oathbreaker-01-arrival.png",
+    "title": "Oathbreaker · Arrival",
+    "note": "A rising band of light reveals the boss.",
+    "tags": [
+      "boss",
+      "oathbreaker",
+      "arrival"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B01-oathbreaker-02-movement.png",
+    "title": "Oathbreaker · Movement",
+    "note": "Use this loop for pursuit and idle motion.",
+    "tags": [
+      "boss",
+      "oathbreaker",
+      "movement"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B01-oathbreaker-03-windup.png",
+    "title": "Oathbreaker · Windup",
+    "note": "The charge builds to full power on the last frame.",
+    "tags": [
+      "boss",
+      "oathbreaker",
+      "windup"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B01-oathbreaker-04-sundering-arc.png",
+    "title": "Oathbreaker · Sundering arc",
+    "note": "A broad sword sweep cuts across the front rank.",
+    "tags": [
+      "boss",
+      "oathbreaker",
+      "sundering-arc"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B01-oathbreaker-05-shield-flare.png",
+    "title": "Oathbreaker · Shield flare",
+    "note": "The shield stores heat, then releases a circular blast.",
+    "tags": [
+      "boss",
+      "oathbreaker",
+      "shield-flare"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B01-oathbreaker-06-phase-change.png",
+    "title": "Oathbreaker · Phase change",
+    "note": "Eight rotating marks announce the next phase.",
+    "tags": [
+      "boss",
+      "oathbreaker",
+      "phase-change"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B01-oathbreaker-07-recovery.png",
+    "title": "Oathbreaker · Recovery",
+    "note": "The attack fades as the boss returns to movement.",
+    "tags": [
+      "boss",
+      "oathbreaker",
+      "recovery"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B01-oathbreaker-08-defeat.png",
+    "title": "Oathbreaker · Defeat",
+    "note": "A battered shield settles on the ground.",
+    "tags": [
+      "boss",
+      "oathbreaker",
+      "defeat"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B02-eclipse-moth-01-arrival.png",
+    "title": "Eclipse Moth · Arrival",
+    "note": "A rising band of light reveals the boss.",
+    "tags": [
+      "boss",
+      "eclipse-moth",
+      "arrival"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B02-eclipse-moth-02-movement.png",
+    "title": "Eclipse Moth · Movement",
+    "note": "Use this loop for pursuit and idle motion.",
+    "tags": [
+      "boss",
+      "eclipse-moth",
+      "movement"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B02-eclipse-moth-03-windup.png",
+    "title": "Eclipse Moth · Windup",
+    "note": "The charge builds to full power on the last frame.",
+    "tags": [
+      "boss",
+      "eclipse-moth",
+      "windup"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B02-eclipse-moth-04-starfall-silk.png",
+    "title": "Eclipse Moth · Starfall silk",
+    "note": "Twin curtains of scales spill from the wings.",
+    "tags": [
+      "boss",
+      "eclipse-moth",
+      "starfall-silk"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B02-eclipse-moth-05-eclipse-wheel.png",
+    "title": "Eclipse Moth · Eclipse wheel",
+    "note": "A golden marker breaks the orbit of violet gems.",
+    "tags": [
+      "boss",
+      "eclipse-moth",
+      "eclipse-wheel"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B02-eclipse-moth-06-phase-change.png",
+    "title": "Eclipse Moth · Phase change",
+    "note": "Eight rotating marks announce the next phase.",
+    "tags": [
+      "boss",
+      "eclipse-moth",
+      "phase-change"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B02-eclipse-moth-07-recovery.png",
+    "title": "Eclipse Moth · Recovery",
+    "note": "The attack fades as the boss returns to movement.",
+    "tags": [
+      "boss",
+      "eclipse-moth",
+      "recovery"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B02-eclipse-moth-08-defeat.png",
+    "title": "Eclipse Moth · Defeat",
+    "note": "The wings scatter into bright scales.",
+    "tags": [
+      "boss",
+      "eclipse-moth",
+      "defeat"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B03-thunder-wyrm-01-arrival.png",
+    "title": "Thunder Wyrm · Arrival",
+    "note": "A rising band of light reveals the boss.",
+    "tags": [
+      "boss",
+      "thunder-wyrm",
+      "arrival"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B03-thunder-wyrm-02-movement.png",
+    "title": "Thunder Wyrm · Movement",
+    "note": "Use this loop for pursuit and idle motion.",
+    "tags": [
+      "boss",
+      "thunder-wyrm",
+      "movement"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B03-thunder-wyrm-03-windup.png",
+    "title": "Thunder Wyrm · Windup",
+    "note": "The charge builds to full power on the last frame.",
+    "tags": [
+      "boss",
+      "thunder-wyrm",
+      "windup"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B03-thunder-wyrm-04-storm-breath.png",
+    "title": "Thunder Wyrm · Storm breath",
+    "note": "The jaws open around a lightning beam.",
+    "tags": [
+      "boss",
+      "thunder-wyrm",
+      "storm-breath"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B03-thunder-wyrm-05-split-current.png",
+    "title": "Thunder Wyrm · Split current",
+    "note": "Wingtip arcs split to strike both flanks.",
+    "tags": [
+      "boss",
+      "thunder-wyrm",
+      "split-current"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B03-thunder-wyrm-06-phase-change.png",
+    "title": "Thunder Wyrm · Phase change",
+    "note": "Eight rotating marks announce the next phase.",
+    "tags": [
+      "boss",
+      "thunder-wyrm",
+      "phase-change"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B03-thunder-wyrm-07-recovery.png",
+    "title": "Thunder Wyrm · Recovery",
+    "note": "The attack fades as the boss returns to movement.",
+    "tags": [
+      "boss",
+      "thunder-wyrm",
+      "recovery"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B03-thunder-wyrm-08-defeat.png",
+    "title": "Thunder Wyrm · Defeat",
+    "note": "The last spark hangs in the air.",
+    "tags": [
+      "boss",
+      "thunder-wyrm",
+      "defeat"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B04-ash-king-01-arrival.png",
+    "title": "Ash King · Arrival",
+    "note": "A rising band of light reveals the boss.",
+    "tags": [
+      "boss",
+      "ash-king",
+      "arrival"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B04-ash-king-02-movement.png",
+    "title": "Ash King · Movement",
+    "note": "Use this loop for pursuit and idle motion.",
+    "tags": [
+      "boss",
+      "ash-king",
+      "movement"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B04-ash-king-03-windup.png",
+    "title": "Ash King · Windup",
+    "note": "The charge builds to full power on the last frame.",
+    "tags": [
+      "boss",
+      "ash-king",
+      "windup"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B04-ash-king-04-meteor-rain.png",
+    "title": "Ash King · Meteor rain",
+    "note": "A volley of fireballs falls between the claws.",
+    "tags": [
+      "boss",
+      "ash-king",
+      "meteor-rain"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B04-ash-king-05-crown-orbit.png",
+    "title": "Ash King · Crown orbit",
+    "note": "Royal sparks race along two intersecting arcs.",
+    "tags": [
+      "boss",
+      "ash-king",
+      "crown-orbit"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B04-ash-king-06-phase-change.png",
+    "title": "Ash King · Phase change",
+    "note": "Eight rotating marks announce the next phase.",
+    "tags": [
+      "boss",
+      "ash-king",
+      "phase-change"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B04-ash-king-07-recovery.png",
+    "title": "Ash King · Recovery",
+    "note": "The attack fades as the boss returns to movement.",
+    "tags": [
+      "boss",
+      "ash-king",
+      "recovery"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  },
+  {
+    "file": "strips/B04-ash-king-08-defeat.png",
+    "title": "Ash King · Defeat",
+    "note": "The cracked crown falls into the ashes.",
+    "tags": [
+      "boss",
+      "ash-king",
+      "defeat"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8
+  }
+]

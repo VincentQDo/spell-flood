@@ -1,0 +1,2145 @@
+[
+  {
+    "file": "sigils/starfall.png",
+    "title": "Orin • Starfall",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Sigils"
+    ],
+    "width": 624,
+    "height": 52,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 52,
+    "frameHeight": 52,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "sigils/thorn-rain.png",
+    "title": "Briar • Thorn Rain",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Sigils"
+    ],
+    "width": 624,
+    "height": 52,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 52,
+    "frameHeight": 52,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "sigils/sunward.png",
+    "title": "Valka • Sunward",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Sigils"
+    ],
+    "width": 624,
+    "height": 52,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 52,
+    "frameHeight": 52,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "sigils/foxfire.png",
+    "title": "Yuzu • Foxfire",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Sigils"
+    ],
+    "width": 624,
+    "height": 52,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 52,
+    "frameHeight": 52,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "sigils/tempest.png",
+    "title": "Raik • Tempest",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Sigils"
+    ],
+    "width": 624,
+    "height": 52,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 52,
+    "frameHeight": 52,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "sigils/nova.png",
+    "title": "Sandbox Nova",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Sigils"
+    ],
+    "width": 624,
+    "height": 52,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 52,
+    "frameHeight": 52,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "sigils/dash.png",
+    "title": "Dash",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Sigils"
+    ],
+    "width": 624,
+    "height": 52,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 52,
+    "frameHeight": 52,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "sigils/silkstep.png",
+    "title": "Silkstep",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Sigils"
+    ],
+    "width": 624,
+    "height": 52,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 52,
+    "frameHeight": 52,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "sigils/oathbreaker.png",
+    "title": "Oathbreaker",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Sigils"
+    ],
+    "width": 624,
+    "height": 52,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 52,
+    "frameHeight": 52,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "sigils/eclipse-moth.png",
+    "title": "Eclipse Moth",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Sigils"
+    ],
+    "width": 624,
+    "height": 52,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 52,
+    "frameHeight": 52,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "sigils/ash-king.png",
+    "title": "Ash King",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Sigils"
+    ],
+    "width": 624,
+    "height": 52,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 52,
+    "frameHeight": 52,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "sigils/thunder-wyrm.png",
+    "title": "Thunder Wyrm",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Sigils"
+    ],
+    "width": 624,
+    "height": 52,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 52,
+    "frameHeight": 52,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/pause.png",
+    "title": "Pause",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/resume.png",
+    "title": "Resume",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/zoom-in.png",
+    "title": "Zoom in",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/zoom-out.png",
+    "title": "Zoom out",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/map.png",
+    "title": "World map",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/pin.png",
+    "title": "Track shrine",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/settings.png",
+    "title": "Settings",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/graphics.png",
+    "title": "Graphics",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/sound.png",
+    "title": "Audio",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/haptics.png",
+    "title": "Haptics",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/mirror.png",
+    "title": "Mirror layout",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/drag.png",
+    "title": "Drag to resume",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/practice.png",
+    "title": "Practice attack",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/replay.png",
+    "title": "Retry seed",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/slow.png",
+    "title": "Slow time",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/camera.png",
+    "title": "Photo mode",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/preset.png",
+    "title": "Presets",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/edit.png",
+    "title": "Edit build",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/book.png",
+    "title": "Grimoire",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/report.png",
+    "title": "Combat report",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/unique.png",
+    "title": "Unique surge",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/treasure.png",
+    "title": "Treasure",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/relic.png",
+    "title": "Relic",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/crown.png",
+    "title": "Victory",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/export.png",
+    "title": "Export save",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/import.png",
+    "title": "Import save",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/offline.png",
+    "title": "Offline ready",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/ready.png",
+    "title": "Confirm",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/less.png",
+    "title": "Less motion",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/damage.png",
+    "title": "Big hits only",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/visibility.png",
+    "title": "Effect visibility",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "utility/practice-boss.png",
+    "title": "Boss practice",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Utility"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7
+  },
+  {
+    "file": "status/heart.png",
+    "title": "Health pulse",
+    "note": "A gentle pulse for one active health pip.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Status"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "loop",
+    "fps": 14
+  },
+  {
+    "file": "status/hurt.png",
+    "title": "Heart lost",
+    "note": "Replace the hit pip with a cracked heart and settle on empty.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Status"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "once",
+    "fps": 22
+  },
+  {
+    "file": "status/heal.png",
+    "title": "Heart restored",
+    "note": "Fill a single health pip with a green healing cue.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Status"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "once",
+    "fps": 22
+  },
+  {
+    "file": "status/ward.png",
+    "title": "Ward active",
+    "note": "Loop during the active state and hold the first pose for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Status"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "loop",
+    "fps": 14
+  },
+  {
+    "file": "status/guard.png",
+    "title": "Damage blocked",
+    "note": "Play once on the event. Use a static state for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Status"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "once",
+    "fps": 22
+  },
+  {
+    "file": "status/exhaust.png",
+    "title": "Ward broken",
+    "note": "Play once on the event. Use a static state for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Status"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "once",
+    "fps": 22
+  },
+  {
+    "file": "status/surge.png",
+    "title": "Unique surge",
+    "note": "Loop during the active state and hold the first pose for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Status"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "loop",
+    "fps": 14
+  },
+  {
+    "file": "status/fading.png",
+    "title": "Surge fading",
+    "note": "Play once on the event. Use a static state for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Status"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "once",
+    "fps": 22
+  },
+  {
+    "file": "status/ready-flash.png",
+    "title": "Skill ready",
+    "note": "Play once when a cooldown reaches zero.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Status"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "once",
+    "fps": 22
+  },
+  {
+    "file": "status/level-up.png",
+    "title": "Level reached",
+    "note": "Play once on the event. Use a static state for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Status"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "once",
+    "fps": 22
+  },
+  {
+    "file": "status/revive.png",
+    "title": "Phoenix Feather",
+    "note": "Play once on the event. Use a static state for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Status"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "once",
+    "fps": 22
+  },
+  {
+    "file": "status/perfect.png",
+    "title": "Perfect dodge",
+    "note": "Play once on the event. Use a static state for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Status"
+    ],
+    "width": 480,
+    "height": 40,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 40,
+    "frameHeight": 40,
+    "mode": "once",
+    "fps": 22
+  },
+  {
+    "file": "meters/progress.png",
+    "title": "Experience",
+    "note": "Choose a fill from empty to full as experience accumulates.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Meters"
+    ],
+    "width": 2816,
+    "height": 28,
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 176,
+    "frameHeight": 28,
+    "mode": "meter",
+    "fps": 24
+  },
+  {
+    "file": "meters/boss.png",
+    "title": "Boss health",
+    "note": "Drive the segmented bar from full to empty with boss health.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Meters"
+    ],
+    "width": 2816,
+    "height": 28,
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 176,
+    "frameHeight": 28,
+    "mode": "meter",
+    "fps": 24
+  },
+  {
+    "file": "meters/surge-gauge.png",
+    "title": "Surge meter",
+    "note": "Snap to frames 0, 3, 6, 9, 12 and 15 to count down the five-wave surge.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Meters"
+    ],
+    "width": 2816,
+    "height": 28,
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 176,
+    "frameHeight": 28,
+    "mode": "meter",
+    "fps": 24
+  },
+  {
+    "file": "meters/gleam.png",
+    "title": "Experience full",
+    "note": "Play once on the event. Use a static state for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Meters"
+    ],
+    "width": 2816,
+    "height": 28,
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 176,
+    "frameHeight": 28,
+    "mode": "once",
+    "fps": 24
+  },
+  {
+    "file": "rewards/normal-card.png",
+    "title": "Normal card",
+    "note": "Loop during the active state and hold the first pose for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Rewards"
+    ],
+    "width": 1248,
+    "height": 144,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 104,
+    "frameHeight": 144,
+    "mode": "loop",
+    "fps": 15,
+    "inset": [
+      22,
+      19,
+      22,
+      19
+    ]
+  },
+  {
+    "file": "rewards/normal-row.png",
+    "title": "Normal row",
+    "note": "Loop during the active state and hold the first pose for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Rewards"
+    ],
+    "width": 2112,
+    "height": 68,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 176,
+    "frameHeight": 68,
+    "mode": "loop",
+    "fps": 15,
+    "inset": [
+      22,
+      19,
+      22,
+      19
+    ]
+  },
+  {
+    "file": "rewards/normal-seal.png",
+    "title": "Normal seal",
+    "note": "Loop during the active state and hold the first pose for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Rewards"
+    ],
+    "width": 552,
+    "height": 46,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 46,
+    "frameHeight": 46,
+    "mode": "loop",
+    "fps": 15
+  },
+  {
+    "file": "ranks/normal/rank.png",
+    "title": "Normal ranks • 10 max",
+    "note": "Select the current rank from 0 to 10.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Ranks"
+    ],
+    "width": 1188,
+    "height": 18,
+    "frames": 11,
+    "columns": 11,
+    "frameWidth": 108,
+    "frameHeight": 18,
+    "mode": "meter",
+    "fps": 15,
+    "rankCap": 10
+  },
+  {
+    "file": "ranks/normal/rank-8.png",
+    "title": "Normal ranks • 8 max",
+    "note": "Select the current rank from 0 to 8.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Ranks"
+    ],
+    "width": 792,
+    "height": 18,
+    "frames": 9,
+    "columns": 9,
+    "frameWidth": 88,
+    "frameHeight": 18,
+    "mode": "meter",
+    "fps": 15,
+    "rankCap": 8
+  },
+  {
+    "file": "ranks/normal/rank-5.png",
+    "title": "Normal ranks • 5 max",
+    "note": "Select the current rank from 0 to 5.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Ranks"
+    ],
+    "width": 348,
+    "height": 18,
+    "frames": 6,
+    "columns": 6,
+    "frameWidth": 58,
+    "frameHeight": 18,
+    "mode": "meter",
+    "fps": 15,
+    "rankCap": 5
+  },
+  {
+    "file": "rewards/rare-card.png",
+    "title": "Rare card",
+    "note": "Loop during the active state and hold the first pose for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Rewards"
+    ],
+    "width": 1248,
+    "height": 144,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 104,
+    "frameHeight": 144,
+    "mode": "loop",
+    "fps": 15,
+    "inset": [
+      22,
+      19,
+      22,
+      19
+    ]
+  },
+  {
+    "file": "rewards/rare-row.png",
+    "title": "Rare row",
+    "note": "Loop during the active state and hold the first pose for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Rewards"
+    ],
+    "width": 2112,
+    "height": 68,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 176,
+    "frameHeight": 68,
+    "mode": "loop",
+    "fps": 15,
+    "inset": [
+      22,
+      19,
+      22,
+      19
+    ]
+  },
+  {
+    "file": "rewards/rare-seal.png",
+    "title": "Rare seal",
+    "note": "Loop during the active state and hold the first pose for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Rewards"
+    ],
+    "width": 552,
+    "height": 46,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 46,
+    "frameHeight": 46,
+    "mode": "loop",
+    "fps": 15
+  },
+  {
+    "file": "ranks/rare/rank.png",
+    "title": "Rare ranks • 5 max",
+    "note": "Select the current rank from 0 to 5.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Ranks"
+    ],
+    "width": 348,
+    "height": 18,
+    "frames": 6,
+    "columns": 6,
+    "frameWidth": 58,
+    "frameHeight": 18,
+    "mode": "meter",
+    "fps": 15,
+    "rankCap": 5
+  },
+  {
+    "file": "ranks/rare/rank-3.png",
+    "title": "Rare ranks • 3 max",
+    "note": "Select the current rank from 0 to 3.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Ranks"
+    ],
+    "width": 152,
+    "height": 18,
+    "frames": 4,
+    "columns": 4,
+    "frameWidth": 38,
+    "frameHeight": 18,
+    "mode": "meter",
+    "fps": 15,
+    "rankCap": 3
+  },
+  {
+    "file": "ranks/rare/rank-1.png",
+    "title": "Rare ranks • 1 max",
+    "note": "Select the current rank from 0 to 1.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Ranks"
+    ],
+    "width": 36,
+    "height": 18,
+    "frames": 2,
+    "columns": 2,
+    "frameWidth": 18,
+    "frameHeight": 18,
+    "mode": "meter",
+    "fps": 15,
+    "rankCap": 1
+  },
+  {
+    "file": "rewards/unique-card.png",
+    "title": "Unique card",
+    "note": "Loop during the active state and hold the first pose for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Rewards"
+    ],
+    "width": 1248,
+    "height": 144,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 104,
+    "frameHeight": 144,
+    "mode": "loop",
+    "fps": 15,
+    "inset": [
+      22,
+      19,
+      22,
+      19
+    ]
+  },
+  {
+    "file": "rewards/unique-row.png",
+    "title": "Unique row",
+    "note": "Loop during the active state and hold the first pose for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Rewards"
+    ],
+    "width": 2112,
+    "height": 68,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 176,
+    "frameHeight": 68,
+    "mode": "loop",
+    "fps": 15,
+    "inset": [
+      22,
+      19,
+      22,
+      19
+    ]
+  },
+  {
+    "file": "rewards/unique-seal.png",
+    "title": "Unique seal",
+    "note": "Loop during the active state and hold the first pose for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Rewards"
+    ],
+    "width": 552,
+    "height": 46,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 46,
+    "frameHeight": 46,
+    "mode": "loop",
+    "fps": 15
+  },
+  {
+    "file": "ranks/unique/rank.png",
+    "title": "Unique ranks • 1 max",
+    "note": "Select the current rank from 0 to 1.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Ranks"
+    ],
+    "width": 36,
+    "height": 18,
+    "frames": 2,
+    "columns": 2,
+    "frameWidth": 18,
+    "frameHeight": 18,
+    "mode": "meter",
+    "fps": 15,
+    "rankCap": 1
+  },
+  {
+    "file": "rewards/treasure-card.png",
+    "title": "Treasure card",
+    "note": "Loop during the active state and hold the first pose for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Rewards"
+    ],
+    "width": 1248,
+    "height": 144,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 104,
+    "frameHeight": 144,
+    "mode": "loop",
+    "fps": 15,
+    "inset": [
+      22,
+      19,
+      22,
+      19
+    ]
+  },
+  {
+    "file": "rewards/treasure-row.png",
+    "title": "Treasure row",
+    "note": "Loop during the active state and hold the first pose for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Rewards"
+    ],
+    "width": 2112,
+    "height": 68,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 176,
+    "frameHeight": 68,
+    "mode": "loop",
+    "fps": 15,
+    "inset": [
+      22,
+      19,
+      22,
+      19
+    ]
+  },
+  {
+    "file": "rewards/treasure-seal.png",
+    "title": "Treasure seal",
+    "note": "Loop during the active state and hold the first pose for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Rewards"
+    ],
+    "width": 552,
+    "height": 46,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 46,
+    "frameHeight": 46,
+    "mode": "loop",
+    "fps": 15
+  },
+  {
+    "file": "rewards/relic-card.png",
+    "title": "Boss Relic card",
+    "note": "Loop during the active state and hold the first pose for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Rewards"
+    ],
+    "width": 1248,
+    "height": 144,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 104,
+    "frameHeight": 144,
+    "mode": "loop",
+    "fps": 15,
+    "inset": [
+      22,
+      19,
+      22,
+      19
+    ]
+  },
+  {
+    "file": "rewards/relic-row.png",
+    "title": "Boss Relic row",
+    "note": "Loop during the active state and hold the first pose for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Rewards"
+    ],
+    "width": 2112,
+    "height": 68,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 176,
+    "frameHeight": 68,
+    "mode": "loop",
+    "fps": 15,
+    "inset": [
+      22,
+      19,
+      22,
+      19
+    ]
+  },
+  {
+    "file": "rewards/relic-seal.png",
+    "title": "Boss Relic seal",
+    "note": "Loop during the active state and hold the first pose for reduced motion.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Rewards"
+    ],
+    "width": 552,
+    "height": 46,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 46,
+    "frameHeight": 46,
+    "mode": "loop",
+    "fps": 15
+  },
+  {
+    "file": "cooldown/aether/ring.png",
+    "title": "Aether cooldown",
+    "note": "Select 0 when spent and 15 when fully charged.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Cooldown"
+    ],
+    "width": 832,
+    "height": 52,
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 52,
+    "frameHeight": 52,
+    "mode": "meter",
+    "fps": 16
+  },
+  {
+    "file": "buttons/aether-wide.png",
+    "title": "Aether wide button",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Buttons"
+    ],
+    "width": 1344,
+    "height": 52,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 112,
+    "frameHeight": 52,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7,
+    "inset": [
+      14,
+      11,
+      14,
+      15
+    ]
+  },
+  {
+    "file": "buttons/aether-square.png",
+    "title": "Aether square button",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Buttons"
+    ],
+    "width": 672,
+    "height": 56,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 56,
+    "frameHeight": 56,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7,
+    "inset": [
+      14,
+      11,
+      14,
+      15
+    ]
+  },
+  {
+    "file": "cooldown/sun/ring.png",
+    "title": "Sun cooldown",
+    "note": "Select 0 when spent and 15 when fully charged.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Cooldown"
+    ],
+    "width": 832,
+    "height": 52,
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 52,
+    "frameHeight": 52,
+    "mode": "meter",
+    "fps": 16
+  },
+  {
+    "file": "buttons/sun-wide.png",
+    "title": "Sun wide button",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Buttons"
+    ],
+    "width": 1344,
+    "height": 52,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 112,
+    "frameHeight": 52,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7,
+    "inset": [
+      14,
+      11,
+      14,
+      15
+    ]
+  },
+  {
+    "file": "buttons/sun-square.png",
+    "title": "Sun square button",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Buttons"
+    ],
+    "width": 672,
+    "height": 56,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 56,
+    "frameHeight": 56,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7,
+    "inset": [
+      14,
+      11,
+      14,
+      15
+    ]
+  },
+  {
+    "file": "cooldown/river/ring.png",
+    "title": "River cooldown",
+    "note": "Select 0 when spent and 15 when fully charged.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Cooldown"
+    ],
+    "width": 832,
+    "height": 52,
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 52,
+    "frameHeight": 52,
+    "mode": "meter",
+    "fps": 16
+  },
+  {
+    "file": "buttons/river-wide.png",
+    "title": "River wide button",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Buttons"
+    ],
+    "width": 1344,
+    "height": 52,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 112,
+    "frameHeight": 52,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7,
+    "inset": [
+      14,
+      11,
+      14,
+      15
+    ]
+  },
+  {
+    "file": "buttons/river-square.png",
+    "title": "River square button",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Buttons"
+    ],
+    "width": 672,
+    "height": 56,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 56,
+    "frameHeight": 56,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7,
+    "inset": [
+      14,
+      11,
+      14,
+      15
+    ]
+  },
+  {
+    "file": "cooldown/forest/ring.png",
+    "title": "Forest cooldown",
+    "note": "Select 0 when spent and 15 when fully charged.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Cooldown"
+    ],
+    "width": 832,
+    "height": 52,
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 52,
+    "frameHeight": 52,
+    "mode": "meter",
+    "fps": 16
+  },
+  {
+    "file": "buttons/forest-wide.png",
+    "title": "Forest wide button",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Buttons"
+    ],
+    "width": 1344,
+    "height": 52,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 112,
+    "frameHeight": 52,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7,
+    "inset": [
+      14,
+      11,
+      14,
+      15
+    ]
+  },
+  {
+    "file": "buttons/forest-square.png",
+    "title": "Forest square button",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Buttons"
+    ],
+    "width": 672,
+    "height": 56,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 56,
+    "frameHeight": 56,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7,
+    "inset": [
+      14,
+      11,
+      14,
+      15
+    ]
+  },
+  {
+    "file": "cooldown/rose/ring.png",
+    "title": "Rose cooldown",
+    "note": "Select 0 when spent and 15 when fully charged.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Cooldown"
+    ],
+    "width": 832,
+    "height": 52,
+    "frames": 16,
+    "columns": 16,
+    "frameWidth": 52,
+    "frameHeight": 52,
+    "mode": "meter",
+    "fps": 16
+  },
+  {
+    "file": "buttons/rose-wide.png",
+    "title": "Rose wide button",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Buttons"
+    ],
+    "width": 1344,
+    "height": 52,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 112,
+    "frameHeight": 52,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7,
+    "inset": [
+      14,
+      11,
+      14,
+      15
+    ]
+  },
+  {
+    "file": "buttons/rose-square.png",
+    "title": "Rose square button",
+    "note": "Hold the pressed pose under the finger, then play the release glint.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Buttons"
+    ],
+    "width": 672,
+    "height": 56,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 56,
+    "frameHeight": 56,
+    "mode": "tap",
+    "fps": 24,
+    "press": 5,
+    "release": 7,
+    "inset": [
+      14,
+      11,
+      14,
+      15
+    ]
+  },
+  {
+    "file": "touch/stick.png",
+    "title": "Movement pad",
+    "note": "Use the first pose for rest and select the closest thumb direction.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Touch"
+    ],
+    "width": 1248,
+    "height": 96,
+    "frames": 13,
+    "columns": 13,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "mode": "direction",
+    "fps": 15,
+    "neutral": 0,
+    "firstAngleDegrees": 0,
+    "angleStepDegrees": 30
+  },
+  {
+    "file": "touch/drag-resume.png",
+    "title": "Drag to resume",
+    "note": "Demonstrate the drag gesture while combat stays paused.",
+    "kind": "sprite",
+    "tags": [
+      "HUD",
+      "Touch"
+    ],
+    "width": 1152,
+    "height": 96,
+    "frames": 12,
+    "columns": 12,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "mode": "hint",
+    "fps": 12
+  },
+  {
+    "file": "sheets/sigils.png",
+    "title": "Skill and boss sigils",
+    "note": "Medallions for the five hero skills, Nova, dodges and four bosses.",
+    "kind": "sheet",
+    "tags": [
+      "HUD",
+      "Reference"
+    ],
+    "width": 1284,
+    "height": 880
+  },
+  {
+    "file": "sheets/utility.png",
+    "title": "Touch shortcuts",
+    "note": "Game commands for the pause menu, accessibility, practice and local saves.",
+    "kind": "sheet",
+    "tags": [
+      "HUD",
+      "Reference"
+    ],
+    "width": 1428,
+    "height": 829
+  },
+  {
+    "file": "sheets/vitals.png",
+    "title": "Health and combat cues",
+    "note": "Read each row from left to right for the timing of one combat state.",
+    "kind": "sheet",
+    "tags": [
+      "HUD",
+      "Reference"
+    ],
+    "width": 1204,
+    "height": 1448
+  },
+  {
+    "file": "sheets/rewards.png",
+    "title": "Level and wave rewards",
+    "note": "Three modifier rarities and two separate wave rewards use distinct silhouettes.",
+    "kind": "sheet",
+    "tags": [
+      "HUD",
+      "Reference"
+    ],
+    "width": 1316,
+    "height": 864
+  },
+  {
+    "file": "sheets/gauges.png",
+    "title": "Gauges and cooldowns",
+    "note": "Use the rings over a matching skill sigil. The level flash sweeps after gaining a level.",
+    "kind": "sheet",
+    "tags": [
+      "HUD",
+      "Reference"
+    ],
+    "width": 1332,
+    "height": 961
+  },
+  {
+    "file": "sheets/touch.png",
+    "title": "Buttons and movement",
+    "note": "Keep the press frame under the thumb until release. The drag hint plays only while paused.",
+    "kind": "sheet",
+    "tags": [
+      "HUD",
+      "Reference"
+    ],
+    "width": 1320,
+    "height": 1168
+  },
+  {
+    "file": "mobile/combat.png",
+    "title": "Battle HUD",
+    "note": "Five hearts and the active ward sit together above the experience bar.",
+    "kind": "scene",
+    "tags": [
+      "HUD",
+      "Mobile",
+      "Concept"
+    ],
+    "width": 420,
+    "height": 822
+  },
+  {
+    "file": "mobile/pause.png",
+    "title": "Pause options",
+    "note": "Quick access to the movement side, haptics, damage numbers and motion.",
+    "kind": "scene",
+    "tags": [
+      "HUD",
+      "Mobile",
+      "Concept"
+    ],
+    "width": 420,
+    "height": 822
+  },
+  {
+    "file": "mobile/choices.png",
+    "title": "Level choices",
+    "note": "Large horizontal choices leave room for touch input and rerolls.",
+    "kind": "scene",
+    "tags": [
+      "HUD",
+      "Mobile",
+      "Concept"
+    ],
+    "width": 420,
+    "height": 822
+  },
+  {
+    "file": "sheets/mobile.png",
+    "title": "Mobile layouts",
+    "note": "Three interface studies with full-height arenas, separated touch zones and legible rewards.",
+    "kind": "sheet",
+    "tags": [
+      "HUD",
+      "Reference"
+    ],
+    "width": 1376,
+    "height": 1076
+  }
+]

@@ -1,0 +1,2847 @@
+[
+  {
+    "file": "sheets/00-vfx-collection.png",
+    "title": "Spell effects / All 42",
+    "note": "Key poses from seven families of combat and world effects.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "VFX"
+    ],
+    "width": 1974,
+    "height": 2348
+  },
+  {
+    "file": "sheets/01-spell-reactions.png",
+    "title": "Spell reactions",
+    "note": "Five elemental reactions and a dual impact study.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Spell reactions",
+      "VFX",
+      "Sequence"
+    ],
+    "width": 2700,
+    "height": 1867
+  },
+  {
+    "file": "sheets/02-area-magic.png",
+    "title": "Area magic",
+    "note": "Looping hazards and short pulses for large groups.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Area magic",
+      "VFX",
+      "Sequence"
+    ],
+    "width": 2700,
+    "height": 1867
+  },
+  {
+    "file": "sheets/03-movement-and-wards.png",
+    "title": "Movement and wards",
+    "note": "Small cues for successful dodges, protection and return.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Movement and wards",
+      "VFX",
+      "Sequence"
+    ],
+    "width": 2700,
+    "height": 1867
+  },
+  {
+    "file": "sheets/04-regional-encounters.png",
+    "title": "Regional encounters",
+    "note": "Distinct local materials for the four shrine regions.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Regional encounters",
+      "VFX",
+      "Sequence"
+    ],
+    "width": 2700,
+    "height": 1867
+  },
+  {
+    "file": "sheets/05-finishing-blows.png",
+    "title": "Finishing blows",
+    "note": "Brief aftermaths for bosses, shrine guardians and elites.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Finishing blows",
+      "VFX",
+      "Sequence"
+    ],
+    "width": 2700,
+    "height": 1867
+  },
+  {
+    "file": "sheets/06-shrines-and-rewards.png",
+    "title": "Shrines and rewards",
+    "note": "Map, shrine and reward cues for one extraordinary moment.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Shrines and rewards",
+      "VFX",
+      "Sequence"
+    ],
+    "width": 2700,
+    "height": 1867
+  },
+  {
+    "file": "sheets/07-impact-accents.png",
+    "title": "Impact accents",
+    "note": "Use one accent at the strongest contact in a cluster.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Impact accents",
+      "VFX",
+      "Sequence"
+    ],
+    "width": 2700,
+    "height": 1867
+  },
+  {
+    "file": "sheets/08-hero-magic.png",
+    "title": "Hero magic / All five",
+    "note": "Skill effects follow the timing of each hero.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Hero skills"
+    ],
+    "width": 1984,
+    "height": 1723
+  },
+  {
+    "file": "sheets/09-orin-starfall.png",
+    "title": "Orin / Starfall",
+    "note": "Starfall effects for the 0.75-second skill at 20 FPS.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Hero skills",
+      "Orin",
+      "Starfall",
+      "Sequence"
+    ],
+    "width": 2240,
+    "height": 1575
+  },
+  {
+    "file": "sheets/10-briar-thorn-rain.png",
+    "title": "Briar / Thorn Rain",
+    "note": "Thorn Rain effects for the 0.8-second skill at 20 FPS.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Hero skills",
+      "Briar",
+      "Thorn Rain",
+      "Sequence"
+    ],
+    "width": 2240,
+    "height": 1575
+  },
+  {
+    "file": "sheets/11-valka-sunward.png",
+    "title": "Valka / Sunward",
+    "note": "Sunward effects for the 3-second skill at 16 FPS.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Hero skills",
+      "Valka",
+      "Sunward",
+      "Sequence"
+    ],
+    "width": 2240,
+    "height": 1575
+  },
+  {
+    "file": "sheets/12-yuzu-foxfire.png",
+    "title": "Yuzu / Foxfire",
+    "note": "Foxfire effects for the 4-second skill at 16 FPS.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Hero skills",
+      "Yuzu",
+      "Foxfire",
+      "Sequence"
+    ],
+    "width": 2240,
+    "height": 2221
+  },
+  {
+    "file": "sheets/13-raik-tempest.png",
+    "title": "Raik / Tempest",
+    "note": "Tempest effects for the 1-second skill at 20 FPS.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Hero skills",
+      "Raik",
+      "Tempest",
+      "Sequence"
+    ],
+    "width": 2776,
+    "height": 1575
+  },
+  {
+    "file": "sheets/14-particle-library.png",
+    "title": "Particle library / All 48",
+    "note": "Six families of individual animated flecks and fragments.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Particles"
+    ],
+    "width": 2000,
+    "height": 1663
+  },
+  {
+    "file": "sheets/15-particle-phases.png",
+    "title": "Particle phases",
+    "note": "Six phases for each animated particle.",
+    "kind": "sheet",
+    "tags": [
+      "Reference board",
+      "Particles",
+      "Sequence"
+    ],
+    "width": 2520,
+    "height": 1995
+  },
+  {
+    "file": "strips/fx-11-thermal-shock.png",
+    "id": "fx-11-thermal-shock",
+    "title": "Thermal shock",
+    "note": "Heat and frost meet, forcing twin steam plumes upward.",
+    "tags": [
+      "Spell reactions",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 22,
+    "durationMs": 363.636,
+    "previewFrame": 3,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-12-shatter.png",
+    "id": "fx-12-shatter",
+    "title": "Shatter",
+    "note": "Five ice lances break from the center around a frozen star.",
+    "tags": [
+      "Spell reactions",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 25,
+    "durationMs": 320.0,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-13-conduction.png",
+    "id": "fx-13-conduction",
+    "title": "Conduction",
+    "note": "Forked current links poisoned enemies in sequence.",
+    "tags": [
+      "Spell reactions",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 23,
+    "durationMs": 347.826,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-14-flashover.png",
+    "id": "fx-14-flashover",
+    "title": "Flashover",
+    "note": "A ring of toxic vapour ignites from its center.",
+    "tags": [
+      "Spell reactions",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 21,
+    "durationMs": 380.952,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-15-refraction.png",
+    "id": "fx-15-refraction",
+    "title": "Refraction",
+    "note": "A struck crystal fans out into five distinct rays.",
+    "tags": [
+      "Spell reactions",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 23,
+    "durationMs": 347.826,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-16-crosscut.png",
+    "id": "fx-16-crosscut",
+    "title": "Crosscut",
+    "note": "Two opposing cuts cross at a violet rift.",
+    "tags": [
+      "Spell reactions",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 26,
+    "durationMs": 307.692,
+    "previewFrame": 3,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-21-fire-tornado.png",
+    "id": "fx-21-fire-tornado",
+    "title": "Fire tornado",
+    "note": "A revolving flame funnel sheds embers from the rim.",
+    "tags": [
+      "Area magic",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 14,
+    "durationMs": 571.429,
+    "previewFrame": 3,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-22-chilled-nova.png",
+    "id": "fx-22-chilled-nova",
+    "title": "Chilled nova",
+    "note": "Twelve ice tips expand from a six-axis snow crystal.",
+    "tags": [
+      "Area magic",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 19,
+    "durationMs": 421.053,
+    "previewFrame": 3,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-23-vortex.png",
+    "id": "fx-23-vortex",
+    "title": "Vortex",
+    "note": "Violet spiral arms circle a dark gravity well.",
+    "tags": [
+      "Area magic",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 16,
+    "durationMs": 500.0,
+    "previewFrame": 3,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-24-chain-shockwave.png",
+    "id": "fx-24-chain-shockwave",
+    "title": "Chain shockwave",
+    "note": "A linked band of gold flies apart as it travels.",
+    "tags": [
+      "Area magic",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 22,
+    "durationMs": 363.636,
+    "previewFrame": 3,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-25-ground-lightning.png",
+    "id": "fx-25-ground-lightning",
+    "title": "Ground lightning",
+    "note": "A vertical bolt forks across the ground on impact.",
+    "tags": [
+      "Area magic",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 23,
+    "durationMs": 347.826,
+    "previewFrame": 3,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-26-venom-pool.png",
+    "id": "fx-26-venom-pool",
+    "title": "Venom pool",
+    "note": "Bubbles rise from an elliptical pool and pop above it.",
+    "tags": [
+      "Area magic",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 13,
+    "durationMs": 615.385,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-31-perfect-dodge.png",
+    "id": "fx-31-perfect-dodge",
+    "title": "Perfect dodge",
+    "note": "Gold and blue crescents snap around a successful dodge.",
+    "tags": [
+      "Movement and wards",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 27,
+    "durationMs": 296.296,
+    "previewFrame": 3,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-32-silkstep.png",
+    "id": "fx-32-silkstep",
+    "title": "Silkstep",
+    "note": "A winged afterimage traces the departure point.",
+    "tags": [
+      "Movement and wards",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 19,
+    "durationMs": 421.053,
+    "previewFrame": 3,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-33-quickstep.png",
+    "id": "fx-33-quickstep",
+    "title": "Quickstep",
+    "note": "A cold slipstream marks the direction of travel.",
+    "tags": [
+      "Movement and wards",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 27,
+    "durationMs": 296.296,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-34-spectral-shield.png",
+    "id": "fx-34-spectral-shield",
+    "title": "Spectral shield",
+    "note": "A mint buckler catches a hit inside a six-sided shell.",
+    "tags": [
+      "Movement and wards",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 19,
+    "durationMs": 421.053,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-35-phoenix-feather.png",
+    "id": "fx-35-phoenix-feather",
+    "title": "Phoenix Feather",
+    "note": "A double wingbeat announces a second chance.",
+    "tags": [
+      "Movement and wards",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 15,
+    "durationMs": 533.333,
+    "previewFrame": 3,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-36-recall.png",
+    "id": "fx-36-recall",
+    "title": "Recall",
+    "note": "Three luminous tails curl inward to meet the caster.",
+    "tags": [
+      "Movement and wards",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 22,
+    "durationMs": 363.636,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-41-briar-break.png",
+    "id": "fx-41-briar-break",
+    "title": "Briar break",
+    "note": "A broken thorn barrier sends leaves over the gap.",
+    "tags": [
+      "Regional encounters",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 20,
+    "durationMs": 400.0,
+    "previewFrame": 3,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-42-spore-cloud.png",
+    "id": "fx-42-spore-cloud",
+    "title": "Spore cloud",
+    "note": "Green spores ride curling fern stalks through the air.",
+    "tags": [
+      "Regional encounters",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 16,
+    "durationMs": 500.0,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-43-glass-wake.png",
+    "id": "fx-43-glass-wake",
+    "title": "Glass wake",
+    "note": "Three skate tracks shear through ripples in Glimmerfen.",
+    "tags": [
+      "Regional encounters",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 21,
+    "durationMs": 380.952,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-44-coal-burst.png",
+    "id": "fx-44-coal-burst",
+    "title": "Coal burst",
+    "note": "A hot shell fractures into nine cooling basalt chunks.",
+    "tags": [
+      "Regional encounters",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 23,
+    "durationMs": 347.826,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-45-lantern-dust.png",
+    "id": "fx-45-lantern-dust",
+    "title": "Lantern dust",
+    "note": "Two sprays of glimmering scales mark fluttering wings.",
+    "tags": [
+      "Regional encounters",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 14,
+    "durationMs": 571.429,
+    "previewFrame": 3,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-46-sunpetal-bloom.png",
+    "id": "fx-46-sunpetal-bloom",
+    "title": "Sunpetal bloom",
+    "note": "A flower opens into a wheel of petals and healing light.",
+    "tags": [
+      "Regional encounters",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 15,
+    "durationMs": 533.333,
+    "previewFrame": 3,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-51-broken-oath.png",
+    "id": "fx-51-broken-oath",
+    "title": "Broken oath",
+    "note": "The Oathbreaker’s shield cracks into two falling halves.",
+    "tags": [
+      "Finishing blows",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 13,
+    "durationMs": 615.385,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-52-lost-eclipse.png",
+    "id": "fx-52-lost-eclipse",
+    "title": "Lost eclipse",
+    "note": "The Eclipse Moth folds into a halo of gold scales.",
+    "tags": [
+      "Finishing blows",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 13,
+    "durationMs": 615.385,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-53-wyrm-discharge.png",
+    "id": "fx-53-wyrm-discharge",
+    "title": "Wyrm discharge",
+    "note": "Two lightning arcs drain the Thunder Wyrm’s last charge.",
+    "tags": [
+      "Finishing blows",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 15,
+    "durationMs": 533.333,
+    "previewFrame": 3,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-54-crown-of-ash.png",
+    "id": "fx-54-crown-of-ash",
+    "title": "Crown of ash",
+    "note": "The Ash King’s crown splits and cools on the floor.",
+    "tags": [
+      "Finishing blows",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 12,
+    "durationMs": 666.667,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-55-spirit-antlers.png",
+    "id": "fx-55-spirit-antlers",
+    "title": "Spirit antlers",
+    "note": "A guardian dissolves into a pair of branching antlers.",
+    "tags": [
+      "Finishing blows",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 13,
+    "durationMs": 615.385,
+    "previewFrame": 3,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-56-elite-harvest.png",
+    "id": "fx-56-elite-harvest",
+    "title": "Elite harvest",
+    "note": "A spray of gold splinters surrounds an elite crystal.",
+    "tags": [
+      "Finishing blows",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 18,
+    "durationMs": 444.444,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-61-moonwell-pulse.png",
+    "id": "fx-61-moonwell-pulse",
+    "title": "Moonwell pulse",
+    "note": "The central well sends a blue and gold wave outward.",
+    "tags": [
+      "Shrines and rewards",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 14,
+    "durationMs": 571.429,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-62-shrine-blessing.png",
+    "id": "fx-62-shrine-blessing",
+    "title": "Shrine blessing",
+    "note": "A trio of golden diamonds rises above the shrine.",
+    "tags": [
+      "Shrines and rewards",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 13,
+    "durationMs": 615.385,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-63-blood-offering.png",
+    "id": "fx-63-blood-offering",
+    "title": "Blood offering",
+    "note": "An offered heart leaves a tightening crimson spiral.",
+    "tags": [
+      "Shrines and rewards",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 18,
+    "durationMs": 444.444,
+    "previewFrame": 3,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-64-rare-discovery.png",
+    "id": "fx-64-rare-discovery",
+    "title": "Rare discovery",
+    "note": "A cut sapphire spreads two silvery wings.",
+    "tags": [
+      "Shrines and rewards",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 16,
+    "durationMs": 500.0,
+    "previewFrame": 3,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-65-unique-surge.png",
+    "id": "fx-65-unique-surge",
+    "title": "Unique surge",
+    "note": "A five-point star blooms inside a crown of ten rays.",
+    "tags": [
+      "Shrines and rewards",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 15,
+    "durationMs": 533.333,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-66-endless-gate.png",
+    "id": "fx-66-endless-gate",
+    "title": "Endless gate",
+    "note": "A purple gateway opens around a figure of eight.",
+    "tags": [
+      "Shrines and rewards",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 13,
+    "durationMs": 615.385,
+    "previewFrame": 3,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-71-arcane-explosion.png",
+    "id": "fx-71-arcane-explosion",
+    "title": "Arcane explosion",
+    "note": "A violet star breaks into a jagged pink corona.",
+    "tags": [
+      "Impact accents",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 24,
+    "durationMs": 333.333,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-72-stagger.png",
+    "id": "fx-72-stagger",
+    "title": "Stagger",
+    "note": "A short gold flash breaks into angular chips.",
+    "tags": [
+      "Impact accents",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 29,
+    "durationMs": 275.862,
+    "previewFrame": 3,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-73-deep-freeze.png",
+    "id": "fx-73-deep-freeze",
+    "title": "Deep freeze",
+    "note": "A blue ice cluster rises and separates along its facets.",
+    "tags": [
+      "Impact accents",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 20,
+    "durationMs": 400.0,
+    "previewFrame": 3,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-74-toxin-splash.png",
+    "id": "fx-74-toxin-splash",
+    "title": "Toxin splash",
+    "note": "Gobs of venom fly upward and land around the target.",
+    "tags": [
+      "Impact accents",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 21,
+    "durationMs": 380.952,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-75-singularity.png",
+    "id": "fx-75-singularity",
+    "title": "Singularity",
+    "note": "Fragments collapse into a slash of light at the center.",
+    "tags": [
+      "Impact accents",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 22,
+    "durationMs": 363.636,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/fx-76-prism-break.png",
+    "id": "fx-76-prism-break",
+    "title": "Prism break",
+    "note": "Multicolored glass rotates away from the hit point.",
+    "tags": [
+      "Impact accents",
+      "VFX"
+    ],
+    "kind": "sprite",
+    "frames": 8,
+    "columns": 8,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 23,
+    "durationMs": 347.826,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "strips/skill-orin-starfall.png",
+    "id": "skill-orin-starfall",
+    "title": "Orin / Starfall",
+    "note": "Three six-point rings advance by twenty degrees per pulse.",
+    "tags": [
+      "Orin",
+      "Starfall",
+      "Hero skills"
+    ],
+    "kind": "sprite",
+    "frames": 15,
+    "columns": 15,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 20,
+    "durationMs": 750.0,
+    "previewFrame": 3,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "heroId": "hero",
+    "placement": "caster",
+    "skillDurationMs": 750,
+    "skillPulsesMs": [
+      0,
+      250,
+      500
+    ]
+  },
+  {
+    "file": "strips/skill-orin-star-core.png",
+    "id": "skill-orin-star-core",
+    "title": "Orin / Star core",
+    "note": "An optional bright star forms at a separate impact point.",
+    "tags": [
+      "Orin",
+      "Starfall",
+      "Hero skills"
+    ],
+    "kind": "sprite",
+    "frames": 15,
+    "columns": 15,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 20,
+    "durationMs": 750.0,
+    "previewFrame": 7,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "heroId": "hero",
+    "placement": "impact",
+    "skillDurationMs": 750,
+    "skillPulsesMs": [
+      0,
+      250,
+      500
+    ]
+  },
+  {
+    "file": "strips/skill-briar-thorn-rain.png",
+    "id": "skill-briar-thorn-rain",
+    "title": "Briar / Thorn Rain",
+    "note": "Repeat on each of the five marked areas, striking at 550 ms.",
+    "tags": [
+      "Briar",
+      "Thorn Rain",
+      "Hero skills"
+    ],
+    "kind": "sprite",
+    "frames": 16,
+    "columns": 16,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 20,
+    "durationMs": 800.0,
+    "previewFrame": 12,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "heroId": "ranger",
+    "placement": "mark",
+    "skillDurationMs": 800,
+    "skillPulsesMs": [
+      550
+    ]
+  },
+  {
+    "file": "strips/skill-briar-thorn-bow.png",
+    "id": "skill-briar-thorn-bow",
+    "title": "Briar / Thorn bow",
+    "note": "Five leaf tips gather above the caster before release.",
+    "tags": [
+      "Briar",
+      "Thorn Rain",
+      "Hero skills"
+    ],
+    "kind": "sprite",
+    "frames": 16,
+    "columns": 16,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 20,
+    "durationMs": 800.0,
+    "previewFrame": 9,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "heroId": "ranger",
+    "placement": "caster",
+    "skillDurationMs": 800,
+    "skillPulsesMs": [
+      550
+    ]
+  },
+  {
+    "file": "strips/skill-valka-sunward.png",
+    "id": "skill-valka-sunward",
+    "title": "Valka / Sunward",
+    "note": "Repeat for three pulses at one-second intervals around Valka.",
+    "tags": [
+      "Valka",
+      "Sunward",
+      "Hero skills"
+    ],
+    "kind": "sprite",
+    "frames": 16,
+    "columns": 16,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 16,
+    "durationMs": 1000.0,
+    "previewFrame": 3,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "heroId": "knightess",
+    "placement": "caster",
+    "skillDurationMs": 3000,
+    "skillPulsesMs": [
+      0,
+      1000,
+      2000
+    ]
+  },
+  {
+    "file": "strips/skill-valka-sun-deflection.png",
+    "id": "skill-valka-sun-deflection",
+    "title": "Valka / Sun deflection",
+    "note": "Trigger at a cleared hostile shot for a four-way flash.",
+    "tags": [
+      "Valka",
+      "Sunward",
+      "Hero skills"
+    ],
+    "kind": "sprite",
+    "frames": 16,
+    "columns": 16,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 16,
+    "durationMs": 1000.0,
+    "previewFrame": 8,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "heroId": "knightess",
+    "placement": "impact",
+    "skillDurationMs": 3000,
+    "skillPulsesMs": [
+      0,
+      1000,
+      2000
+    ]
+  },
+  {
+    "file": "strips/skill-yuzu-foxfire.png",
+    "id": "skill-yuzu-foxfire",
+    "title": "Yuzu / Foxfire",
+    "note": "A one-second orbit study with the two spirits opposite each other.",
+    "tags": [
+      "Yuzu",
+      "Foxfire",
+      "Hero skills"
+    ],
+    "kind": "sprite",
+    "frames": 16,
+    "columns": 16,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 16,
+    "durationMs": 1000.0,
+    "previewFrame": 5,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "heroId": "kitsune",
+    "placement": "orbit example",
+    "skillDurationMs": 4000,
+    "skillPulsesMs": [
+      0,
+      1000,
+      2000,
+      3000
+    ]
+  },
+  {
+    "file": "strips/skill-yuzu-frost-familiar.png",
+    "id": "skill-yuzu-frost-familiar",
+    "title": "Yuzu / Frost familiar",
+    "note": "Attach to the cool spirit and repeat once each second.",
+    "tags": [
+      "Yuzu",
+      "Foxfire",
+      "Hero skills"
+    ],
+    "kind": "sprite",
+    "frames": 16,
+    "columns": 16,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 16,
+    "durationMs": 1000.0,
+    "previewFrame": 4,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "heroId": "kitsune",
+    "placement": "spirit 1",
+    "skillDurationMs": 4000,
+    "skillPulsesMs": [
+      0,
+      1000,
+      2000,
+      3000
+    ]
+  },
+  {
+    "file": "strips/skill-yuzu-rose-familiar.png",
+    "id": "skill-yuzu-rose-familiar",
+    "title": "Yuzu / Rose familiar",
+    "note": "Attach to the warm spirit and repeat once each second.",
+    "tags": [
+      "Yuzu",
+      "Foxfire",
+      "Hero skills"
+    ],
+    "kind": "sprite",
+    "frames": 16,
+    "columns": 16,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 16,
+    "durationMs": 1000.0,
+    "previewFrame": 5,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "heroId": "kitsune",
+    "placement": "spirit 2",
+    "skillDurationMs": 4000,
+    "skillPulsesMs": [
+      0,
+      1000,
+      2000,
+      3000
+    ]
+  },
+  {
+    "file": "strips/skill-raik-tempest.png",
+    "id": "skill-raik-tempest",
+    "title": "Raik / Tempest",
+    "note": "Three electric flares match the three volley times.",
+    "tags": [
+      "Raik",
+      "Tempest",
+      "Hero skills"
+    ],
+    "kind": "sprite",
+    "frames": 20,
+    "columns": 20,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 20,
+    "durationMs": 1000.0,
+    "previewFrame": 2,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "heroId": "tempest",
+    "placement": "caster",
+    "skillDurationMs": 1000,
+    "skillPulsesMs": [
+      0,
+      350,
+      700
+    ]
+  },
+  {
+    "file": "strips/skill-raik-storm-contact.png",
+    "id": "skill-raik-storm-contact",
+    "title": "Raik / Storm contact",
+    "note": "Each group of six to seven frames marks one chain contact.",
+    "tags": [
+      "Raik",
+      "Tempest",
+      "Hero skills"
+    ],
+    "kind": "sprite",
+    "frames": 20,
+    "columns": 20,
+    "rows": 1,
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "fps": 20,
+    "durationMs": 1000.0,
+    "previewFrame": 7,
+    "loop": false,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal",
+    "heroId": "tempest",
+    "placement": "target",
+    "skillDurationMs": 1000,
+    "skillPulsesMs": [
+      0,
+      350,
+      700
+    ]
+  },
+  {
+    "file": "particles/px-01-coal-chip.png",
+    "id": "px-01-coal-chip",
+    "title": "Coal chip",
+    "note": "Cinder Scar particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Cinder Scar"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-02-crown-ash.png",
+    "id": "px-02-crown-ash",
+    "title": "Crown ash",
+    "note": "Cinder Scar particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Cinder Scar"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-03-candle.png",
+    "id": "px-03-candle",
+    "title": "Candle",
+    "note": "Cinder Scar particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Cinder Scar"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-04-hot-spark.png",
+    "id": "px-04-hot-spark",
+    "title": "Hot spark",
+    "note": "Cinder Scar particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Cinder Scar"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-05-melt-drop.png",
+    "id": "px-05-melt-drop",
+    "title": "Melt drop",
+    "note": "Cinder Scar particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Cinder Scar"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-06-cinder-puff.png",
+    "id": "px-06-cinder-puff",
+    "title": "Cinder puff",
+    "note": "Cinder Scar particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Cinder Scar"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-07-magma-crack.png",
+    "id": "px-07-magma-crack",
+    "title": "Magma crack",
+    "note": "Cinder Scar particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Cinder Scar"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-08-scorch-curl.png",
+    "id": "px-08-scorch-curl",
+    "title": "Scorch curl",
+    "note": "Cinder Scar particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Cinder Scar"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-09-rime-needle.png",
+    "id": "px-09-rime-needle",
+    "title": "Rime needle",
+    "note": "Glimmerfen particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Glimmerfen"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-10-broken-ice.png",
+    "id": "px-10-broken-ice",
+    "title": "Broken ice",
+    "note": "Glimmerfen particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Glimmerfen"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-11-snow-star.png",
+    "id": "px-11-snow-star",
+    "title": "Snow star",
+    "note": "Glimmerfen particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Glimmerfen"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-12-mist.png",
+    "id": "px-12-mist",
+    "title": "Mist",
+    "note": "Glimmerfen particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Glimmerfen"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-13-ice-pearl.png",
+    "id": "px-13-ice-pearl",
+    "title": "Ice pearl",
+    "note": "Glimmerfen particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Glimmerfen"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-14-glint.png",
+    "id": "px-14-glint",
+    "title": "Glint",
+    "note": "Glimmerfen particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Glimmerfen"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-15-puddle.png",
+    "id": "px-15-puddle",
+    "title": "Puddle",
+    "note": "Glimmerfen particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Glimmerfen"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-16-crackle.png",
+    "id": "px-16-crackle",
+    "title": "Crackle",
+    "note": "Glimmerfen particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Glimmerfen"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-17-oak-leaf.png",
+    "id": "px-17-oak-leaf",
+    "title": "Oak leaf",
+    "note": "Thornveil particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Thornveil"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-18-briar-thorn.png",
+    "id": "px-18-briar-thorn",
+    "title": "Briar thorn",
+    "note": "Thornveil particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Thornveil"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-19-bog-spore.png",
+    "id": "px-19-bog-spore",
+    "title": "Bog spore",
+    "note": "Thornveil particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Thornveil"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-20-slime-drop.png",
+    "id": "px-20-slime-drop",
+    "title": "Slime drop",
+    "note": "Thornveil particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Thornveil"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-21-sap-bead.png",
+    "id": "px-21-sap-bead",
+    "title": "Sap bead",
+    "note": "Thornveil particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Thornveil"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-22-fern-curl.png",
+    "id": "px-22-fern-curl",
+    "title": "Fern curl",
+    "note": "Thornveil particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Thornveil"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-23-pollen.png",
+    "id": "px-23-pollen",
+    "title": "Pollen",
+    "note": "Thornveil particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Thornveil"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-24-seed-wing.png",
+    "id": "px-24-seed-wing",
+    "title": "Seed wing",
+    "note": "Thornveil particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Thornveil"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-25-wing-scale.png",
+    "id": "px-25-wing-scale",
+    "title": "Wing scale",
+    "note": "Sunpetal particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Sunpetal"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-26-rose-petal.png",
+    "id": "px-26-rose-petal",
+    "title": "Rose petal",
+    "note": "Sunpetal particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Sunpetal"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-27-sunflower.png",
+    "id": "px-27-sunflower",
+    "title": "Sunflower",
+    "note": "Sunpetal particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Sunpetal"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-28-butterfly.png",
+    "id": "px-28-butterfly",
+    "title": "Butterfly",
+    "note": "Sunpetal particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Sunpetal"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-29-forager.png",
+    "id": "px-29-forager",
+    "title": "Forager",
+    "note": "Sunpetal particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Sunpetal"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-30-silk-curl.png",
+    "id": "px-30-silk-curl",
+    "title": "Silk curl",
+    "note": "Sunpetal particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Sunpetal"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-31-firefly.png",
+    "id": "px-31-firefly",
+    "title": "Firefly",
+    "note": "Sunpetal particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Sunpetal"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-32-dew-heart.png",
+    "id": "px-32-dew-heart",
+    "title": "Dew heart",
+    "note": "Sunpetal particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Sunpetal"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-33-moon-shard.png",
+    "id": "px-33-moon-shard",
+    "title": "Moon shard",
+    "note": "Moonwell particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Moonwell"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-34-north-star.png",
+    "id": "px-34-north-star",
+    "title": "North star",
+    "note": "Moonwell particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Moonwell"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-35-astral-wheel.png",
+    "id": "px-35-astral-wheel",
+    "title": "Astral wheel",
+    "note": "Moonwell particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Moonwell"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-36-crescent.png",
+    "id": "px-36-crescent",
+    "title": "Crescent",
+    "note": "Moonwell particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Moonwell"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-37-wisp-flame.png",
+    "id": "px-37-wisp-flame",
+    "title": "Wisp flame",
+    "note": "Moonwell particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Moonwell"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-38-dream-prism.png",
+    "id": "px-38-dream-prism",
+    "title": "Dream prism",
+    "note": "Moonwell particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Moonwell"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-39-tide.png",
+    "id": "px-39-tide",
+    "title": "Tide",
+    "note": "Moonwell particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Moonwell"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-40-comet.png",
+    "id": "px-40-comet",
+    "title": "Comet",
+    "note": "Moonwell particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Moonwell"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-41-gold-fleck.png",
+    "id": "px-41-gold-fleck",
+    "title": "Gold fleck",
+    "note": "Combat particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Combat"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-42-sword-nick.png",
+    "id": "px-42-sword-nick",
+    "title": "Sword nick",
+    "note": "Combat particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Combat"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-43-dash-arrow.png",
+    "id": "px-43-dash-arrow",
+    "title": "Dash arrow",
+    "note": "Combat particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Combat"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-44-split-ring.png",
+    "id": "px-44-split-ring",
+    "title": "Split ring",
+    "note": "Combat particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Combat"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-45-heal-tick.png",
+    "id": "px-45-heal-tick",
+    "title": "Heal tick",
+    "note": "Combat particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Combat"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-46-ward-glyph.png",
+    "id": "px-46-ward-glyph",
+    "title": "Ward glyph",
+    "note": "Combat particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Combat"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-47-drain.png",
+    "id": "px-47-drain",
+    "title": "Drain",
+    "note": "Combat particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Combat"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  },
+  {
+    "file": "particles/px-48-critical.png",
+    "id": "px-48-critical",
+    "title": "Critical",
+    "note": "Combat particle with six phases for drift or rotation.",
+    "tags": [
+      "Particles",
+      "Combat"
+    ],
+    "kind": "particle",
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "fps": 12,
+    "durationMs": 500.0,
+    "previewFrame": 0,
+    "loop": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "blend": "normal"
+  }
+]
