@@ -1,8 +1,19 @@
-# Spell Flood 2.2.1
+# Spell Flood 2.3.0 · Spell Fusion
 
 Choose a hero and explore the Moonwell in **Campaign** or **Sandbox**. Both use the same 8192 × 6144 map. The camera follows your hero. The game runs locally in a web browser using Phaser 3.90, WebGL 2 and Canvas.
 
-## New in 2.2.1
+## New in 2.3.0
+
+- **Inspect your spell** in Build → Test spell. See your weapon's pattern against training targets. Watch Fork and Recall together, then add Ember and Frost in Sandbox to make Returning Frostfire. The preview copies your ranks and leaves the live run paused.
+- **Read the next attack.** Regular enemies and escorts cross the camera edge already moving. Seven formations reshape the same waves. A crown or shield points to an arriving boss. Summons, Brood hatches and burrow exits have distinct warnings. [Encounter notes](docs/encounters.md)
+- **Choose a reward.** Take one treasure from three after an ordinary wave. Bosses award run-long Relics. See your next formation and its enemies before you tap, then move to start. [Treasure and Relic guide](#treasures-and-relics)
+- **Resume safely.** The current wave of a pre-2.3 save keeps its old rewards. A pending chest is still yours. The next fresh wave uses the new rules. Export a backup before updating or changing origin, especially if you might return to 2.2.1.
+
+All 15 weapons have a stable silhouette. A shot's ingredients determine its look, regardless of the order you found them. A moving or reflected fan keeps the same elemental combination. Some effects only appear when they trigger, including freeze and Overcharge. Names and colors add no extra damage.
+
+[See the spell art sheet](docs/spell-fusions.png) · [Playtest notes](tests/spell-fusion.md)
+
+## Starting a campaign
 
 A fresh Campaign starts with two Normal ranks. Expect to reach about level 20 by the end of wave nine without pacts. A Unique grants its permanent ability and a [five-wave damage surge](#five-wave-surge). The first guaranteed Rare arrives at level 5, and the first guaranteed Unique arrives at level 10.
 
@@ -75,7 +86,7 @@ Open the hosted game over HTTPS. On the title screen, **Offline ready** means th
 - **Android** — In Chrome, use **Install app** or **Add to Home screen**. The game also offers **Settings → Saves → Install game** when the browser supplies an installation prompt.
 - **Fullscreen** — The battlefield adapts to the available phone viewport in portrait and landscape. The mobile camera follows your hero, and controls account for cutouts and the home indicator. Use the fullscreen button where supported. Launching the installed app from the home screen also removes the browser toolbar. The operating system controls any remaining system bars.
 - **Touch** — Drag anywhere away from buttons with one thumb. Use the other to dash or cast your skill. Switching apps pauses combat.
-- **Offline repairs and updates** — If a download is incomplete, tap the status below the title menu and choose **Retry download** while connected. When an update is ready, close all tabs and the installed copy, then reopen.
+- **Offline repairs and updates** — If a download is incomplete, tap the status below the title menu and choose **Retry download** while connected. To upgrade, stay online until the badge says **Update ready**. Close every Spell Flood tab and the installed copy. Reopen the game and check for **v2.3.0** and **Offline ready**. If the old version still appears, let the download finish before closing and reopening again.
 
 The service worker caches the code, art, fonts, music and sound effects in Cache Storage. Saves use localStorage. Some phones give the installed app a separate storage area. Before installing, export a backup in **Settings → Saves**, then import it from the installed game's title screen if needed.
 
@@ -101,17 +112,45 @@ The service worker caches the code, art, fonts, music and sound effects in Cache
 
 **Settings → Controls** lets you reassign movement, dash, build, skill and pause. Choosing an assigned key exchanges the bindings. Arrow keys, Shift and Escape always work. **Settings → Auto skill** casts when the skill is ready and enemies are present. Nova remains manual.
 
+## Treasures and Relics
+
+Waves 1, 2, 4, 5, 7 and 8 offer one of three treasures in place of the automatic heal. Tap a card or use 1–3. You can inspect your build or pause without changing the choices. On desktop, Tab to a card and press Enter to take it. Moving or dashing begins the next wave.
+
+| Treasure | What you get |
+| --- | --- |
+| Healing Chalice | Recover up to two hearts now. Absent at full health and under Drought. |
+| Spectral Shield | Block one hit next wave, before spending a ward. |
+| Bottled Thunder | Cast the primary weapon 20% faster for a wave. |
+| Fate Crystal | Recover a spent reroll, up to three held. |
+| Golden Compass | Double pickup range and find an unlit shrine next wave. |
+| Berserker’s Blood | Spend one heart now for +25% damage next wave. |
+| Hourglass | Recharge the hero skill 40% faster next wave. |
+| Crystal Lens | Reserve the named Normal modifier for your next eligible offer. A reroll spends the reservation. |
+
+Boss waves 3 and 6 give one Relic each. At wave 9, Finish ends the run. Continue offers a third Relic and unlocks the next wave of Endless. Both choices count one victory. Boss waves 3, 6 and 9 heal one heart unless Drought is active. Further Endless clears grant ordinary treasure only. Relics last until the run ends. Open **Build** to inspect their effects and **Grimoire → Loot** to browse the catalog.
+
+| Relic | What you get |
+| --- | --- |
+| Glass Heart | +50% damage while at exactly one heart. |
+| Phoenix Feather | Survive a lethal hit once with two hearts and 1.5 seconds of protection. |
+| Thunder Boots | Dash through up to six enemies for 25 base damage each. |
+| Void Lantern | Every 50 kills, pull up to 12 nearby moving enemies toward the last kill. |
+| Eternal Winter | Frost or Absolute Zero lets frozen kills chill up to six nearby enemies for a second. |
+| Gambler’s Dice | With a critical-hit source, the first direct weapon crit per volley has a 15% chance to repeat the fan at 40% power. One-second cooldown. |
+| Blood Crown | Give up two maximum hearts for +25% damage. Requires at least four maximum hearts. |
+| Cursed Grimoire | Deal 20% more damage. Enemies move 10% faster. |
+
 ## Levels, gems and guaranteed rewards
 
-In Campaign, defeated enemies drop XP gems. Get close to draw them in, or keep dodging and the gems will come to you. Clearing a wave collects the remaining gems. Ordinary gems give 1 XP, tougher enemies worth at least 40 points give 2, and bosses give 6 plus a chest. A boss chest gives a separate pick with a guaranteed Rare option while available.
+In Campaign, defeated enemies drop XP gems. Get close to draw them in, or keep dodging and the gems will come to you. Clearing a wave collects the remaining gems. Ordinary gems give 1 XP, tougher enemies worth at least 40 points give 2, and bosses give 6. Collect any level-ups first, then choose your wave reward.
 
-Start at level 1. The next level costs **14 + 4 × your current level** XP, capped at 94 XP. Combat pauses for the choice. Pick one card to equip it immediately. Each run gives **three rerolls** shared across level and chest offers. A reroll preserves every card’s rarity and favors different cards when possible. The special pick-any and take-all rewards skip rerolls.
+Start at level 1. The next level costs **14 + 4 × your current level** XP, capped at 94 XP. Combat pauses for the choice. Pick one card to equip it immediately. Each run starts with **three rerolls** for level offers. A reroll preserves every card’s rarity and favors different cards when possible. The special pick-any and take-all rewards skip rerolls.
 
-Open **Grimoire → Odds** or tap the book on any reward screen to see the odds and milestones. The next milestone appears beside the XP bar.
+Open **Grimoire → Odds** or tap the book on any level-up screen to see the odds and milestones. The next milestone appears beside the XP bar.
 
 ### Odds per regular offer
 
-The first card rolls for rarity once. The other two cards are Normal while available. Each milestone and boss chest replaces the random roll with a guarantee. Reroll to change the options within their tiers.
+The first card rolls for rarity once. The other two cards are Normal while available. Each milestone replaces the random roll with a guarantee. Reroll to change the options within their tiers.
 
 | Level reached | Normal | Rare | Unique |
 | --- | ---: | ---: | ---: |
@@ -274,9 +313,12 @@ Use `npm run dev` for live code changes. Vite uses its own port for development 
 - `npm test` runs the automated simulation, save, progression, viewport and gameplay tests.
 - `node --test src/spellcraft.test.js` checks the immediate fan, return collisions, stacked effects, save round trips and maximum-rank Sandbox gameplay.
 - `npm run test:pressure` compares stationary play, constant circling and reactive dodges. Set `DRAFT=rarity` to prioritize Rare and Unique cards. Use `npm run test:arsenal -- --base` to check all weapons without pacts.
+- `npm run test:treasures` covers wave choices, mobile layouts, multi-step victory, migration and Test spell. Serve the production build as for the other browser suites.
+- `node scripts/spell-guide.mjs` redraws the spell art sheet using the same code as the game.
 - `npm run test:campaign` simulates all five heroes on all three difficulties and round-trips saves throughout each run.
 - `npm run test:progression` checks the Grimoire, milestone offers, rerolls, post-victory waves and saved Sandbox builds against the web preview. Set `PREVIEW` to override the configured game server URL.
 - `npm run test:browser` plays the standalone HTML in desktop and touch layouts with external requests blocked.
+- `node tests/upgrade-pwa.mjs /path/to/2.2.1/dist` verifies a real same-origin update and rollback with a pending chest. Build both versions first.
 - `npm run test:mobile` exercises the production PWA in Chromium. Device emulation cannot measure performance on a physical phone.
 - `node tests/movement.mjs` plays a steady touch drag against the built preview with uneven frame times. It checks camera stability, hero speed and skipped frames. Set `PREVIEW` to override the configured game server URL.
 - `node tests/layout.mjs` checks menu tap targets across five phone and tablet sizes. `node tests/mobile-render.mjs` covers orientation and quality changes on both rendering paths.
@@ -301,6 +343,10 @@ The portable HTML includes the artwork, audio, fonts and third-party notices. Se
 | `src/sim.js` | Seeded spawns, combat, enemy behavior, campaign waves and scaling |
 | `src/spellcraft.js` | Stacked volleys, outbound and return collisions, echoes, elemental effects and Unique interactions |
 | `src/modifiers.js`, `src/progression.js` | Modifier catalog, rank caps, XP, rarity odds, guaranteed rewards and rerolls |
+| `src/rewards.js`, `src/relicCombat.js`, `src/victory.js` | Wave decisions, one-run effects and recovery of victory credit |
+| `src/waveUI.js`, `src/treasureArt.js` | Treasure cards, forecast, bestiary and original pixel icons |
+| `src/arrivals.js`, `src/formations.js`, `src/arrivalArt.js` | Camera geometry, entry patterns and attack warnings |
+| `src/spellFusion.js`, `src/spellPixels.js`, `src/spellPreview.js` | Cached projectile artwork and isolated Test spell view |
 | `src/modUI.js`, `src/modUI.css` | Reward cards, rank inspector and Sandbox editor |
 | `src/viewport.js` | Shared zoom, map size and phone viewport sizing |
 | `src/saves.js`, `src/battleSave.js`, `src/expeditionSave.js` | Local save slots, backups and checkpoint validation |

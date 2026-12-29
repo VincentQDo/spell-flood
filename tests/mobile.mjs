@@ -6,6 +6,7 @@ import { mkdtemp, rm, readFile, readdir, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, extname } from 'node:path'
 import { chromium } from 'playwright'
+import { Campaign } from '../src/campaign.js'
 
 const root = new URL('../dist/', import.meta.url)
 const files = []
@@ -70,6 +71,102 @@ async function launch(offline) {
   await page.waitForSelector('#offlineBadge[data-state=ready]')
   await page.waitForFunction(() => !!navigator.serviceWorker.controller)
   await page.waitForSelector('#world canvas', { state: 'attached' })
+}
+
+// Only install fixtures from the menu. A live battle's pagehide handler
+// checkpoints itself and would otherwise overwrite the requested setup.
+async function offlineResume(fixture) {
+  if (fixture) {
+    await page.evaluate(
+      (save) => localStorage.setItem('speng1.save', JSON.stringify(save)),
+      fixture,
+    )
+  }
+  const response = await page.reload()
+  assert.ok(response.fromServiceWorker())
+  await page.waitForSelector('#offlineBadge[data-state=ready]')
+  await tap('start')
+}
+
+async function offlineRewards() {
+  // Start one simulation tick before a real clear. This seed offers Blood,
+  // whose one-heart price makes an accidental double payment observable.
+  const run = new Campaign(6)
+  run.time = run.elapsed = run.duration - 1 / 60
+  run.spawnIndex = run.schedule.length
+  run.player.hp = 3
+  await page.setViewportSize({ width: 390, height: 844 })
+  await offlineResume(run.saveCampaign())
+  await screen('ready')
+  await tap('dash')
+  await screen('reward')
+  const pending = await read('save')
+  const offer = pending.rewards.pending
+  assert.equal(offer.kind, 'treasure')
+  assert.equal(offer.wave, 1)
+  assert.equal(new Set(offer.choices).size, 3)
+  assert.ok(offer.choices.includes('blood'))
+  assert.equal(pending.player.hp, 3)
+  const cards = () =>
+    page
+      .locator('[data-do^="claim-"]')
+      .evaluateAll((buttons) => buttons.map((button) => button.dataset.do.slice('claim-'.length)))
+  assert.deepEqual(await cards(), offer.choices)
+  await capture('offline-treasure')
+  await offlineResume()
+  await screen('reward')
+  assert.deepEqual(await cards(), offer.choices)
+  assert.deepEqual(await read('save'), pending)
+  await tap('claim-blood')
+  await screen('ready')
+  const claimed = await read('save')
+  assert.equal(claimed.wave, 2)
+  assert.equal(claimed.time, 0)
+  assert.equal(claimed.player.hp, 2)
+  assert.equal(claimed.score, pending.score)
+  assert.equal(claimed.rewards.receipt, pending.rewards.receipt)
+  assert.equal(claimed.rewards.treasure, 'blood')
+  assert.equal(claimed.rewards.pending, null)
+  await offlineResume()
+  await screen('ready')
+  assert.deepEqual(await read('save'), claimed)
+  await tap('pause')
+  await tap('menu')
+  console.log('Offline treasure order, one-heart payment and next-wave resume passed.')
+
+  // A real 2.2.1 chest has an XP level queued behind it. The old boss
+  // reward must survive migration without also paying out a new Relic.
+  const fixtures = JSON.parse(await readFile(new URL('./legacy-saves.json', import.meta.url)))
+  const { save, expected } = fixtures.chest
+  await offlineResume(save)
+  await screen('levelup')
+  const offered = () =>
+    page
+      .locator('[data-do^="learn-"]')
+      .evaluateAll((buttons) => buttons.map((button) => button.dataset.modId))
+  assert.deepEqual(await offered(), expected.offer.choices)
+  await tap('learn-' + expected.offer.choices[0])
+  const earned = await read('save')
+  assert.equal(earned.spellbook.offer.kind, 'level')
+  assert.equal(earned.spellbook.chests, 0)
+  await offlineResume()
+  await screen('levelup')
+  assert.deepEqual(await offered(), earned.spellbook.offer.choices)
+  await tap('learn-' + earned.spellbook.offer.choices[0])
+  await screen('reward')
+  assert.deepEqual(await cards(), [])
+  assert.equal((await read('save')).rewards.pending.kind, 'legacy')
+  await tap('next')
+  await screen('ready')
+  const migrated = await read('save')
+  assert.equal(migrated.wave, 4)
+  assert.equal(migrated.score, expected.score)
+  assert.equal(migrated.rewards.legacy, false)
+  assert.deepEqual(migrated.rewards.relics, [])
+  assert.equal(migrated.spellbook.offer, null)
+  await tap('pause')
+  await tap('menu')
+  console.log('Offline legacy chest, queued level and migration passed.')
 }
 try {
   await launch(false)
@@ -255,6 +352,8 @@ try {
   await tap('pause')
   await tap('menu')
   assert.deepEqual(await read('save'), state)
+  console.log('Offline Sandbox, Nova, resume and full build passed with the campaign intact.')
+  await offlineRewards()
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', {
       get() {
@@ -268,7 +367,6 @@ try {
   assert.match(await page.locator('.summary').innerText(), /Tab only/)
   assert.deepEqual(errors, [])
   console.log('Storage permission warning passed.')
-  console.log('Offline Sandbox, Nova, resume and full build passed with the campaign intact.')
 } finally {
   if (context) await context.close()
   server.close()
