@@ -1,6 +1,7 @@
 // Check the actual app from signed-off wave boundaries via regular local saves.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
+import { previewUrl } from './preview-url.mjs'
 import { Campaign } from '../src/campaign.js'
 import { advance, xpCost } from '../src/progression.js'
 import { modIds, MODS } from '../src/modifiers.js'
@@ -48,7 +49,7 @@ function reward(level) {
   return run
 }
 try {
-  await page.goto(process.env.PREVIEW || 'http://127.0.0.1:3000/')
+  await page.goto(previewUrl)
   await tap('guide')
   await tap('mods')
   await screen('modifiers')

@@ -1,8 +1,8 @@
 // Exercise the actual browser game including input, UI, audio and map.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
+import { previewUrl as origin } from './preview-url.mjs'
 
-const origin = process.env.PREVIEW || 'http://127.0.0.1:3000/'
 const seconds = Number(process.env.SECONDS_PER_RUN || 6)
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || '/usr/bin/chromium',

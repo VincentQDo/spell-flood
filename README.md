@@ -1,19 +1,39 @@
-# Spell Flood 2.1.2
+# Spell Flood 2.1.3
 
 Choose a hero and explore the Moonwell in **Campaign** or **Sandbox**. Both use the same 8192 × 6144 map. The camera follows your hero. The game runs locally in a web browser using Phaser 3.90, WebGL 2 and Canvas.
 
-## Run locally
+## Play on your phone or computer
 
-With Node.js 24 installed, run these commands in the project folder.
+Install [Node.js 24](https://nodejs.org/). From the source folder run `npm ci` once, then choose a command.
 
-```sh
-npm ci
-npm start
+| Play where? | Command |
+| --- | --- |
+| On this computer with the default settings | `npm start` |
+| On your home network | `npm run lan` |
+| On your network using port 4000 | `npm run lan -- --port 4000` |
+
+On your phone, join the same Wi-Fi and open the printed **Phone** address. Leave the terminal open. Press **Ctrl+C** to stop.
+
+**Using the ready-to-play Local ZIP?** Extract it and double-click **Play on LAN.cmd** on Windows or run `node server.mjs --lan` in that folder. No npm install needed.
+
+### Set your own defaults
+
+Edit [server.config.json](server.config.json) to choose a port and allow LAN play every time. For example, use the following settings.
+
+```json
+{
+  "port": 4000,
+  "lan": true
+}
 ```
 
-Open [http://localhost:3000/](http://localhost:3000/). For a phone on the same trusted Wi-Fi, stop the server, run `npm start -- --lan` and open the printed network address. The ready-to-play Local ZIP needs just `node server.mjs`.
+Save and restart with `npm start`, or run `node server.mjs` if already built. The shipped defaults are port 3000 and local access only. Use LAN mode only on a trusted network. **Export your save before changing the address or port.** Each browser origin has separate storage.
 
-[Local setup, phone play, Vercel deployment and save transfers](HOSTING.md)
+[Hosting guide, connection troubleshooting and save transfers](HOSTING.md)
+
+## Local hosting in 2.1.3
+
+The play server reads [server.config.json](server.config.json) at startup. Run `node server.mjs --help` for one-time overrides. The server prints a phone address for each IPv4 adapter in LAN mode and suggests an alternative port when the selected port is busy.
 
 ## What's new in 2.1.2
 
@@ -218,7 +238,10 @@ npm ci
 npm run dev
 ```
 
+Use `npm run dev` for live code changes. Vite uses its own port for development and preview. Use `npm start` or `npm run lan` to play with your saved server settings.
+
 - `npm run build` creates the static site in `dist/`. Serve that folder as the site root. Relative paths also support a subdirectory. Use HTTPS or localhost for the PWA. Serve `sw.js` as JavaScript with revalidation and `manifest.webmanifest` as `application/manifest+json`. Publish the whole directory together. Use a stable origin to keep saves accessible. The Vite development server deliberately skips worker registration.
+- `npm run package:local` prepares the ready-to-play folder in `release/Spell-Flood-Local/`. Each new package starts with LAN sharing off.
 - `npm run bundle` creates both the site and `release/Spell-Flood.html`.
 - `npm run preview` runs a local server for the site after a build.
 
@@ -228,12 +251,12 @@ npm run dev
 - `npm test` runs the automated simulation, save, progression, viewport and gameplay tests.
 - `node --test src/spellcraft.test.js` checks the immediate fan, return collisions, stacked effects, save round trips and maximum-rank Sandbox gameplay.
 - `npm run test:campaign` simulates all five heroes on all three difficulties and round-trips saves throughout each run.
-- `npm run test:progression` checks the Grimoire, milestone offers, rerolls, post-victory waves and saved Sandbox builds against the web preview. Set `PREVIEW` to override the default at port 3000.
+- `npm run test:progression` checks the Grimoire, milestone offers, rerolls, post-victory waves and saved Sandbox builds against the web preview. Set `PREVIEW` to override the configured game server URL.
 - `npm run test:browser` plays the standalone HTML in desktop and touch layouts with external requests blocked.
 - `npm run test:mobile` exercises the production PWA in Chromium. Device emulation cannot measure performance on a physical phone.
-- `node tests/movement.mjs` plays a steady touch drag against the built preview with uneven frame times. It checks camera stability, hero speed and skipped frames. Set `PREVIEW` to override port 3000.
+- `node tests/movement.mjs` plays a steady touch drag against the built preview with uneven frame times. It checks camera stability, hero speed and skipped frames. Set `PREVIEW` to override the configured game server URL.
 - `node tests/layout.mjs` checks menu tap targets across five phone and tablet sizes. `node tests/mobile-render.mjs` covers orientation and quality changes on both rendering paths.
-- `npm run test:webgl` and `npm run test:legion` use a preview at port 3000 or the URL in `PREVIEW`. Start one after building with `npm run preview -- --host 127.0.0.1 --port 3000 --strictPort`. Set `CHROMIUM` to your browser executable if needed.
+- `npm run test:webgl` and `npm run test:legion` use the configured game server port or the URL in `PREVIEW`. Start the server with `npm start`. Set `CHROMIUM` to your browser executable if needed.
 
 The portable HTML includes the artwork, audio, fonts and third-party notices. See the [desktop build notes](desktop/README.md) for the Windows Electron package. The desktop version uses its own save location.
 
@@ -241,6 +264,11 @@ The portable HTML includes the artwork, audio, fonts and third-party notices. Se
 
 | Path | Contents |
 | --- | --- |
+| `server.config.json` | Saved port and LAN access |
+| `server.mjs` | Server startup, connection addresses and troubleshooting messages |
+| `server/settings.mjs` | Options, validation and network binding |
+| `server/static-site.mjs` | Static build files, MIME types and audio range requests |
+| `scripts/package-local.mjs` | Ready-to-play folder and Windows shortcuts |
 | `src/campaign.js` | Scrolling campaign, pursuit, waves and old checkpoint migration |
 | `src/buildUI.js`, `src/buildUI.css`, `src/openWorld.css` | Build inspector and responsive controls |
 | `src/sim.js` | Seeded spawns, combat, enemy behavior, campaign waves and scaling |

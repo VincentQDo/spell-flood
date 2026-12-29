@@ -1,8 +1,8 @@
 // SwiftShader provides real WebGL 2 and deterministic software detection on CI.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
+import { previewUrl as base } from './preview-url.mjs'
 
-const base = process.env.PREVIEW || 'http://127.0.0.1:3000/'
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
   args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],

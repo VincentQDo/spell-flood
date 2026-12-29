@@ -1,8 +1,8 @@
 import { chromium } from 'playwright'
+import { previewUrl as origin } from './preview-url.mjs'
 import { exerciseSandbox } from './workshop.mjs'
 import assert from 'node:assert/strict'
 
-const origin = process.env.PREVIEW || 'http://127.0.0.1:3000/'
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
 })

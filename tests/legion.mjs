@@ -1,8 +1,9 @@
 // Run on a desktop GPU with HEADED=1. For software-path verification, use
 // SOFTWARE=1. PREVIEW can also point to the portable build on a local server.
 import { chromium } from 'playwright'
+import { previewUrl } from './preview-url.mjs'
 import assert from 'node:assert/strict'
-const { HEADED, CHROMIUM, PREVIEW, GRAPHICS = 'gpu', SOFTWARE, SCREENSHOT } = process.env
+const { HEADED, CHROMIUM, GRAPHICS = 'gpu', SOFTWARE, SCREENSHOT } = process.env
 const browser = await chromium.launch({
   headless: !HEADED,
   executablePath: CHROMIUM || '/usr/bin/chromium',
@@ -22,7 +23,7 @@ try {
       JSON.stringify({ graphics: mode, reduced: false, showFPS: true, zoomIndex: 0 }),
     )
   }, GRAPHICS)
-  await page.goto(PREVIEW || 'http://127.0.0.1:3000/')
+  await page.goto(previewUrl)
   const control = (action) =>
     page.locator('[data-do="' + action + '"]:visible:not([inert] *)').first()
   await control('sandbox').click()

@@ -3,9 +3,10 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
+import { previewUrl } from './preview-url.mjs'
 
 const portable = process.argv.includes('--portable')
-const base = portable ? 'http://localhost/' : process.env.PREVIEW || 'http://127.0.0.1:3000/'
+const base = portable ? 'http://localhost/' : previewUrl
 const errors = []
 
 function attachMeter() {

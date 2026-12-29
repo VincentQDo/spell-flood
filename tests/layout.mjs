@@ -1,6 +1,7 @@
 // Check that the center of every visible menu target is tappable and inside
 // the screen after a phone rotates, including taller panels on short tablets.
 import { chromium } from 'playwright'
+import { previewUrl } from './preview-url.mjs'
 import assert from 'node:assert/strict'
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
@@ -61,7 +62,7 @@ try {
         await page.screenshot({ path: process.env.CAPTURE_DIR + '/' + where + width + '.png' })
     }
   }
-  await page.goto(process.env.PREVIEW || 'http://127.0.0.1:3000/')
+  await page.goto(previewUrl)
   await page.waitForSelector('[data-do=start]')
   await check('home')
   for (const id of ['heroes', 'settings', 'guide']) {

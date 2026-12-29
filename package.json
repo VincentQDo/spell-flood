@@ -1,12 +1,14 @@
 {
   "name": "spell-flood",
-  "version": "2.1.2",
+  "version": "2.1.3",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "prestart": "npm run build",
     "start": "node server.mjs",
+    "lan": "npm start -- --lan",
+    "package:local": "npm run build && node scripts/package-local.mjs",
     "test:local": "node --test tests/local.test.mjs",
     "build": "vite build && node scripts/offline.mjs",
     "preview": "vite preview",

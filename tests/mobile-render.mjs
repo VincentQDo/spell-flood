@@ -2,8 +2,8 @@
 // physical GPU to test renderer selection and viewport changes.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
+import { previewUrl as base } from './preview-url.mjs'
 
-const base = process.env.PREVIEW || 'http://127.0.0.1:3000/'
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
   args: ['--disable-gpu-compositing', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'],

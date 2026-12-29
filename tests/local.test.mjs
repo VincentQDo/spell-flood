@@ -4,6 +4,46 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { readFile, readdir } from 'node:fs/promises'
 import test from 'node:test'
+import { serverSettings } from '../server/settings.mjs'
+
+test('saved port and LAN settings work without any launch flags', () => {
+  assert.deepEqual(serverSettings([], {}, { port: 4210, lan: false }), {
+    port: 4210,
+    lan: false,
+    host: '127.0.0.1',
+  })
+  assert.deepEqual(serverSettings([], {}, { port: 4210, lan: true }), {
+    port: 4210,
+    lan: true,
+    host: '0.0.0.0',
+  })
+})
+
+test('one-off flags override PORT and saved defaults without changing them', () => {
+  const saved = { port: 4210, lan: false }
+  const env = { PORT: '4211' }
+  assert.equal(serverSettings([], env, saved).port, 4211)
+  for (const args of [['--port', '4212'], ['--port=4212'], ['-p', '4212']]) {
+    assert.deepEqual(serverSettings(['--lan', ...args], env, saved), {
+      port: 4212,
+      lan: true,
+      host: '0.0.0.0',
+    })
+  }
+  assert.equal(serverSettings(['--local'], {}, { ...saved, lan: true }).host, '127.0.0.1')
+  assert.deepEqual(saved, { port: 4210, lan: false })
+})
+
+test('reject invalid ports, mistyped flags and ambiguous network settings', () => {
+  const saved = { port: 4210, lan: false }
+  for (const value of ['0', '65536', '1.5', '4000x', '1e3', '']) {
+    assert.throws(() => serverSettings(['--port', value], {}, saved), /port/)
+  }
+  assert.throws(() => serverSettings([], { PORT: 'bad' }, saved), /PORT/)
+  assert.throws(() => serverSettings([], {}, { ...saved, lan: 'false' }), /server.config.json/)
+  assert.throws(() => serverSettings(['--lan', '--local'], {}, saved), /choose either/i)
+  assert.throws(() => serverSettings(['--lna'], {}, saved), /Unknown option/)
+})
 
 test(
   'local server offers the complete PWA and byte ranges, and only serves dist',
@@ -11,7 +51,7 @@ test(
   async (t) => {
     const root = new URL('../dist/', import.meta.url)
     const files = await readdir(root, { recursive: true })
-    const child = spawn(process.execPath, ['server.mjs'], {
+    const child = spawn(process.execPath, ['server.mjs', '--local'], {
       cwd: new URL('../', import.meta.url),
       env: { ...process.env, PORT: '0' },
       stdio: ['ignore', 'pipe', 'inherit'],
@@ -53,6 +93,8 @@ test(
     assert.equal((await get('/fight.mp3', { headers: { Range: 'bytes=999999999-' } })).status, 416)
     for (const url of [
       '/server.mjs',
+      '/server.config.json',
+      '/server/settings.mjs',
       '/.git/config',
       '/..%2fpackage.json',
       '/src/main.js',
