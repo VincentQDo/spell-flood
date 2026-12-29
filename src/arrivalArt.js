@@ -1,3 +1,5 @@
+import { getArt } from './moonwell.js'
+
 // Gameplay warnings use simulation time. These shapes also work without
 // particles, color, audio or motion, and never enter the cosmetic FX budget.
 const tau = Math.PI * 2
@@ -143,4 +145,49 @@ export function specialWarning(c, view, w) {
     c.restore()
   }
   return false
+}
+
+// H01's local hit rectangle is (12,75,168,42). Crop the flourish past
+// its ends before mapping to the locked trajectory, including edge clips.
+// Only the four preparation cells belong on the ground in live combat.
+export function paintCharge(c, length, r, progress, calm) {
+  const strip = getArt('hazards/strips/H01-charge-lane')
+  if (!strip || length < 1) return
+  const frame = calm ? 2 : Math.max(0, Math.min(3, Math.floor(progress * 4)))
+  c.save()
+  c.globalAlpha = 0.7
+  c.drawImage(strip, frame * 192 + 12, 75, 168, 42, 0, -r, length, 2 * r)
+  c.restore()
+}
+
+function cleared(c, x, y, r, remaining) {
+  c.save()
+  c.lineWidth = 3
+  c.strokeStyle = '#f3e0bc'
+  c.globalAlpha = Math.min(1, remaining) * 0.75
+  for (let i = 0; i < 8; i++) {
+    c.beginPath()
+    c.arc(x, y, r, (i * tau) / 8, (i * tau) / 8 + 0.32)
+    c.stroke()
+  }
+  c.restore()
+}
+
+export function releaseCues(c, specials, circles, calm) {
+  for (const e of specials) {
+    if (e.state !== 'charge') continue
+    // Only the charging body can hurt the hero. No persistent lane after
+    // launch. The moving dark keyline stays legible over friendly spells.
+    c.save()
+    c.beginPath()
+    c.arc(e.x, e.y, e.r, 0, tau)
+    c.strokeStyle = '#270c2e'
+    c.lineWidth = 7
+    c.stroke()
+    c.strokeStyle = '#fff0a3'
+    c.lineWidth = 3
+    c.stroke()
+    c.restore()
+  }
+  for (const f of circles) cleared(c, f.x, f.y, f.r, calm ? 0.8 : 1 - f.age / f.life)
 }

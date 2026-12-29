@@ -2,7 +2,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 const read = (file) => fs.readFileSync(file, 'utf8')
-const types = { '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.png': 'image/png' }
+const types = { '.pack': 'application/octet-stream', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.png': 'image/png' }
 function asURI(file) {
   const type = types[path.extname(file)]
   if (!type) throw new Error('Unsupported asset ' + file)

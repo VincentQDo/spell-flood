@@ -332,9 +332,9 @@ export class Sandbox extends Run {
     super.trigger(runes, ...args)
   }
 
-  damage(enemy, ...args) {
+  damage(enemy, power, color, shot) {
     const alive = enemy.hp > 0
-    super.damage(enemy, ...args)
+    super.damage(enemy, power, color, shot)
     if (!alive || enemy.hp) return
     // Delay the hatch until the next update. A single explosion cannot kill
     // both a brood parent and its children while iterating the same array.

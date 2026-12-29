@@ -1,6 +1,15 @@
-# Spell Flood 2.3.0 · Spell Fusion
+# Spell Flood 2.4.0 · Wings over the Moonwell
 
 Choose a hero and explore the Moonwell in **Campaign** or **Sandbox**. Both use the same 8192 × 6144 map. The camera follows your hero. The game runs locally in a web browser using Phaser 3.90, WebGL 2 and Canvas.
+
+## New in 2.4.0
+
+- **Follow your hero.** All five heroes have eight-way walking, running, dashing and casting poses, with a distinct technique for each of the 15 weapons. The trail on every returning shot follows its current weapon and elements.
+- **Read the battlefield.** Twelve regional enemy appearances, new shrine art, telegraphs and two animated boss fights use the existing damage and attack rules. Look for the Oathbreaker's windup and move out of the charge lane.
+- **Try a crowd size.** Open Sandbox → Presets and pick 100, 200 or 500, then Restart & play. Turn on Settings → Show FPS to see active shots, drawing speed and the renderer alongside the in-view count. Try Phantom Tide, then All 34 max. Auto keeps the usual director and the optional 2K crowd is still available.
+- **Test on a phone.** Auto adjusts the drawing resolution and secondary effects under load. Visible enemies depend on zoom, movement and kills. The art update targets 60 FPS with 100–200 enemies. Physical phone and GPU verification is still open.
+
+[Performance and release checks](tests/moonwell.md) · [Hero and spell timing](docs/moonwell-combat.md) · [Encounters and developer rehearsal](docs/moonwell-encounters.md)
 
 ## New in 2.3.0
 
@@ -257,6 +266,7 @@ Start a new Sandbox or resume your saved session. Invincibility starts on. Tap *
 - **Apply & play** updates the build in place. Changing hero, threat or crowd size restarts the fight. The button changes to **Restart & play** to make this clear.
 - **Edit build** on the bottom bar opens the rank editor. **Save** stores one custom preset on the device. **Load** brings back its ranks. Apply to keep changes. If you came from Presets, confirm the draft there too.
 - **Nova** fires the current spell in rings. The clock toggles 0.35× speed. **Pause → Report** shows recent damage, defeats, reactions and reflections. The camera button freezes a frame for stepping or export.
+- **Crowd** sets the initial group and replenishment target for the selected threat. Changing this setting restarts Sandbox and saves your selection. Live reinforcements enter beyond the camera. A small reserve for pursuit and bosses can take the count above the target.
 - **2K crowd** increases the target population. The number in view depends on zoom, phone shape, your position and how fast the build clears enemies. The counter counts living enemy centers in the viewport.
 
 ## Map and navigation
@@ -318,7 +328,9 @@ Use `npm run dev` for live code changes. Vite uses its own port for development 
 - `npm run test:campaign` simulates all five heroes on all three difficulties and round-trips saves throughout each run.
 - `npm run test:progression` checks the Grimoire, milestone offers, rerolls, post-victory waves and saved Sandbox builds against the web preview. Set `PREVIEW` to override the configured game server URL.
 - `npm run test:browser` plays the standalone HTML in desktop and touch layouts with external requests blocked.
-- `node tests/upgrade-pwa.mjs /path/to/2.2.1/dist` verifies a real same-origin update and rollback with a pending chest. Build both versions first.
+- `node scripts/moonwell.mjs --report` validates runtime grids, generates the art packs and writes an inventory to `release/moonwell-selection.json`. Vite prepares the packs automatically on startup.
+- `PHONE=1 PRESET=8 npm run test:motion` runs a reproducible Phantom Tide workload. Omit `PRESET` for the full build. See [test conditions and results](tests/moonwell.md).
+- `node tests/upgrade-pwa.mjs /path/to/2.3.0/dist` verifies a real same-origin update and rollback with a pending chest. Build both versions first.
 - `npm run test:mobile` exercises the production PWA in Chromium. Device emulation cannot measure performance on a physical phone.
 - `node tests/movement.mjs` plays a steady touch drag against the built preview with uneven frame times. It checks camera stability, hero speed and skipped frames. Set `PREVIEW` to override the configured game server URL.
 - `node tests/layout.mjs` checks menu tap targets across five phone and tablet sizes. `node tests/mobile-render.mjs` covers orientation and quality changes on both rendering paths.

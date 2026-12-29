@@ -3,6 +3,7 @@ import { formationFor } from './formations.js'
 import { icon } from './icons.js'
 import { rewardCard, rewardOffer, activeRewards, TREASURES, RELICS } from './rewards.js'
 import { treasureIcon } from './treasureArt.js'
+import { rewardFrame, utilityIcon } from './uiArt.js'
 import './waveUI.css'
 
 // The Grimoire and the reward preview share names and advice. Order by
@@ -48,9 +49,10 @@ function forecast(run, asset) {
 }
 
 const risk = new Set(['blood', 'grimoire', 'crown'])
-function cardView(run, id, index) {
+function cardView(run, id, index, relic) {
   const card = rewardCard(run, id)
   return `<button data-do="claim-${id}" data-wave="${run.wave}" class="prize" style="--jewel:${card.color};--delay:${index * 55}ms">
+    ${rewardFrame(relic ? 'relic' : 'treasure')}
     <span class="prize-key" aria-hidden="true">${index + 1}</span>
     <span class="prize-icon">${treasureIcon(card)}</span>
     <span class="prize-details">
@@ -83,14 +85,14 @@ export function wavePanel(run, { asset, number, temper }) {
     <button class="prize-tool" data-do="build" aria-label="My build">${icon('fork')}<span>Build</span></button>
     <div><div class="prize-label">Wave ${run.wave} cleared${run.waveHits === 0 ? ' · Flawless +150' : ''}</div>
     <h2>${heading}</h2></div>
-    <button class="prize-tool" data-do="pause" aria-label="Pause">${icon('pause')}</button>
+    <button class="prize-tool" data-do="pause" aria-label="Pause">${utilityIcon('pause')}</button>
   </div>
   <div class="prize-stats"><span>${icon('heart')}${run.player.hp}/${run.player.maxHp}</span><span>Level ${run.level}</span><span>${number(run.score)} pts</span></div>
   ${temper ? `<div class="temper-note">${temper}</div>` : ''}
   <div class="prize-prompt">${subtitle}</div>
   ${
     offer.choices.length
-      ? `<div class="prize-list">${offer.choices.map((id, i) => cardView(run, id, i)).join('')}</div>`
+      ? `<div class="prize-list">${offer.choices.map((id, i) => cardView(run, id, i, relic)).join('')}</div>`
       : `<div class="victory-actions">${
           victory
             ? `<div class="victory-seal">${icon('crown')}</div>

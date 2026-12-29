@@ -1,6 +1,6 @@
 {
   "name": "spell-flood",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -17,6 +17,7 @@
     "test:browser": "node tests/browser.mjs",
     "test:webgl": "node tests/webgl.mjs",
     "test:legion": "node tests/legion.mjs",
+    "test:motion": "node tests/moonwell-performance.mjs",
     "test:audio": "node tests/audio.mjs && node tests/audio.mjs --portable",
     "test:balance": "node tests/balance.mjs",
     "test:mobile": "node tests/mobile.mjs",

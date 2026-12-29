@@ -12,7 +12,7 @@ const errors = []
 page.setDefaultTimeout(20000)
 page.on('pageerror', (error) => errors.push(error.message))
 page.on('console', (m) => {
-  if (m.type() === 'error') errors.push(m.text().slice(0, 180))
+  if (m.type() === 'error' || /Using fallback art|WebGL drawing failed/.test(m.text())) errors.push(m.text().slice(0, 180))
 })
 const click = (key) =>
   page

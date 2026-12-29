@@ -23,21 +23,48 @@ const limits = {
   onslaught: { population: 1220, ranged: 3, brutes: 36, guards: 6, speed: 1.07, hp: 1 },
   cataclysm: { population: 1480, ranged: 4, brutes: 48, guards: 8, speed: 1.22, hp: 1.22 },
 }
+export const crowdSizes = [100, 200, 500]
+
+function scaledCrowd(threat, population) {
+  const base = limits[threat]
+  if (!population) return base
+  const scale = (n) => Math.max(1, Math.round((n * population) / base.population))
+  return {
+    ...base,
+    population,
+    ranged: scale(base.ranged),
+    brutes: scale(base.brutes),
+    guards: scale(base.guards),
+  }
+}
+
 const casters = ['archer', 'mage', 'burrower', 'gunner', 'summoner']
 const eliteTypes = ['iron', 'swift', 'brood']
 const fxBudget = { hit: 22, death: 36, reaction: 12, spores: 8, arc: 20, element: 18 }
 
 // Fixed world units keep the wave director independent of zoom and screen size.
 export class Wildlands extends Sandbox {
-  constructor({ pair = ['ricochet', 'ember'], legion = false, resuming = false, ...options } = {}) {
+  constructor({
+    pair = ['ricochet', 'ember'],
+    legion = false,
+    population,
+    frame,
+    zoomIndex = defaultZoom,
+    resuming = false,
+    ...options
+  } = {}) {
     super({ ...options, pair }, worldSize)
     this.legion = legion === true
-    this.zoomIndex = defaultZoom
+    this.population = !this.legion && crowdSizes.includes(population) ? population : 0
+    this.stock = scaledCrowd(this.threat, this.population)
+    if (frame) this.frame = frame
+    this.zoomIndex = zoomIndex
     Object.assign(this.player, { x: WIDTH / 2, y: HEIGHT / 2 })
     this.nextBoss = 10
     this.nextCharge = 0
     this.formation = []
     this.fxCount = {}
+    this.hitBudgetSpent = false
     // Restored games place the hero before filling the surrounding area.
     if (!resuming) this.direct(true)
     initSites(this)
@@ -46,12 +73,13 @@ export class Wildlands extends Sandbox {
   get enemyLimit() {
     // Reserve some offscreen pursuit space when running toward a shrine.
     if (this.legion) return LEGION_LIMIT
-    return Math.ceil(limits[this.threat].population * 1.3)
+    return Math.ceil(this.stock.population * 1.3)
   }
 
   configure(options = {}) {
     const previous = this.power
     super.configure(options)
+    if (this.stock) this.stock = scaledCrowd(this.threat, this.population)
     if (this.power !== previous) {
       const fraction = this.cast / this.castInterval
       this.castCD = { run: 0.35, max: 0.235, chaos: 1 / 6 }[this.power]
@@ -63,6 +91,7 @@ export class Wildlands extends Sandbox {
   step(dt, input) {
     if (this.status !== 'playing' || !(dt > 0)) return
     this.fxCount = {}
+    this.hitBudgetSpent = false
     super.step(dt, input)
     // A shrine pulse or a burst of chained reactions can defeat hundreds
     // of foes in one tick. Reinforce from the perimeter before the next
@@ -85,6 +114,7 @@ export class Wildlands extends Sandbox {
       const count = this.fxCount[type] || 0
       if (count >= fxBudget[type]) return
       this.fxCount[type] = count + 1
+      if (type === 'hit' && count + 1 === fxBudget.hit) this.hitBudgetSpent = true
     }
     super.emit(type, from, extra)
   }
@@ -154,9 +184,9 @@ export class Wildlands extends Sandbox {
     super.pursue(e, dt)
   }
 
-  damage(e, ...args) {
+  damage(e, power, color, shot) {
     const alive = e.hp > 0
-    super.damage(e, ...args)
+    super.damage(e, power, color, shot)
     if (alive && !e.hp && isBoss(e)) this.nextBoss = this.time + 15 - this.pressure
   }
 
@@ -180,6 +210,17 @@ export class Wildlands extends Sandbox {
         if (!this.grid.overlaps(x, y, size + 1)) return { x, y }
       }
       return null
+    }
+    if (this.population) {
+      // Seed a chosen crowd inside the starting frame. At narrow zooms,
+      // overflow can use the usual wider rectangle. Leave the hero room.
+      const v = this.entryView
+      for (let attempt = 0; attempt < 24; attempt++) {
+        const x = v.x + 36 + this.roll() * (v.w - 72)
+        const y = v.y + 36 + this.roll() * (v.h - 72)
+        if ((x - p.x) ** 2 + (y - p.y) ** 2 < 290 ** 2) continue
+        if (!this.grid.overlaps(x, y, size + 1)) return { x, y }
+      }
     }
     if (this.legion) {
       // Try the main formation first. In dense packs, the flanks provide
@@ -244,7 +285,7 @@ export class Wildlands extends Sandbox {
     if (this.time + 1e-8 < this.nextPack && !opening) return
     this.nextPack = this.time + (this.legion ? 1 / 30 : 0.05)
     const p = this.player,
-      stock = limits[this.threat]
+      stock = this.stock
     const cx = clamp(p.x, VIEW_X, WIDTH - VIEW_X)
     const cy = clamp(p.y, VIEW_Y, HEIGHT - VIEW_Y)
     const outerX = clamp(p.x, LEGION_X, WIDTH - LEGION_X)

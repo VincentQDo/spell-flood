@@ -24,6 +24,7 @@ export class GLPaint extends GLBatch {
   constructor(gl) {
     super(gl)
     this.stack = []
+    this.stripPages = new WeakMap()
     this.depth = 0
     this.setTransform(1, 0, 0, 1, 0, 0)
     this.fillStyle = this.strokeStyle = '#000'
@@ -113,6 +114,28 @@ export class GLPaint extends GLBatch {
       sh = img.height
     }
     if (!w || !h) return
+    // Cache immutable cell-aligned pages for large effect strips. Cropping via
+    // UVs alone would still upload the entire source and exceed the GL atlas.
+    if (img.width > 2048) {
+      let pages = this.stripPages.get(img)
+      const width = Math.floor(2048 / sw) * sw
+      if (!width || img.height > 2048 || sx % sw) throw Error('Invalid strip crop')
+      if (!pages || pages.width !== width) {
+        pages = { width, data: [] }
+        this.stripPages.set(img, pages)
+      }
+      const page = Math.floor(sx / width)
+      const left = page * width
+      if (!pages.data[page]) {
+        const tile = document.createElement('canvas')
+        tile.width = Math.min(width, img.width - left)
+        tile.height = img.height
+        tile.getContext('2d').drawImage(img, -left, 0)
+        pages.data[page] = tile
+      }
+      sx -= left
+      img = pages.data[page]
+    }
     const r = this.region(img)
     const alpha = this.globalCompositeOperation === 'lighter' ? -this.globalAlpha : this.globalAlpha
     this.rect(x, y, w, h, r.x + sx, r.y + sy, sw, sh, 1, 1, 1, alpha, r.page)

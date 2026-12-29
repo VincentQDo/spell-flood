@@ -1,5 +1,6 @@
 // Positions are in arena or scrolling-world units. Times are seconds. The renderer
 // owns its particles and consumes events without affecting the simulation.
+import { regionAt } from './sites.js'
 import { approach, encounterView } from './arrivals.js'
 import { HEROES, activateSkill, tickSkill, resetSkill } from './heroes.js'
 import { weaponFor, weaponInterval } from './weapons.js'
@@ -716,6 +717,7 @@ export class Run {
     // pulse or a charge does not change the object's shape halfway through.
     if (this.grid) {
       e.approaching = false
+      e.homeland = regionAt(x, y) // Fixed at spawn. Presentation only, independent of gameplay RNG.
       e.cell = e.slot = 0
       e.elite = e.wave = undefined
       e.cleaveAt = e.windup = e.endX = e.endY = undefined
@@ -1137,6 +1139,7 @@ export class Run {
         if (this.world) {
           marker.originX = e.x
           marker.originY = e.y
+          marker.source ??= e.type
           marker.first = a === e.aim[0]
         }
         warnings.push(marker)
@@ -1236,7 +1239,7 @@ export class Run {
         }
       } else {
         for (const a of e.aim) {
-          this.emit('burst', a, { r: a.r, color: RED })
+          this.emit('burst', a, { r: a.r, color: RED, caster: e.id, source: e.type })
           if (inRange(a.x, a.y, this.player, a.r)) this.hurt(e.type, 'circle')
         }
       }
@@ -1488,21 +1491,27 @@ export class Run {
     e.hp = Math.max(0, e.hp - damage)
     this.log?.hit(this.elapsed, before - e.hp, e)
     e.flash = 0.09
-    // Bolt art and elemental splinters can differ from their base shape.
-    const impactRune =
-      shot && (shot.art || (shot.lit ? 'ember' : shot.kind === 'bolt' ? shot.runes[0] : shot.kind))
-    this.emit('hit', e, {
-      damage,
-      color,
-      id: e.id,
-      boosted: e.chill > 0,
-      impactRune,
-      reflected: !!shot?.parry,
-      lethal: !e.hp,
-    })
+    // A single blast can hit a dense pack hundreds of times. Skip allocating
+    // cosmetic event payloads once the Sandbox has filled this tick's quota.
+    if (!this.hitBudgetSpent) {
+      const impactRune =
+        shot && (shot.art || (shot.lit ? 'ember' : shot.kind === 'bolt' ? shot.runes[0] : shot.kind))
+      this.emit('hit', e, {
+        damage,
+        color,
+        id: e.id,
+        boosted: e.chill > 0,
+        impactRune,
+        reflected: !!shot?.parry,
+        lethal: !e.hp,
+      })
+    }
     if (this.mods) craftDamage(this, e, before - e.hp)
     if (e.hp > 0) return
-    this.emit('death', e, { enemy: e.type, flip: e.dx < 0, id: e.id, state: e.state })
+    this.emit('death', e, {
+      enemy: e.type, flip: e.dx < 0, id: e.id, state: e.state,
+      homeland: e.homeland, elite: e.elite,
+    })
     this.kills++
     if (this.rewards?.relics.length) relicKill(this, e)
     this.onDefeat?.(e)

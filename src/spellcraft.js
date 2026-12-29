@@ -143,7 +143,7 @@ function launch(
 // mirrored rays cannot stack on top of the opposite spoke. At extreme
 // density merge adjacent rays and carry their damage on the retained lanes.
 // Regular volleys, dash casts and parries always keep their exact fan size.
-function volley(run, angle, power, from, spokes, parry, echo = false, weapon) {
+function volley(run, angle, power, from, spokes, parry, echo = false, weapon, technique) {
   const m = run.mods
   const count = m.fork ? m.fork + 2 : 1
   const sides = m.mirror + 1
@@ -186,6 +186,9 @@ function volley(run, angle, power, from, spokes, parry, echo = false, weapon) {
     second: colors[(start + 1) % colors.length],
     angle,
     charged,
+    // Keep animation information on an accepted release, never in a save.
+    // Echoes and Lucky Dice may use the same weapon without a primary pose.
+    ...(technique && { primary: weapon.id, facing: technique.facing }),
   })
   return true
 }
@@ -195,7 +198,7 @@ function volley(run, angle, power, from, spokes, parry, echo = false, weapon) {
 export function castWeapon(run, target) {
   const attack = planWeapon(run, target, boltSpeed(run))
   const first = run.shots.length
-  if (!castCraft(run, attack.angle, attack.origin, 1, false, attack.weapon)) return false
+  if (!castCraft(run, attack.angle, attack.origin, 1, false, attack.weapon, attack)) return false
   if (run.rewards?.relics.includes('dice')) {
     for (let i = first; i < run.shots.length; i++) {
       const c = run.shots[i].craft
@@ -207,11 +210,11 @@ export function castWeapon(run, target) {
   return true
 }
 
-export function castCraft(run, angle, from, spokes = 1, parry = false, weapon) {
+export function castCraft(run, angle, from, spokes = 1, parry = false, weapon, technique) {
   const flow = state(run)
   const charged = run.mods.overcharge && (flow.casts + 1) % 5 === 0
   const power = (parry ? 40 : (weapon?.power ?? 20)) * (charged ? 3 : 1)
-  if (!volley(run, angle, power, from, spokes, parry, false, weapon)) return false
+  if (!volley(run, angle, power, from, spokes, parry, false, weapon, technique)) return false
   flow.casts++
   if (charged) run.emit('burst', from ?? run.player, { r: 61, color: RUNES.chain.color })
   if (run.mods.echo) {

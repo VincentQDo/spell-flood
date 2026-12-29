@@ -314,7 +314,7 @@ body:not(.reduced) .prize {
 }
 @media (pointer: coarse), (max-width: 640px) {
   .prize-key,
-  .prize-tool span {
+  .prize-tool > span:not(.icon) {
     display: none;
   }
 }

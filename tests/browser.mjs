@@ -26,7 +26,7 @@ async function makePage(config) {
   const page = await browser.newPage(config)
   page.on('pageerror', (err) => errors.push(err.message))
   page.on('console', (msg) => {
-    if (msg.type() === 'error') errors.push(msg.text().slice(0, 150))
+    if (msg.type() === 'error' || msg.text().includes('Using fallback art')) errors.push(msg.text().slice(0, 150))
   })
   await page.route('**/*', (route) => {
     if (route.request().url() === url) return route.continue()
@@ -82,14 +82,25 @@ try {
   await page.waitForSelector('#skill.waiting')
   const read = (id) => page.evaluate((k) => JSON.parse(localStorage.getItem('speng1.' + k)), id)
   // Real-time first wave with automatic rewards, without manipulating the clock.
+  // Play the wave instead of leaving the hero idle inside random formations.
+  // Release the steering key at each offer just as a player would.
+  const route = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft']
   const start = Date.now()
+  let held
   while ((await page.locator('body').getAttribute('data-screen')) !== 'reward') {
     const state = await page.locator('body').getAttribute('data-screen')
     assert.notEqual(state, 'dead')
+    const direction = state === 'play' ? route[Math.floor((Date.now() - start) / 1600) % 4] : null
+    if (direction !== held) {
+      if (held) await page.keyboard.up(held)
+      if (direction) await page.keyboard.down(direction)
+      held = direction
+    }
     if (state === 'levelup') await key('1')
     if (Date.now() - start > 135000) throw new Error('Wave timed out in ' + state)
     await page.waitForTimeout(130)
   }
+  if (held) await page.keyboard.up(held)
   assert.equal(await page.locator('.prize').count(), 3)
   await key('1')
   await page.waitForSelector('.prompt')

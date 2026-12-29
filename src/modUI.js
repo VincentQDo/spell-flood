@@ -2,6 +2,7 @@ import { icon } from './icons.js'
 import { MODS, modRanks } from './modifiers.js'
 import { canReroll, levelBands, SURGE_PEAK, SURGE_DECAY } from './progression.js'
 import { sideSpells, linkRanks } from './sideSpells.js'
+import { strip, rewardFrame, rankKey, utilityIcon } from './uiArt.js'
 import './modUI.css'
 
 // Extend the workshop's existing rune art on the same 16-pixel grid.
@@ -92,7 +93,7 @@ export function modIcon(id) {
   const svg = shape.startsWith('M')
     ? `<svg class="icon" aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor"><path fill-rule="evenodd" d="${shape}"/></svg>`
     : icon(shape)
-  return `<span aria-hidden="true" class="mod-glyph" style="--glyph:${color}">${svg}</span>`
+  return `<span aria-hidden="true" class="mod-glyph" style="--glyph:${color}">${svg}${strip('icons/hud/modifiers/' + id, 'mw-icon')}</span>`
 }
 
 function seal(id) {
@@ -103,7 +104,7 @@ function seal(id) {
       <path fill="#101436" stroke="currentColor" stroke-width=".8" d="M20 7h8v2h4v3h3v4h2v8h-2v4h-3v3h-4v2h-8v-2h-4v-3h-3v-4h-2v-8h2v-4h3V9h4z"/>
       <path opacity=".16" d="M21 8h6v2h4v3h3v4h2v6h-2v4h-3v3h-4v2h-6v-2h-4v-3h-3v-4h-2v-6h2v-4h3v-3h4z"/>
       <path fill="#ffffdf" d="M14 7h1v2h2v1h-2v2h-1v-2h-2V9h2zM33 27h1v2h2v1h-2v2h-1v-2h-2v-1h2z"/>
-    </svg>${modIcon(id)}</span>`
+    </svg>${modIcon(id)}${strip('icons/menu/modifiers/' + id, 'mw-seal')}</span>`
 }
 
 const categories = ['normal', 'rare', 'unique']
@@ -117,9 +118,9 @@ function tierName(tier) {
   return tier.charAt(0).toUpperCase() + tier.slice(1)
 }
 
-function rankBar({ max }, rank) {
-  if (max === 1) return ''
-  return `<span class="mod-pips" aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i class="${i < rank ? 'on' : ''}"></i>`).join('')}</span>`
+export function rankBar(mod, rank) {
+  const { max } = mod
+  return `<span class="mod-pips" aria-hidden="true">${strip(rankKey(mod), 'mw-rank', rank)}${Array.from({ length: max }, (_, i) => `<i class="${i < rank ? 'on' : ''}"></i>`).join('')}</span>`
 }
 
 function caption(mod, rank) {
@@ -165,7 +166,7 @@ function head(kicker, heading, paused = false) {
     ${paused ? '<button class="square mod-exit mod-info" data-do="odds" title="Upgrade odds" aria-label="Upgrade odds">' + icon('book') + '</button>' : ''}
     <span class="mod-kicker">${icon('star')}${kicker}${icon('star')}</span>
     <h2>${heading}</h2>
-    <button class="square mod-exit" data-do="${paused ? 'pause' : 'back'}" aria-label="${label}" title="${label}">${icon(paused ? 'pause' : 'close')}</button>
+    <button class="square mod-exit" data-do="${paused ? 'pause' : 'back'}" aria-label="${label}" title="${label}">${utilityIcon(paused ? 'pause' : 'close')}</button>
   </div>`
 }
 
@@ -204,6 +205,7 @@ function rewardCard(mod, rank, key, link) {
         ? 'Single rank'
         : `Rank ${next}/${max}  ·  ${caption(mod, next)}`
   return `<button class="mod-offer mod-frame mod-${rarity}" data-do="learn-${id}" data-mod-id="${id}">
+    ${rewardFrame(rarity)}
     ${rarity === 'unique' ? sparkle() : ''}
     <span aria-hidden="true" class="mod-key">${key}</span>
     ${seal(id)}

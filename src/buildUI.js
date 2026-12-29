@@ -3,10 +3,10 @@ import { treasureIcon } from './treasureArt.js'
 import { HEROES } from './heroes.js'
 import { icon } from './icons.js'
 import { MODS, modRanks, activeMods, volleySize } from './modifiers.js'
-import { modIcon } from './modUI.js'
+import { modIcon, rankBar } from './modUI.js'
 import { surgePercent } from './progression.js'
 import './buildUI.css'
-import { weaponIcon } from './weaponArt.js'
+import { weaponIcon } from './uiArt.js'
 import { weaponFor } from './weapons.js'
 
 const tiers = [
@@ -126,7 +126,7 @@ function badge(id, ranks, selected) {
 function details(id, ranks, selected) {
   const { name, max, rarity } = MODS[id]
   return `<div class="build-detail mod-${rarity}" data-effect="${id}" ${id !== selected ? 'hidden' : ''}>
-    <h3>${modIcon(id)}${name}<span>Rank ${ranks[id]}/${max}</span></h3>
+    <h3>${modIcon(id)}${name}<span class="mw-owned">Rank ${ranks[id]}/${max}${rankBar(MODS[id], ranks[id])}</span></h3>
     <p>${description(id, ranks)}</p>
     ${synergy(id, ranks)}
   </div>`
@@ -180,7 +180,7 @@ export function buildSheet(run, { close, btn, number, asset }) {
     <header class="build-title">
       <button class="skill-recap" style="--hero:${hero.color}" ${activeAttribute('hero', selected)} aria-label="Inspect ${hero.skill}">${skill}<strong>${hero.name} · ${hero.skill}</strong></button>
       <h2>My build</h2>
-      <button data-do="equipment" class="gear-summary">${weaponIcon(run.weapon)}<span>${run.awakened ? '★ ' : ''}Armory</span></button>
+      <button data-do="equipment" class="gear-summary">${weaponIcon(run.weapon, 'hud')}<span>${run.awakened ? '★ ' : ''}Armory</span></button>
     </header>
     <div class="stats build-stats">${stats(run, ranks, number, surge)}</div>
     <div class="build-tiers">${groups}${owned}</div>

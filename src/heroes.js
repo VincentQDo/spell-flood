@@ -61,7 +61,7 @@ const alive = (e) => e.hp > 0
 
 // Simulation time drives every pulse. Pausing the scene suspends summons,
 // targeting and recharge together, without any outstanding wall-clock timers.
-const TIMING = {
+export const TIMING = {
   hero: { duration: 0.75, radius: 104, at: [0, 0.25, 0.5] },
   ranger: { duration: 0.8, radius: 84, at: [0.55] },
   knightess: { duration: 3, radius: 155, at: [0, 1, 2] },
@@ -156,7 +156,13 @@ function pulse(run, index) {
   } else if (hero === 'knightess') {
     flash(p)
     const inside = (obj) => Math.hypot(obj.x - p.x, obj.y - p.y) <= r + obj.r
-    run.shots = run.shots.filter((s) => !s.hostile || !inside(s))
+    let deflections = 0
+    run.shots = run.shots.filter((s) => {
+      if (!s.hostile || !inside(s)) return true
+      // Sample a few actual contacts, regardless of how many arrows were cleared.
+      if (deflections++ < 4) run.emit('deflect', s, { hero, color, r: 42 })
+      return false
+    })
     for (const e of run.targets(p.x, p.y, r)) if (inside(e)) skillHit(run, e, 54, color, p)
     if (run.mods) castCraft(run, Math.atan2(p.dy, p.dx) + (index * TAU) / 12, p, 4)
   } else if (hero === 'kitsune') {

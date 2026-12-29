@@ -1,16 +1,19 @@
+import { crowdSizes } from './wildlands.js'
 import { activeMods, maxRanks, modIds, modRanks, volleySize } from './modifiers.js'
 import { RUNES } from './sim.js'
 import { HEROES } from './heroes.js'
 import { icon } from './icons.js'
+import { abilityArt } from './hudArt.js'
+import { utilityIcon } from './uiArt.js'
 import { rows } from './spellArt.js'
 import './workshop.css'
 import { showcases } from './showcases.js'
 import { armoryEntry } from './armoryUI.js'
 
 export function sandboxTools(slow, touch) {
-  return `<button class="plate row loadouts" data-do="workshop">${icon('tools')}Presets${touch ? '' : '<kbd>F2</kbd>'}</button>
- <button class="plate row" id="nova" data-do="nova" title="Nova · Fire your full build in a ring" aria-label="Cast Nova">${icon('nova')}<span id="novaText">Nova</span>${touch ? '' : '<kbd>Enter</kbd>'}<i></i></button>
- <button class="plate row" id="pace" data-do="pace" title="Toggle slow motion" aria-label="Toggle slow motion" aria-pressed="${slow}">${icon('clock')}<span>${slow ? '0.35×' : '1×'}</span></button>`
+  return `<button class="plate row loadouts" data-do="workshop">${utilityIcon('tools')}Presets${touch ? '' : '<kbd>F2</kbd>'}</button>
+ <button class="plate row" id="nova" data-do="nova" title="Nova · Fire your full build in a ring" aria-label="Cast Nova">${abilityArt('nova', icon('nova'))}<span id="novaText">Nova</span>${touch ? '' : '<kbd>Enter</kbd>'}<i></i></button>
+ <button class="plate row" id="pace" data-do="pace" title="Toggle slow motion" aria-label="Toggle slow motion" aria-pressed="${slow}">${utilityIcon('clock')}<span id="paceLabel">${slow ? '0.35×' : '1×'}</span></button>`
 }
 
 export const bolt = (id) =>
@@ -88,6 +91,10 @@ export function workshop(draft, { close, btn, touch, hasKey, portrait, asset }, 
     <div class="lab-crew fill">${crew}</div>
     ${armoryEntry(draft.hero, draft)}
     <div class="lab-options fill">${choice('power', 'Cast power', { run: 'Standard', max: 'Boosted', chaos: 'Chaos' })}${choice('threat', 'Enemy threat', { training: 'Training', onslaught: 'Onslaught', cataclysm: 'Cataclysm' })}</div>
+    <div class="lab-group lab-size fill" role="group" aria-label="Sandbox crowd size">
+      <span class="eyebrow">Crowd</span>
+      ${[0, ...crowdSizes].map((size) => `<button class="tab" data-do="population-${size}" aria-pressed="${!draft.legion && (draft.population || 0) === size}">${size || 'Auto'}</button>`).join('')}
+    </div>
     <div class="lab-flags fill">${toggle('immortal', 'Invincible', draft.immortal)}${toggle('crowd', '2K crowd', draft.legion)}</div>
     <div class="lab-actions fill">${btn('mods', 'Edit ranks', 'tools')}${btn('apply', restart ? 'Restart & play' : 'Apply & play', 'play', 'gold')}</div>`
 }

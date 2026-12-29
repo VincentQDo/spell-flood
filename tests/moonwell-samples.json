@@ -1,0 +1,418 @@
+[
+  {
+    "label": "2.4 Phantom Tide",
+    "samples": [
+      {
+        "count": 100,
+        "build": "Phantom Tide",
+        "workload": "sustained",
+        "art": {
+          "bytes": 24566784,
+          "budget": 33554432,
+          "evictions": 0,
+          "ready": 106,
+          "pending": 0,
+          "failed": []
+        },
+        "renderer": "canvas",
+        "surface": [
+          489,
+          1059
+        ],
+        "frames": 311,
+        "fps": 51.83,
+        "p50": 17.4,
+        "p95": 29.5,
+        "p99": 58,
+        "over33": 13,
+        "simulationP95": 2.9,
+        "gameWorkP50": 5.6,
+        "gameWorkP95": 12.8,
+        "within18msAnd95pct": 60.13,
+        "minVisible": 99,
+        "avgVisible": 99.61,
+        "peakVisible": 100,
+        "avgShots": 171.39,
+        "peakShots": 251,
+        "kills": 0,
+        "launches": 61,
+        "simTime": 7.3
+      },
+      {
+        "count": 200,
+        "build": "Phantom Tide",
+        "workload": "sustained",
+        "art": {
+          "bytes": 24382464,
+          "budget": 33554432,
+          "evictions": 0,
+          "ready": 105,
+          "pending": 0,
+          "failed": []
+        },
+        "renderer": "canvas",
+        "surface": [
+          489,
+          1059
+        ],
+        "frames": 298,
+        "fps": 49.57,
+        "p50": 18.7,
+        "p95": 31.1,
+        "p99": 43.1,
+        "over33": 12,
+        "simulationP95": 3.1,
+        "gameWorkP50": 6.4,
+        "gameWorkP95": 11.5,
+        "within18msAnd95pct": 48.32,
+        "minVisible": 199,
+        "avgVisible": 199.98,
+        "peakVisible": 200,
+        "avgShots": 180.26,
+        "peakShots": 258,
+        "kills": 0,
+        "launches": 61,
+        "simTime": 7.33
+      },
+      {
+        "count": 500,
+        "build": "Phantom Tide",
+        "workload": "sustained",
+        "art": {
+          "bytes": 24368640,
+          "budget": 33554432,
+          "evictions": 0,
+          "ready": 104,
+          "pending": 0,
+          "failed": []
+        },
+        "renderer": "canvas",
+        "surface": [
+          489,
+          1059
+        ],
+        "frames": 237,
+        "fps": 39.34,
+        "p50": 23.6,
+        "p95": 38,
+        "p99": 57.2,
+        "over33": 22,
+        "simulationP95": 4.5,
+        "gameWorkP50": 7.5,
+        "gameWorkP95": 14.3,
+        "within18msAnd95pct": 14.77,
+        "minVisible": 500,
+        "avgVisible": 500,
+        "peakVisible": 500,
+        "avgShots": 200.03,
+        "peakShots": 281,
+        "kills": 0,
+        "launches": 61,
+        "simTime": 7.32
+      }
+    ]
+  },
+  {
+    "label": "2.4 All 34, immediate refill",
+    "samples": [
+      {
+        "count": 100,
+        "build": "All 34 max",
+        "workload": "churn",
+        "art": {
+          "bytes": 30458368,
+          "budget": 33554432,
+          "evictions": 0,
+          "ready": 126,
+          "pending": 0,
+          "failed": []
+        },
+        "renderer": "canvas",
+        "surface": [
+          489,
+          1059
+        ],
+        "frames": 200,
+        "fps": 33.28,
+        "p50": 26.4,
+        "p95": 49.9,
+        "p99": 64.9,
+        "over33": 64,
+        "simulationP95": 9,
+        "gameWorkP50": 8.8,
+        "gameWorkP95": 23.8,
+        "within18msAnd95pct": 3.5,
+        "minVisible": 100,
+        "avgVisible": 100,
+        "peakVisible": 100,
+        "avgShots": 173.91,
+        "peakShots": 227,
+        "kills": 13348,
+        "launches": 21,
+        "simTime": 7.38
+      },
+      {
+        "count": 200,
+        "build": "All 34 max",
+        "workload": "churn",
+        "art": {
+          "bytes": 30191104,
+          "budget": 33554432,
+          "evictions": 0,
+          "ready": 119,
+          "pending": 0,
+          "failed": []
+        },
+        "renderer": "canvas",
+        "surface": [
+          489,
+          1059
+        ],
+        "frames": 221,
+        "fps": 36.76,
+        "p50": 24.6,
+        "p95": 46.9,
+        "p99": 62.6,
+        "over33": 54,
+        "simulationP95": 7.7,
+        "gameWorkP50": 7.2,
+        "gameWorkP95": 16.9,
+        "within18msAnd95pct": 28.05,
+        "minVisible": 200,
+        "avgVisible": 200,
+        "peakVisible": 200,
+        "avgShots": 173.05,
+        "peakShots": 228,
+        "kills": 33115,
+        "launches": 21,
+        "simTime": 7.38
+      },
+      {
+        "count": 500,
+        "build": "All 34 max",
+        "workload": "churn",
+        "art": {
+          "bytes": 30080512,
+          "budget": 33554432,
+          "evictions": 0,
+          "ready": 111,
+          "pending": 0,
+          "failed": []
+        },
+        "renderer": "canvas",
+        "surface": [
+          489,
+          1059
+        ],
+        "frames": 163,
+        "fps": 27.15,
+        "p50": 33.1,
+        "p95": 69.5,
+        "p99": 94.4,
+        "over33": 79,
+        "simulationP95": 16.7,
+        "gameWorkP50": 10.7,
+        "gameWorkP95": 29.7,
+        "within18msAnd95pct": 2.45,
+        "minVisible": 500,
+        "avgVisible": 500,
+        "peakVisible": 500,
+        "avgShots": 179.13,
+        "peakShots": 231,
+        "kills": 104347,
+        "launches": 22,
+        "simTime": 7.33
+      }
+    ]
+  },
+  {
+    "label": "2.3 All 34, durable targets",
+    "samples": [
+      {
+        "count": 100,
+        "build": "All 34 max",
+        "workload": "sustained",
+        "renderer": "canvas",
+        "surface": [
+          489,
+          1059
+        ],
+        "frames": 166,
+        "fps": 27.52,
+        "p50": 32,
+        "p95": 63.8,
+        "p99": 112.1,
+        "over33": 62,
+        "gameWorkP95": 27.2,
+        "within18msAnd95pct": 0,
+        "minVisible": 88,
+        "avgVisible": 98.04,
+        "peakVisible": 100,
+        "avgShots": 170.46,
+        "peakShots": 221,
+        "kills": 406,
+        "launches": 24,
+        "simTime": 7.28
+      },
+      {
+        "count": 200,
+        "build": "All 34 max",
+        "workload": "sustained",
+        "renderer": "canvas",
+        "surface": [
+          489,
+          1059
+        ],
+        "frames": 132,
+        "fps": 21.93,
+        "p50": 31.8,
+        "p95": 132,
+        "p99": 156.5,
+        "over33": 58,
+        "gameWorkP95": 83.1,
+        "within18msAnd95pct": 1.52,
+        "minVisible": 133,
+        "avgVisible": 171.9,
+        "peakVisible": 199,
+        "avgShots": 171.92,
+        "peakShots": 222,
+        "kills": 1399,
+        "launches": 21,
+        "simTime": 6.83
+      },
+      {
+        "count": 500,
+        "build": "All 34 max",
+        "workload": "sustained",
+        "renderer": "canvas",
+        "surface": [
+          489,
+          1059
+        ],
+        "frames": 75,
+        "fps": 12.43,
+        "p50": 65,
+        "p95": 171.8,
+        "p99": 474.6,
+        "over33": 70,
+        "gameWorkP95": 141.5,
+        "within18msAnd95pct": 0,
+        "minVisible": 392,
+        "avgVisible": 454.32,
+        "peakVisible": 500,
+        "avgShots": 172.6,
+        "peakShots": 221,
+        "kills": 6750,
+        "launches": 20,
+        "simTime": 6.42
+      }
+    ]
+  },
+  {
+    "label": "2.4 first integration, durable targets",
+    "samples": [
+      {
+        "count": 100,
+        "build": "All 34 max",
+        "workload": "sustained",
+        "art": {
+          "bytes": 30458368,
+          "budget": 33554432,
+          "evictions": 0,
+          "ready": 126,
+          "pending": 0,
+          "failed": []
+        },
+        "renderer": "canvas",
+        "surface": [
+          489,
+          1059
+        ],
+        "frames": 166,
+        "fps": 27.6,
+        "p50": 31.6,
+        "p95": 65.3,
+        "p99": 95.3,
+        "over33": 73,
+        "gameWorkP95": 33,
+        "within18msAnd95pct": 0,
+        "minVisible": 75,
+        "avgVisible": 91.11,
+        "peakVisible": 100,
+        "avgShots": 168.87,
+        "peakShots": 221,
+        "kills": 498,
+        "launches": 24,
+        "simTime": 7.35
+      },
+      {
+        "count": 200,
+        "build": "All 34 max",
+        "workload": "sustained",
+        "art": {
+          "bytes": 30163456,
+          "budget": 33554432,
+          "evictions": 0,
+          "ready": 117,
+          "pending": 0,
+          "failed": []
+        },
+        "renderer": "canvas",
+        "surface": [
+          489,
+          1059
+        ],
+        "frames": 164,
+        "fps": 27.27,
+        "p50": 33.5,
+        "p95": 68.8,
+        "p99": 155.9,
+        "over33": 83,
+        "gameWorkP95": 36.5,
+        "within18msAnd95pct": 0,
+        "minVisible": 157,
+        "avgVisible": 180.07,
+        "peakVisible": 199,
+        "avgShots": 172.92,
+        "peakShots": 222,
+        "kills": 1321,
+        "launches": 22,
+        "simTime": 7.32
+      },
+      {
+        "count": 500,
+        "build": "All 34 max",
+        "workload": "sustained",
+        "art": {
+          "bytes": 30094336,
+          "budget": 33554432,
+          "evictions": 0,
+          "ready": 112,
+          "pending": 0,
+          "failed": []
+        },
+        "renderer": "canvas",
+        "surface": [
+          489,
+          1059
+        ],
+        "frames": 100,
+        "fps": 16.57,
+        "p50": 54.4,
+        "p95": 108.8,
+        "p99": 309.1,
+        "over33": 86,
+        "gameWorkP95": 76.3,
+        "within18msAnd95pct": 0,
+        "minVisible": 385,
+        "avgVisible": 468.26,
+        "peakVisible": 500,
+        "avgShots": 172.57,
+        "peakShots": 221,
+        "kills": 6640,
+        "launches": 22,
+        "simTime": 7.15
+      }
+    ]
+  }
+]

@@ -16,6 +16,7 @@ for (const file of await readdir(root, { recursive: true })) {
 assert.ok(files.includes('sw.js'))
 const cacheFiles = files.filter((f) => f !== 'sw.js').sort()
 const types = {
+  '.pack': 'application/octet-stream',
   '.css': 'text/css',
   '.js': 'text/javascript',
   '.html': 'text/html',
@@ -63,6 +64,9 @@ async function launch(offline) {
   page = context.pages()[0]
   page.setDefaultTimeout(20000)
   page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', m => {
+    if (m.text().includes('Using fallback art')) errors.push(m.text())
+  })
   page.on('response', (res) => {
     if (res.status() >= 400 && res.status() !== 416) errors.push(res.url() + ' ' + res.status())
   })
@@ -112,7 +116,14 @@ async function offlineRewards() {
       .locator('[data-do^="claim-"]')
       .evaluateAll((buttons) => buttons.map((button) => button.dataset.do.slice('claim-'.length)))
   assert.deepEqual(await cards(), offer.choices)
+  await page.waitForSelector('.prize .mw-row.mw-on')
+  await page.waitForSelector('.prize-tool[data-do="pause"] .mw-tap.mw-on')
   await capture('offline-treasure')
+  await tap('pause')
+  await screen('pause')
+  await tap('back')
+  await screen('reward')
+  assert.deepEqual(await cards(), offer.choices)
   await offlineResume()
   await screen('reward')
   assert.deepEqual(await cards(), offer.choices)
@@ -145,6 +156,14 @@ async function offlineRewards() {
       .locator('[data-do^="learn-"]')
       .evaluateAll((buttons) => buttons.map((button) => button.dataset.modId))
   assert.deepEqual(await offered(), expected.offer.choices)
+  await page.waitForSelector('.mod-offer .mw-seal.mw-on')
+  await page.waitForSelector('.mod-offer .mw-rank.mw-on')
+  await tap('pause')
+  await screen('pause')
+  await tap('back')
+  await screen('levelup')
+  assert.deepEqual(await offered(), expected.offer.choices)
+  await capture('offline-upgrades')
   await tap('learn-' + expected.offer.choices[0])
   const earned = await read('save')
   assert.equal(earned.spellbook.offer.kind, 'level')
@@ -188,7 +207,8 @@ try {
   // A partially evicted download must not silently advertise offline readiness.
   await page.evaluate(async () => {
     const name = (await caches.keys()).find((n) => n.startsWith('spell-flood:'))
-    await (await caches.open(name)).delete('./dawn.png')
+    const cache = await caches.open(name)
+    if (!(await cache.delete('./moonwell/heroes-Orin.pack'))) throw Error('Missing Orin pack')
   })
   await page.reload()
   await page.waitForSelector('#offlineBadge[data-state=missing]')
@@ -203,6 +223,45 @@ try {
   await tap('back')
   await tap('start')
   await screen('ready')
+  await page.waitForSelector('#skill .mw-tap.mw-on')
+  await page.waitForSelector('#dash .mw-ring.mw-on')
+  await page.waitForSelector('.mw-hint.mw-on')
+  await capture('ready-390')
+  await page.setViewportSize({ width: 360, height: 780 })
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('--safe-top', '32px')
+    document.documentElement.style.setProperty('--safe-bottom', '20px')
+    window.dispatchEvent(new Event('resize'))
+  })
+  // Measure CSS pixels after the game's stage transform. Allow rounding
+  // from Chromium's fractional layout units at this particular scale.
+  const smallTargets = () =>
+    page.locator('#hud button:visible, #xp:visible').evaluateAll((buttons) =>
+      buttons
+        .filter((button) => {
+          const rect = button.getBoundingClientRect()
+          return Math.min(rect.width, rect.height) < 43.5
+        })
+        .map((button) => button.dataset.do),
+    )
+  assert.deepEqual(await smallTargets(), [])
+  await capture('cutout-360')
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.evaluate(() => {
+    const style = document.documentElement.style
+    style.removeProperty('--safe-top')
+    style.setProperty('--safe-left', '35px')
+    style.setProperty('--safe-right', '35px')
+    window.dispatchEvent(new Event('resize'))
+  })
+  assert.deepEqual(await smallTargets(), [])
+  await capture('cutout-844')
+  await page.evaluate(() => {
+    document.documentElement.style.removeProperty('--safe-left')
+    document.documentElement.style.removeProperty('--safe-right')
+    document.documentElement.style.removeProperty('--safe-bottom')
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
   await tap('build')
   await screen('build')
   assert.equal(await page.locator('.build-slot').count(), 2)
@@ -219,6 +278,12 @@ try {
   const dash = await page.locator('#dash').boundingBox()
   await dispatch('touchStart', [finger])
   await dispatch('touchMove', [moved])
+  await page.waitForSelector('#stick .mw-pad.mw-on')
+  const heading = await page
+    .locator('#stick .mw-pad')
+    .evaluate((pad) => parseFloat(pad.style.backgroundPositionX))
+  assert.ok(Math.abs(heading - 100 / 12) < 0.01)
+  assert.equal(await page.locator('.mw-hint').isVisible(), false)
   await dispatch('touchStart', [
     moved,
     { id: 1, x: dash.x + dash.width / 2, y: dash.y + dash.height / 2 },
@@ -292,6 +357,10 @@ try {
   await tap('start')
   await screen('ready')
   assert.match(await page.locator('.prompt').innerText(), /resume/i)
+  await page.waitForSelector('#skill .mw-tap.mw-on')
+  await page.waitForSelector('.mw-hint.mw-on')
+  assert.equal(await page.locator('#dash .mw-flash').evaluate((el) => el.getAnimations().length), 0)
+  await capture('resume-offline')
   assert.deepEqual(await read('save'), state)
   await tap('pause')
   await tap('menu')
@@ -346,6 +415,9 @@ try {
   await screen('build')
   assert.equal(await page.locator('.build-slot').count(), 34)
   await tap('inspect-fork')
+  await page.waitForFunction(
+    () => document.querySelectorAll('.build-slot .mw-icon.mw-on').length === 34,
+  )
   await capture('full-build')
   await tap('back')
   await screen('play')

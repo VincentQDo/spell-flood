@@ -35,6 +35,13 @@ export async function exerciseSandbox(page) {
       'true',
     )
   }
+  for (const size of [100, 500, 200]) {
+    await action('population-' + size)
+    assert.equal(
+      await page.locator('[data-do=population-' + size + ']').getAttribute('aria-pressed'),
+      'true',
+    )
+  }
   await action('castas-kitsune')
   await action('power-max')
   await action('threat-training')
@@ -49,6 +56,7 @@ export async function exerciseSandbox(page) {
   await screen('play')
   const sandbox = await read('sandbox')
   assert.equal(sandbox.hero, 'kitsune')
+  assert.equal(sandbox.population, 200)
   assert.equal(sandbox.spellbook.mods.fork, 1)
   assert.equal(sandbox.spellbook.mods.recall, 0)
   assert.ok(!('runes' in sandbox))
@@ -57,6 +65,8 @@ export async function exerciseSandbox(page) {
   await key('Enter')
   await page.waitForSelector('#nova.waiting')
   await action('pace')
+  assert.equal(await page.locator('#paceLabel').textContent(), '0.35×')
+  assert.equal(await page.locator('#pace .mw-utility .mw-tap').count(), 1)
   await key('c')
   await screen('photo')
   await action('step')

@@ -1,0 +1,338 @@
+/* A strip only paints inside its owning control. The original SVG/image also
+   supplies the layout, including during decoding or if a PNG is unavailable. */
+.mw-strip {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.mw-strip:not(.mw-on) {
+  visibility: hidden;
+}
+.mw-weapon,
+.mw-utility,
+.mw-ability,
+.mw-heart,
+.mod-pips,
+.mod-glyph {
+  position: relative;
+}
+.mw-weapon,
+.mw-utility,
+.mw-ability,
+.mw-heart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.mw-weapon,
+#over .gear-summary .mw-weapon {
+  width: 48px;
+  height: 48px;
+}
+.mw-weapon > img,
+.mw-ability > img {
+  width: 100%;
+  height: 100%;
+}
+.mw-utility:has(> .mw-on) > svg,
+.mw-weapon:has(> .mw-on) > img,
+.mw-ability:has(> .mw-on.mw-tap) > :is(img, svg),
+.mod-glyph:has(> .mw-on) > svg,
+.mod-pips:has(> .mw-on) > i,
+.mod-seal:has(> .mw-on) > :is(svg, .mod-glyph),
+#health .mw-heart:has(> .mw-on:not(.mw-guard)) > svg {
+  visibility: hidden;
+}
+.mw-utility > .mw-strip {
+  inset: -40%;
+}
+.mw-utility > svg {
+  margin: 0;
+}
+#hud #health .mw-heart,
+.mod-glyph:has(> .mw-on) {
+  filter: none;
+}
+#hud #health .mw-heart.empty > svg {
+  color: inherit;
+  filter: none;
+}
+.mw-heart > .mw-strip {
+  inset: -36%;
+}
+.mw-guard,
+.mw-flash {
+  opacity: 0;
+}
+#buff .mw-ward {
+  position: relative;
+}
+#buff .mw-ward:has(> .mw-on) {
+  padding-left: 1.35em;
+}
+#buff .mw-ward .mw-strip {
+  border: 0;
+  padding: 0;
+  background-color: transparent;
+  width: 1.8em;
+  height: 1.8em;
+  left: -0.17em;
+  top: 50%;
+  transform: translateY(-50%);
+}
+#hud #skill .mw-ability {
+  width: 38px;
+  height: 38px;
+}
+#hud :is(#dash, #nova) .mw-ability {
+  width: 32px;
+  height: 32px;
+}
+.mw-ability .mw-tap {
+  inset: 4%;
+}
+.mw-ability .mw-ring {
+  inset: -12%;
+}
+.mw-ability .mw-flash {
+  inset: -36%;
+}
+#xpTrack,
+#boss > div {
+  position: relative;
+}
+#xpTrack .mw-progress {
+  inset: -6px -3.5%;
+}
+#boss .mw-boss {
+  inset: -13px -3%;
+}
+#xpTrack:has(.mw-on),
+#boss > div:has(.mw-on) {
+  box-shadow: none;
+  background: transparent;
+  border-color: transparent;
+}
+#xpTrack:has(.mw-on) > i,
+#boss > div:has(.mw-on) > i {
+  opacity: 0;
+}
+
+/* The pad visual follows the existing pointer origin and world-space input.
+   The guide only replaces the stationary ring on tall, touch-first layouts. */
+#stick:has(.mw-on) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+#stick:has(.mw-on) > i {
+  opacity: 0;
+}
+#stick .mw-pad {
+  inset: -7%;
+}
+.mw-hint {
+  display: none;
+}
+@media (pointer: coarse) and (max-aspect-ratio: 2/3) {
+  body.game[data-screen='ready'] #battle:has(#stick[hidden]):has(.mw-hint.mw-on)::before {
+    display: none;
+  }
+  body.game[data-screen='ready'] #battle:has(#stick[hidden]) .mw-hint {
+    display: block;
+    inset: var(--deck-y) auto auto 230px;
+    transform: translate(-50%, -50%);
+    width: 372px;
+    aspect-ratio: 1;
+  }
+  #hud #skill .mw-ability,
+  #hud #dash .mw-ability {
+    width: 78px;
+    height: 78px;
+  }
+  #hud #nova .mw-ability {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+.mod-glyph > .mw-icon {
+  inset: -14%;
+}
+.mod-seal > .mw-seal {
+  inset: 0 auto auto 50%;
+  height: 100%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+}
+.mod-pips > .mw-rank {
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: min(100%, var(--art-width) * 1.67);
+  height: 26px;
+}
+.mw-owned {
+  position: relative;
+}
+.mw-owned .mod-pips {
+  position: absolute;
+  width: 100%;
+  margin: 0;
+  top: 100%;
+  right: 0;
+}
+.mw-owned .mod-pips > .mw-rank {
+  height: 16px;
+  width: min(100%, var(--art-width));
+}
+.mw-card,
+.mw-row {
+  z-index: -1;
+}
+.mw-card {
+  inset: -5.3% -8.4%;
+}
+.mw-row {
+  display: none;
+  inset: -17.5% -5.5%;
+}
+.mod-offer,
+.prize {
+  position: relative;
+}
+.mod-offer:has(> .mw-card.mw-on) {
+  background: transparent;
+}
+.mod-offer:has(> .mw-card.mw-on)::before,
+.mod-offer:has(> .mw-card.mw-on)::after {
+  content: none;
+}
+:is(.mod-offer, .prize):focus-visible > :is(.mw-row, .mw-card) {
+  filter: brightness(1.5);
+}
+@media (max-aspect-ratio: 4/5) {
+  .mod-offer .mw-row.mw-on {
+    display: block;
+  }
+  .mod-offer:has(> .mw-row.mw-on) .mw-card {
+    display: none;
+  }
+}
+@media (max-width: 630px) and (orientation: portrait), (max-aspect-ratio: 4/5) {
+  .prize .mw-row.mw-on {
+    display: block;
+  }
+  .prize:has(> .mw-row.mw-on) .mw-card {
+    display: none;
+  }
+}
+
+/* Stepping past the last cell is intentional. With no forwards fill the
+   final cell gets a full hold, then we immediately return to the idle pose. */
+@keyframes mw-play {
+  from {
+    background-position-x: 0%;
+  }
+  to {
+    background-position-x: var(--end);
+  }
+}
+body:not(.reduced) :is(.mw-pulse, .mw-hint).mw-on {
+  animation: mw-play var(--length) steps(var(--frames)) infinite;
+}
+body:not(.reduced) .mw-change.mw-on,
+body:not(.reduced) [aria-pressed='true'] .mw-icon.mw-on,
+body:not(.reduced) .build-detail:not([hidden]) h3 .mw-icon.mw-on,
+body:not(.reduced) :is(.mod-inspector, .arm-art, .live-weapon) :is(.mw-seal, .mw-icon).mw-on,
+body:not(.reduced)
+  :is(.prize, .mod-offer):is(:hover, :focus-visible)
+  > :is(.mw-row, .mw-card).mw-on,
+body:not(.reduced) .mod-offer:is(:hover, :focus-visible) .mw-seal.mw-on {
+  animation: mw-play var(--length) steps(var(--frames));
+}
+
+/* Controls on the phone stage shrink with the camera-independent design
+   scale. Keep each thumb target at least 44 CSS px, including the 2x map. */
+@media (pointer: coarse) {
+  #xp {
+    height: 44px;
+  }
+}
+@media (pointer: coarse) and (max-aspect-ratio: 2/3) {
+  #hud {
+    --hud-height: max(136px, 44px / var(--scale));
+    --zoom-button: max(55px, 22px / var(--scale));
+  }
+  .exploring #hud #survey {
+    width: calc(2 * var(--zoom-button) + 46px);
+    grid-template-columns: 1fr;
+  }
+  #hud #survey > .row button {
+    width: var(--zoom-button);
+    height: max(63px, var(--zoom-button));
+  }
+  #hud #buff:not(:empty) {
+    top: calc(100% + 274px + var(--zoom-button) * 2);
+  }
+  #hud:has(#fps) #buff:not(:empty) {
+    top: calc(100% + 385px + var(--zoom-button) * 2);
+  }
+}
+@media (pointer: coarse) and (aspect-ratio > 1/1) {
+  #hud,
+  #announcement {
+    --tap: max(66px, 44px / var(--scale));
+    --inset-y: calc(360px - var(--safe-height, 100dvh) * 0.5 / var(--scale));
+  }
+  #hud .hotbar:not(.photo-tools) {
+    bottom: calc(var(--inset-y) + 50px / var(--scale));
+  }
+  #hud #survey {
+    width: max(184px, var(--tap) * 2 + 54px);
+  }
+  #hud #survey > .row button {
+    width: var(--tap);
+    height: var(--tap);
+  }
+  #announcement .prompt,
+  .game .flash {
+    bottom: calc(var(--inset-y) + var(--tap) + 56px / var(--scale));
+  }
+}
+
+/* Give the large crest room above the words in a narrow reward row. */
+@media (max-aspect-ratio: 4/5) {
+  .mod-offer .mw-row {
+    inset: -6% -5.5% -19%;
+  }
+  .mod-offer .mod-badge {
+    justify-self: end;
+    margin-right: 14px;
+    transform: translateY(23px);
+  }
+  .mod-offer .mod-rank {
+    transform: translateY(-6px);
+  }
+  .mod-offer .link-note {
+    top: 15%;
+    left: 17%;
+  }
+}
+@media (aspect-ratio > 4/5) {
+  .mod-offer .mod-badge {
+    transform: translateY(13px);
+  }
+}
+@media (pointer: coarse) and (aspect-ratio > 1/1) {
+  body[data-screen='pause'] #over {
+    --tap: max(72px, 44px / var(--scale));
+  }
+  body[data-screen='pause'] #over .panel .close {
+    width: var(--tap);
+    height: var(--tap);
+  }
+}

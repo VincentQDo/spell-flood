@@ -1,5 +1,7 @@
+import { resetArt } from './moonwell.js'
 import Phaser from 'phaser'
-import { approachCues, specialWarning } from './arrivalArt.js'
+import { approachCues, specialWarning, paintCharge, releaseCues } from './arrivalArt.js'
+import { drawRegionalActor, warmRegions, warmBoss, queueDefeat, drawDefeat } from './regionalArt.js'
 import { standardFrame, phoneFrame } from './viewport.js'
 import { probeGL } from './glBatch.js'
 import { GLPaint } from './glPaint.js'
@@ -16,9 +18,12 @@ import {
   beaconLabel,
 } from './worldArt.js'
 import { HEROES } from './heroes.js'
-import { paintSkill, companions } from './heroArt.js'
+import { paintActiveSkill, paintSkill, warmSkills, companions } from './heroArt.js'
+import { HeroPose, drawPose } from './heroPose.js'
+import { paintImpact, paintSpark, paintSpellAccent, sparkFamily, warmImpacts } from './combatFx.js'
+import { MODS, modIds } from './modifiers.js'
 import { RUNES } from './sim.js'
-import { addTrails, drawShot, drawTrails, bloom, corona } from './spellArt.js'
+import { addTrails, drawShot, drawTrails, bloom, corona, spellWake } from './spellArt.js'
 import { createSpellCache, fullBolt } from './spellFusion.js'
 import { warmElements, paintElements, paintFields, badges, faultWarning } from './elementArt.js'
 import { REACTIONS } from './elements.js'
@@ -92,24 +97,37 @@ function mark(c, x, y, size, color) {
   c.fillRect(Math.round(x - size), Math.round(y - size * 0.25), size * 2, Math.ceil(size * 0.5))
   c.fillRect(Math.round(x - size * 0.25), Math.round(y - size), Math.ceil(size * 0.5), size * 2)
 }
-// Keep small, reusable sprite sources in CPU memory with willReadFrequently.
-// WebGL can upload these once without waiting for GPU-to-GPU canvas copies.
-// Rasterize common damage totals once. Outlining hundreds of glyphs in
-// every frame competes with combat for CPU on software Canvas renderers.
+// Cache per tint instead of per damage total. Endgame volleys produce
+// thousands of distinct integers and can churn a whole-label texture cache.
 const damageAtlas = new Map()
 function damageText(c, x, y, value, color) {
-  if (c.damage && Number.isSafeInteger(value) && value >= 0) return c.damage(x, y, value, color)
-  const key = color + value
-  let tile = damageAtlas.get(key)
-  if (!tile) {
-    if (damageAtlas.size >= 180) damageAtlas.delete(damageAtlas.keys().next().value)
-    tile = document.createElement('canvas')
-    tile.width = 78
-    tile.height = 29
-    label(tile.getContext('2d', { willReadFrequently: true }), 39, 22, value, color, 23)
-    damageAtlas.set(key, tile)
+  if (!Number.isSafeInteger(value) || value < 0) return label(c, x, y, value, color, 23)
+  if (c.damage) return c.damage(x, y, value, color)
+  let glyphs = damageAtlas.get(color)
+  if (!glyphs) {
+    if (damageAtlas.size >= 48) damageAtlas.delete(damageAtlas.keys().next().value)
+    const sheet = document.createElement('canvas')
+    sheet.width = 240
+    sheet.height = 29
+    const g = sheet.getContext('2d', { willReadFrequently: true })
+    const widths = []
+    for (let i = 0; i < 10; i++) {
+      label(g, 24 * i + 12, 22, i, color, 23)
+      widths.push(Math.round(g.measureText(i).width))
+    }
+    glyphs = { sheet, widths }
+    damageAtlas.set(color, glyphs)
   }
-  c.drawImage(tile, x - 39, y - 22)
+  const text = String(value)
+  const { sheet, widths } = glyphs
+  let width = 0
+  for (let i = 0; i < text.length; i++) width += widths[text.charCodeAt(i) - 48]
+  x -= width / 2
+  for (let i = 0; i < text.length; i++) {
+    const digit = text.charCodeAt(i) - 48
+    c.drawImage(sheet, digit * 24, 0, 24, 29, x + widths[digit] / 2 - 12, y - 22, 24, 29)
+    x += widths[digit]
+  }
 }
 function label(c, x, y, v, color, size = 26) {
   c.lineWidth = 4
@@ -126,7 +144,7 @@ function blit(c, img, x, y, frame, flip) {
   c.drawImage(img, frame * s, 0, s, s, (flip ? -x : x) - s, y - s, s * 2, s * 2)
   if (flip) c.scale(-1, 1)
 }
-function telegraph(c, w, scale = 1) {
+function telegraph(c, w, scale = 1, calm = false) {
   const { x, y, tx, ty, r, progress: p, kind } = w
   const hot = p > 0.72,
     tint = w.source === 'burrower' ? '#dc82ff' : w.source === 'summoner' ? '#65ffd0' : '#ff6759',
@@ -147,6 +165,7 @@ function telegraph(c, w, scale = 1) {
     c.fillRect(0, -r, length, 2 * r)
     c.fillStyle = '#ff483d61'
     c.fillRect(0, -r, p * length, 2 * r)
+    if (w.source === 'knight') paintCharge(c, length, r, p, calm)
     c.fillStyle = color
     c.fillRect(0, -r, length, 2)
     c.fillRect(0, r - 2, length, 2)
@@ -392,16 +411,25 @@ class Arena extends Phaser.Scene {
     this.paint(context)
   }
   clear() {
+    resetArt()
     this.run = this.landscape = null
     this.frame = standardFrame
     this.setOutput(1)
     this.clock = this.shake = this.red = 0
     this.fx = []
+    this.sparkPool ??= []
+    this.sparkIndex = 0
+    this.ranks = null
     this.labels = new Map()
     this.heroFx = []
+    this.heroPose = null
     this.elementFx = []
     this.cleaves = []
+    this.fallen = []
+    this.clearedCircles = []
+    this.bossTracks = new WeakMap()
     this.reactionAt = -10
+    this.starAt = -1
     this.lastCast = -1
     this.dense = false
     this.fast = false
@@ -415,6 +443,16 @@ class Arena extends Phaser.Scene {
   start(run) {
     this.clear()
     this.run = run
+    this.heroPose = new HeroPose(run)
+    warmSkills(run.hero)
+    warmImpacts()
+    this.ranks = run.mods
+    this.featherSpent = run.rewards?.spent
+    if (run.status === 'playing' && run.time === 0 && run.campaign) {
+      if (run.wave === 10) this.accent('endless', run.player, 124, 0.62)
+      if (run.rewards?.treasure === 'blood') this.accent('blood', run.player, 73, 0.45)
+    }
+    warmRegions()
     this.api.motion?.reset(run.player)
     this.syncFrame()
     this.selectRenderer()
@@ -500,18 +538,26 @@ class Arena extends Phaser.Scene {
     this.fx.push(data)
     if (kind === 'text' && data.id !== undefined) this.labels.set(data.id, data)
   }
+  accent(accent, point, r, life) {
+    this.spell('accent', { accent, x: point.x, y: point.y, r }, life)
+  }
   sparks(x, y, color, n, speed = 150) {
     if (this.api.settings.reduced) n = Math.floor(n * 0.4)
     else if (this.fx.length > 300 || this.dense) n = Math.ceil(n * 0.54)
     n = Math.min(n, (this.fast ? 76 : 440) - this.fx.length)
+    if (n <= 0) return
+    const family = sparkFamily(color)
     for (let i = 0; i < n; i++) {
       const a = Math.random() * TAU,
         v = (0.25 + Math.random()) * speed
-      this.addEffect(
-        'spark',
-        { x, y, color, dx: Math.cos(a) * v, dy: Math.sin(a) * v },
-        0.18 + Math.random() * 0.27,
-      )
+      const f = this.sparkPool.pop() || {}
+      f.x = x
+      f.y = y
+      f.color = color
+      f.dx = Math.cos(a) * v
+      f.dy = Math.sin(a) * v
+      f.particle = family + (this.sparkIndex++ & 7)
+      this.addEffect('spark', f, 0.18 + Math.random() * 0.27)
     }
   }
   handle(e) {
@@ -526,12 +572,14 @@ class Arena extends Phaser.Scene {
       this.addEffect('text', { x: x + Math.random() * 14 - 7, y: y - 26, v, color }, 0.53)
     switch (type) {
       case 'shrine':
+        this.accent('shrine', e, 115, 0.62)
         this.sparks(x, y, color, 36, 255)
         break
       case 'cleave':
         this.cleaves.push({ ...e, life: 0.36, age: 0 })
         break
       case 'sitePulse':
+        this.accent('sitePulse', e, 232, 0.57)
         this.sparks(x, y, color, 25, 272)
         break
       case 'fissure':
@@ -575,12 +623,14 @@ class Arena extends Phaser.Scene {
         break
       }
       case 'thunder':
+        this.accent('thunder', e, 254, 0.36)
         this.sparks(x, y, '#91edff', 34, 410)
         this.addEffect('ring', { x, y, r: 254, color: '#54d1ff' }, 0.5)
         this.shake = 0.17
         break
       case 'skill':
       case 'skillMark':
+      case 'deflect':
       case 'skillPulse':
       case 'lightning':
         if (this.heroFx.length < 48)
@@ -593,7 +643,7 @@ class Arena extends Phaser.Scene {
                 ? e.duration
                 : type === 'skill'
                   ? 0.72
-                  : e.hero === 'tempest' || type === 'lightning'
+                  : e.hero === 'tempest' || type === 'lightning' || type === 'deflect'
                     ? 0.32
                     : 0.52,
           })
@@ -601,13 +651,39 @@ class Arena extends Phaser.Scene {
         if (type === 'lightning') this.sparks(x, y, color, 10, 168)
         break
       case 'hit': {
+        if (
+          this.run.hero === 'hero' &&
+          this.run.skillActive &&
+          !this.api.settings.reduced &&
+          this.clock >= this.starAt &&
+          this.heroFx.length < 42
+        ) {
+          this.starAt = this.clock + 0.18
+          this.heroFx.push({
+            type: 'starCore',
+            hero: 'hero',
+            x,
+            y,
+            age: 0,
+            life: 0.54,
+            angle: 0,
+            color: HEROES.hero.color,
+            r: 68,
+          })
+        }
         if (this.fx.length > (this.fast ? 48 : 230) && e.id % 3 !== 0) break
         this.sparks(x, y, color, 1)
         const player = this.run.player
-        if (!this.api.settings.reduced)
+        if (!this.api.settings.reduced || (e.boosted && this.fx.length < 32))
           this.addEffect(
             'impact',
-            { x, y, color, angle: Math.atan2(y - player.y, x - player.x) },
+            {
+              x,
+              y,
+              color,
+              accent: e.boosted ? 'freeze' : 'hit',
+              angle: Math.atan2(y - player.y, x - player.x),
+            },
             0.135,
           )
         if (this.api.settings.numbers) {
@@ -632,12 +708,15 @@ class Arena extends Phaser.Scene {
         }
         break
       }
+      case 'boss':
+        warmBoss(enemy)
+        break
       case 'death':
         if (!big && this.fx.length > (this.fast ? 36 : 200)) {
           this.sparks(x, y, '#ff879e', 2)
           break
         }
-        if (!this.api.settings.reduced) {
+        if (!this.api.settings.reduced && !queueDefeat(this, e)) {
           const moving =
             enemy === 'moth' || enemy === 'dragon'
               ? e.state === 'aim' || e.state === 'charge'
@@ -662,11 +741,13 @@ class Arena extends Phaser.Scene {
         this.sparks(x, y, '#84fffd', 14)
         break
       case 'hurt':
+        this.heroPose.event(e)
         this.shake = 0.22
         this.red = 0.32
         this.sparks(x, y, '#ff495a', 16)
         break
       case 'perfect':
+        this.accent('perfect', e, 81, 0.3)
         this.sparks(x, y, '#ffeb85', 14, 163)
         this.addEffect('ring', { x, y, r: 64, color: '#ffeb85' }, 0.26)
         this.addEffect(
@@ -680,18 +761,39 @@ class Arena extends Phaser.Scene {
         this.sparks(x, y, '#f3b8ff', 40, 377)
         break
       case 'vortex':
-        this.spell('vortex', e, 0.56)
+        this.spell('vortex', this.run.mods?.singularity ? { ...e, accent: 'singularity' } : e, 0.56)
         break
       case 'block':
+        this.accent('block', e, 68, 0.42)
         text('Blocked!', '#8affff')
         break
       case 'heal':
+        if (!this.featherSpent && this.run.rewards?.spent) {
+          this.featherSpent = true
+          this.accent('feather', e, 118, 0.53)
+        }
         text('+' + e.amount + ' HP', '#ff8cae')
         break
       case 'pickup':
         if (e.kind === 'haste') text('Quickcast!', '#ffdb6e')
         break
       case 'burst':
+        if (e.caster !== undefined) {
+          // Circle damage is instantaneous. Keep its fading residue separate
+          // from damaging zones and the budget for friendly particles.
+          if (this.clearedCircles.length === 24) this.clearedCircles.shift()
+          this.clearedCircles.push({ x, y, r: e.r, age: 0, life: 0.24 })
+          if (e.source === 'king') {
+            const actor = this.run.enemies.find((b) => b.id === e.caster)
+            if (actor) {
+              const track = this.bossTracks.get(actor) ?? {}
+              track.attack = 'circle'
+              this.bossTracks.set(actor, track)
+            }
+          }
+          this.sparks(x, y, color, 8, 230)
+          break
+        }
         if (e.rune === 'fork') this.spell('fan', e, 0.21)
         else if (e.rune) this.spell(e.rune, e, e.rune === 'blast' ? 0.49 : 0.62)
         else this.addEffect('ring', { ...e }, 0.32)
@@ -709,6 +811,7 @@ class Arena extends Phaser.Scene {
         this.shake = 0.18
         break
       case 'cast':
+        this.heroPose.event(e)
         if (e.charged || this.clock - this.lastCast >= 0.13) {
           this.lastCast = this.clock
           const style = this.run.mods && this.spellCache.resolve(this.run)
@@ -764,6 +867,19 @@ class Arena extends Phaser.Scene {
     }
     if (!playing) return
     this.clock += dt
+    this.heroPose.advance(this.run, dt, this.api.settings.reduced)
+    if (this.run.mods && this.ranks !== this.run.mods) {
+      if (this.run.campaign && this.ranks) {
+        const gained = (id) => this.run.mods[id] > this.ranks[id]
+        const rarity = modIds.some((id) => gained(id) && MODS[id].rarity === 'unique')
+          ? 'unique'
+          : modIds.some((id) => gained(id) && MODS[id].rarity === 'rare')
+            ? 'rare'
+            : null
+        if (rarity) this.accent(rarity, this.run.player, 118, 0.54)
+      }
+      this.ranks = this.run.mods
+    }
     this.shake = Math.max(0, this.shake - dt)
     this.red = Math.max(0, this.red - dt)
     const p = this.run.player
@@ -778,7 +894,17 @@ class Arena extends Phaser.Scene {
     }
     this.lastCD = p.cooldown
     if (p.dash && !this.api.settings.reduced)
-      this.addEffect('ghost', { x: hero.x, y: hero.y, face: this.face }, 0.22)
+      this.addEffect(
+        'ghost',
+        {
+          x: hero.x,
+          y: hero.y,
+          face: this.face,
+          key: this.heroPose.key,
+          frame: this.heroPose.frame,
+        },
+        0.22,
+      )
     // Apply a short, continuous recoil to the entire scene so the hero
     // stays planted on the ground even during a hit or heavy cast.
     const calm = this.api.settings.reduced
@@ -794,8 +920,18 @@ class Arena extends Phaser.Scene {
         recoil * Math.sin(this.clock * 83),
       )
     this.expire(this.cleaves, dt)
+    this.expire(this.fallen, dt)
+    this.expire(this.clearedCircles, dt)
     this.dense = true
-    addTrails(this.trails, this.run.shots, dt, calm, this.dense, this.spellCache.resolve(this.run))
+    addTrails(
+      this.trails,
+      this.run.shots,
+      dt,
+      calm,
+      this.dense,
+      this.spellCache.resolve(this.run),
+      this.run.mods,
+    )
     this.expire(this.spells, dt)
     this.expire(this.heroFx, dt)
     this.expire(this.elementFx, dt)
@@ -806,6 +942,7 @@ class Arena extends Phaser.Scene {
     for (const f of batch) {
       f.age += dt
       if (f.age < f.life) batch[n++] = f
+      else if (f.kind === 'spark') this.sparkPool.push(f)
       else if (f.kind === 'text' && f.id !== undefined && this.labels.get(f.id) === f)
         this.labels.delete(f.id)
     }
@@ -826,6 +963,11 @@ class Arena extends Phaser.Scene {
       if (e.ward) ellipse(c, x, y, 38, 39, '#8ffbff99', 3)
       if (e.invuln)
         c.globalAlpha = this.api.settings.reduced ? 0.75 : Math.sin(t * 36) < 0 ? 0.52 : 1
+      if (this.heroPose.draw(c, x, y, this.run.view.zoom, undefined, glow, HEROES[k].color)) {
+        c.globalAlpha = 1
+        if (e.haste) mark(c, x + 20, y - 33, 6, '#ffdb60')
+        return
+      }
     } else {
       if (e.age < 0.38) c.globalAlpha = 0.5 + e.age
       if (e.slow) ellipse(c, x, y + feet[k] * 2, e.r + 6, 10, '#7eeaff', 2)
@@ -834,7 +976,8 @@ class Arena extends Phaser.Scene {
     if (k === 'moth') {
       glow(c, x, y, 105, e.enraged ? '#ed58cc' : '#8464e5', 0.45)
     }
-    blit(c, this.art[k], x, y, frame, flip)
+    const regional = !isHero && drawRegionalActor(this, c, e)
+    if (!regional) blit(c, this.art[k], x, y, frame, flip)
     if (k === 'dragon' && walking) glow(c, x + (flip ? -16 : 16), y, 49, '#70eeff', 0.72)
     if (k === 'moth') glow(c, x, y + 8, 27, walking ? '#ff4cd9' : '#40e7ff', 0.56)
     c.globalAlpha = 1
@@ -849,7 +992,7 @@ class Arena extends Phaser.Scene {
         0.6,
       )
       if (e.haste) mark(c, x + 20, y - 33, 6, '#ffdb60')
-    } else if (e.flash) {
+    } else if (e.flash && !regional) {
       c.globalAlpha = this.api.settings.reduced ? 0.32 : 0.78
       blit(c, this.art[k + 'flash'], x, y, frame, flip)
       c.globalAlpha = 1
@@ -890,6 +1033,7 @@ class Arena extends Phaser.Scene {
       calm = this.api.settings.reduced
     const fast = this.fast && !this.gpuActive && !run.photo
     const style = this.spellCache.resolve(run)
+    const wake = spellWake(style)
     const { width, height } = this.frame
     const output = c.canvas.width / width
     c.save()
@@ -915,6 +1059,7 @@ class Arena extends Phaser.Scene {
       this.batch.draw(this, c, run, t, feet)
       terrain(c, run, null, t, calm, glow)
     }
+    for (const f of this.fallen) if (!calm && inView(run.view, f.x, f.y, f.size)) drawDefeat(c, f)
     paintFields(c, run, t, calm)
     for (const f of this.spells) {
       if (
@@ -922,12 +1067,14 @@ class Arena extends Phaser.Scene {
         (f.kind !== 'arc' || !inView(run.view, f.tx, f.ty, 420))
       )
         continue
+      if (paintSpellAccent(c, f, calm)) continue
       if (f.kind === 'nova') corona(c, f.x, f.y, t, 1 - f.age / f.life, calm, true)
       else if (['fan', 'gate', 'cast', 'portal'].includes(f.kind)) bloom(c, f, calm)
       else drawSorcery(c, f, calm)
     }
     paintElements(c, this.elementFx, calm, this.dense)
-    for (const f of this.heroFx) paintSkill(c, f, calm)
+    const activeSkill = paintActiveSkill(c, run, hero, calm)
+    for (const f of this.heroFx) paintSkill(c, f, calm, activeSkill)
     if (run.shots.some((s) => s.orbitTime > 0)) corona(c, hero.x, hero.y, t, 1, calm)
     drawTrails(c, this.trails, calm, this.dense, fast)
     ellipse(c, hero.x, hero.y + 28, 19, 7, '#08092199')
@@ -957,9 +1104,10 @@ class Arena extends Phaser.Scene {
         : null
     if (target) aimBrackets(c, target, 1 - run.cast / run.castInterval, calm)
     for (const f of this.fx)
-      if (f.kind === 'ghost') {
+      if (f.kind === 'ghost' && !calm) {
         c.globalAlpha = (1 - f.age / f.life) * 0.45
-        blit(c, this.art[run.hero], f.x, f.y, 4, f.face)
+        if (!drawPose(c, f.key, f.frame, f.x, f.y, 1, 1.18 * Math.max(1, 0.72 / run.view.zoom)))
+          blit(c, this.art[run.hero], f.x, f.y, 4, f.face)
       }
     c.globalAlpha = 1
     // Dense volleys share an additive layer. Paint every projectile over
@@ -978,7 +1126,7 @@ class Arena extends Phaser.Scene {
       c.globalCompositeOperation = 'source-over'
     }
     for (const s of run.shots)
-      if (!s.hostile && inView(run.view, s.x, s.y, 64))
+      if (!s.hostile && inView(run.view, s.x, s.y, wake ? 200 : 64))
         drawShot(
           c,
           s,
@@ -987,15 +1135,34 @@ class Arena extends Phaser.Scene {
           calm,
           fast || (this.dense && glowCache.has(fullBolt(s) ? style.color : s.color)) ? null : glow,
           style,
+          wake,
         )
+    // Leave telegraphs and the player above all friendly impact fragments.
+    for (const f of this.fx) {
+      if (f.kind === 'ghost' || f.kind === 'text' || !inView(run.view, f.x, f.y, f.r || 160))
+        continue
+      const q = 1 - f.age / f.life
+      c.globalAlpha = Math.min(1, q * 1.5)
+      if (f.kind === 'shard') drawShard(c, f)
+      else if (f.kind === 'impact') {
+        if (!paintImpact(c, f.accent, f, calm, 33) && !calm) impact(c, f)
+      } else if (f.kind === 'spark') paintSpark(c, f, calm, this.fast)
+      else if (f.kind === 'ring') {
+        const r = f.r * (1 - q * q)
+        ellipse(c, f.x, f.y, r, r, f.color + '28')
+        ellipse(c, f.x, f.y, r, r, f.color, q * 5)
+      }
+    }
+    c.globalAlpha = 1
     worldFX(c, this, run, t, calm)
     // Keep incoming attacks visible through the player's own volleys.
     if (run.world && !run.photo) approachCues(c, run)
+    if (!run.photo) releaseCues(c, this.specials, this.clearedCircles, calm)
     if (warnings?.length) {
       const scale = Math.max(1, 0.9 / run.view.zoom)
       for (const w of warnings) {
         if (w.source === 'fissure') faultWarning(c, w, calm)
-        else if (!run.world || !specialWarning(c, run.view, w)) telegraph(c, w, scale)
+        else if (!run.world || !specialWarning(c, run.view, w)) telegraph(c, w, scale, calm)
       }
     }
     glow(c, hero.x, hero.y, 95, '#60e4ff', 0.35)
@@ -1007,28 +1174,14 @@ class Arena extends Phaser.Scene {
     c.translate(-hero.x, -hero.y)
     this.actor(c, p, true, t, hero)
     c.restore()
-    for (const f of this.fx) {
-      if (!inView(run.view, f.x, f.y, f.r || 160)) continue
-      const a = f.age,
-        q = 1 - a / f.life,
-        { x, y, color } = f
-      c.globalAlpha = Math.min(1, q * 1.5)
-      if (f.kind === 'shard') drawShard(c, f)
-      else if (f.kind === 'impact') impact(c, f)
-      else if (f.kind === 'spark') {
-        c.fillStyle = color
-        const size = Math.ceil(q * 5)
-        c.fillRect(Math.round(x + f.dx * a), Math.round(y + f.dy * a + 125 * a * a), size, size)
-      } else if (f.kind === 'ring') {
-        const r = f.r * (1 - q * q)
-        ellipse(c, x, y, r, r, color + '28')
-        ellipse(c, x, y, r, r, color, q * 5)
-      } else if (!run.photo && f.kind === 'text') {
+    if (!run.photo)
+      for (const f of this.fx) {
+        if (f.kind !== 'text' || !inView(run.view, f.x, f.y, 160)) continue
+        c.globalAlpha = Math.min(1, (1 - f.age / f.life) * 1.5)
         if (typeof f.v === 'number')
-          damageText(c, Math.round(x), Math.round(y - 59 * a), f.v, color)
-        else label(c, Math.round(x), Math.round(y - 59 * a), f.v, color, 23)
+          damageText(c, Math.round(f.x), Math.round(f.y - 59 * f.age), f.v, f.color)
+        else label(c, Math.round(f.x), Math.round(f.y - 59 * f.age), f.v, f.color, 23)
       }
-    }
     c.globalAlpha = 1
     // Hostile ammunition stays readable, even under an entire Nova.
     for (const s of run.shots) if (s.hostile) drawShot(c, s, this.bolts, t, calm, glow)
