@@ -1,6 +1,21 @@
-# Spell Flood 2.1.3
+# Spell Flood 2.2.1
 
 Choose a hero and explore the Moonwell in **Campaign** or **Sandbox**. Both use the same 8192 × 6144 map. The camera follows your hero. The game runs locally in a web browser using Phaser 3.90, WebGL 2 and Canvas.
+
+## New in 2.2.1
+
+A fresh Campaign starts with two Normal ranks. Expect to reach about level 20 by the end of wave nine without pacts. A Unique grants its permanent ability and a [five-wave damage surge](#five-wave-surge). The first guaranteed Rare arrives at level 5, and the first guaranteed Unique arrives at level 10.
+
+On Adept and Master, expect tougher late packs, fewer dropped hearts as the horde grows, and attacks aimed ahead of you. Wait for the warning to lock, then turn or dash across it. Ranged enemies can fire while chasing you. Sunpetal Vale in the southeast offers steady healing.
+
+## Weapon Awakenings
+
+**Heroes & gear → Armory** lets you choose one of three weapons per hero, two automatic side spells and up to four Campaign pacts. Level 3 activates the first side spell. Level 7 activates the second. Three combined ranks in a spell’s linked modifiers unlock its enhanced effect. Each weapon awakens at level 10, or earlier after you earn permanent marks at the three Campaign boss waves.
+
+**Try a full build immediately.** In Sandbox, tap Presets → Raik → Armory → Storm Tonfa → Load Live Wire build → Apply & play. Dash close before the second spark. To try a different style, choose Yuzu and load Night Lantern’s Blue Flame build. Sandbox starts awakened and lets you turn the effect off for comparison. Build → Armory shows your equipment and link progress during play.
+
+- [Complete field notes, weapon data, research and future design plan](docs/weapon-awakenings.md)
+- [Campaign balance and checkpoint results](tests/arsenal.md)
 
 ## Play on your phone or computer
 
@@ -90,34 +105,38 @@ The service worker caches the code, art, fonts, music and sound effects in Cache
 
 In Campaign, defeated enemies drop XP gems. Get close to draw them in, or keep dodging and the gems will come to you. Clearing a wave collects the remaining gems. Ordinary gems give 1 XP, tougher enemies worth at least 40 points give 2, and bosses give 6 plus a chest. A boss chest gives a separate pick with a guaranteed Rare option while available.
 
-Start at level 1. The next level costs **8 + your current level** XP, capped at 40 XP. Combat pauses for the choice. Pick one card to equip it immediately. Each run gives **three rerolls** shared across level and chest offers. A reroll keeps the milestone guarantee and favors different cards when possible. The special pick-any and take-all rewards skip rerolls.
+Start at level 1. The next level costs **14 + 4 × your current level** XP, capped at 94 XP. Combat pauses for the choice. Pick one card to equip it immediately. Each run gives **three rerolls** shared across level and chest offers. A reroll preserves every card’s rarity and favors different cards when possible. The special pick-any and take-all rewards skip rerolls.
 
 Open **Grimoire → Odds** or tap the book on any reward screen to see the odds and milestones. The next milestone appears beside the XP bar.
 
-### Odds for each random slot
+### Odds per regular offer
+
+The first card rolls for rarity once. The other two cards are Normal while available. Each milestone and boss chest replaces the random roll with a guarantee. Reroll to change the options within their tiers.
 
 | Level reached | Normal | Rare | Unique |
 | --- | ---: | ---: | ---: |
-| 2–10 | 70% | 25% | 5% |
-| 11–25 | 60% | 32% | 8% |
-| 26–50 | 50% | 40% | 10% |
-| 51–75 | 40% | 45% | 15% |
-| 76+ | 30% | 50% | 20% |
+| 2–10 | 90% | 9% | 1% |
+| 11–25 | 86% | 12% | 2% |
+| 26–50 | 81% | 16% | 3% |
+| 51–75 | 75% | 20% | 5% |
+| 76+ | 70% | 23% | 7% |
 
 ### Milestones
 
-The game reserves guaranteed cards before rolling the remaining slots. When milestones overlap, use the last matching row.
+When milestones overlap, use the last matching row.
 
 | Level reached | Guaranteed reward |
 | --- | --- |
-| 5 | At least one Rare option |
-| Every level ending in 5 after level 5 | At least two Rare options |
-| Multiples of 10 | One Unique and one Rare option |
-| Multiples of 20 | Choose one of three Uniques |
+| Levels ending in 5 | One Rare option |
+| Multiples of 10 | One Unique option |
 | Multiples of 50 | Choose any remaining Unique |
 | Multiples of 100 | Equip all remaining Uniques |
 
 Each offer uses distinct cards. Maxed ranks and collected Uniques leave the pool. If a tier runs out, the game fills open slots from available tiers. You may see fewer than three cards near completion. After you max every rank, XP continues to count without interrupting combat for empty rewards.
+
+### Five-wave surge
+
+Choosing a Unique keeps its ability for the rest of the run. It also boosts all damage by **50%, 40%, 30%, 20% and 10%** over five successive waves, counting the current wave. A reward claimed after a clear starts the surge next wave. Another Unique refreshes the bonus to 50%. Open **Build** to check the current bonus. Saved runs keep their existing ranks and any cards already offered. Only newly learned Uniques start a surge.
 
 ## All 34 modifiers
 
@@ -144,11 +163,11 @@ Open the XP bar to inspect ranks during a run, or see the catalog in the Grimoir
 | --- | ---: | --- |
 | Recall | 1 | Turn back toward the moving hero after a hit or at the edge of a flight. |
 | Pierce | 1 | Pass through enemies and strike each once per leg. |
-| Blast | 5 | Explode on impact. Ranks widen the blast. |
+| Blast | 5 | Explode on impact. Ranks widen the blast. In Campaign, overlapping explosions on the same foe deal 25% splash damage for 0.15 seconds after the first. |
 | Chain | 5 | Jump to one additional nearby enemy per rank. |
 | Ricochet | 5 | Bounce off a wall once per rank before returning or fading. |
 | Homing | 3 | Steer toward enemies. Chain lightning that jumps to a marked enemy splits into three rays. |
-| Frost | 5 | Chill enemies for 50% extra incoming damage. Each rank adds 12 percentage points of freeze chance. |
+| Frost | 5 | Chilled foes take 20% more damage in Campaign and 50% more in Sandbox. Each rank adds 12 percentage points of freeze chance. |
 | Ember | 5 | Ignite targets. Burn damage increases with rank. |
 | Poison | 5 | Stack up to three doses of venom. Higher ranks strengthen each dose. |
 | Fragmentation | 3 | Release two short-lived shards per rank when a bolt breaks. |
@@ -166,7 +185,7 @@ Open the XP bar to inspect ranks during a run, or see the catalog in the Grimoir
 | Absolute Zero | Frozen enemies shatter into five ice shards on death. |
 | Inferno | Spread fire from burning enemies. |
 | Overcharge | Every fifth volley deals triple damage. |
-| Vampirism | Heal one heart per 600 actual damage while wounded, with a three-second cooldown. |
+| Vampirism | Heal one heart per 600 actual damage while wounded, with an eight-second cooldown in Campaign and three seconds in Sandbox. |
 | Phantom Trail | Leave damaging afterimages along the flight path. |
 | Celestial Rain | Critical hits call down a strike from above. |
 | Chain Reaction | Enemies killed by explosions trigger a secondary blast. |
@@ -182,11 +201,11 @@ All five heroes are available from the start. Clear the Campaign with a hero to 
 
 | Hero | Campaign starting modifiers | Passive | Skill and base cooldown |
 | --- | --- | --- | --- |
-| Orin | Fork + Recall | Perfect dodges cut 2 seconds from skill recharge. | **Starfall** · 10s. Fire three rotating rings. |
-| Briar | Pierce + Fork | Deal 25% more damage beyond 240 units. | **Thorn Rain** · 9s. Strike five areas with slowing arrows and volleys. |
-| Valka | Blast + Orbit | Gain one extra heart. | **Sunward** · 13s. Block damage for 3 seconds and clear arrows with three pulses. |
-| Yuzu | Blast + Frost + Singularity | Dash recharges 20% sooner. | **Foxfire** · 12s. Summon two spirits that cast your spell for 4 seconds. |
-| Raik | Chain + Recall | Move 15% faster. | **Tempest** · 10s. Refresh dash, fire three volleys and chain lightning through up to eight foes. |
+| Orin | Fork + Velocity | Perfect dodges cut 2 seconds from skill recharge. | **Starfall** · 10s. Fire three rotating rings. |
+| Briar | Fork + Critical Strike | Deal 25% more damage beyond 240 units. | **Thorn Rain** · 9s. Strike five areas with slowing arrows and volleys. |
+| Valka | Power + Magnify | Gain one extra heart. | **Sunward** · 13s. Block damage for 3 seconds and clear arrows with three pulses. |
+| Yuzu | Fork + Haste | Dash recharges 20% sooner. | **Foxfire** · 12s. Summon two spirits that cast your spell for 4 seconds. |
+| Raik | Power + Haste | Move 15% faster. | **Tempest** · 10s. Refresh dash, fire three volleys and chain lightning through up to eight foes. |
 
 ## Campaign
 
@@ -247,9 +266,14 @@ Use `npm run dev` for live code changes. Vite uses its own port for development 
 
 ### Testing
 
+- `npm run test:armory` drives hero selection, linked spells, pacts, equipment and Sandbox showcases with emulated touch. Start the play server first.
+- `npm run test:arsenal` simulates all 15 weapons with every pact on. The [test report](tests/arsenal.md) includes options for other seeds, difficulties and stationary play.
+- `npm run guide:armory` renders the illustrated weapon guide in `release/` using local Chromium and the game data.
+
 - `npm run test:local` checks the production build with the Node server after `npm run build`.
 - `npm test` runs the automated simulation, save, progression, viewport and gameplay tests.
 - `node --test src/spellcraft.test.js` checks the immediate fan, return collisions, stacked effects, save round trips and maximum-rank Sandbox gameplay.
+- `npm run test:pressure` compares stationary play, constant circling and reactive dodges. Set `DRAFT=rarity` to prioritize Rare and Unique cards. Use `npm run test:arsenal -- --base` to check all weapons without pacts.
 - `npm run test:campaign` simulates all five heroes on all three difficulties and round-trips saves throughout each run.
 - `npm run test:progression` checks the Grimoire, milestone offers, rerolls, post-victory waves and saved Sandbox builds against the web preview. Set `PREVIEW` to override the configured game server URL.
 - `npm run test:browser` plays the standalone HTML in desktop and touch layouts with external requests blocked.
@@ -269,6 +293,9 @@ The portable HTML includes the artwork, audio, fonts and third-party notices. Se
 | `server/settings.mjs` | Options, validation and network binding |
 | `server/static-site.mjs` | Static build files, MIME types and audio range requests |
 | `scripts/package-local.mjs` | Ready-to-play folder and Windows shortcuts |
+| `src/weapons.js`, `src/sideSpells.js`, `src/showcases.js` | Weapon sequences, linked attacks and showcase builds |
+| `src/armory.js`, `src/armoryUI.js`, `src/armory.css` | Loadouts, progression, save validation and touch controls |
+| `src/pacts.js` | Optional Campaign threats and extra rewards |
 | `src/campaign.js` | Scrolling campaign, pursuit, waves and old checkpoint migration |
 | `src/buildUI.js`, `src/buildUI.css`, `src/openWorld.css` | Build inspector and responsive controls |
 | `src/sim.js` | Seeded spawns, combat, enemy behavior, campaign waves and scaling |
@@ -315,6 +342,7 @@ python3 -B art/sprites/dragon.py
 python3 -B art/sprites/depths.py
 python3 -B art/sprites/wildlings.py
 python3 -B art/skills/emblems.py
+python3 -B art/weapons/build.py
 python3 -B art/bolts/build.py
 python3 -B art/arena/paint.py
 python3 -B art/arena/observatory.py

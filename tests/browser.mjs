@@ -35,7 +35,8 @@ async function makePage(config) {
   })
   page.setDefaultTimeout(6000)
   // Allow time to decode the single-file build with all assets embedded.
-  await page.goto(url, { timeout: 30000 })
+  page.setDefaultNavigationTimeout(30000)
+  await page.goto(url)
   assert.equal(await page.title(), 'Spell Flood')
   await page.waitForSelector('[data-do="start"]')
   return page
@@ -61,7 +62,8 @@ try {
   await key('q')
   await page.waitForSelector('.build-panel')
   assert.equal(await page.locator('.build-slot').count(), 2)
-  await click('inspect-recall')
+  await click('inspect-velocity')
+  assert.match(await text('.build-detail:visible p'), /15% faster/)
   await key('q')
   await page.waitForSelector('.prompt')
   await key('Space')

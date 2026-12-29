@@ -12,7 +12,8 @@ import {
   deal,
   enableProgress,
   learn,
-  milestone,
+  surgePercent,
+  nextMilestone,
   odds,
   reroll,
   setModifiers,
@@ -39,32 +40,32 @@ test('34 normal, rare and unique ranks cover every starter and compose into one 
   assert.equal(MODS.pierce.max, 1)
   assert.ok(Object.values(MODS).every((m) => m.rarity !== 'unique' || m.max === 1))
 })
-test('each open card uses its own roll and the correct tier weights at every level boundary', () => {
+test('a regular offer has one rarity roll and two Normal alternatives', () => {
   for (const [low, high, a, b, c] of [
-    [1, 10, 70, 25, 5],
-    [11, 25, 60, 32, 8],
-    [26, 50, 50, 40, 10],
-    [51, 75, 40, 45, 15],
-    [76, 120, 30, 50, 20],
+    [1, 10, 90, 9, 1],
+    [11, 25, 86, 12, 2],
+    [26, 50, 81, 16, 3],
+    [51, 75, 75, 20, 5],
+    [76, 120, 70, 23, 7],
   ]) {
     assert.deepEqual(odds(low), [a, b, c])
     assert.deepEqual(odds(high), [a, b, c])
-    let seq = [0, 0, (a + 0.1) / 100, 0, (a + b + 0.1) / 100, 0]
-    assert.deepEqual(rarity(deal(modRanks(), low, () => seq.shift())), ['normal', 'rare', 'unique'])
+    const totals = { normal: 0, rare: 0, unique: 0 }
+    for (let n = 0; n < 100; n++) {
+      const initial = deal(modRanks(), low, () => (n + 0.5) / 100)
+      const [first, ...rest] = rarity(initial)
+      totals[first]++
+      assert.deepEqual(rest, ['normal', 'normal'])
+      const retry = deal(modRanks(), low, () => 0.999, false, initial.choices)
+      assert.deepEqual(rarity(retry), rarity(initial))
+      assert.ok(retry.choices.every((id) => !initial.choices.includes(id)))
+    }
+    assert.deepEqual(totals, { normal: a, rare: b, unique: c })
   }
 })
 test('early lucky draws never cancel level guarantees, even on the last reroll', () => {
-  for (const [level, expected] of [
-    [5, ['rare']],
-    [10, ['unique', 'rare']],
-    [15, ['rare', 'rare']],
-    [20, ['unique', 'unique', 'unique']],
-    [25, ['rare', 'rare']],
-    [30, ['unique', 'rare']],
-    [35, ['rare', 'rare']],
-    [40, ['unique', 'unique', 'unique']],
-    [60, ['unique', 'unique', 'unique']],
-  ]) {
+  for (const level of [5, 10, 15, 20, 25, 30, 35, 40, 60]) {
+    const expected = [level % 10 ? 'rare' : 'unique', 'normal', 'normal']
     const run = runWith({ echo: 1, haste: 8, recall: 1 })
     run.level = level - 1
     run.xp = xpCost(run.level)
@@ -128,7 +129,7 @@ test('kill gems magnetize, chests survive a reload and excess XP queues behind t
   assert.deepEqual(serialized(run.saveCampaign()), data)
   assert.ok(learn(run, run.offer.choices[0]))
   assert.equal(run.level, 10)
-  assert.deepEqual(rarity(run.offer).slice(0, 2), ['unique', 'rare'])
+  assert.deepEqual(rarity(run.offer), ['unique', 'normal', 'normal'])
   learn(run, run.offer.choices[0])
   assert.equal(run.level, 11)
   learn(run, run.offer.choices[0])
@@ -162,7 +163,7 @@ test('world modes and legacy readers restore derived stats before validating hea
 test('new backups protect offers and presets and allow imports without the new field', () => {
   const store = createStore(() => null)
   const run = runWith()
-  run.xp = 12
+  run.xp = xpCost(run.level)
   advance(run)
   const file = store.backup()
   delete file.saves.modPreset
@@ -217,4 +218,73 @@ test('hundreds of seeded level offers and rerolls respect caps through exhaustio
     }
     assert.deepEqual(run.mods, maxRanks)
   }
+})
+
+test('campaign starters are Normal and the first two milestones alternate tiers', () => {
+  for (const hero of ['hero', 'ranger', 'kitsune', 'knightess', 'tempest']) {
+    const run = new Campaign(99, 'normal', hero)
+    const starter = modIds.filter((id) => run.mods[id])
+    assert.equal(starter.length, 2)
+    assert.ok(starter.every((id) => MODS[id].rarity === 'normal'))
+    assert.equal(nextMilestone(run.level, run.mods), 'Lv 5 · Rare')
+    assert.equal(nextMilestone(5, run.mods), 'Lv 10 · Unique')
+    assert.equal(nextMilestone(5, { ...maxRanks, blast: 0 }), 'Lv 10 · Rare')
+  }
+})
+
+test('Unique damage peaks once, fades over five waves and leaves the ability intact', () => {
+  let run = new Campaign(81)
+  run.level = 9
+  run.xp = xpCost(9)
+  const pick = advance(run).choices[0]
+  assert.equal(surgePercent(run), 0)
+  assert.ok(learn(run, pick))
+  for (const percent of [50, 40, 30, 20, 10, 0]) {
+    run = Campaign.loadCampaign(serialized(run.saveCampaign()))
+    assert.equal(run.mods[pick], 1)
+    assert.equal(surgePercent(run), percent)
+    const foe = run.spawn('knight', 200, 200)
+    run.damage(foe, 100)
+    assert.equal(foe.maxHp - foe.hp, 100 + percent)
+    run.startWave()
+  }
+})
+test('surges refresh, start next wave on a clear, and cannot be fabricated by old saves', () => {
+  const run = new Campaign(77)
+  run.time = run.elapsed = 30
+  run.clearWave()
+  for (const level of [9, 19]) {
+    run.level = level
+    run.xp = xpCost(level)
+    assert.ok(learn(run, advance(run).choices[0]))
+  }
+  const save = serialized(run.saveCampaign())
+  const live = Campaign.loadCampaign(save)
+  assert.equal(live.surgeWave, 2)
+  live.startWave()
+  assert.equal(surgePercent(live), 50)
+  live.startWave()
+  assert.equal(surgePercent(live), 40)
+  save.spellbook.surgeWave = 3
+  assert.throws(() => Campaign.loadCampaign(save))
+  delete save.spellbook.surgeWave
+  const old = Campaign.loadCampaign(save)
+  assert.equal(surgePercent(old), 0)
+  assert.deepEqual(old.mods, run.mods)
+})
+
+test('legacy high-tier offers and starter ranks survive even when new rolls would differ', () => {
+  const run = new Campaign(17, 'normal', 'kitsune')
+  const data = serialized(run.saveCampaign())
+  data.spellbook.level = 20
+  data.spellbook.mods = starterRanks(['vortex', 'frost'])
+  data.spellbook.offer = { kind: 'level', choices: ['mirror', 'echo', 'inferno'] }
+  const live = Campaign.loadCampaign(data)
+  assert.deepEqual(live.mods, data.spellbook.mods)
+  assert.deepEqual(live.offer, data.spellbook.offer)
+  assert.equal(surgePercent(live), 0)
+  assert.ok(reroll(live))
+  assert.deepEqual(rarity(live.offer), ['unique', 'unique', 'unique'])
+  assert.ok(learn(live, live.offer.choices[0]))
+  assert.equal(surgePercent(live), 50)
 })

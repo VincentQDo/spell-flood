@@ -1,6 +1,7 @@
 import { icon } from './icons.js'
 import { MODS, modRanks } from './modifiers.js'
-import { canReroll, levelBands } from './progression.js'
+import { canReroll, levelBands, SURGE_PEAK, SURGE_DECAY } from './progression.js'
+import { sideSpells, linkRanks } from './sideSpells.js'
 import './modUI.css'
 
 // Extend the workshop's existing rune art on the same 16-pixel grid.
@@ -107,6 +108,10 @@ function seal(id) {
 
 const categories = ['normal', 'rare', 'unique']
 const modifiers = Object.values(MODS)
+const surgeSteps = Array.from(
+  { length: Math.ceil(SURGE_PEAK / SURGE_DECAY) },
+  (_, wave) => '+' + (SURGE_PEAK - wave * SURGE_DECAY) + '%',
+)
 
 function tierName(tier) {
   return tier.charAt(0).toUpperCase() + tier.slice(1)
@@ -172,35 +177,41 @@ export function oddsPanel(level) {
     )
     .join('')
   const guarantees = [
-    ['5', '1 Rare'],
-    ['10, 30, 70, 90', '1 Unique + 1 Rare'],
-    ['15, 25, 35…', '2 Rares'],
-    ['20, 40, 60, 80', '3 Uniques'],
+    ['5, 15, 25…', '1 Rare'],
+    ['10, 20, 30…', '1 Unique'],
     ['50', 'Choose any Unique'],
     ['100', 'Claim all remaining Uniques'],
+    ['Boss chest', 'Bonus pick with 1 Rare'],
   ]
   return `${head(level ? 'Level ' + level : 'Grimoire', 'Upgrade odds')}
   <div class="rewards-info">
-    <div><h3>Chance per open card</h3>
+    <div><h3>Odds per regular offer</h3>
     <table><thead><tr><th>Level</th><th>Normal</th><th>Rare</th><th>Unique</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div><h3>Guaranteed choices</h3>
     <table><tbody>${guarantees.map(([levels, what]) => '<tr><th>' + levels + '</th><td>' + what + '</td></tr>').join('')}</tbody></table></div>
   </div>
-  <p>Choose one card per level. Three rerolls per run keep your guarantees. Boss chests give a bonus pick.</p>
-  <p>Maxed upgrades leave the pool. When you own every Unique, Rare cards take their place while available.</p>`
+  <p>Only the first card rolls for rarity. The others are Normal while available. Your three rerolls keep each card’s rarity. Maxed cards leave the pool.</p>
+  <p>Uniques last the whole run. Each refreshes a ${surgeSteps.length}-wave damage surge that fades each wave (${surgeSteps.join(', ')}).</p>`
 }
 
-function rewardCard(mod, rank, key) {
+function rewardCard(mod, rank, key, link) {
   const { id, rarity, name, max } = mod
   const next = rank + 1
+  const rankText =
+    rarity === 'unique'
+      ? `+${SURGE_PEAK}% damage · ${surgeSteps.length}-wave surge`
+      : max === 1
+        ? 'Single rank'
+        : `Rank ${next}/${max}  ·  ${caption(mod, next)}`
   return `<button class="mod-offer mod-frame mod-${rarity}" data-do="learn-${id}" data-mod-id="${id}">
     ${rarity === 'unique' ? sparkle() : ''}
     <span aria-hidden="true" class="mod-key">${key}</span>
     ${seal(id)}
+    ${link ? `<span class="link-note">${link}</span>` : ''}
     <span class="mod-badge">${rarity === 'unique' ? icon('crown') : ''}${tierName(rarity)}</span>
     <span class="mod-name">${name}</span>
     <span class="mod-effect">${description(mod, next)}</span>
-    <span class="mod-rank">${max === 1 ? 'Single rank' : `Rank ${next}/${max}  ·  ${caption(mod, next)}`}</span>
+    <span class="mod-rank">${rankText}</span>
     ${rankBar(mod, next)}
   </button>`
 }
@@ -211,7 +222,23 @@ function pageButtons(page, count) {
     <button class="square" aria-label="Next page" data-do="modpage-${(page + 1) % count}">${icon('play')}</button></div>`
 }
 
-export function rewardPanel({ level, ranks, choices, rerolls = 0, kind = 'level', page = 0 }) {
+function linkHint(spells, ranks, mod) {
+  const key = spells.find((id) => sideSpells[id].links.includes(mod))
+  if (!key) return ''
+  const total = linkRanks(key, ranks)
+  if (total >= 3) return ''
+  return sideSpells[key].name + (total === 2 ? ' ★' : ' ' + (total + 1) + '/3')
+}
+
+export function rewardPanel({
+  level,
+  ranks,
+  choices,
+  spells = [],
+  rerolls = 0,
+  kind = 'level',
+  page = 0,
+}) {
   const current = modRanks(ranks)
   const options = choices.map((id) => MODS[id])
   if (kind === 'all') {
@@ -227,7 +254,7 @@ export function rewardPanel({ level, ranks, choices, rerolls = 0, kind = 'level'
     kind === 'chest' ? 'Treasure chest' : `Level ${level}${milestone ? ' · Milestone' : ''}`
   const pages = Math.ceil(options.length / 3)
   const start = choose ? Math.min(page, pages - 1) * 3 : 0
-  const mayRoll = rerolls > 0 && canReroll(current, level, kind, choices)
+  const mayRoll = rerolls > 0 && canReroll(current, kind, choices)
   const footer = choose
     ? pages > 1
       ? pageButtons(page, pages)
@@ -236,7 +263,7 @@ export function rewardPanel({ level, ranks, choices, rerolls = 0, kind = 'level'
   return `${head(kicker, choose ? 'Choose any unique' : 'Choose an upgrade', true)}
     <div class="mod-offers">${options
       .slice(start, start + 3)
-      .map((mod, i) => rewardCard(mod, current[mod.id], i + 1))
+      .map((mod, i) => rewardCard(mod, current[mod.id], i + 1, linkHint(spells, current, mod.id)))
       .join('')}</div>
     ${footer}`
 }

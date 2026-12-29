@@ -41,11 +41,26 @@ import {
   collectXP,
   xpCost,
   nextMilestone,
+  surgePercent,
   milestone,
   learn,
   reroll,
   setModifiers,
 } from './progression.js'
+
+import {
+  trials,
+  equip,
+  selectedGear,
+  emptyArmory,
+  validateArmory,
+  recordTemper,
+  awakeningLevels,
+} from './armory.js'
+import { armoryPanel, equipmentInfo } from './armoryUI.js'
+import { weaponFor } from './weapons.js'
+import { showcases } from './showcases.js'
+import { sideSpells, slotLevels, isLinked } from './sideSpells.js'
 
 const $ = (id) => document.getElementById(id)
 const home = $('home'),
@@ -116,7 +131,13 @@ if (!Number.isInteger(settings.zoomIndex) || !scales[settings.zoomIndex])
 upgradeBindings(settings)
 const savedHero = read('hero', 'hero')
 let hero = Object.hasOwn(HEROES, savedHero) ? savedHero : 'hero'
-let candidate
+let candidate, gearEditor
+let armory
+try {
+  armory = validateArmory(read('armory', emptyArmory()))
+} catch {
+  armory = emptyArmory()
+}
 const records = read('records', {})
 // Earlier releases only offered Orin. Credit victories from those saves.
 const legacyWins = (table) =>
@@ -189,7 +210,7 @@ function nav() {
   $('navigation').innerHTML =
     btn('start', checkpoint ? 'Continue campaign' : 'Campaign', 'play', 'main gold') +
     btn('sandbox', 'Sandbox' + (touch ? '' : '<kbd>F2</kbd>'), 'nova', 'main laboratory') +
-    `<button class="btn main select-hero" data-do="heroes" style="--hero:${HEROES[hero].color}">${portrait(hero, asset)}<span>Heroes</span><b>${HEROES[hero].name}</b></button>` +
+    `<button class="btn main select-hero" data-do="heroes" style="--hero:${HEROES[hero].color}">${portrait(hero, asset)}<span>Heroes &amp; gear</span><b>${HEROES[hero].name}</b></button>` +
     '<div class="row subnav">' +
     btn('guide', 'Grimoire', 'book') +
     btn('settings', 'Settings', 'gear') +
@@ -526,7 +547,7 @@ function guide() {
 function credits() {
   ui(
     'credits',
-    `${close}<div class="eyebrow">Version 2.1.3</div><h2>Spell Flood</h2>
+    `${close}<div class="eyebrow">Version 2.2.1</div><h2>Spell Flood</h2>
  <p>Based on the Boomerang concept in the original Spell Engineer plan. Built in Phaser with custom pixel sprites, arena art and spell effects.</p>
  <p>Title and victory illustrations created with OpenAI image generation. Original score and combat recordings created with Sound.</p>
  <p>Additional interface sounds from Kenney.nl via OpenGameArt.org, released under CC0.</p>
@@ -618,12 +639,17 @@ function begin(seed, difficulty, chosen = hero) {
       return toast('Unreadable checkpoint. Export a backup or choose New run.')
     }
   }
-  if (!run || seed)
+  if (!run || seed) {
+    const previous = seed && run?.campaign ? run : null
     run = new Campaign(
       seed || 1 + Math.floor(Math.random() * 999999),
       difficulty || settings.difficulty,
       chosen,
     )
+    const loadout = previous || selectedGear(armory, chosen)
+    run.pacts = [...(previous?.pacts ?? armory.pacts)]
+    equip(run, loadout, armory.temper[loadout.weapon] || 0)
+  }
   loadWave(checkpoint)
 }
 let resumeScreen = 'play',
@@ -658,7 +684,7 @@ function announceWave() {
   $('announcement').innerHTML =
     `<div class="nameplate"><div class="eyebrow">${subtitle}</div>${title}</div>
     <div class="prompt plate"><div class="action">${touch ? 'Drag to move' : 'Move to begin'}</div>
-    <div>${run.wave === 1 ? help : tips}</div><p>${loadoutName(run.mods)}</p></div>`
+    <div>${run.wave === 1 ? help : tips}</div><p>${weaponFor(run.hero, run.weapon).name} · ${run.pacts.length ? run.pacts.length + (run.pacts.length === 1 ? ' pact · ' : ' pacts · ') : ''}${loadoutName(run.mods)}</p></div>`
 }
 function go() {
   if (screen !== 'ready') return
@@ -710,7 +736,7 @@ function waveLabel() {
   return run.wave > 9 ? 'Wave ' + run.wave : 'Wave ' + run.wave + ' / 9'
 }
 function openBuild() {
-  if (screen !== 'modifiers') buildFrom = screen
+  if (!['modifiers', 'equipment'].includes(screen)) buildFrom = screen
   if (['play', 'ready'].includes(screen)) checkpointRun()
   ui('build', buildSheet(run, { close, btn, number, asset }), 'build-panel')
 }
@@ -789,6 +815,7 @@ function showOffer(fresh = false) {
     rewardPanel({
       level: run.level,
       ranks: run.mods,
+      spells: run.sideSpells,
       choices,
       rerolls: run.rerolls,
       kind,
@@ -798,7 +825,18 @@ function showOffer(fresh = false) {
   )
 }
 function takeOffer(id) {
-  if (screen !== 'levelup' || !learn(run, id)) return
+  if (screen !== 'levelup') return
+  const before = run.mods
+  const offeredLevel = run.offer.kind === 'level' ? run.level : 0
+  if (!learn(run, id)) return
+  const linked = run.sideSpells.find((key) => isLinked(key, run.mods) && !isLinked(key, before))
+  if (offeredLevel === awakeningLevels[run.temper])
+    toast(weaponFor(run.hero, run.weapon).name + ' awakened!')
+  else if (slotLevels.includes(offeredLevel))
+    toast(
+      sideSpells[run.sideSpells[slotLevels.indexOf(offeredLevel)]].name + ' · Auto spell learned',
+    )
+  else if (linked) toast(sideSpells[linked].name + ' · Link complete')
   sound.stopPreview()
   sound.cue('recruit')
   motion.reset(run.player)
@@ -807,14 +845,25 @@ function takeOffer(id) {
   buildHud()
   if (run.status === 'reward') return waveClear()
   ui('play')
+  if (id === 'all' || MODS[id].rarity === 'unique') {
+    const name = id === 'all' ? 'All Uniques' : MODS[id].name
+    return notice(`${name} · Surge +${surgePercent(run)}% damage`, 1600)
+  }
   notice(
-    id === 'all'
-      ? 'All Uniques equipped'
-      : MODS[id].name + (MODS[id].max === 1 ? ' equipped' : ' · Rank ' + run.mods[id]),
+    MODS[id].name + (MODS[id].max === 1 ? ' equipped' : ' · Rank ' + run.mods[id]),
     950,
   )
 }
 function waveClear() {
+  if (recordTemper(armory, run)) write('armory', armory)
+  const tier = armory.temper[run.weapon] || 0
+  const tempered = tier > run.temper && trials[tier - 1].wave === run.wave
+  const newMark = tempered
+    ? weaponFor(run.hero, run.weapon).name +
+      ' · Awakens at Lv ' +
+      awakeningLevels[tier] +
+      ' next run'
+    : null
   const won = run.wave === 9
   const endless = run.wave > 9
   const next =
@@ -835,7 +884,7 @@ function waveClear() {
     <h2>${won ? 'The Ash King falls' : endless ? 'The horde recedes' : 'Wave complete'}</h2>
     <div class="row quickstats"><span>Level ${run.level}</span><span>${run.player.hp} / ${run.player.maxHp} hearts</span><span>${number(run.score)} points</span></div>
     <div class="group fill summary">${loadoutName(run.mods)}<p>${volleySize(run.mods)} bolts per cast · ${activeMods(run.mods).length} modifiers</p></div>
-    <p>${won ? 'Victory secured. Keep your build and continue against stronger enemies.' : next}</p>
+    <p>${newMark || (won ? 'Victory secured. Keep your build and continue against stronger enemies.' : next)}</p>
     <div class="row">${btn('mods', 'Modifiers', 'book')}${won ? btn('finish', 'Finish', 'crown') : ''}${btn('next', won ? 'Continue' : 'Next wave', 'play', 'gold')}</div>`,
     'wave-clear',
   )
@@ -884,6 +933,8 @@ function updateXP() {
   }
 }
 function back() {
+  if (screen === 'armory') return gearEditor.sandbox ? showDraft() : heroes()
+  if (screen === 'equipment') return openBuild()
   if (screen === 'odds') return oddsFrom === 'levelup' ? showOffer() : guide()
   if (screen === 'modifiers') return closeModifiers()
   if (screen === 'importsave') {
@@ -1320,6 +1371,28 @@ function act(action) {
       return importSave()
     case 'graph':
       return ui('report', report(run, k, { close, btn, number }), 'wide')
+    case 'equipment':
+      return ui('equipment', equipmentInfo(run, { btn, close }), 'wide arm-panel')
+    case 'armory':
+      return openArmory()
+    case 'gearpage':
+    case 'weapon':
+    case 'spellslot':
+    case 'sidespell':
+    case 'pact':
+    case 'awakening':
+      return changeGear(a, k)
+    case 'showcase': {
+      if (!gearEditor.sandbox) return
+      const build = showcases[gearEditor.gear.weapon]
+      draft.mods = modRanks(build.mods)
+      gearEditor.gear.sideSpells = [...build.sideSpells]
+      gearEditor.gear.awakened = true
+      confirmGear()
+      return toast(build.name + ' loaded · Apply to play')
+    }
+    case 'equip':
+      return confirmGear()
     case 'heroes':
       candidate = hero
       return heroes()
@@ -1410,6 +1483,7 @@ function act(action) {
       draft.mods = modRanks(presets[+k].mods)
       return showDraft()
     case 'castas':
+      if (draft.hero !== k) Object.assign(draft, selectedGear(armory, k))
       draft.hero = k
       return showDraft()
     case 'threat':
@@ -1425,6 +1499,7 @@ function act(action) {
     case 'apply':
       if (needsRestart()) return launchSandbox(draft)
       run.configure(draft)
+      equip(run, draft)
       setModifiers(run, draft.mods)
       checkpointRun()
       buildHud()
@@ -1887,6 +1962,9 @@ function performanceLine() {
 function currentBuild() {
   return {
     hero: run.hero,
+    weapon: run.weapon,
+    awakened: run.awakened,
+    sideSpells: [...run.sideSpells],
     threat: run.threat,
     mods: { ...run.mods },
     legion: !!run.legion,
@@ -1923,6 +2001,7 @@ function launchSandbox(
   run = new Wildlands({ hero, ...options })
   run.zoomIndex = settings.zoomIndex
   enableProgress(run, options.mods)
+  equip(run, options.weapon ? options : selectedGear(armory, run.hero))
   prepareWorldChart()
   run.log = new CombatLog()
   run.log.peak = run.enemies.length
@@ -1994,6 +2073,60 @@ function saveFrame() {
   }, 'image/png')
 }
 
+// Gear edits stay in a separate draft until the player confirms them.
+// Sandbox drafts never overwrite a hero's Campaign preferences.
+function openArmory() {
+  const sandbox = screen === 'workshop'
+  const gear = sandbox
+    ? { ...draft, sideSpells: [...draft.sideSpells] }
+    : { hero: candidate, ...selectedGear(armory, candidate), pacts: [...armory.pacts] }
+  gearEditor = { gear, sandbox, section: 'weapons', slot: 0 }
+  drawArmory()
+}
+function drawArmory() {
+  ui('armory', armoryPanel(gearEditor, armory, { btn, close }), 'wide arm-panel')
+}
+function changeGear(action, key) {
+  const { gear, slot } = gearEditor
+  switch (action) {
+    case 'gearpage':
+      gearEditor.section = key
+      break
+    case 'weapon':
+      gear.weapon = key
+      break
+    case 'awakening':
+      gear.awakened = !gear.awakened
+      break
+    case 'spellslot':
+      gearEditor.slot = +key
+      break
+    case 'sidespell':
+      if (gear.sideSpells[1 - slot] === key) gear.sideSpells[1 - slot] = gear.sideSpells[slot]
+      gear.sideSpells[slot] = key
+      break
+    case 'pact':
+      gear.pacts = gear.pacts.includes(key)
+        ? gear.pacts.filter((id) => id !== key)
+        : [...gear.pacts, key]
+      break
+  }
+  drawArmory()
+}
+function confirmGear() {
+  const { gear, sandbox } = gearEditor
+  const { weapon, sideSpells } = gear
+  if (sandbox) {
+    Object.assign(draft, { weapon, sideSpells, awakened: gear.awakened })
+    return showDraft()
+  }
+  armory.heroes[gear.hero] = { weapon, sideSpells }
+  armory.pacts = gear.pacts
+  write('armory', armory)
+  act('recruit')
+  toast(checkpoint ? 'Equipped for your next run' : weaponFor(gear.hero, weapon).name + ' equipped')
+}
+
 // Roster preferences only apply to new attempts. A checkpoint owns its hero.
 function heroes() {
   const note = checkpoint
@@ -2002,6 +2135,8 @@ function heroes() {
   ui(
     'heroes',
     roster(candidate, progress, {
+      gear: selectedGear(armory, candidate),
+      pacts: armory.pacts,
       asset,
       btn,
       close,

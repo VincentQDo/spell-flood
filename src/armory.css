@@ -1,0 +1,519 @@
+/* Reuse one entry in both the hero roster and the Sandbox workshop. */
+#navigation .select-hero span {
+  font-size: 0.84em;
+}
+.gear-entry,
+.gear-summary,
+.arm-tabs,
+.arm-footer,
+.art-slots,
+.weapon-rack,
+.pact-card strong,
+.wake-switch,
+.temper,
+.temper div,
+.active-spells h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.gear-entry,
+.gear-summary,
+.arm-panel button:not(.square, .btn) {
+  border: 3px solid #4a5487;
+  background: linear-gradient(#243063, #151b44);
+  color: var(--pale);
+  font: 30px/1 var(--block);
+}
+.gear-entry {
+  width: 100%;
+  text-align: left;
+  padding: 5px 20px 5px 14px;
+  border-color: color-mix(in srgb, var(--tone) 65%, #11173d);
+  background: linear-gradient(105deg, color-mix(in srgb, var(--tone) 17%, #0f1539), #151b44);
+}
+.gear-entry strong,
+.gear-entry small {
+  display: block;
+  font-weight: 400;
+}
+.gear-entry strong {
+  color: var(--tone);
+  font-size: 32px;
+}
+.gear-entry small {
+  font: 500 16px/1.2 var(--body);
+  color: #c7cdef;
+}
+.gear-entry .weapon-icon {
+  width: 61px;
+  height: 61px;
+}
+.gear-entry b {
+  margin-left: auto;
+  color: var(--gold);
+  font-weight: 400;
+}
+.gear-entry b .icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: 0;
+}
+.gear-entry .side-pair {
+  display: flex;
+  gap: 12px;
+  margin-left: 12px;
+}
+.gear-entry .side-pair .icon {
+  width: 36px;
+  height: 36px;
+}
+#over .hero-panel {
+  gap: 13px;
+  padding-block: 23px;
+}
+#over .hero-panel .achievements .row {
+  font-size: 22px;
+}
+#over .hero-panel .crew .avatar {
+  width: 70px;
+  height: 70px;
+}
+#over .gear-summary {
+  padding: 6px 14px;
+  color: var(--gold);
+  font-size: 28px;
+  gap: 6px;
+  position: absolute;
+  right: 99px;
+  justify-content: center;
+}
+#over .gear-summary img {
+  width: 48px;
+  height: 48px;
+}
+#over .gear-summary:hover,
+.gear-entry:hover {
+  border-color: var(--gold);
+}
+body.game #stage #over:has(.arm-panel) {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  transform: none;
+  overflow: visible;
+}
+body #stage #over .panel.arm-panel {
+  width: 1000px;
+  max-height: none;
+  padding: 26px 32px 30px;
+  gap: 18px;
+  transform: none;
+}
+#over .arm-panel h2 {
+  font-size: 53px;
+  padding-block: 7px;
+}
+#over .arm-panel .close {
+  width: 62px;
+  height: 62px;
+  top: 18px;
+  right: 18px;
+}
+#over .arm-panel .close .icon {
+  width: 26px;
+  height: 26px;
+}
+.arm-tabs,
+.arm-footer,
+.art-slots,
+.weapon-rack,
+.arm-content,
+.active-spells,
+.live-weapon {
+  width: 100%;
+}
+.arm-tabs button,
+.arm-footer button,
+.art-slot,
+.weapon-pick {
+  flex: 1;
+}
+.arm-tabs button,
+.arm-footer .btn {
+  height: 60px;
+}
+.arm-panel .arm-tabs button {
+  color: #c2caef;
+  font-size: 32px;
+}
+#over .arm-panel button[aria-pressed='true'] {
+  color: var(--tone, var(--gold));
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--tone, var(--gold)) 20%, #101438),
+    #1d2148
+  );
+  border-color: var(--tone, var(--gold));
+  box-shadow: inset 0 -4px color-mix(in srgb, var(--tone, var(--gold)) 76%, #0a0f28);
+}
+.arm-panel :is(button:hover, button:focus-visible):not(.btn, .square) {
+  border-color: #dddfff;
+}
+.arm-content {
+  display: grid;
+  gap: 15px;
+}
+.arm-panel .weapon-pick,
+.arm-panel .art-pick,
+.arm-panel .art-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 80px;
+  padding: 4px;
+}
+.weapon-pick .weapon-icon {
+  width: 62px;
+  height: 62px;
+}
+.arm-panel strong,
+.arm-panel b {
+  font-weight: 400;
+}
+.arm-showcase,
+.live-weapon {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  background: #0c1334;
+  border: 2px solid #384473;
+}
+.arm-art {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 5px;
+  background:
+    radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, var(--tone) 31%, #0c1234),
+      transparent 72%
+    ),
+    repeating-linear-gradient(
+      45deg,
+      #2e377129 0px,
+      #2e377129 2px,
+      transparent 2px,
+      transparent 18px
+    );
+  border-right: 2px solid #343f70;
+  color: #f7eacb;
+  font-size: 25px;
+}
+.arm-art .weapon-icon,
+.live-weapon .weapon-icon {
+  width: 138px;
+  height: 138px;
+  filter: drop-shadow(0 6px 0 #0509248c);
+}
+.arm-copy,
+.pact-card {
+  text-align: left;
+  padding: 16px 20px;
+}
+#over .arm-panel .arm-copy h3 {
+  font-size: 38px;
+  color: var(--tone);
+  margin-bottom: 6px;
+}
+.arm-panel .arm-copy strong,
+.pact-total strong,
+.temper strong,
+.arm-panel .wake-switch b {
+  font: 29px/1.04 var(--block);
+  color: var(--gold);
+}
+.arm-panel .arm-copy > strong {
+  display: block;
+  margin: 10px 0 3px;
+}
+.arm-copy strong .icon,
+.temper .icon {
+  width: 23px;
+  height: 23px;
+  vertical-align: -1px;
+}
+.arm-panel p {
+  font-size: 19px;
+  line-height: 1.27;
+  color: #d0d8f5;
+}
+.temper,
+.wake-switch {
+  justify-content: center;
+  min-height: 55px;
+}
+.temper div {
+  gap: 6px;
+  flex-shrink: 0;
+  color: #656a96;
+}
+.temper .lit {
+  color: var(--gold);
+}
+.temper strong {
+  margin-inline: 8px;
+}
+.arm-panel .wake-switch {
+  justify-self: center;
+}
+.art-slot small {
+  display: block;
+  color: #cbd0f6;
+  font: 500 16px/1.1 var(--body);
+}
+.art-slot span {
+  text-align: left;
+}
+.arm-panel .mod-glyph,
+.arm-panel .mod-glyph .icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+.spell-rack,
+.pact-list,
+.active-spells {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.spell-rack {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.arm-panel .art-pick {
+  font-size: 28px;
+  position: relative;
+  min-height: 68px;
+}
+.arm-panel .art-pick b {
+  color: #79edce;
+  font-size: 22px;
+  position: absolute;
+  top: 4px;
+  right: 8px;
+}
+.spell-copy,
+.active-spells > .arm-copy {
+  background: #0b1032;
+  border: 2px solid #394576;
+}
+.arm-panel .spell-copy {
+  min-height: 170px;
+}
+.pact-card {
+  min-height: 147px;
+}
+.pact-card strong {
+  font: 34px/1 var(--block);
+  margin-bottom: 9px;
+}
+.pact-card strong b,
+.active-spells h3 b {
+  color: #7cf0d9;
+  margin-left: auto;
+}
+.pact-card .icon {
+  width: 26px;
+  height: 26px;
+}
+.pact-total strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #7cf0d9;
+}
+.live-weapon {
+  align-items: center;
+  grid-template-columns: 170px 1fr;
+}
+.arm-panel .active-spells .arm-copy h3 {
+  font-size: 32px;
+}
+.active-spells h3 b {
+  font-size: 25px;
+}
+.active-spells .arm-copy strong {
+  font-size: 25px;
+}
+.mod-offer .link-note {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translateX(-50%);
+  color: #9fffe5;
+  font-size: 23px;
+  white-space: nowrap;
+  padding: 2px 9px;
+  background: #0a173e;
+  border: 2px solid #539195;
+  z-index: 1;
+}
+@media (max-aspect-ratio: 4/5) {
+  body #stage #over .panel.arm-panel {
+    width: 650px;
+    padding: 26px 20px;
+    gap: 21px;
+    transform: scale(1.36);
+  }
+  body.game #stage #over:has(.arm-panel) {
+    transform: translateY(calc(0.09 * var(--safe-height, 100dvh) / var(--scale)));
+  }
+  body.game #stage #over .panel.arm-panel {
+    transform: scale(min(1.84, var(--height-ratio) * 1.1));
+  }
+  .arm-panel .weapon-rack,
+  .arm-panel .arm-tabs,
+  .arm-panel .art-slots {
+    gap: 7px;
+  }
+  .arm-panel .arm-tab,
+  .arm-panel .arm-footer .btn {
+    height: 79px;
+    font-size: 33px;
+  }
+  #over .arm-panel .close {
+    width: 73px;
+    height: 73px;
+  }
+  .arm-content {
+    gap: 18px;
+  }
+  .arm-panel .weapon-pick {
+    flex-direction: column;
+    gap: 6px;
+    padding-block: 12px;
+    font-size: 29px;
+    min-height: 154px;
+  }
+  .weapon-pick .weapon-icon {
+    width: 86px;
+    height: 86px;
+  }
+  .arm-showcase,
+  .live-weapon {
+    grid-template-columns: 1fr;
+  }
+  .arm-art {
+    padding-block: 12px;
+    border-right: 0;
+    border-bottom: 2px solid #343f70;
+  }
+  .arm-art .weapon-icon {
+    width: 153px;
+    height: 153px;
+  }
+  .arm-panel p,
+  .arm-panel .art-slot small {
+    font-size: 22px;
+  }
+  .arm-panel .arm-copy > strong {
+    margin-block: 16px 6px;
+    font-size: 32px;
+  }
+  .arm-panel .arm-copy {
+    padding: 22px;
+  }
+  .arm-panel .temper {
+    display: grid;
+    justify-items: center;
+  }
+  .arm-panel .wake-switch {
+    min-height: 82px;
+  }
+  .spell-rack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .arm-panel .art-slot,
+  .arm-panel .art-pick {
+    min-height: 96px;
+    font-size: 31px;
+  }
+  .arm-panel .art-pick b {
+    font-size: 24px;
+  }
+  .pact-list,
+  .active-spells {
+    grid-template-columns: 1fr;
+  }
+  .arm-panel .pact-card {
+    min-height: 142px;
+  }
+  .arm-panel .live-weapon {
+    grid-template-columns: 117px 1fr;
+  }
+  .live-weapon .weapon-icon {
+    width: 110px;
+    height: 110px;
+  }
+  .arm-panel .active-spells .arm-copy h3 {
+    font-size: 38px;
+  }
+  #over .gear-summary {
+    position: absolute;
+    left: 105px;
+    right: auto;
+    top: 2px;
+    height: 92px;
+    padding: 11px;
+    font-size: 32px;
+  }
+  .build-title h2 {
+    text-align: right;
+    padding-right: 115px;
+    font-size: 46px !important;
+  }
+  .gear-entry {
+    min-height: 92px;
+  }
+  .gear-entry small {
+    font-size: 20px;
+  }
+  .gear-entry .side-pair {
+    margin-left: 0;
+    gap: 7px;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .mod-offer .link-note {
+    left: 13.5%;
+    top: 12px;
+    font-size: 24px;
+    padding: 1px 4px;
+  }
+}
+
+.demo-line {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 10px;
+}
+.demo-line button {
+  width: 100%;
+  padding: 8px;
+  min-height: 60px;
+}
+#over .arm-panel [data-do='showcase'] {
+  color: #88f9e1;
+  border-color: #548e9e;
+  background: #173454;
+}
+@media (max-aspect-ratio: 4/5) {
+  #over .arm-panel .demo-line button {
+    min-height: 88px;
+  }
+  .arm-panel .wake-switch {
+    gap: 6px;
+  }
+  .arm-panel .arm-art {
+    font-size: 27px;
+  }
+}

@@ -156,3 +156,44 @@ test('a stranded enemy can close the entire map, and edge packs spawn at safe di
     assert.ok(Math.hypot(e.x - run.player.x, e.y - run.player.y) > 300)
   }
 })
+
+test('distant enemies can attack a running player, but their warnings stay locked', () => {
+  for (const type of ['mage', 'burrower', 'archer', 'knight', 'gunner']) {
+    const run = new Campaign()
+    const p = run.player
+    Object.assign(p, { moving: true, dx: 1, dy: 0 })
+    const enemy = run.spawn(type, p.x - 645, p.y)
+    enemy.attackCD = 0
+    run.pursue(enemy, dt)
+    assert.equal(enemy.state, 'aim', type)
+    const [point] = enemy.aim
+    const original = copy(enemy.aim)
+    if (point.kind === 'circle') {
+      const straight = p.x + run.walkSpeed * enemy.windup
+      assert.ok(Math.abs(straight - point.x) < point.r)
+      assert.ok(point.x - p.x > point.r + p.r)
+    }
+    p.dx = -1
+    run.moveEnemies(dt)
+    assert.deepEqual(enemy.aim, original)
+    assert.deepEqual(load(run).enemies[0].aim, original)
+  }
+})
+
+test('late packs limit spare hearts without changing haste, Apprentice, or the loot stream', () => {
+  for (const difficulty of ['relaxed', 'normal', 'hard']) {
+    for (const wave of [1, 8]) {
+      const run = new Campaign(941, difficulty)
+      run.wave = wave
+      const rolls = [0, 0.1, 0, 0.35, 0, 0.6]
+      run.loot = () => rolls.shift()
+      for (let n = 0; n < 3; n++) run.damage(run.spawn('wisp', 4600, 3000), 2000)
+      const thin = wave === 8 && difficulty !== 'relaxed'
+      assert.deepEqual(
+        run.drops.map((d) => d.kind),
+        thin ? ['heart', 'haste'] : ['heart', 'heart', 'haste'],
+      )
+      assert.equal(rolls.length, 0)
+    }
+  }
+})

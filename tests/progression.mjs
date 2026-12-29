@@ -58,23 +58,34 @@ try {
   await tap('back')
   await screen('guide')
   await tap('back')
-  await load(reward(10))
-  await screen('levelup')
   const tiers = () =>
     page.locator('[data-do^=learn-]').evaluateAll((cards) => cards.map((c) => c.dataset.modId))
+  await load(reward(5))
+  await screen('levelup')
   assert.deepEqual(
-    (await tiers()).slice(0, 2).map((id) => MODS[id].rarity),
-    ['unique', 'rare'],
+    (await tiers()).map((id) => MODS[id].rarity),
+    ['rare', 'normal', 'normal'],
+  )
+  await load(reward(10))
+  await screen('levelup')
+  assert.deepEqual(
+    (await tiers()).map((id) => MODS[id].rarity),
+    ['unique', 'normal', 'normal'],
+  )
+  assert.match(
+    await page.locator('.mod-unique .mod-rank').innerText(),
+    /\+50% damage · 5-wave surge/,
   )
   await tap('reroll')
   const next = await tiers()
   assert.deepEqual(
-    next.slice(0, 2).map((id) => MODS[id].rarity),
-    ['unique', 'rare'],
+    next.map((id) => MODS[id].rarity),
+    ['unique', 'normal', 'normal'],
   )
   await capture('milestone')
   await tap('odds')
   await screen('odds')
+  assert.match(await page.locator('.odds-panel').innerText(), /Odds per regular offer/)
   await capture('odds')
   for (const [width, height] of [
     [390, 844],
@@ -109,6 +120,9 @@ try {
   assert.equal((await get('save')).spellbook.mods[next[0]], 1)
   await tap('build')
   await screen('build')
+  assert.equal(await page.locator('.build-surge').textContent(), 'Surge +50%')
+  assert.equal(await page.locator('.build-stats strong').nth(1).textContent(), '×1.50')
+  await capture('surge')
   await tap('inspect-' + next[0])
   assert.equal(await page.locator('.build-detail:visible').getAttribute('data-effect'), next[0])
   await tap('mods')
@@ -173,6 +187,7 @@ try {
   await tap('modapply')
   await screen('build')
   assert.equal(await page.locator('.build-slot').count(), modIds.length)
+  assert.equal(await page.locator('.build-surge').count(), 0)
   await tap('inspect-fork')
   assert.ok(
     (await page.locator('.build-detail:visible').innerText()).includes(

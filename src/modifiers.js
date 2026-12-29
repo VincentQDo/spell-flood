@@ -39,7 +39,7 @@ const tiers = {
     ['absolute', 'Absolute Zero', 1, 'Freeze foes and shatter them into ice shards on death.'],
     ['inferno', 'Inferno', 1, 'Ignite foes and spread fire to nearby enemies.'],
     ['overcharge', 'Overcharge', 1, 'Every fifth volley deals triple damage.'],
-    ['vampirism', 'Vampirism', 1, 'Heal one heart per 600 damage. Recharges in 3 seconds.'],
+    ['vampirism', 'Vampirism', 1, 'Heal 1 heart per 600 damage. Cooldown 8s in Campaign, 3s in Sandbox.'],
     ['phantom', 'Phantom Trail', 1, 'Leave damaging afterimages behind your bolts.'],
     ['celestial', 'Celestial Rain', 1, 'Critical strikes call down falling stars.'],
     ['reaction', 'Chain Reaction', 1, 'Blast kills cause a second explosion. Adds a small blast.'],
@@ -79,6 +79,17 @@ export function validateRanks(source) {
     throw Error('Invalid modifier ranks')
   return modRanks(source)
 }
+
+// Campaign starts give each hero a pair of Normal ranks. Legacy saves and
+// Sandbox presets still use their original, explicit modifier combinations.
+const startingBuilds = {
+  hero: { fork: 1, velocity: 1 },
+  ranger: { fork: 1, crit: 1 },
+  knightess: { power: 1, magnify: 1 },
+  kitsune: { fork: 1, haste: 1 },
+  tempest: { power: 1, haste: 1 },
+}
+export const campaignRanks = (hero) => modRanks(startingBuilds[hero])
 
 // Two older rune names now describe combinations of stackable effects.
 export function starterRanks(pair) {
