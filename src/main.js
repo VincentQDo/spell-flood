@@ -41,6 +41,7 @@ import {
   collectXP,
   xpCost,
   nextMilestone,
+  surgePercent,
   milestone,
   learn,
   reroll,
@@ -546,7 +547,7 @@ function guide() {
 function credits() {
   ui(
     'credits',
-    `${close}<div class="eyebrow">Version 2.2.0</div><h2>Spell Flood</h2>
+    `${close}<div class="eyebrow">Version 2.2.1</div><h2>Spell Flood</h2>
  <p>Based on the Boomerang concept in the original Spell Engineer plan. Built in Phaser with custom pixel sprites, arena art and spell effects.</p>
  <p>Title and victory illustrations created with OpenAI image generation. Original score and combat recordings created with Sound.</p>
  <p>Additional interface sounds from Kenney.nl via OpenGameArt.org, released under CC0.</p>
@@ -844,10 +845,12 @@ function takeOffer(id) {
   buildHud()
   if (run.status === 'reward') return waveClear()
   ui('play')
+  if (id === 'all' || MODS[id].rarity === 'unique') {
+    const name = id === 'all' ? 'All Uniques' : MODS[id].name
+    return notice(`${name} · Surge +${surgePercent(run)}% damage`, 1600)
+  }
   notice(
-    id === 'all'
-      ? 'All Uniques equipped'
-      : MODS[id].name + (MODS[id].max === 1 ? ' equipped' : ' · Rank ' + run.mods[id]),
+    MODS[id].name + (MODS[id].max === 1 ? ' equipped' : ' · Rank ' + run.mods[id]),
     950,
   )
 }

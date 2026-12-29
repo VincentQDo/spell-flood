@@ -134,7 +134,7 @@ function warning(a, sources) {
   return path
 }
 
-function enemy(e, id, types) {
+function enemy(e, id, types, time) {
   const enemy = numbers(e, [
     'x',
     'y',
@@ -170,6 +170,7 @@ function enemy(e, id, types) {
     if (e[key] !== undefined) enemy[key] = number(e[key])
   for (const key of ['contagious', 'enraged']) if (e[key] !== undefined) enemy[key] = bool(e[key])
   if (e.frozen !== undefined) enemy.frozen = number(e.frozen, 0, 1)
+  if (e.splashAt !== undefined) enemy.splashAt = number(e.splashAt, 0, time)
   if (e.pulsed !== undefined) enemy.pulsed = bool(e.pulsed)
   if (e.venom) {
     integer(e.venom, 3)
@@ -308,7 +309,7 @@ export function restoreBattle(run, battle, monsters, generator) {
     kind: oneOf(d.kind, ['heart', 'haste']),
     id: id(d.id),
   }))
-  run.enemies = list(battle.enemies, run.campaign ? 512 : 256, (e) => enemy(e, id, types))
+  run.enemies = list(battle.enemies, run.campaign ? 512 : 256, (e) => enemy(e, id, types, run.time))
   const targets = new Map(run.enemies.map((e) => [e.id, e]))
   run.shots = list(battle.shots, 1024, (s) => shot(s, id, types, targets, run))
   if (battle.craft !== undefined) {
@@ -318,7 +319,7 @@ export function restoreBattle(run, battle, monsters, generator) {
       wave: run.wave,
       casts: integer(flow.casts),
       drain: number(flow.drain, 0, 600),
-      cooldown: number(flow.cooldown, 0, 3),
+      cooldown: number(flow.cooldown, 0, run.campaign ? 8 : 3),
       echoes: list(flow.echoes, 32, (echo) => ({
         angle: number(echo.angle),
         power: number(echo.power, 1, 72),

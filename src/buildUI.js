@@ -2,6 +2,7 @@ import { HEROES } from './heroes.js'
 import { icon } from './icons.js'
 import { MODS, modRanks, activeMods, volleySize } from './modifiers.js'
 import { modIcon } from './modUI.js'
+import { surgePercent } from './progression.js'
 import './buildUI.css'
 import { weaponIcon } from './weaponArt.js'
 import { weaponFor } from './weapons.js'
@@ -129,13 +130,13 @@ function details(id, ranks, selected) {
   </div>`
 }
 
-function stats(run, m, number) {
+function stats(run, m, number, surge) {
   const bonus = (run.sandbox ? 1 : 1 + 0.3 * (run.levels?.power || 0)) * (run.sitePower ? 1.2 : 1)
   const crit = m.crit ? m.crit * 5 : m.precision || m.celestial ? 5 : 0
   const weapon = weaponFor(run.hero, run.weapon)
   const interval = weapon.id === 'drum' ? (2 * weapon.interval + 1) / 3 : weapon.interval
   const rate = 1 / (run.castCD * interval * (run.player.haste ? 0.68 : 1))
-  const damage = (1 + 0.15 * m.power) * bonus
+  const damage = (1 + 0.15 * m.power) * bonus * (1 + surge / 100)
   const dps = Math.round((run.log?.damage || 0) / Math.max(run.elapsed, 1 / 60))
   return [
     [volleySize(m), 'Bolts / cast'],
@@ -153,6 +154,7 @@ export function buildSheet(run, { close, btn, number, asset }) {
   const ranks = modRanks(run.mods)
   const ids = activeMods(ranks)
   const hero = HEROES[run.hero]
+  const surge = surgePercent(run)
   const selected = ids[0] || 'hero'
   const skill = asset
     ? `<img alt="" width="48" height="48" src="${asset('skills/' + run.hero + '.png')}">`
@@ -160,8 +162,10 @@ export function buildSheet(run, { close, btn, number, asset }) {
   const groups = tiers
     .map(([tier, label, hint]) => {
       const keys = ids.filter((id) => MODS[id].rarity === tier)
+      const boost =
+        tier === 'unique' && surge ? `<small class="build-surge">Surge +${surge}%</small>` : ''
       return `<div class="build-tier mod-${tier}">
-      <h3>${label}<span>${keys.length}</span></h3>
+      <h3>${label}<span>${keys.length}</span>${boost}</h3>
       ${keys.length ? `<div class="build-grid ${keys.length <= 3 ? 'named' : ''} ${keys.length <= 2 ? 'short' : ''}" style="--slots:${keys.length}">${keys.map((id) => badge(id, ranks, selected)).join('')}</div>` : `<p>${hint}</p>`}
     </div>`
     })
@@ -172,7 +176,7 @@ export function buildSheet(run, { close, btn, number, asset }) {
       <h2>My build</h2>
       <button data-do="equipment" class="gear-summary">${weaponIcon(run.weapon)}<span>${run.awakened ? '★ ' : ''}Armory</span></button>
     </header>
-    <div class="stats build-stats">${stats(run, ranks, number)}</div>
+    <div class="stats build-stats">${stats(run, ranks, number, surge)}</div>
     <div class="build-tiers">${groups}</div>
     <footer class="build-footer">
       <div class="build-focus" aria-live="polite">

@@ -168,6 +168,14 @@ body #stage #over .build-panel .close {
   border-radius: 4px;
   padding: 2px 7px;
 }
+.build-tier h3:has(.build-surge) {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.build-surge {
+  font: 26px/1 var(--block);
+  white-space: nowrap;
+}
 .build-tier > p {
   text-align: left;
   color: var(--pale);

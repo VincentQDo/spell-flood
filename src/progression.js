@@ -8,37 +8,41 @@ const pools = Object.fromEntries(
     modIds.filter((id) => MODS[id].rarity === tier),
   ]),
 )
-export const xpCost = (level) => 8 + Math.min(32, level)
+export const xpCost = (level) => 14 + 4 * Math.min(20, level)
+
+// Only the first card can roll above Normal while enough Normal choices remain.
 export const levelBands = [
-  [1, 10, 70, 25, 5],
-  [11, 25, 60, 32, 8],
-  [26, 50, 50, 40, 10],
-  [51, 75, 40, 45, 15],
-  [76, Infinity, 30, 50, 20],
+  [1, 10, 90, 9, 1],
+  [11, 25, 86, 12, 2],
+  [26, 50, 81, 16, 3],
+  [51, 75, 75, 20, 5],
+  [76, Infinity, 70, 23, 7],
 ]
 export const odds = (level) => levelBands.find(([, end]) => level <= end).slice(2)
 export function milestone(level) {
   if (level % 100 === 0) return { kind: 'all', label: 'All Uniques' }
   if (level % 50 === 0) return { kind: 'choose', label: 'Pick any Unique' }
-  if (level % 20 === 0) return { slots: ['unique', 'unique', 'unique'], label: '3 Uniques' }
-  if (level % 10 === 0) return { slots: ['unique', 'rare'], label: 'Unique + Rare' }
-  if (level === 5) return { slots: ['rare'], label: 'Rare' }
-  if (level % 5 === 0) return { slots: ['rare', 'rare'], label: '2 Rares' }
+  if (level % 10 === 0) return { tier: 'unique', label: 'Unique' }
+  if (level % 5 === 0) return { tier: 'rare', label: 'Rare' }
 }
 export function nextMilestone(level, ranks) {
   const next = level + 5 - (level % 5)
   const bonus = milestone(next)
+  const available = (tier) => pools[tier].some((id) => ranks[id] < MODS[id].max)
   let label = bonus.label
-  const available = (tier) => pools[tier].filter((id) => ranks[id] < MODS[id].max).length
-  const uniques = available('unique')
-  const rares = available('rare')
-  if (!uniques && !rares) label = 'Normal'
-  else if (!uniques && label.includes('Unique')) label = 'Rare bonus'
-  else if (bonus.slots?.[2] === 'unique' && uniques < 3)
-    label = uniques === 1 ? 'Unique' : '2 Uniques'
-  else if (label.includes('Rare') && !rares) label = label.includes('Unique') ? 'Unique' : 'Normal'
-  else if (label === '2 Rares' && rares === 1) label = 'Rare'
+  if (!available(bonus.tier ?? 'unique'))
+    label = available('rare') ? 'Rare' : available('normal') ? 'Normal' : 'Unique'
   return 'Lv ' + next + ' · ' + label
+}
+
+// Only the surge fades. The chosen ability is permanent. A second Unique
+// refreshes the clock without multiplying the bonus from the first.
+export const SURGE_PEAK = 50
+export const SURGE_DECAY = 10
+export function surgePercent(run) {
+  if (!run.surgeWave) return 0
+  const age = Math.max(0, run.wave - run.surgeWave)
+  return Math.max(0, SURGE_PEAK - age * SURGE_DECAY)
 }
 
 function randomStream(seed) {
@@ -49,21 +53,21 @@ function randomStream(seed) {
   }
 }
 
-// Reserve guaranteed slots before rolling the others. Never consume the wave's
-// or monster drops' random stream when opening or rerolling cards.
+// Opening or rerolling cards never consumes the wave or drop random streams.
 export function deal(ranks, level, random = Math.random, chest = false, previous = []) {
   const pool = {}
   for (const [tier, list] of Object.entries(pools))
     pool[tier] = list.filter((id) => ranks[id] < MODS[id].max)
-  const bonus = chest ? { slots: ['rare'] } : milestone(level)
+  const bonus = chest ? { tier: 'rare' } : milestone(level)
   if (bonus?.kind && pool.unique.length) return { kind: bonus.kind, choices: pool.unique }
   const choices = []
   const [normal, rare] = odds(level)
+  const roll = random() * 100
+  const rolled = roll < normal ? 'normal' : roll < normal + rare ? 'rare' : 'unique'
+  const featured = bonus ? (bonus.tier ?? 'unique') : rolled
   for (let slot = 0; slot < 3; slot++) {
-    const roll = random() * 100
-    const tier =
-      bonus?.slots?.[slot] ??
-      (bonus?.kind ? 'rare' : roll < normal ? 'normal' : roll < normal + rare ? 'rare' : 'unique')
+    // Keep the tiers on a reroll, including offers saved by earlier versions.
+    const tier = MODS[previous[slot]]?.rarity ?? (slot === 0 ? featured : 'normal')
     const name = [tier, 'rare', 'normal', 'unique'].find((t) => pool[t].length)
     if (!name) break
     const options = pool[name]
@@ -79,24 +83,17 @@ function draw(run, chest, previous) {
   const seed = run.seed ^ Math.imul(run.level, 0x9e3779b9) ^ Math.imul(run.deals++, 0x85ebca6b)
   return deal(run.mods, run.level, randomStream(seed), chest, previous)
 }
-export function canReroll(ranks, level, kind, choices) {
+export function canReroll(ranks, kind, choices) {
   if (!['level', 'chest'].includes(kind)) return false
-  const pool = modIds.filter((id) => !choices.includes(id) && ranks[id] < MODS[id].max)
-  if (!pool.length) return false
-  if (kind === 'chest' || level % 20 !== 0) return true
-  return (
-    pool.some((id) => MODS[id].rarity === 'unique') ||
-    (choices.some((id) => MODS[id].rarity !== 'unique') &&
-      (pool.some((id) => MODS[id].rarity === 'rare') ||
-        choices.some((id) => MODS[id].rarity === 'normal')))
+  return modIds.some(
+    (id) =>
+      !choices.includes(id) &&
+      ranks[id] < MODS[id].max &&
+      choices.some((key) => MODS[key].rarity === MODS[id].rarity),
   )
 }
 export function reroll(run) {
-  if (
-    !run.rerolls ||
-    !run.offer ||
-    !canReroll(run.mods, run.level, run.offer.kind, run.offer.choices)
-  )
+  if (!run.rerolls || !run.offer || !canReroll(run.mods, run.offer.kind, run.offer.choices))
     return false
   run.rerolls--
   run.offer = draw(run, run.offer.kind === 'chest', run.offer.choices)
@@ -125,6 +122,10 @@ export function learn(run, id) {
   if (!offer || !(offer.kind === 'all' ? id === 'all' : offer.choices.includes(id))) return false
   const ranks = { ...run.mods }
   for (const key of id === 'all' ? offer.choices : [id]) ranks[key]++
+  if (run.campaign && (id === 'all' || MODS[id].rarity === 'unique')) {
+    // A chest or late gem claimed on the reward screen starts next wave.
+    run.surgeWave = run.wave + (run.status === 'reward' ? 1 : 0)
+  }
   setModifiers(run, ranks)
   run.offer = null
   run.complete = modIds.every((key) => run.mods[key] === MODS[key].max)
@@ -183,6 +184,7 @@ export function saveProgress(run) {
   return {
     spellbook: {
       gear: gearSnapshot(run),
+      ...(run.surgeWave && { surgeWave: run.surgeWave }),
       level,
       xp,
       rerolls,
@@ -194,7 +196,7 @@ export function saveProgress(run) {
     },
   }
 }
-export function readProgress(run, book) {
+export function readProgress(run, book, wave = run.wave, reward = false) {
   if (book === undefined) return
   const check = (ok) => {
     if (!ok) throw Error('Invalid spellbook')
@@ -211,6 +213,15 @@ export function readProgress(run, book) {
   )
   const { level, xp, rerolls, chests, deals, offer, gems } = book
   const ranks = validateRanks(book.mods)
+  if (book.surgeWave !== undefined) {
+    check(
+      run.campaign &&
+        int(book.surgeWave, wave + Number(reward)) &&
+        book.surgeWave > 0 &&
+        pools.unique.some((id) => ranks[id]),
+    )
+    run.surgeWave = book.surgeWave
+  }
   check(Array.isArray(gems) && gems.length <= 512)
   check(!run.sandbox || (!offer && !gems.length && !chests && !xp))
   enableProgress(run, ranks)

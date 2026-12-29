@@ -26,7 +26,7 @@ import {
   spread,
 } from './elements.js'
 import { MOB_STATS, pursueMob, releaseMob, mobDamage } from './mobs.js'
-import { readProgress, saveProgress } from './progression.js'
+import { readProgress, saveProgress, surgePercent } from './progression.js'
 
 export const RUNES = {
   fork: { name: 'Fork', color: '#ffd263', desc: 'Split into a fan of three shards.' },
@@ -527,7 +527,7 @@ export class Run {
       run.upgrades.push(perk)
     }
     run.updateStats()
-    readProgress(run, data.spellbook)
+    readProgress(run, data.spellbook, wave, reward)
     // Version 1 had six runes. Grant the new unlocks earned before updating.
     const clears = wave - (reward ? 0 : 1)
     const expected = Challenge ? run.unlocked : earnedRunes(run.unlockOrder, clears)
@@ -1125,7 +1125,12 @@ export class Run {
     const world = !!this.grid
     const monarch = e.type === 'king'
     const enraged = monarch && e.hp < e.maxHp / 2
-    const lead = kind === 'arrow' ? 0.2 : kind === 'charge' ? 0.46 : 0.32
+    // Lock onto predictable movement once, at the start of the warning.
+    // Braking or turning can then take the hero clear of the target.
+    const forecast = this.campaign && this.difficulty !== 'relaxed'
+    const lead = forecast
+      ? (kind === 'circle' ? 0.97 : kind === 'charge' ? 0.82 : 0.72) * this.mode.warning
+      : kind === 'arrow' ? 0.2 : kind === 'charge' ? 0.46 : 0.32
     const x = clamp(p.x + (p.moving ? p.dx * this.walkSpeed * lead : 0), b.px, b.px2)
     const y = clamp(p.y + (p.moving ? p.dy * this.walkSpeed * lead : 0), b.py, b.py2)
     const angle = Math.atan2(y - e.y, x - e.x)
@@ -1412,11 +1417,12 @@ export class Run {
   damage(e, power, color, shot) {
     if (e.hp <= 0) return
     if (this.mods) power *= 1 + 0.15 * this.mods.power
+    if (this.surgeWave) power *= 1 + surgePercent(this) / 100
     power = mobDamage(this, e, power)
     if (this.grid && this.sitePower) power *= 1.2
     if (this.hero === 'ranger' && dist2(e.x, e.y, this.player) > 240 ** 2) power *= 1.25
     const level = this.sandbox && this.mods ? 0 : this.levels.power
-    const damage = Math.round(power * (1 + level * 0.3) * (e.chill ? 1.5 : 1))
+    const damage = Math.round(power * (1 + level * 0.3) * (e.chill ? (this.campaign ? 1.2 : 1.5) : 1))
     const before = e.hp
     e.hp = Math.max(0, e.hp - damage)
     this.log?.hit(this.elapsed, before - e.hp, e)
@@ -1442,7 +1448,14 @@ export class Run {
     this.score += e.points
     const chance = this.loot()
     if (chance < 0.047 || (e.type === 'brute' && chance < 0.27)) {
-      const kind = this.loot() < 0.45 ? 'heart' : 'haste'
+      // Big late packs used to return several hearts each, on top of
+      // the clear heal. Thin only heart drops, keeping the same loot stream.
+      const roll = this.loot()
+      const kind = roll < 0.45 ? 'heart' : 'haste'
+      if (kind === 'heart' && this.campaign && this.difficulty !== 'relaxed') {
+        const chance = 0.45 - 0.06 * clamp(this.wave - 4, 0, 3)
+        if (roll >= chance) return
+      }
       this.drops.push({
         id: ++this.uid,
         kind,

@@ -210,3 +210,15 @@ test('every weapon and its pending echo resume deterministically even at maximum
     assert.deepEqual(copy(restored), copy(run), id)
   }
 })
+
+test('Hawk Talon tightens its crossfire to intercept a nearby enemy in Campaign', () => {
+  for (const gap of [50, 500]) {
+    const run = new Campaign(500, 'normal', 'ranger')
+    equip(run, { weapon: 'hawk' })
+    dummy(run, gap)
+    run.reindex()
+    fire(run)
+    const flank = (gap === 50 ? 35 : 124) * run.spellReach
+    assert.ok(Math.abs(run.shots[0].y - (run.player.y - flank)) < 0.001)
+  }
+})

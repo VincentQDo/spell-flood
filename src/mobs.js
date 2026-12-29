@@ -71,7 +71,8 @@ export function pursueMob(run, e, dt) {
 
   if (e.type === 'burrower') {
     // The worm remains vulnerable at the entry hole until its exit flashes.
-    const lead = p.moving ? 52 * scale : 0
+    const project = run.campaign && run.difficulty !== 'relaxed'
+    const lead = p.moving ? (project ? run.walkSpeed * 0.91 * run.mode.warning : 52 * scale) : 0
     aim(run, e, 'circle', 1.03, [mark(run, e.type, p.x + p.dx * lead, p.y + p.dy * lead, 61 * scale)])
   } else if (e.type === 'gunner') {
     const paths = [-0.29, 0, 0.29].map((offset) => ({

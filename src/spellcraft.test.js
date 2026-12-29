@@ -2,11 +2,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { tickElements } from './elements.js'
 import { Run } from './sim.js'
+import { Campaign } from './campaign.js'
 import { Sandbox } from './sandbox.js'
 import { Wildlands } from './wildlands.js'
 import { maxRanks } from './modifiers.js'
-import { enableProgress } from './progression.js'
-import { castCraft } from './spellcraft.js'
+import { enableProgress, setModifiers } from './progression.js'
+import { castCraft, skillHit } from './spellcraft.js'
 
 function arena(ranks, seed = 2) {
   const run = new Run(seed)
@@ -78,6 +79,62 @@ test('Pierce and Blast hit each enemy once per leg, with a fresh leg at the wall
   assert.ok(enemies.every((e) => e.hp === e.maxHp - 68))
   assert.equal(bursts(run).length, 7)
   assert.equal(run.shots.length, 0)
+})
+
+test('Campaign keeps every piercing blast and direct hit on both legs of Recall', () => {
+  const run = new Campaign()
+  setModifiers(run, { pierce: 1, blast: 1, recall: 1 })
+  const { x, y } = run.player
+  const enemies = [dummy(run, x + 160, y), dummy(run, x + 220, y)]
+  run.castSpell(run.runes)
+  for (let i = 0; i < 200; i++) {
+    run.time += 1 / 60
+    run.moveShots(1 / 60)
+  }
+  // Each pass deals 20 direct, 14 from the first blast and 4 from overlap.
+  assert.equal(bursts(run).length, 4)
+  assert.deepEqual(enemies.map((e) => e.maxHp - e.hp), [76, 76])
+})
+
+test('Campaign splash windows follow each victim, survive saves and expire 150ms after the first hit', () => {
+  const run = new Campaign()
+  setModifiers(run, { blast: 1 })
+  const { x, y } = run.player
+  const target = dummy(run, x + 160, y)
+  skillHit(run, target, 50, '#fff', run.player)
+  assert.equal(target.maxHp - target.hp, 86)
+  const saved = json(run.saveCampaign())
+  const loaded = Campaign.loadCampaign(saved)
+  const first = loaded.enemies[0]
+  const next = dummy(loaded, x + 230, y)
+  loaded.time = 0.1
+  skillHit(loaded, first, 50, '#fff', loaded.player)
+  assert.equal(first.maxHp - first.hp, 86 + 59)
+  assert.equal(next.maxHp - next.hp, 36)
+  loaded.time = 0.15
+  skillHit(loaded, first, 50, '#fff', loaded.player)
+  assert.equal(first.maxHp - first.hp, 86 + 59 + 86)
+  assert.equal(next.maxHp - next.hp, 36 + 9)
+  saved.battle.enemies[0].splashAt = saved.time + 1
+  assert.throws(() => Campaign.loadCampaign(saved))
+})
+
+test('Campaign limits chill amplification while Sandbox keeps full chill and overlapping blasts', () => {
+  const campaign = new Campaign()
+  const sandbox = new Sandbox({ arena: 'final' })
+  enableProgress(sandbox, { blast: 1 })
+  setModifiers(campaign, { blast: 1 })
+  for (const run of [campaign, sandbox]) {
+    const enemy = dummy(run, run.player.x + 100, run.player.y)
+    enemy.chill = 1
+    run.damage(enemy, 100, '#fff')
+    assert.equal(enemy.maxHp - enemy.hp, run.campaign ? 120 : 150)
+    enemy.chill = 0
+    const hp = enemy.hp
+    skillHit(run, enemy, 50, '#fff', run.player)
+    skillHit(run, enemy, 50, '#fff', run.player)
+    assert.equal(hp - enemy.hp, run.campaign ? 86 + 59 : 86 + 86)
+  }
 })
 
 test('Ricochet spends its wall bounces before Recall and Event Horizon completes one lap', () => {
@@ -203,6 +260,26 @@ test('Death effects stop at one generation and Vampirism heals from actual damag
   advance(run, 181)
   run.damage(beyond, 600, '#ffffff')
   assert.equal(run.player.hp, run.player.maxHp)
+})
+
+test('Campaign Vampirism waits eight seconds after healing, including across a checkpoint', () => {
+  const run = new Campaign()
+  setModifiers(run, { vampirism: 1 })
+  run.player.hp -= 2
+  const enemy = dummy(run, run.player.x + 200, run.player.y)
+  run.damage(enemy, 600, '#fff')
+  assert.equal(run.player.hp, run.player.maxHp - 1)
+  const saved = json(run.saveCampaign())
+  const loaded = Campaign.loadCampaign(saved)
+  assert.equal(loaded.craftState.cooldown, 8)
+  advance(loaded, 479)
+  loaded.damage(loaded.enemies[0], 600, '#fff')
+  assert.equal(loaded.player.hp, loaded.player.maxHp - 1)
+  advance(loaded, 1)
+  loaded.damage(loaded.enemies[0], 600, '#fff')
+  assert.equal(loaded.player.hp, loaded.player.maxHp)
+  saved.battle.craft.cooldown = 9
+  assert.throws(() => Campaign.loadCampaign(saved))
 })
 
 test('Singularity pulls and explosion kills cause secondary blasts with Chain Reaction', () => {

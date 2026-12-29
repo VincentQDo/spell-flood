@@ -1,5 +1,5 @@
 import { HEROES } from './heroes.js'
-import { MODS, activeMods, starterRanks } from './modifiers.js'
+import { MODS, activeMods, campaignRanks } from './modifiers.js'
 import { modIcon } from './modUI.js'
 import { icon } from './icons.js'
 import './roster.css'
@@ -27,7 +27,7 @@ export function roster(id, progress, { asset, btn, close, key, note, gear, pacts
       <div class="altar" style="--backdrop:url('${asset('arena/zone' + banner[id] + '.png')}')">
         <div class="eyebrow">${hero.title}</div>
         <div class="seal">${portrait(id, asset, 'showpiece')}</div>
-        <div class="signature">${activeMods(starterRanks(hero.pair))
+        <div class="signature" aria-label="Campaign starting modifiers">${activeMods(campaignRanks(id))
           .map((r) => `<span >${modIcon(r)} ${MODS[r].name}</span>`)
           .join(' + ')}</div>
       </div>

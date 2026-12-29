@@ -124,7 +124,7 @@ function blit(c, img, x, y, frame, flip) {
   c.drawImage(img, frame * s, 0, s, s, (flip ? -x : x) - s, y - s, s * 2, s * 2)
   if (flip) c.scale(-1, 1)
 }
-function telegraph(c, w) {
+function telegraph(c, w, scale = 1) {
   const { x, y, tx, ty, r, progress: p, kind } = w
   const hot = p > 0.72,
     tint = w.source === 'burrower' ? '#dc82ff' : w.source === 'summoner' ? '#65ffd0' : '#ff6759',
@@ -158,12 +158,17 @@ function telegraph(c, w) {
       c.stroke()
     }
   } else {
-    c.lineWidth = hot ? 4 : 2
-    c.setLineDash([12, 7])
-    c.strokeStyle = color
+    // Keep a dark edge against bright spells and a readable minimum dash
+    // length on a zoomed-out phone. The enemy locks its aim before firing.
+    c.setLineDash([12 * scale, 7 * scale])
     c.beginPath()
     c.moveTo(0, 0)
     c.lineTo(length, 0)
+    c.strokeStyle = '#260e27ce'
+    c.lineWidth = (hot ? 8 : 6) * scale
+    c.stroke()
+    c.strokeStyle = color
+    c.lineWidth = (hot ? 5 : 3) * scale
     c.stroke()
   }
   c.restore()
@@ -932,7 +937,6 @@ class Arena extends Phaser.Scene {
     if (fast) this.batch.foreground(this, c, run, t, feet)
     else paintCrowd(this, c, run, t, feet)
     beaconLabel(c, run, t, calm)
-    if (warnings) for (const w of warnings) if (w.source !== 'fissure') telegraph(c, w)
     if (run.gems) {
       const view = run.view
       for (const d of run.gems) if (!view || inView(view, d.x, d.y, 32)) gem(c, d, t, calm)
@@ -974,8 +978,15 @@ class Arena extends Phaser.Scene {
           calm,
           fast || (this.dense && glowCache.has(s.color)) ? null : glow,
         )
-    if (warnings) for (const w of warnings) if (w.source === 'fissure') faultWarning(c, w, calm)
     worldFX(c, this, run, t, calm)
+    // Keep incoming attacks visible through the player's own volleys.
+    if (warnings?.length) {
+      const scale = Math.max(1, 0.9 / run.view.zoom)
+      for (const w of warnings) {
+        if (w.source === 'fissure') faultWarning(c, w, calm)
+        else telegraph(c, w, scale)
+      }
+    }
     glow(c, hero.x, hero.y, 95, '#60e4ff', 0.35)
     companions(c, run, t, calm, glow, hero)
     c.save()

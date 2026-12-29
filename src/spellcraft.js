@@ -234,7 +234,15 @@ function blast(run, point, r, power, meteor = false) {
   for (const e of run.targets(point.x, point.y, r, c.secondary ? c.death : c.area)) {
     if (e.hp <= 0 || !overlaps(point, e, r)) continue
     if (run.mods.singularity) push(run, e, (point.x - e.x) * 0.47, (point.y - e.y) * 0.47)
-    run.damage(e, power, color)
+    // Overlapping blasts can hit a packed group once per pierced enemy.
+    // Anchor each victim's window to its first blast, leaving direct hits,
+    // pulls and later volleys at full strength.
+    let splash = power
+    if (run.campaign) {
+      if (e.splashAt !== undefined && run.time - e.splashAt < 0.15 - 1e-8) splash *= 0.25
+      else e.splashAt = run.time
+    }
+    run.damage(e, splash, color)
   }
   c.blasting = previous
 }
@@ -274,9 +282,9 @@ export function craftDamage(run, e, dealt) {
   const m = run.mods
   if (m.vampirism && run.player.hp < run.player.maxHp) {
     const flow = state(run)
-    if (flow.cooldown <= 0 && (flow.drain += dealt) >= 600) {
+    if (flow.cooldown <= 1e-8 && (flow.drain += dealt) >= 600) {
       run.heal(1)
-      flow.cooldown = 3
+      flow.cooldown = run.campaign ? 8 : 3
       flow.drain = 0
     }
   }

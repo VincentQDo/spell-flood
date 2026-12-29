@@ -1,4 +1,4 @@
-# Spell Flood 2.2.0 · Weapon Awakenings
+# Spell Flood 2.2.1 · Weapon Awakenings
 
 ## Play the new content
 
@@ -34,7 +34,7 @@ The power column gives base damage per primary bolt before buffs, armor, critica
 | Orin · Rift Quill | 21 · 1.00 · 1× | A gate beyond nearby foes shoots back through them. Line up enemies between you and the gate. | Every third gate pulls nearby enemies into its path. | Ink River |
 | Briar · Thistle Bow | 16 · 0.80 · 1.45× | Hold a long lane and exploit Briar’s damage bonus beyond 240 units. | Every third cast cuts a 540-unit line through the pack. | Far Sight |
 | Briar · Bramble Snare | 19 · 1.00 · 0.94× | Every third cast slows a group. Turn along its edge and keep shooting the compacted pack. | Snared enemies carry spreading poison. | Greenwake |
-| Briar · Hawk Talon | 20 · 1.00 · 1.22× | Alternate between flanks 124 units either side. Cross the lane to redirect the return. | Even casts add a dive from the other flank. | Crossfire |
+| Briar · Hawk Talon | 20 · 1.00 · 1.22× | Alternate between flanks up to 124 units either side. The wings fold in at close range in Campaign. Cross the lane to redirect the return. | Even casts add a dive from the other flank. | Crossfire |
 | Valka · Dawn Maul | 18 · 1.00 · 0.82× | Every second attack slams the ground ahead of you. Approach on the second beat. | Slams grow from 84 to 127 radius and knock enemies away. | Crater |
 | Valka · Citadel | 20 · 1.00 · 1.05× | Every third shield clears nearby hostile projectiles. Move into a dense firing lane just before the pulse. | The pulse deals 10 damage plus 12 per shot blocked. | Ice Wall |
 | Valka · Sun Glaive | 15 · 0.80 · 1.08× | Every second throw sweeps the half circle facing the target. Kite along curved paths. | Sweep the rear half too, covering pursuers. | Sun Wheel |
@@ -45,7 +45,7 @@ The power column gives base damage per primary bolt before buffs, armor, critica
 | Raik · Thunder Drum | 14 · 0.53 / 0.53 / 1.00 · 0.96× | Two quick beats lead to a thunderclap on the third. Keep a target in reach. | Each clap removes 0.5 seconds of dash cooldown. | Drumroll |
 | Raik · Sky Needle | 18 · 1.00 · 1.5× | Fast spears cover long lanes. Every third cast arcs across two foes. | Lightning reaches farther and hits up to five foes. | Skylance |
 
-Distances are base world units before reach scaling. The original hero passive, starter modifiers and on-demand skill stay attached to the hero. Valka retains the extra heart and Sunward with all three weapons. A player can switch weapons without relearning the defensive controls.
+Distances are base world units before reach scaling. Each hero keeps their passive, two Normal starting modifiers and on-demand skill across all three weapons. Valka retains the extra heart and Sunward with all three weapons. A player can switch weapons without relearning the defensive controls.
 
 ## Side spells and modifier links
 
@@ -64,7 +64,7 @@ Each spell has three linked modifiers. **Any three ranks in total** turn on the 
 
 **Worked example.** With Fork I, Recall, Pierce, Velocity I and Blast, Backdraft is linked. Both gates fire a fan of three. A crossing bolt can explode on a pierced target, turn, and hit it again on the way home. Temporal Echo can repeat each fan. The casts share the ordinary projectile budget. A secondary explosion never creates an unbounded chain of new casts.
 
-**Upgrade odds.** Side spells use their own milestones. Existing Rare and Unique guarantees, three rerolls, boss chests, and rank caps remain intact. Choosing an ability does not consume an upgrade card. The current build shows spell cooldowns, link requirements, weapon effects and active pacts.
+**Upgrade odds.** Side spells use their own milestones. Campaign has one rarity roll per offer. See [current odds and milestones](../README.md#levels-gems-and-guaranteed-rewards) for guarantees, rerolls, boss chests and surges. Choosing an ability does not consume an upgrade card. The current build shows spell cooldowns, link requirements, weapon effects and active pacts.
 
 ## Pacts and permanent mastery
 

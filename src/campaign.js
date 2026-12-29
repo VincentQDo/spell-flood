@@ -1,5 +1,6 @@
 import { worldSize as world, defaultZoom } from './viewport.js'
 import { Run, RUNES, wavePlan } from './sim.js'
+import { campaignRanks } from './modifiers.js'
 import { advance, enableProgress } from './progression.js'
 import { initSites, tickSites, regionAt } from './sites.js'
 import { saveSites, restoreSites } from './worldState.js'
@@ -69,7 +70,7 @@ export class Campaign extends Run {
     this.player.y = world.height / 2
     this.log = new CombatLog()
     initSites(this)
-    if (!restoring) enableProgress(this)
+    if (!restoring) enableProgress(this, campaignRanks(hero))
   }
 
   get boss() {
@@ -125,7 +126,13 @@ export class Campaign extends Run {
   spawn(type, x, y) {
     const e = super.spawn(type, x, y)
     e.speed *= 1.4
-    if (boss(e)) e.maxHp = e.hp = Math.min(95000, Math.round(e.maxHp * 1.3))
+    // Focus durability on the enemies that telegraph attacks. Thin packs
+    // remain good fuel for blasts and other on-kill effects.
+    const depth = this.difficulty === 'relaxed' ? 0 : clamp(this.wave - 2, 0, 7)
+    const pack = type === 'bat' || type === 'wisp'
+    const multiplier = boss(e) ? 1.3 + 0.04 * depth : 1 + (pack ? 0.025 : 0.075) * depth
+    e.maxHp = e.hp = Math.min(95000, Math.round(e.maxHp * multiplier))
+    if (pack) e.speed *= 1 + depth * 0.026
     if (this.pacts.length) strengthenEnemy(this.pacts, e)
     return e
   }
@@ -155,6 +162,18 @@ export class Campaign extends Run {
     const d2 = x * x + y * y
     const near =
       this.time >= this.duration ? 225 : e.type === 'wisp' || e.type === 'bat' ? 295 : 525
+    // A ready caster running behind a moving player can already be in
+    // range. Let it attack before the catch-up movement takes over.
+    if (
+      e.type !== 'wisp' &&
+      e.type !== 'bat' &&
+      e.attackCD <= 0 &&
+      d2 > near * near &&
+      d2 <= 854 ** 2
+    ) {
+      super.pursue(e, 0)
+      if (e.state === 'aim') return
+    }
     if (d2 > near * near) {
       const d = Math.sqrt(d2)
       const fast = Math.max(620, this.walkSpeed * 1.42)

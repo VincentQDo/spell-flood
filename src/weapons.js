@@ -233,7 +233,11 @@ export function planWeapon(run, target, boltSpeed) {
     const distance = Math.hypot(target.x - p.x, target.y - p.y) / run.spellReach
     origin = offset(run, p, facing, Math.min(520, distance + 108))
   } else if (weapon.id === 'hawk') {
-    origin = offset(run, p, facing + Math.PI / 2, cast % 2 ? -124 : 124)
+    // With an enemy at the player's feet, a full-width crossbow shot
+    // arrived too late to defend the caster. Fold the wing inward.
+    const gap = Math.hypot(target.x - p.x, target.y - p.y)
+    const flank = run.campaign ? clamp((gap * 0.7) / run.spellReach, 35, 124) : 124
+    origin = offset(run, p, facing + Math.PI / 2, cast % 2 ? -flank : flank)
   } else if (weapon.id === 'lantern') {
     origin = offset(run, p, ((cast % 6) * Math.PI) / 3, 86)
   } else if (weapon.id === 'tonfa') {
