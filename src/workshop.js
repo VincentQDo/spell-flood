@@ -13,7 +13,7 @@ import { armoryEntry } from './armoryUI.js'
 export function sandboxTools(slow, touch) {
   return `<button class="plate row loadouts" data-do="workshop">${utilityIcon('tools')}Presets${touch ? '' : '<kbd>F2</kbd>'}</button>
  <button class="plate row" id="nova" data-do="nova" title="Nova · Fire your full build in a ring" aria-label="Cast Nova">${abilityArt('nova', icon('nova'))}<span id="novaText">Nova</span>${touch ? '' : '<kbd>Enter</kbd>'}<i></i></button>
- <button class="plate row" id="pace" data-do="pace" title="Toggle slow motion" aria-label="Toggle slow motion" aria-pressed="${slow}">${utilityIcon('clock')}<span>${slow ? '0.35×' : '1×'}</span></button>`
+ <button class="plate row" id="pace" data-do="pace" title="Toggle slow motion" aria-label="Toggle slow motion" aria-pressed="${slow}">${utilityIcon('clock')}<span id="paceLabel">${slow ? '0.35×' : '1×'}</span></button>`
 }
 
 export const bolt = (id) =>

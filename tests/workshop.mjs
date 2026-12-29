@@ -65,6 +65,8 @@ export async function exerciseSandbox(page) {
   await key('Enter')
   await page.waitForSelector('#nova.waiting')
   await action('pace')
+  assert.equal(await page.locator('#paceLabel').textContent(), '0.35×')
+  assert.equal(await page.locator('#pace .mw-utility .mw-tap').count(), 1)
   await key('c')
   await screen('photo')
   await action('step')

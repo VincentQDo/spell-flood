@@ -1531,7 +1531,7 @@ function act(action) {
     case 'pace':
       run.slowMotion = !run.slowMotion
       $('pace').setAttribute('aria-pressed', run.slowMotion)
-      $('pace').querySelector('span').innerText = run.slowMotion ? '0.35×' : '1×'
+      $('paceLabel').textContent = run.slowMotion ? '0.35×' : '1×'
       return
     case 'build':
       return openBuild()
