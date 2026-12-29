@@ -163,6 +163,7 @@ function enemy(e, id, types, time) {
   ])
   enemy.id = id(e.id)
   enemy.type = oneOf(e.type, types)
+  if (e.homeland !== undefined) enemy.homeland = integer(e.homeland, 4)
   enemy.state = oneOf(e.state, ['move', 'aim', 'charge', 'rest'])
   enemy.aim = list(e.aim, 24, (a) => warning(a, types))
   check(e.state === 'aim' ? enemy.aim.length > 0 : enemy.aim.length === 0)

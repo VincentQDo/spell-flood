@@ -1,6 +1,6 @@
 import { defaultZoom, scales } from './viewport.js'
 import { enableProgress, readProgress, saveProgress } from './progression.js'
-import { Wildlands } from './wildlands.js'
+import { Wildlands, crowdSizes } from './wildlands.js'
 import { Sandbox } from './sandbox.js'
 import { saveSites, restoreSites } from './worldState.js'
 import { RUNES, generator } from './sim.js'
@@ -22,6 +22,7 @@ export function saveExpedition(run) {
     ...(run.mods ? { version: 6, kind: 'sandbox' } : { version: 1, runes: [...run.runes] }),
     ...saveProgress(run),
     ...pick(run, [...config, 'legion', ...counts, ...timers]),
+    ...(run.population ? { population: run.population } : {}),
     slowMotion: !!run.slowMotion,
     skin: run.skin ?? 0,
     loot: run.loot.state(),
@@ -54,6 +55,7 @@ export function loadExpedition(data, legion = data?.legion) {
       ['training', 'onslaught', 'cataclysm'].includes(data.threat),
   )
   check(typeof data.immortal === 'boolean' && typeof data.slowMotion === 'boolean')
+  check(data.population === undefined || (!legion && crowdSizes.includes(data.population)))
   const pair = legacy ? data.runes : undefined
   if (legacy)
     check(
@@ -66,6 +68,7 @@ export function loadExpedition(data, legion = data?.legion) {
     ...pick(data, config),
     pair,
     legion,
+    population: data.population,
     resuming: true,
   })
   readProgress(run, data.spellbook)

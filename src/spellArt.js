@@ -1,5 +1,6 @@
 import { RUNES } from './sim.js'
 import { fullBolt } from './spellFusion.js'
+import { getArt } from './moonwell.js'
 
 const tau = Math.PI * 2
 // Each row is four hand-pixelled poses facing right. Keep the row contract
@@ -49,7 +50,47 @@ const nameOf = (shot) =>
   shot.art ||
   (shot.hostile ? shot.source || 'archer' : shot.kind === 'bolt' ? shot.runes[0] : shot.kind)
 
-export function addTrails(live, shots, dt, calm, dense = false, style) {
+// Join on decode or build change, never per projectile. Two independent
+// immutable sheets (battle and preview) cost 360 KiB in addition to the
+// 1.5 MiB head cache. The original images stay in Moonwell's resident set.
+const joined = new Map()
+export const wakeBytes = 960 * 48 * 4
+export function composeWake(source, head) {
+  const sheet = document.createElement('canvas')
+  sheet.width = 960
+  sheet.height = 48
+  const c = sheet.getContext('2d')
+  if (!c) return null
+  c.imageSmoothingEnabled = false
+  for (let i = 0; i < 8; i++) {
+    // The original master stamps a fixed head at x=80..111. Sample only
+    // untouched wake pixels, extending the join beneath the live bevel.
+    const x = i * 120
+    c.drawImage(source, x, 0, 80, 48, x, 0, 90, 48)
+    c.drawImage(head, (i & 3) * 32, 0, 32, 32, x + 80, 8, 32, 32)
+  }
+  return sheet
+}
+
+export function spellWake(style) {
+  if (!style?.sheet) return null
+  if (joined.has(style.key)) return joined.get(style.key)
+  const source = getArt(style.wakeKey)
+  if (!source) return null
+  let image = null
+  try {
+    image = composeWake(source, style.sheet)
+  } catch {
+    // Drawing is still possible with the existing 32 px head and ribbons.
+  }
+  if (joined.size === 2) joined.delete(joined.keys().next().value)
+  joined.set(style.key, image)
+  return image
+}
+
+export function addTrails(live, shots, dt, calm, dense = false, style, mods) {
+  const wake = spellWake(style)
+  const straight = mods && !mods.homing && !mods.ricochet && !mods.recall && !mods.horizon
   for (const [key, trail] of live) {
     const pts = trail.points
     for (const p of pts) p.age += dt
@@ -59,6 +100,7 @@ export function addTrails(live, shots, dt, calm, dense = false, style) {
   for (const s of shots) {
     let trail = live.get(s.id)
     const fusion = style && fullBolt(s) ? style : null
+    if (wake && fusion && (straight || calm)) continue
     if (!trail || trail.key !== fusion?.key) {
       const school = fusion ? 'fusion' : nameOf(s)
       const tail = s.kind === 'bolt' ? s.runes[1] : s.runes?.[0]
@@ -76,6 +118,9 @@ export function addTrails(live, shots, dt, calm, dense = false, style) {
       }
       live.set(s.id, trail)
     }
+    // Once a wake is available keep just one light path through the actual
+    // turn. A straight volley needs no extra ribbons or trailing sparks.
+    trail.hasWake = !!(wake && fusion)
     if (s.lit) {
       trail.color = s.color
       trail.second = '#fff150'
@@ -119,10 +164,21 @@ export function drawTrails(c, live, calm, dense = false, fast = false) {
     const { points: pts, r, id, life, school, hostile, color, second } = trail
     const n = pts.length
     if (n < 2) continue
-    if (fast && !hostile) {
+    if (trail.hasWake) {
+      const a = pts[0],
+        m = pts[n >> 1],
+        b = pts[n - 1]
+      const ax = m.x - a.x,
+        ay = m.y - a.y,
+        bx = b.x - m.x,
+        by = b.y - m.y
+      const dot = ax * bx + ay * by
+      if (dot >= 0 && Math.abs(ax * by - ay * bx) <= dot * 0.08) continue
+    }
+    if (trail.hasWake || (fast && !hostile)) {
       const a = pts[0],
         b = pts[n - 1]
-      c.globalAlpha = 0.85 * (1 - b.age / life)
+      c.globalAlpha = (trail.hasWake ? 0.48 : 0.85) * (1 - b.age / life)
       c.strokeStyle = color
       c.lineWidth = Math.min(9, r)
       c.beginPath()
@@ -192,7 +248,7 @@ export function drawTrails(c, live, calm, dense = false, fast = false) {
   c.restore()
 }
 
-export function drawShot(c, s, sheet, t, calm, glow, style) {
+export function drawShot(c, s, sheet, t, calm, glow, style, wake) {
   const fusion = style && fullBolt(s) ? style : null
   const school = fusion ? 'fusion' : nameOf(s)
   const index = fusion?.sheet ? 0 : rows.indexOf(fusion?.weapon.art ?? school)
@@ -203,7 +259,9 @@ export function drawShot(c, s, sheet, t, calm, glow, style) {
     s.orbitTime > 0
       ? s.angle + (1 - s.orbitTime / 0.84) * tau + Math.PI / 2
       : Math.atan2(s.vy, s.vx)
-  const frame = calm ? 0 : Math.floor(t * 13 + s.id) % 4
+  const strip = fusion && wake
+  const phase = calm ? 0 : Math.floor(t * (strip ? 20 : 13) + s.id) & 7
+  const frame = phase & 3
   if (glow) glow(c, x, y, size * 0.99, fusion?.color ?? s.color, s.hostile ? 0.83 : 0.57)
   c.save()
   c.translate(x, y)
@@ -220,6 +278,25 @@ export function drawShot(c, s, sheet, t, calm, glow, style) {
   } else if (school === 'orbit' || school === 'vortex' || school === 'moth') {
     if (!calm) c.rotate((s.id % 7) + t * (school === 'moth' ? 2 : 4.5))
   } else c.rotate(angle)
+  if (strip) {
+    // Trim from the left only. The (96,24) pivot never changes, even when
+    // the orb turns onto its tangent or the user toggles reduced motion.
+    const start = calm ? 54 : s.craft.phase === 'horizon' ? 33 : 0
+    const unit = size / 32
+    c.drawImage(
+      strip,
+      phase * 120 + start,
+      0,
+      120 - start,
+      48,
+      (start - 96) * unit,
+      -24 * unit,
+      (120 - start) * unit,
+      48 * unit,
+    )
+    c.restore()
+    return
+  }
   c.drawImage(
     fusion?.sheet ?? sheet,
     frame * 32,

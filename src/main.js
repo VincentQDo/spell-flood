@@ -11,13 +11,13 @@ import { creditVictory } from './victory.js'
 import { spellPreviewPanel, mountSpellPreview } from './spellPreview.js'
 import './spellPreview.css'
 import { Campaign } from './campaign.js'
-import { scales, defaultZoom } from './viewport.js'
+import { scales, defaultZoom, phoneFrame } from './viewport.js'
 import { stickVector } from './stick.js'
 import { CombatLog, report } from './report.js'
 import { ELITES } from './mobs.js'
 import { icon } from './icons.js'
 import { logo } from './logo.js'
-import { Wildlands } from './wildlands.js'
+import { Wildlands, crowdSizes } from './wildlands.js'
 import { survey, atlas, expeditionTools } from './cartography.js'
 import './wildlands.css'
 import { bolt, presets, presetName, sandboxTools, workshop } from './workshop.js'
@@ -73,6 +73,11 @@ import { weaponFor } from './weapons.js'
 import { showcases } from './showcases.js'
 import { sideSpells, slotLevels, isLinked } from './sideSpells.js'
 
+import { utilityIcon, bindPressArt } from './uiArt.js'
+import { abilityArt, bindHudArt, heartArt, updateBuffs, stickFrame, meterFrame } from './hudArt.js'
+import './uiArt.css'
+
+bindPressArt()
 const $ = (id) => document.getElementById(id)
 const home = $('home'),
   battle = $('battle'),
@@ -213,9 +218,9 @@ $('logo').insertAdjacentHTML(
   `<svg id="jewel" viewBox="0 0 110 36" shape-rendering="crispEdges"><path fill="#ffca60" d="M0 16h17v-3h5v3h9v-3h6v-3h5v-4h5V2h16v4h5v4h5v3h6v3h9v-3h5v3h17v4H93v3h-5v-3h-9v3h-6v3h-5v4h-5v4H47v-4h-5v-4h-5v-3h-6v-3h-9v3h-5v-3H0z"/><path fill="#191438" d="M48 5h14v5h5v5h6v6h-6v5h-5v5H48v-5h-5v-5h-6v-6h6v-5h5z"/><path fill="#2c7fff" d="M52 7h6v4h4v4h4v6h-4v4h-4v4h-6v-4h-4v-4h-4v-6h4v-4h4z"/><path fill="#67f6ff" d="M52 7h6v4h4v4h4v3H55v10h-3v-4h-4v-4h-4v-5h4v-4h4z"/><path fill="#fff" d="M51 12h5v5h-5z"/></svg>`,
 )
 const btn = (action, label, key = '', cl = '') =>
-  `<button class="btn ${cl}" data-do="${action}">${key ? icon(key) : ''}<span>${label}</span>${cl.includes('main') ? '<i></i>' : ''}</button>`
+  `<button class="btn ${cl}" data-do="${action}">${key ? utilityIcon(key, action) : ''}<span>${label}</span>${cl.includes('main') ? '<i></i>' : ''}</button>`
 const square = (action, label, key, cl = '') =>
-  `<button aria-label="${label}" title="${label}" class="square ${cl}" data-do="${action}">${icon(key)}</button>`
+  `<button aria-label="${label}" title="${label}" class="square ${cl}" data-do="${action}">${utilityIcon(key, action)}</button>`
 const close = square('back', 'Back', 'close', 'close')
 function nav() {
   $('navigation').innerHTML =
@@ -549,7 +554,7 @@ function guide() {
 function credits() {
   ui(
     'credits',
-    `${close}<div class="eyebrow">Version 2.3.0</div><h2>Spell Flood</h2>
+    `${close}<div class="eyebrow">Version 2.4.0</div><h2>Spell Flood</h2>
  <p>Based on the Boomerang concept in the original Spell Engineer plan. Built in Phaser with custom pixel sprites, arena art and spell effects.</p>
  <p>Title and victory illustrations created with OpenAI image generation. Original score and combat recordings created with Sound.</p>
  <p>Additional interface sounds from Kenney.nl via OpenGameArt.org, released under CC0.</p>
@@ -938,6 +943,7 @@ function updateXP() {
     const cost = xpCost(run.level)
     $('xpLevel').textContent = 'Lv ' + run.level
     $('xpCount').textContent = run.xp + ' / ' + cost + ' XP'
+    hudCache.art.xp(meterFrame(run.xp / cost))
     $('xpTrack').firstChild.style.width = Math.min(100, (100 * run.xp) / cost) + '%'
   }
 }
@@ -1060,11 +1066,12 @@ function buildHud() {
   <div class="row points">${run.world ? '<span class="plate row in-view" title="Living enemies inside the camera view"><span id="visibleFoes">…</span><small>in view</small></span>' : ''}<span class="plate row">${icon(run.sandbox ? 'skull' : 'star')}<span id="score"></span></span>${run.sandbox ? '<span id="pressure"></span>' : ''}${run.sandbox ? square('photo', hasKey('KeyC') ? 'Photo mode' : 'Photo mode (C)', 'camera') : ''}${square('pause', 'Pause (Esc)', 'pause')}</div>
   <div id="boss" hidden><span id="bossName"></span><div><i></i></div></div>
   <div class="hotbar row">${buildButton(run, touch, keyLabel(settings, 'build'))}
-  <button class="plate row" id="skill" data-do="skill" aria-label="Cast ${HEROES[run.hero].skill}" title="${HEROES[run.hero].desc}" style="--hero:${HEROES[run.hero].color}"><img class="emblem" width="38" height="38" src="${asset('skills/' + run.hero + '.png')}" alt=""><span id="ability" data-name="${HEROES[run.hero].skill}"></span>${settings.autoSkill ? '<small class="automagic">Auto</small>' : ''}${touch ? '' : '<kbd>' + keyLabel(settings, 'skill') + '</kbd>'}<i class="meter"></i></button>
-  <button class="plate row" id="dash" data-do="dash">${icon('dash')}Dash${touch ? '' : '<kbd>' + keyLabel(settings, 'dash') + '</kbd>'}<i></i></button>${run.sandbox ? sandboxTools(run.slowMotion, touch) : ''}</div>
+  <button class="plate row" id="skill" data-do="skill" aria-label="Cast ${HEROES[run.hero].skill}" title="${HEROES[run.hero].desc}" style="--hero:${HEROES[run.hero].color}">${abilityArt(run.hero, `<img width="38" height="38" src="${asset('skills/' + run.hero + '.png')}" alt="">`)}<span id="ability" data-name="${HEROES[run.hero].skill}"></span>${settings.autoSkill ? '<small class="automagic">Auto</small>' : ''}${touch ? '' : '<kbd>' + keyLabel(settings, 'skill') + '</kbd>'}<i class="meter"></i></button>
+  <button class="plate row" id="dash" data-do="dash">${abilityArt('dash', icon('dash'))}Dash${touch ? '' : '<kbd>' + keyLabel(settings, 'dash') + '</kbd>'}<i></i></button>${run.sandbox ? sandboxTools(run.slowMotion, touch) : ''}</div>
   ${run.sandbox ? `<div class="hotbar row photo-tools">${btn('step', 'Step', 'step')}${btn('capture', 'Save PNG', 'save')}${btn('photo', 'Resume', 'play', 'gold')}</div>` : ''}`
   // Scope the changing fill percentages to the meter leaves. Setting them on
   // a button would invalidate all its descendants, including the SVG art.
+  hudCache.art = bindHudArt(run.sandbox, touch)
   hudCache.skillMeter = $('skill').querySelector('.meter')
   hudCache.dashMeter = $('dash').querySelector('i')
   if (run.sandbox) hudCache.novaMeter = $('nova').querySelector('i')
@@ -1073,10 +1080,11 @@ function buildHud() {
   if (settings.showFPS) {
     $('survey').insertAdjacentHTML(
       'beforeend',
-      `<div id="fps"><span>Render</span>
+      `<div id="fps"><span id="shotCount">Render</span>
         <span title="Average rendered frames per second"><b>–</b> FPS</span>
         <span id="renderer"></span></div>`,
     )
+    hudCache.shotCount = $('shotCount')
     hudCache.frameRate = $('fps').querySelector('b')
     hudCache.renderer = $('renderer')
   }
@@ -1086,6 +1094,11 @@ function hud() {
   updateXP()
   const p = run.player
   if (hudCache.frameRate) {
+    // Keep this readout on the survey cadence, out of the combat hot loop.
+    if (run.sandbox && run.time >= (hudCache.nextShotCount || 0)) {
+      hudCache.nextShotCount = run.time + 0.2
+      hudCache.shotCount.textContent = run.shots.length + ' shots'
+    }
     if (Number.isFinite(run.fps) && run.fps !== hudCache.fps) {
       hudCache.fps = run.fps
       hudCache.frameRate.textContent = Math.round(run.fps)
@@ -1115,6 +1128,7 @@ function hud() {
     }
   }
   if (hudCache.hp !== p.hp || hudCache.max !== p.maxHp) {
+    const previous = hudCache.hp
     hudCache.hp = p.hp
     hudCache.max = p.maxHp
     $('health').setAttribute(
@@ -1125,16 +1139,10 @@ function hud() {
       'health',
       run.immortal
         ? icon('nova', 'nova-star') + 'Invincible'
-        : Array.from({ length: p.maxHp }, (_, i) => icon('heart', i < p.hp ? '' : 'empty')).join(
-            '',
-          ),
+        : heartArt(p, previous),
     )
   }
-  update(
-    'buff',
-    (p.ward && !run.immortal ? '<span>Ward</span>' : '') +
-      (p.haste ? '<span class="haste">Quickcast ' + Math.ceil(p.haste) + 's</span>' : ''),
-  )
+  updateBuffs(hudCache, !!p.ward && !run.immortal, Math.ceil(p.haste))
   if (run.sandbox) {
     const seconds = Math.floor(run.elapsed + 1e-9)
     if (seconds !== hudCache.seconds) {
@@ -1163,6 +1171,7 @@ function hud() {
       btn.setAttribute('aria-disabled', String(!!chargeSkill))
       btn.classList.toggle('charged', !chargeSkill)
     }
+    hudCache.art.skill(chargeSkill, settings.reduced)
     hudCache.skill = chargeSkill
     hudCache.skillMeter.style.setProperty('--ready', 100 - chargeSkill + '%')
   }
@@ -1190,14 +1199,16 @@ function hud() {
         btn.classList.toggle('waiting', !!nova)
         btn.disabled = !!nova
       }
+      hudCache.art.nova(nova, settings.reduced)
       hudCache.nova = nova
       hudCache.novaMeter.style.setProperty('--charge', 100 - nova + '%')
       update('novaText', nova ? Math.ceil(run.nova) + 's' : 'Nova')
     }
   }
-  const cd = Math.round((100 * p.cooldown) / p.dashCD)
+  const cd = Math.ceil((100 * p.cooldown) / p.dashCD)
   if (hudCache.cd !== cd) {
     if (!!hudCache.cd !== !!cd) $('dash').classList.toggle('waiting', !!cd)
+    hudCache.art.dash(cd, settings.reduced)
     hudCache.cd = cd
     hudCache.dashMeter.style.setProperty('--ready', 100 - cd + '%')
   }
@@ -1227,6 +1238,7 @@ function hud() {
   if (boss) {
     const hp = Math.ceil((100 * boss.hp) / boss.maxHp)
     if (hudCache.bossHP !== hp) {
+      hudCache.art.boss(meterFrame((100 - hp) / 100))
       hudCache.bossHP = hp
       $('boss').style.setProperty('--hp', hp + '%')
     }
@@ -1493,7 +1505,13 @@ function act(action) {
     case 'power':
       draft[a] = k
       return showDraft()
+    case 'population':
+      if (k !== '0' && !crowdSizes.includes(+k)) return
+      draft.population = +k
+      draft.legion = false
+      return showDraft()
     case 'crowd':
+      draft.population = 0
       draft.legion = !draft.legion
       return showDraft()
     case 'immortal':
@@ -1818,6 +1836,7 @@ function placeStick() {
   drawPad()
 }
 function drawPad() {
+  hudCache.art.stick(stickFrame(pad.x, pad.y))
   const radius = drag.radius
   $('stick').firstChild.style.transform =
     `translate(${pad.x * radius * 0.9}px,${pad.y * radius * 0.9}px)`
@@ -1989,6 +2008,7 @@ function currentBuild() {
     threat: run.threat,
     mods: { ...run.mods },
     legion: !!run.legion,
+    population: run.population,
     power: run.power,
     immortal: run.immortal,
   }
@@ -2019,8 +2039,10 @@ function launchSandbox(
   ready = false
   clearTimeout(introTimer)
   $('announcement').innerHTML = ''
-  run = new Wildlands({ hero, ...options })
-  run.zoomIndex = settings.zoomIndex
+  run = new Wildlands({
+    hero, ...options, zoomIndex: settings.zoomIndex,
+    frame: touch ? phoneFrame(innerWidth, innerHeight) : undefined,
+  })
   enableProgress(run, options.mods)
   equip(run, options.weapon ? options : selectedGear(armory, run.hero))
   prepareWorldChart()
@@ -2056,6 +2078,7 @@ function needsRestart() {
   return (
     run.hero !== draft.hero ||
     draft.legion !== !!run.legion ||
+    draft.population !== run.population ||
     draft.threat !== run.threat ||
     run.status !== 'playing'
   )

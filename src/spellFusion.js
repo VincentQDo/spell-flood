@@ -41,6 +41,9 @@ export function describeSpell(run) {
   const flags = +pierced + 2 * awake + 4 * crown + 8 * surge
   return {
     key: [weapon.id, mask, power, flags].join('/'),
+    wakeKey:
+      'bolts/' + weapon.id + '/' + String(mask).padStart(2, '0') + '-' +
+      (name || 'Signature').toLowerCase().replaceAll(' ', '-'),
     weapon,
     name,
     mask,

@@ -22,6 +22,7 @@ export function mobDamage(run, e, power) {
   if (e.elite === 'iron' && !blocked(e)) return power * 0.6
   if (e.type === 'warder') return power
   const grid = run.grid
+  if (grid && !grid.warders.length) return power
   const sources = !grid
     ? run.enemies
     : grid.warders.length < 32

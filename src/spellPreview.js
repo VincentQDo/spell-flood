@@ -4,7 +4,8 @@ import { enableProgress } from './progression.js'
 import { tickElements } from './elements.js'
 import { weaponFor } from './weapons.js'
 import { modRanks } from './modifiers.js'
-import { addTrails, drawShot, drawTrails } from './spellArt.js'
+import { addTrails, drawShot, drawTrails, spellWake } from './spellArt.js'
+import { HeroPose } from './heroPose.js'
 import { createSpellCache, fullBolt, spellName } from './spellFusion.js'
 export { spellName }
 
@@ -129,19 +130,22 @@ function drawTarget(c, e, x, y) {
   })
 }
 
-function drawRange(c, run, trails, effects, style, hero, bolts, reduced) {
+function drawRange(c, run, trails, effects, style, hero, bolts, reduced, pose) {
   c.imageSmoothingEnabled = false
   c.clearRect(0, 0, width, height)
   c.fillStyle = '#778eb1'
   for (let x = 14; x < width; x += 57) c.fillRect(x, lane - 3, 26, 6)
   for (const [i, e] of run.enemies.entries()) drawTarget(c, e, ...points[i])
   const p = run.player
-  if (hero.naturalWidth) {
-    const beat = reduced ? 0 : Math.floor(run.time * 5) % 4
-    c.drawImage(hero, beat * 48, 0, 48, 48, p.x - 102, p.y - 99, 204, 204)
-  } else {
-    c.fillStyle = style.color
-    c.fillRect(p.x - 25, p.y - 36, 50, 72)
+  const wake = spellWake(style)
+  if (!pose.draw(c, p.x, p.y + 28, 1, 2.1)) {
+    if (hero.naturalWidth) {
+      const beat = reduced ? 0 : Math.floor(run.time * 5) % 4
+      c.drawImage(hero, beat * 48, 0, 48, 48, p.x - 102, p.y - 99, 204, 204)
+    } else {
+      c.fillStyle = style.color
+      c.fillRect(p.x - 25, p.y - 36, 50, 72)
+    }
   }
   for (const e of effects) {
     c.globalAlpha = Math.max(0, 1 - (run.time - e.time) / 0.28)
@@ -160,7 +164,7 @@ function drawRange(c, run, trails, effects, style, hero, bolts, reduced) {
   drawTrails(c, trails, reduced, true, run.shots.length > 60)
   for (const s of run.shots) {
     if ((fullBolt(s) && style.sheet) || bolts.naturalWidth)
-      drawShot(c, s, bolts, run.time, reduced, null, style)
+      drawShot(c, s, bolts, run.time, reduced, null, style, wake)
     else {
       c.fillStyle = s.color
       c.fillRect(s.x - s.r, s.y - s.r, s.r * 2, s.r * 2)
@@ -186,16 +190,18 @@ export function mountSpellPreview(source, reduced = false, asset = (file) => fil
     awakened: source.awakened,
     mods: modRanks(source.mods),
   }
-  let demo, style, playing, last, clock, request, effects
+  let demo, style, playing, last, clock, request, effects, pose
   function paint() {
-    drawRange(c, demo.run, trails, effects, style, hero, bolts, reduced)
+    drawRange(c, demo.run, trails, effects, style, hero, bolts, reduced, pose)
     const text = 'Cast ' + demo.run.casts + ' / 5'
     if (count.textContent !== text) count.textContent = text
   }
   function advance() {
     demo.step()
     const run = demo.run
-    addTrails(trails, run.shots, dt, reduced, true, style)
+    for (const e of run.events) if (e.type === 'cast') pose.event(e)
+    pose.advance(run, dt, reduced)
+    addTrails(trails, run.shots, dt, reduced, true, style, run.mods)
     effects = effects.filter((e) => run.time - e.time < 0.28)
     for (const e of run.events) {
       if (effects.length === 40) break
@@ -223,6 +229,7 @@ export function mountSpellPreview(source, reduced = false, asset = (file) => fil
   }
   function start(active) {
     demo = createSpellDemo(snapshot)
+    pose = new HeroPose(demo.run)
     style = cache.resolve(demo.run)
     clock = 0
     effects = []

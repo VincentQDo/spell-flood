@@ -130,6 +130,13 @@ body #stage #over .panel.forge-panel {
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
 }
+.lab-group.lab-size {
+  grid-template-columns: auto repeat(4, minmax(0, 1fr));
+  align-items: center;
+}
+.lab-size .eyebrow {
+  margin-right: 6px;
+}
 #over .lab-group .tab {
   height: 62px;
   font-size: 27px;

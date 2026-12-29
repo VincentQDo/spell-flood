@@ -5,7 +5,13 @@ The five shrines below reserve a 27-pixel clear radius for animated elements.
 Material and botanical painting helpers come from the campaign courtyards.
 """
 from math import cos, sin, tau, hypot, atan2
+from functools import lru_cache
+from pathlib import Path
+import sys
 import random
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'moonwell'/'sources'/'world'))
+import lands
 from random import randint as ri, random as rng, choice
 import numpy as np
 from PIL import Image, ImageDraw
@@ -59,6 +65,27 @@ def local(x,y):
 def climate(field):
     return np.einsum('hwb,bc->hwc',weights,np.asarray(field,dtype='f'),optimize=True)
 
+def inlay(rgb,kind,opacity):
+    # Use the exact periodic atlas materials. Irregular climate weights
+    # soften transitions without seams at the 64 px tile boundaries.
+    y,x=np.mgrid[:64,:64]
+    surface=np.zeros_like(rgb)
+    for b in range(5):
+        n=(b-1)%5  # Moonwell is first on the old map, last in the atlas.
+        lands.region(n)
+        tile=lands.material(n,x,y,kind).astype('f')
+        surface+=np.tile(tile,(H//64,W//64,1))*weights[:,:,b,None]
+    return rgb+(surface-rgb)*opacity
+
+@lru_cache(maxsize=30)
+def prop(b,kind):
+    lands.region((b-1)%5)
+    return lands.build(kind)
+
+def place(x,y,b,kind):
+    item,ax,ay=prop(b,kind)
+    canvas.paste(item,(x-ax,y-ay),item)
+
 def smooth(k):
     f=np.clip(k,0,1)
     return f*f*(3-2*f)
@@ -75,7 +102,7 @@ def terrain():
     qy=Y+noise(179,138)*84+scale*55+low*14+dust*8
     west=smooth((1090-qx)/140)
     north=smooth((826-qy)/114)
-    mid=smooth((367-np.hypot(qx-1024,(qy-768)*1.16))/122)
+    mid=smooth((358.5-np.hypot(X-1024,Y-768)+scale*24+low*9)/122)
     weights=np.stack([mid,(1-mid)*west*north,(1-mid)*(1-west)*north,
                       (1-mid)*west*(1-north),(1-mid)*(1-west)*(1-north)],axis=-1)
     zones=weights.argmax(axis=2).astype('u1')
@@ -84,7 +111,7 @@ def terrain():
     # Broad drifts of moss and meadow flowers. Cut rock shelves have broken,
     # stair-stepped rims, a blue shadow and a narrow top lip.
     moss=np.clip((green+.02)*2.0,0,1)*.8
-    base=climate(ground)
+    base=inlay(climate(ground),0,.55)
     base+=(climate(grass)-base)*np.round(moss[:,:,None]*4)*.25
     field=alt*1.8+noise(220,160)*.7
     bank=(field>.42)
@@ -101,7 +128,7 @@ def terrain():
     e=np.abs(X-347-120*np.cos(Y*.008)-120*np.sin(Y*.004)-ox)
     f=np.abs(X-1764-137*np.sin(Y*.008+2.3)-87*np.sin(Y*.004)-ox)
     water=np.minimum(np.minimum(a,c),np.minimum(e,f))-12-noise(88,86)*26
-    depth=climate(lake)
+    depth=inlay(climate(lake),2,.28)
     ripples=np.round(noise(14,2)*4)+np.round(noise(5,1)*2)
     depth+=ripples[:,:,None]
     depth+=(smooth((10+water)/15)*7)[:,:,None]
@@ -171,6 +198,7 @@ def paths():
     mud=climate(trail)+np.round((alt*11+noise(7,4)*3))[:,:,None]
     f=np.clip((road+broken-6)/82,0,1)*np.clip(road/18,0,1)
     earth=bare+(mud-bare)*f[:,:,None]*.81
+    earth=inlay(earth,1,.58*f[:,:,None])
     # Stone slabs drawn by hand on top of the road mask.
     y=-7
     while y<H:
@@ -443,7 +471,13 @@ def gardens():
         items.append((y,x,'brush' if b!=ASH else 'rubble'))
     for y,x,k in sorted(items):
         b=local(x,y)
-        if k=='tree':tree(x,y,rng()<.58,choice([-1,1]))
+        # Reuse the road exclusion mask and the existing scatter spacing.
+        variant=(x*13+y*23)%37
+        if k in ('tree','cherry','basalt','crystal','spire') and variant<8:place(x,y,b,4)
+        elif k=='brush' and variant<3:place(x,y,b,6)
+        elif k=='wall' and variant<5:place(x,y,b,5)
+        elif k=='relic' and variant<10:place(x,y,b,9)
+        elif k=='tree':tree(x,y,rng()<.58,choice([-1,1]))
         elif k=='cherry':garden.tree(x,y,choice([-1,1]),rng()<.62)
         elif k=='crown':garden.crown(x,y,ri(10,18),ri(6,11))
         elif k=='brush':
@@ -799,6 +833,11 @@ def paint():
     monuments()
     border()
     small_wonders()
+    for b,(x,y) in enumerate(shrines):
+        reach=147 if b==MOON else 93
+        place(x,y-reach,b,1)
+        for direction in [-1,1]:
+            place(x+direction*(reach-14),y+42,b,3)
     finish()
     return canvas
 

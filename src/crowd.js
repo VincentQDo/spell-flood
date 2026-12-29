@@ -1,5 +1,8 @@
+import { walker } from './regionalArt.js'
 import { inView, worldSkin } from './worldArt.js'
 import { badges } from './elementArt.js'
+import { bosses, travelPose, travelTick } from './encounterPoses.js'
+import { getArt } from './moonwell.js'
 
 // Fast mode. Build a software sprite batch with one opaque upload for the
 // map and all regular walkers. Store only the non-transparent runs of each
@@ -13,9 +16,11 @@ const rgbaLight = rgba(128, 128, 128, 255)
 const bright = rgba(192, 192, 192, 255)
 const quarterChannels = rgba(63, 63, 63, 0)
 
-function poses(img, feet, zoom, width, output) {
+function poses(img, feet, zoom, width, output, skin) {
   const side = img.height
-  const size = Math.round(side * zoom * output) * 2
+  const radius = skin ? skin.size / 2 : side
+  const size = Math.round(radius * zoom * output) * 2
+  feet *= side / radius
   const frames = []
   const surface = document.createElement('canvas')
   surface.width = surface.height = size
@@ -30,7 +35,7 @@ function poses(img, feet, zoom, width, output) {
     g.beginPath()
     g.ellipse(side / 2, side / 2 + feet - 2, Math.max(7, feet * 0.84), 3, 0, 0, Math.PI * 2)
     g.fill()
-    g.drawImage(img, ((k & 3) + 4) * side, 0, side, side, 0, 0, side, side)
+    g.drawImage(img, ((k & 3) + (skin ? 0 : 4)) * side, 0, side, side, 0, 0, side, side)
     const data = g.getImageData(0, 0, size, size).data
     const pixels = new Uint32Array(data.buffer)
     const spans = []
@@ -115,6 +120,7 @@ export class Crowd {
   draw(scene, c, run, t, feet) {
     const v = run.view
     const frames = Math.floor(t * 11)
+    const tick = travelTick(run.time)
     const { pixels, marked, width: WIDTH, height: HEIGHT } = this
     const prime = scene.specials
     prime.length = marked.length = this.flashes.length = 0
@@ -124,15 +130,23 @@ export class Crowd {
     let count = 0
     for (const e of run.enemies) {
       const { x, y, type } = e
-      if (e.hp <= 0 || !inView(v, x, y, 100)) continue
+      if (e.hp <= 0 || !inView(v, x, y, bosses[type] ? 154 : 100)) continue
       if (inView(v, x, y)) count++
-      if (e.elite || e.state !== 'move' || type === 'king' || type === 'knight') {
+      if (e.elite || e.state !== 'move' || bosses[type]) {
         prime.push(e)
         continue
       }
-      const key = worldSkin(type, e.id)
-      const sheet = (cache[key] ??= poses(scene.art[key], feet[type], v.zoom, WIDTH, this.scale))
-      const i = (e.dx < 0 ? 4 : 0) + ((e.id + frames) & 3)
+      const skin = walker(e)
+      const key = skin?.action ?? worldSkin(type, e.id)
+      const sheet = (cache[key] ??= poses(
+        skin ? getArt(key) : scene.art[key],
+        feet[type],
+        v.zoom,
+        WIDTH,
+        this.scale,
+        skin,
+      ))
+      const i = (e.dx < 0 ? 4 : 0) + (skin ? travelPose(e, tick) : (e.id + frames) & 3)
       const px = Math.round(x * a + left) - sheet.half,
         py = Math.round(y * d + top) - sheet.half
       if (px < 0 || py < 0 || px + 2 * sheet.half > WIDTH || py + 2 * sheet.half > HEIGHT) {
@@ -174,7 +188,8 @@ export class Crowd {
   foreground(scene, c, run, t, feet) {
     // Paint all the dark tracks together, then all the remaining health.
     c.fillStyle = '#110d21'
-    for (const e of this.flashes) c.fillRect(e.x - e.r - 1, e.y - feet[e.type] * 2 - 9, 2 * e.r + 2, 7)
+    for (const e of this.flashes)
+      c.fillRect(e.x - e.r - 1, e.y - feet[e.type] * 2 - 9, 2 * e.r + 2, 7)
     for (const e of this.flashes) {
       c.fillStyle = e.slow ? '#87e7ff' : '#ff6581'
       c.fillRect(e.x - e.r + 1, e.y - feet[e.type] * 2 - 7, (2 * (e.r - 1) * e.hp) / e.maxHp, 3)

@@ -1,4 +1,5 @@
 import { ELITES, WARD_RADIUS } from './mobs.js'
+import { paintImpact } from './combatFx.js'
 
 const tau = Math.PI * 2
 const cached = new Map()
@@ -175,13 +176,16 @@ function ringAt(c, x, y, r, color) {
 export function paintElements(c, batch, calm, dense) {
   for (const f of batch) {
     const p = f.age / f.life
+    const opacity = (1 - p * p) * (calm ? 0.4 : dense && !f.reaction ? 0.65 : 0.87)
+    c.globalAlpha = opacity
+    if (paintImpact(c, f.reaction || f.rune || f.type, f, calm)) continue
     stamp(
       c,
       tile(f.reaction || f.rune || 'toxin', Math.floor(p * 14)),
       f.x,
       f.y,
       f.r,
-      (1 - p * p) * (calm ? 0.4 : dense ? 0.65 : 0.87),
+      opacity,
     )
   }
   c.globalAlpha = 1

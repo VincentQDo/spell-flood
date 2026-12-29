@@ -1,6 +1,6 @@
 import { weaponFor, weaponsFor } from './weapons.js'
 import { showcases } from './showcases.js'
-import { weaponIcon } from './weaponArt.js'
+import { weaponIcon } from './uiArt.js'
 import { awakeningLevels, trials } from './armory.js'
 import { sideSpells, linkRanks, isLinked, slotLevels, slotOpen } from './sideSpells.js'
 import { PACTS, pactBonus, pactHealth, pactSpeed } from './pacts.js'
@@ -17,7 +17,7 @@ const links = (id) => sideSpells[id].links.map((key) => MODS[key].name).join(' �
 export function armoryEntry(hero, gear, pacts) {
   const w = weaponFor(hero, gear.weapon)
   return `<button class="gear-entry" data-do="armory" style="--tone:${w.color}">
-    ${weaponIcon(w.id)}<span><strong>${w.name}</strong><small>${pacts ? pactLabel(pacts.length) + ' · Campaign' : gear.awakened ? 'Awakened' : 'Base weapon'}</small></span>
+    ${weaponIcon(w.id, 'hud')}<span><strong>${w.name}</strong><small>${pacts ? pactLabel(pacts.length) + ' · Campaign' : gear.awakened ? 'Awakened' : 'Base weapon'}</small></span>
     <span class="side-pair">${gear.sideSpells.map(spellIcon).join('')}</span>
     <b>Armory ${icon('play')}</b></button>`
 }

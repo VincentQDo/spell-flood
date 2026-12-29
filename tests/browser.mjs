@@ -26,7 +26,7 @@ async function makePage(config) {
   const page = await browser.newPage(config)
   page.on('pageerror', (err) => errors.push(err.message))
   page.on('console', (msg) => {
-    if (msg.type() === 'error') errors.push(msg.text().slice(0, 150))
+    if (msg.type() === 'error' || msg.text().includes('Using fallback art')) errors.push(msg.text().slice(0, 150))
   })
   await page.route('**/*', (route) => {
     if (route.request().url() === url) return route.continue()

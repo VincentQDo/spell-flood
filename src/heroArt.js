@@ -1,5 +1,72 @@
 // Hero magic uses the simulation's pulse times, positions and damage radii.
 // All motion is local to the scene clock so slow motion and frame stepping work.
+import { TIMING } from './heroes.js'
+import { drawClip, frameAt, prewarm } from './moonwell.js'
+import { paintImpact } from './combatFx.js'
+
+const skillKeys = {
+  hero: ['orin-starfall', 'orin-star-core'],
+  ranger: ['briar-thorn-bow', 'briar-thorn-rain'],
+  knightess: ['valka-sunward', 'valka-sun-deflection'],
+  kitsune: ['yuzu-frost-familiar', 'yuzu-rose-familiar'],
+  tempest: ['raik-tempest', 'raik-storm-contact'],
+}
+for (const id in skillKeys)
+  skillKeys[id] = skillKeys[id].map((name) => 'effects/strips/skill-' + name)
+
+export function warmSkills(hero) {
+  prewarm(skillKeys[hero])
+}
+
+// Bow and marks are separate downloads. A miss on one keeps only its own
+// procedural fallback, with no duplicated rings on the other.
+const casterReady = 1
+const marksReady = 2
+
+// Read sustained layers directly from live positions. They continue during
+// dash and hurt, and survive a checkpoint without replaying any gameplay event.
+export function paintActiveSkill(c, run, hero, calm) {
+  if (!run.skillActive || calm || run.hero === 'kitsune') return 0
+  let ready = 0
+  const [caster, contact] = skillKeys[run.hero]
+  const timing = TIMING[run.hero]
+  const age = timing.duration - run.skillActive
+  const scale = (timing.radius * run.spellReach) / 56
+  if (run.hero === 'ranger' && run.marks.length) {
+    const frame = frameAt(contact, age)
+    for (const mark of run.marks) {
+      if (!drawClip(c, contact, frame, mark.x, mark.y, scale)) break
+      ready |= marksReady
+    }
+  }
+  const size = run.hero === 'ranger' ? 1.36 : Math.max(1.6, scale)
+  if (drawClip(c, caster, frameAt(caster, age, true), hero.x, hero.y, size)) ready |= casterReady
+  return ready
+}
+
+function paintContact(c, f, active) {
+  if (f.type === 'skillMark') return active & marksReady
+  if (f.type === 'skill' || (f.index != null && (f.hero === 'hero' || f.hero === 'knightess')))
+    return active & casterReady
+  if (f.type === 'deflect' || f.type === 'starCore') {
+    const key = skillKeys[f.hero][1]
+    const duration = f.type === 'starCore' ? TIMING.hero.duration : 1
+    return drawClip(c, key, frameAt(key, (duration * f.age) / f.life), f.x, f.y, f.r / 56)
+  }
+  if (f.index == null) return false // A weapon pulse can also use the hero's tint.
+  if (f.hero === 'ranger') {
+    const key = skillKeys.ranger[1]
+    const age = TIMING.ranger.at[0] + f.age
+    return age >= TIMING.ranger.duration || drawClip(c, key, frameAt(key, age), f.x, f.y, f.r / 56)
+  }
+  if (f.hero === 'tempest') {
+    const key = skillKeys.tempest[1]
+    const age = TIMING.tempest.at[f.index] + f.age
+    return drawClip(c, key, frameAt(key, age), f.x, f.y, f.r / 56)
+  }
+  return false
+}
+
 const { sin, cos, PI, round } = Math
 const TAU = 2 * PI
 function stroke(c, color, width) {
@@ -84,7 +151,9 @@ function sunflower(c, t, r, n, color, phase) {
     diamond(c, distance, 0, 12, 3, '#fffbea')
   }
 }
-export function paintSkill(c, f, calm) {
+export function paintSkill(c, f, calm, active = false) {
+  if (f.type === 'lightning' && paintImpact(c, 'lightning', f, calm)) return
+  if (!calm && paintContact(c, f, active)) return
   const t = f.age / f.life,
     q = 1 - t,
     { color, hero, r } = f
@@ -165,10 +234,14 @@ export function companions(c, run, t, calm, glow, hero = run.player) {
       const s = run.spirits[i],
         tint = i ? '#ff92c6' : '#7dfaff'
       glow(c, s.x, s.y, 42, tint, 0.68)
+      const key = skillKeys.kitsune[i]
+      const frame = calm ? 4 : frameAt(key, TIMING.kitsune.duration - run.skillActive, true)
+      if (drawClip(c, key, frame, s.x, s.y, 0.78)) continue
       if (!calm)
         for (let j = 7; j >= 1; j--) {
           const a = s.angle - j * 0.087
-          diamond(c, x + cos(a) * 72, y + sin(a) * 72, 10 - j, 12 - j, tint + (j < 4 ? 'ac' : '62'))
+          const r = TIMING.kitsune.radius * run.spellReach
+          diamond(c, x + cos(a) * r, y + sin(a) * r, 10 - j, 12 - j, tint + (j < 4 ? 'ac' : '62'))
         }
       const palette = ['', tint, '#4a204d', '#fff6e8']
       for (let j = 0; j < 8; j++)

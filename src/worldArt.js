@@ -1,6 +1,9 @@
+import { walker, drawShrine } from './regionalArt.js'
 import { siteRadius, destination } from './sites.js'
 import { standardFrame, scales, defaultZoom, projectView } from './viewport.js'
 import { badges } from './elementArt.js'
+import { bosses, travelPose, travelTick } from './encounterPoses.js'
+import { getArt } from './moonwell.js'
 
 const tau = Math.PI * 2
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n))
@@ -81,32 +84,40 @@ export function crowdSheet(img, feet) {
 }
 export function paintCrowd(scene, c, run, t, feet) {
   const v = run.view,
-    frames = Math.floor(t * 11)
+    frames = Math.floor(t * 11),
+    tick = travelTick(run.time)
   let count = 0
   const prime = scene.specials
   prime.length = 0
   for (const e of run.enemies) {
     const { x, y, type } = e
-    if (e.hp <= 0 || !inView(v, x, y, 100)) continue
+    if (e.hp <= 0 || !inView(v, x, y, bosses[type] ? 154 : 100)) continue
     if (inView(v, x, y)) count++
-    if (e.elite || e.state !== 'move' || type === 'king' || type === 'knight' || e.flash > 0.035) {
+    if (e.elite || e.state !== 'move' || bosses[type] || e.flash > 0.035) {
       prime.push(e)
       continue
     }
-    const key = worldSkin(type, e.id)
-    const img = (scene.crowd[key] ??= crowdSheet(scene.art[key], feet[type]))
+    const skin = walker(e)
+    const key = skin?.action ?? worldSkin(type, e.id)
+    let img = scene.crowd[key]
+    if (!img) {
+      const source = skin ? getArt(key) : scene.art[key]
+      const scale = skin ? (2 * source.height) / skin.size : 1
+      scene.crowd[key] = img = crowdSheet(source, feet[type] * scale)
+    }
     const s = img.height / 2
-    const i = 4 + ((e.id + frames) & 3)
+    const half = skin ? skin.size / 2 : s
+    const i = skin ? travelPose(e, tick) : 4 + ((e.id + frames) & 3)
     c.drawImage(
       img,
       i * s,
       e.dx < 0 ? s : 0,
       s,
       s,
-      Math.round(x) - s,
-      Math.round(y) - s,
-      s * 2,
-      s * 2,
+      Math.round(x) - half,
+      Math.round(y) - half,
+      half * 2,
+      half * 2,
     )
     if (!run.photo && (e.venom || e.burn || e.marked)) badges(c, e, y - feet[type] * 2)
   }
@@ -132,8 +143,16 @@ export function terrain(c, run, img, t, calm, glow) {
     c.translate(x, y)
     const col = s.active ? '#fff7bf' : color
     if (!dormant) glow(c, 0, 0, 213, col, s.active ? 0.12 : 0.23)
+    const shrine = drawShrine(c, i, s.active, dormant, t, calm)
     ring(c, 0, 0, siteRadius, '#060c2355', 8)
-    ring(c, 0, 0, siteRadius, col + (dormant ? '52' : 'bc'), 3)
+    if (dormant) {
+      // The GL ring primitive has no dashed strokes. Use explicit arcs so
+      // a locked shrine has the same broken silhouette in every renderer.
+      for (let j = 0; j < 12; j++) {
+        const a = (j * tau) / 12
+        ring(c, 0, 0, siteRadius, col + '72', 3, a, a + 0.33)
+      }
+    } else ring(c, 0, 0, siteRadius, col + 'bc', 3)
     for (let j = 0; j < 8; j++) {
       const a = phase + (j * tau) / 8
       ring(c, 0, 0, 162, col + (dormant ? '47' : 'cc'), 3, a, a + 0.42)
@@ -141,7 +160,16 @@ export function terrain(c, run, img, t, calm, glow) {
     }
     if (s.active) {
       ring(c, 0, 0, 89, col + '82', 4)
-    } else if (!dormant) {
+      // A bright check beneath the pedestal survives reduced motion and
+      // remains legible when the shrine glow is lost on a bright ground.
+      c.strokeStyle = col
+      c.lineWidth = 7
+      c.beginPath()
+      c.moveTo(-23, 47)
+      c.lineTo(-6, 64)
+      c.lineTo(25, 33)
+      c.stroke()
+    } else if (!dormant && !shrine) {
       const h = calm ? 0 : Math.sin(t * 2.8) * 9
       glow(c, 0, h - 21, 120, color, 0.64)
       diamond(c, 0, h - 20, 38, 75, '#14153d')
@@ -160,7 +188,7 @@ export function terrain(c, run, img, t, calm, glow) {
           n % 2 ? color : '#fff5c4',
         )
       }
-    } else if (center) {
+    } else if (dormant) {
       for (let n = 0; n < 4; n++) {
         const r = run.sites[n]
         diamond(c, (r.x - x) * 0.038, (r.y - y) * 0.05, 12, 17, r.active ? r.color : '#575570')

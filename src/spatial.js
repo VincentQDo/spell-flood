@@ -58,7 +58,7 @@ export class SpatialHash {
   }
 
   nearby(x, y, r, out = []) {
-    out.length = 0
+    let size = 0
     const x0 = Math.max(0, Math.floor((x - r) / CELL))
     const y0 = Math.max(0, Math.floor((y - r) / CELL))
     const x1 = Math.min(this.cols - 1, Math.floor((x + r) / CELL))
@@ -68,9 +68,10 @@ export class SpatialHash {
       for (let i = row * this.cols + x0; i <= end; i++) {
         const bin = this.bins[i]
         if (!bin) continue
-        for (let j = 0; j < bin.length; j++) if (!bin[j].approaching) out.push(bin[j])
+        for (let j = 0; j < bin.length; j++) if (!bin[j].approaching) out[size++] = bin[j]
       }
     }
+    out.length = size
     return out
   }
 
@@ -115,10 +116,14 @@ export class SpatialHash {
         for (let i = row * this.cols + x0; i <= end; i++) {
           const bin = this.bins[i]
           if (!bin) continue
-          for (const e of bin) {
-            if (e.hp <= 0 || e.approaching || ignore?.has(e.id)) continue
+          for (let j = 0; j < bin.length; j++) {
+            const e = bin[j]
+            if (e.hp <= 0 || e.approaching) continue
             const d = (x - e.x) ** 2 + (y - e.y) ** 2
+            // Set lookups dominate long chain searches. A candidate that
+            // cannot beat the current result never needs an exclusion test.
             if (d < distance || (d === distance && (!best || e.id > best.id))) {
+              if (ignore?.has(e.id)) continue
               best = e
               distance = d
             }
