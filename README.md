@@ -1,6 +1,15 @@
-# Spell Flood 2.6.0 · Resonance
+# Spell Flood 2.7.0 · Steel & Sorcery
 
 Choose a hero and explore the Moonwell in **Campaign** or **Sandbox**. Both use the same 8192 × 6144 map. The camera follows your hero. The game runs locally in a web browser using Phaser 3.90, WebGL 2 and Canvas.
+
+## New in 2.7.0
+
+- **Close the gap.** Valka and Raik strike automatically when an enemy enters reach. Drag to circle or retreat. You keep steering while the hero turns toward the nearest enemy in reach. No enemy nearby? The next swing stays ready.
+- **See what you equipped.** All five heroes carry their selected weapon between attacks. Orin hovers, Yuzu glides, Briar runs, Valka plants her feet and Raik takes quick steps. Compare all three weapons in **Heroes & gear → Armory**. Equip affects the next run. Continue still uses the saved hero and weapon.
+- **Try the attack.** Open **Build → Test strike** for five swings against practice targets. In **Sandbox → Presets**, pick Raik, then **Armory → Storm Tonfa → Load Live Wire build**. Dash alongside a group. The moving punches build speed, spectral arms hit nearby targets and kills start Bloodlust. Try Valka’s Sun Wheel for mirrored coverage on the awakened heavy sweep.
+- **Keep building.** All 34 shared modifiers work on melee. Nine extra [melee techniques](#melee-techniques) appear for Valka and Raik. The other heroes keep their original upgrade pool and milestone odds.
+
+[2.7 test results](tests/steel.md) · [29 equipped hero boards](art/steel/heroes/README.md) · [37 effect boards](art/steel/effects/README.md) · [Forgejo roadmap](https://git.bitsrate.com/vinceqdo/spell-flood/issues/69)
 
 ## New in 2.6.0
 
@@ -48,7 +57,7 @@ On Adept and Master, expect tougher late packs, fewer dropped hearts as the hord
 
 **Heroes & gear → Armory** lets you choose one of three weapons per hero, two automatic side spells and up to four Campaign pacts. Level 3 activates the first side spell. Level 7 activates the second. Three combined ranks in a spell’s linked modifiers unlock its enhanced effect. Each weapon awakens at level 10, or earlier after you earn permanent marks at the three Campaign boss waves.
 
-**Try a full build immediately.** In Sandbox, tap Presets → Raik → Armory → Storm Tonfa → Load Live Wire build → Apply & play. Dash close before the second spark. To try a different style, choose Yuzu and load Night Lantern’s Blue Flame build. Sandbox starts awakened and lets you turn the effect off for comparison. Build → Armory shows your equipment and link progress during play.
+**Try a full build immediately.** In Sandbox, tap Presets → Raik → Armory → Storm Tonfa → Load Live Wire build → Apply & play. Dash close before the next punch. To try a different style, choose Yuzu and load Night Lantern’s Blue Flame build. Sandbox starts awakened and lets you turn the effect off for comparison. Build → Armory shows your equipment and link progress during play.
 
 - [Complete field notes, weapon data, research and future design plan](docs/weapon-awakenings.md)
 - [Campaign balance and checkpoint results](tests/arsenal.md)
@@ -97,9 +106,9 @@ The hero and camera now move together between simulation ticks. Combat still run
 ## Try the Boomerang build
 
 1. Open **Sandbox**. New sessions start with Fork, Recall, Blast and Pierce. To switch back from a saved build, tap **Presets → Boomerang → Apply & play**.
-2. Each cast fires three bolts immediately. Every bolt explodes on enemies it passes through. When it turns back, move sideways to sweep a different path through the crowd. Enemies can take another hit on the way back.
-3. Tap **Build** to pause, see all ranks and inspect any active effect. Tap your hero’s emblem inside the panel for their skill and passive. Try **Edit modifiers**, remove Pierce and watch each bolt return at first contact, then disappear after its next hit.
-4. Try **Presets → All 34 max**, cast your hero skill and tap **Nova**. To see the entire crowd, pinch inward to 38%. The optional **2K crowd** setting demands more from your device.
+2. Valka and Raik open a three-strike fan, trigger explosions on contact and sweep back from their new position. With a ranged hero, each cast fires three bolts immediately. Every bolt explodes on enemies it passes through. When it turns back, move sideways to sweep a different path through the crowd. Enemies can take another hit on the way back.
+3. Tap **Build** to pause, see all ranks and inspect any active effect. Tap your hero’s emblem inside the panel for their skill and passive. Try **Edit modifiers**, remove Pierce and compare how deep a swing cuts or how soon a bolt turns around.
+4. Try **Presets → All 43 max** on melee heroes or **All 34 max** on ranged heroes, cast your hero skill and tap **Nova**. To see the entire crowd, pinch inward to 38%. The optional **2K crowd** setting demands more from your device.
 
 Each upgrade stays active for the whole run. Hero spells, spirit volleys, dash attacks, reflections and Nova all use the current build. Bolt art cycles through your effects automatically.
 
@@ -202,7 +211,36 @@ Each offer uses distinct cards. Maxed ranks and collected Uniques leave the pool
 
 Choosing a Unique keeps its ability for the rest of the run. It also boosts all damage by **50%, 40%, 30%, 20% and 10%** over five successive waves, counting the current wave. A reward claimed after a clear starts the surge next wave. Another Unique refreshes the bonus to 50%. Open **Build** to check the current bonus. Saved runs keep their existing ranks and any cards already offered. Only newly learned Uniques start a surge.
 
-## All 34 modifiers
+## Melee techniques
+
+| Weapon | Rhythm | Awakening |
+| --- | --- | --- |
+| Dawn Maul | Strike a disk ahead. Every second slam hits a wider area. | Slam farther and push ordinary enemies back. |
+| Citadel | Bash in a fan. Every third bash clears nearby arrows. | Absorbed arrows power the bash. |
+| Sun Glaive | Sweep in front, alternating direction and reach. | The second sweep also hits behind. |
+| Storm Tonfa | Alternate hands, then land a wide electric punch. | Finish harder during dash cooldown. |
+| Thunder Drum | Two short pulses lead into a broad thunderclap. | The clap refunds half a second of dash cooldown. |
+| Sky Needle | Pierce a narrow line. Every third thrust conducts lightning. | Jump farther and reach up to four neighbors. |
+
+Raik gains Momentum by striking while moving. The five marks above Build show his speed bonus. They turn gold when his next hit is primed by a dash. The bonus fades if you stop connecting. Valka’s Auto skill waits until a threat is close. Magical skills, side spells, shards and reflected attacks can still travel beyond the weapon’s reach.
+
+| Tier | Technique | Effect |
+| --- | --- | --- |
+| Normal | Long Reach | Up to three ranks, +12% reach per rank. |
+| Normal | Heavy Hands | Up to three ranks, extra spacing against ordinary enemies. |
+| Rare | Executioner | Finish non-boss enemies below 15% after a hit. |
+| Rare | Counterstrike | A perfect dodge triggers one close attack if a target is in reach. |
+| Rare | Bloodlust | Kills during a strike give +18% speed for two seconds. Further kills refresh it. |
+| Unique | Earthsplitter | Three delayed ground impacts along the swing direction. |
+| Unique | Thousand Arms | Two extra strikes favor fresh enemies. A lone boss takes smaller follow-ups. |
+| Unique | Unstoppable | Heavy beats briefly guard against contact. Arrows, charges and ground attacks stay dangerous. |
+| Unique | Blade Storm | Every fifth primary swing deals damage around you. |
+
+### How shared modifiers behave in melee
+
+Fork adds lanes, Mirror adds rear coverage and Pierce increases the number of enemies you can cleave. Overlapping blades share one direct hit per enemy per pass. Recall sends a reverse strike 0.16 seconds later and Temporal Echo repeats at 60% power after 0.3 seconds. An echo can return once. Blast and Chain trigger on contact. Homing extends reach and helps steer the follow-up. Ricochet redirects hits, Velocity shortens recovery, Magnify extends the strike and Phantom Trail leaves delayed damage. Event Horizon adds a short orbit after the return. Visuals group overlapping stars by direction. The simulation tracks each star independently.
+
+## All 34 shared modifiers
 
 Open the XP bar to inspect ranks during a run, or see the catalog in the Grimoire. Normal upgrades raise stats. Rares change how your spells travel or hit. Every Unique has one rank and can coexist with every other Unique.
 
@@ -269,7 +307,7 @@ All five heroes are available from the start. Clear the Campaign with a hero to 
 | Briar | Fork + Critical Strike | Deal 25% more damage beyond 240 units. | **Thorn Rain** · 9s. Strike five areas with slowing arrows and volleys. |
 | Valka | Power + Magnify | Gain one extra heart. | **Sunward** · 13s. Block damage for 3 seconds and clear arrows with three pulses. |
 | Yuzu | Fork + Haste | Dash recharges 20% sooner. | **Foxfire** · 12s. Summon two spirits that cast your spell for 4 seconds. |
-| Raik | Power + Haste | Move 15% faster. | **Tempest** · 10s. Refresh dash, fire three volleys and chain lightning through up to eight foes. |
+| Raik | Power + Haste | Move 15% faster. Build Momentum while moving and dash to prime a hit. | **Tempest** · 10s. Refresh dash, fire three volleys and chain lightning through up to eight foes. |
 
 ## Campaign
 
@@ -306,6 +344,8 @@ Use **Auto** for adaptive quality on phones. The renderer tries hardware WebGL 2
 **Settings → Sound test** has 36 pads across Weapons, Spells, Skills and Warnings. Touch devices start on Mobile, other devices on Balanced. Music and effects have separate levels. Your mix and vibration choice are stored locally and included in save exports. The vibration switch only appears on touch devices with a vibration API. Device settings can block it. All cues remain playable without vibration.
 
 ## Checkpoints and migration
+
+Before updating, use **Settings → Saves → Export**. Keep the same origin, including port, so the browser can see the same local saves. 2.7 reads 2.6 Campaign and Sandbox files, including pending choices and old projectiles. An active Campaign restores melee beats, short buffs and queued hits. Sandbox rebuilds its crowd and clears transient attacks and buffs while retaining your loadout, ranks, weapon counter, timers and progress. Use the original export if you return to 2.6. The older game cannot read new techniques.
 
 Campaign and Sandbox have separate device-local saves. The game saves on a timer during play and at key transitions, including pause, backgrounding and upgrade choices. Campaign preserves the running battle. Sandbox keeps your position, build, hero, stats, cooldowns, active boss health and shrine progress. The surrounding crowd reforms when you resume.
 

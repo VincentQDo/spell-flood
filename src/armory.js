@@ -57,7 +57,15 @@ export function selectedGear(armory, hero) {
 // A fresh spell must wind up before its first cast.
 export function equip(run, gear, tier = 0) {
   const weapon = weaponFor(run.hero, gear?.weapon).id
-  if (run.weapon !== weapon) run.weaponCasts = 0
+  if (run.weapon !== weapon) {
+    run.weaponCasts = 0
+    const flow = run.craftState
+    if (flow) {
+      flow.echoes = flow.echoes.filter((echo) => !echo.melee)
+      flow.trails.length = 0
+      for (const key of ['momentum', 'dashCharge', 'guard', 'rush']) delete flow[key]
+    }
+  }
   run.weapon = weapon
   run.temper = tier
   run.awakened = run.sandbox ? (gear?.awakened ?? true) : run.level >= awakeningLevels[tier]

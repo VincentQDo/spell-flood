@@ -103,7 +103,7 @@ export function offlineInfo() {
     loading: [
       'Saving game…',
       'Preparing offline play',
-      'Keep this open while the game downloads about 18 MB of art, audio and other files.',
+      'Keep this open while the game saves the art, audio and game files for offline play.',
     ],
     missing: [
       'Retry offline',

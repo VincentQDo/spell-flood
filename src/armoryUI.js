@@ -1,3 +1,5 @@
+import { heroPortrait } from './heroArt.js'
+import { isMelee } from './melee.js'
 import { weaponFor, weaponsFor } from './weapons.js'
 import { showcases } from './showcases.js'
 import { weaponIcon } from './uiArt.js'
@@ -42,7 +44,7 @@ function weaponPane(gear, armory, sandbox) {
     : `<div class="temper"><div>${[1, 2, 3].map((n) => `<span class="${n <= tier ? 'lit' : ''}">${icon('star')}</span>`).join('')}<strong>Temper ${tier}/3</strong></div><p>${trialText(tier)}</p></div>`
   return `<div class="weapon-rack">${rack}</div>
     <div class="arm-showcase" style="--tone:${w.color}">
-      <div class="arm-art">${weaponIcon(w.id)}<span>${w.power} power · ×${w.speed} bolt speed</span></div>
+      <div class="arm-art"><img class="weapon-icon" alt="${HEROES[gear.hero].name} with ${w.name}" src="${heroPortrait(gear.hero, w.id)}"><span>${w.power} power · ${isMelee(w.id) ? 'Melee' : '×' + w.speed + ' bolt speed'}</span></div>
       <div class="arm-copy" aria-live="polite">
         <h3>${w.name}</h3><p>${w.description}</p>
         <strong>${icon('star')} Awakening · ${sandbox ? (gear.awakened ? 'Active' : 'Off') : 'Lv ' + awakeningLevels[tier]}</strong>
@@ -129,7 +131,7 @@ export function equipmentInfo(run, { btn, close }) {
     })
     .join('')
   return `${close}<h2>My armory</h2>
-    <div class="arm-copy live-weapon" style="--tone:${w.color}">${weaponIcon(w.id)}
+    <div class="arm-copy live-weapon" style="--tone:${w.color}"><img class="weapon-icon" alt="" src="${heroPortrait(run.hero, w.id)}">
     <div><h3>${w.name}</h3><p>${w.description}</p><p><strong>${run.awakened ? 'Awakened' : run.sandbox ? 'Off' : 'Lv ' + awakeningLevels[run.temper]}</strong> · ${w.surge}</p></div></div>
     <div class="active-spells">${cards}</div>
     ${run.pacts?.length ? `<p>+${pactBonus(run.pacts)}% · ${run.pacts.map((id) => PACTS[id].name).join(' · ')}</p>` : ''}

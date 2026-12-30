@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import catalog from '../art/moonwell/atlas/icons/catalog.json' with { type: 'json' }
-import { MODS } from './modifiers.js'
+import { techniqueGlyphs, rankBar } from './techniqueArt.js'
+import { MODS, modIds } from './modifiers.js'
 import { WEAPONS } from './weapons.js'
 import { HEROES } from './heroes.js'
 import { clipMeta } from './moonwell.js'
@@ -9,7 +10,7 @@ import { rankKey, strip, weaponIcon, rewardFrame } from './uiArt.js'
 import { bindCooldown, heartArt, abilityArt, meterFrame, stickFrame, sigils } from './hudArt.js'
 import { stickVector } from './stick.js'
 
-test('all 98 icons match equipped IDs, rarity, cap, owner and both resolutions', () => {
+test('all 98 Moonwell icons match equipped IDs, rarity, cap, owner and both resolutions', () => {
   const rows = new Map(catalog.map((item) => [item.file, item]))
   let count = 0
   for (const [size, side] of [
@@ -17,7 +18,7 @@ test('all 98 icons match equipped IDs, rarity, cap, owner and both resolutions',
     ['hud', 48],
   ]) {
     for (const [category, items] of [
-      ['modifiers', MODS],
+      ['modifiers', modIds.map((id) => MODS[id])],
       ['weapons', WEAPONS],
     ]) {
       for (const item of Object.values(items)) {
@@ -46,8 +47,22 @@ test('all 98 icons match equipped IDs, rarity, cap, owner and both resolutions',
   assert.equal(count, 98)
 })
 
+test('all nine melee techniques have their own native glyph and the right number of rank pips', () => {
+  const added = Object.keys(MODS).filter((id) => !modIds.includes(id))
+  assert.deepEqual(added, Object.keys(techniqueGlyphs))
+  assert.equal(new Set(added.map((id) => techniqueGlyphs[id][1])).size, 9)
+  for (const id of added) {
+    const mod = MODS[id]
+    for (let rank = 0; rank <= mod.max; rank++) {
+      const art = rankBar(mod, rank)
+      assert.equal(art.match(/<i class="/g).length, mod.max)
+      assert.equal(art.match(/class="on"/g)?.length ?? 0, rank)
+    }
+  }
+})
+
 test('rank strips cover zero, offer and owned values for every cap', () => {
-  for (const mod of Object.values(MODS)) {
+  for (const mod of modIds.map((id) => MODS[id])) {
     const key = rankKey(mod)
     for (let rank = 0; rank <= mod.max; rank++) {
       assert.ok(

@@ -6,13 +6,16 @@ import { HeroMotion } from './motion.js'
 import { Campaign } from './campaign.js'
 import { Run } from './sim.js'
 import { snapshot } from './saves.js'
-import { artStats, clipMeta, getArt, resetArt } from './moonwell.js'
+import { clipMeta } from './moonwell.js'
 import { scales } from './viewport.js'
 import { WEAPONS } from './weapons.js'
 import { enableProgress } from './progression.js'
 import { castCraft, tickCraft } from './spellcraft.js'
 import legacy from '../art/moonwell/runtime.json' with { type: 'json' }
-import { stride } from '../art/motion/sources/heroes.mjs'
+import { paintHero, stride } from './heroRig.js'
+import { cropPose } from './heroFrames.js'
+import { FOOT_X, FOOT_Y } from './heroPixels.js'
+import { isMelee } from './melee.js'
 
 const dt = 1 / 60
 const elapsed = (clip, end = clip.n) => clip.ms.slice(0, end).reduce((sum, ms) => sum + ms, 0)
@@ -112,54 +115,55 @@ test('thumb pressure controls stride cadence and running uses all the in-between
   assert.equal(frames.size, clipMeta(pose.key).n)
 })
 
-test('at every zoom the weapon glow stays on the wrist and a cold turn continues the stride', async (t) => {
+test('at every zoom the glow stays on the grip and a cold turn draws the requested frame offline', (t) => {
   const pose = new HeroPose(new Campaign())
-  pose.clip('Run', 2, 17)
-  const { n, grip } = pose.meta
-  // Decode just one facing. Its neighbor will not be resident at turn time.
-  const index = Buffer.from(JSON.stringify({ [pose.key]: [0, 1] }))
-  const header = Buffer.alloc(4)
-  header.writeUInt32LE(index.length)
-  t.mock.method(
-    globalThis,
-    'fetch',
-    async () => new Response(Buffer.concat([header, index, Buffer.alloc(1)])),
-  )
-  const { Image, createImageBitmap } = globalThis
-  globalThis.Image = class {}
-  globalThis.createImageBitmap = async () => ({ width: 96 * n, height: 96 })
-  t.after(() => {
-    resetArt()
-    if (Image === undefined) delete globalThis.Image
-    else globalThis.Image = Image
-    if (createImageBitmap === undefined) delete globalThis.createImageBitmap
-    else globalThis.createImageBitmap = createImageBitmap
+  const fetch = t.mock.method(globalThis, 'fetch', () => {
+    throw Error('offline')
   })
-  getArt(pose.key)
-  for (let i = 0; i < 50 && artStats().pending; i++) await new Promise((done) => setImmediate(done))
-  assert.ok(getArt(pose.key))
+  const old = globalThis.document
+  globalThis.document = {
+    createElement: () => ({
+      getContext() {
+        return {
+          createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+          putImageData: ({ data }) => {
+            this.pixels = new Uint32Array(data.buffer)
+          },
+        }
+      },
+    }),
+  }
+  t.after(() => {
+    if (old === undefined) delete globalThis.document
+    else globalThis.document = old
+  })
   let sprite, light
   const c = { drawImage: (...args) => (sprite = args) }
   const glow = (_, x, y) => (light = [x, y])
   const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-6)
-  for (const zoom of scales) {
-    const focus = Math.max(1, 0.72 / zoom)
-    assert.ok(pose.draw(c, 180, 220, zoom, 1.18, glow))
-    const [, , , , , x, y] = sprite
-    near((x + 48 * 1.18 - 180) * focus, 0)
-    near((y + 75 * 1.18 - 220) * focus, 27)
-    near(light[0], x + grip[2 * pose.frame] * 1.18)
-    near(light[1], y + grip[2 * pose.frame + 1] * 1.18)
+  for (const [action, face, frame] of [
+    ['Run', 2, 17],
+    ['Run', 3, 18],
+    ['Dash', 3, 1],
+  ]) {
+    pose.clip(action, face, frame)
+    const n = pose.meta.loop ? pose.meta.n : pose.meta.n - 1
+    const { rgba, grip } = paintHero(pose.hero, pose.weapon, action, face, frame / n)
+    const { left, top, w, h } = cropPose(rgba)
+    const unit = 1.18 * 2
+    for (const zoom of scales) {
+      const focus = Math.max(1, 0.72 / zoom)
+      assert.ok(pose.draw(c, 180, 220, zoom, 1.18, glow))
+      const [img, x, y, width, height] = sprite
+      assert.deepEqual([img.width, img.height, width, height], [w, h, w * unit, h * unit])
+      assert.ok(img.pixels[(grip[1] - top) * w + grip[0] - left])
+      near((x + (FOOT_X - left) * unit - 180) * focus, 0)
+      near((y + (FOOT_Y - top) * unit - 220) * focus, 27)
+      near(light[0], x + (grip[0] - left) * unit)
+      near(light[1], y + (grip[1] - top) * unit)
+    }
   }
-  // Temporarily disable new decodes as if the next direction was in flight.
-  delete globalThis.Image
-  pose.clip('Run', 3, 18)
-  pose.clock += dt
-  assert.ok(pose.draw(c, 180, 220, 0.375))
-  assert.equal(sprite[1], 18 * 96)
-  pose.clip('Dash', 3, 1)
-  assert.ok(pose.draw(c, 180, 220, 0.375))
-  assert.equal(sprite[1], 18 * 96)
+  assert.equal(fetch.mock.callCount(), 0)
 })
 
 test('thumb hysteresis, stride continuity, diagonal turns, wall clamps and foot planting', () => {
@@ -251,13 +255,16 @@ test('only successful primary volleys release the correct technique, even when t
       enableProgress(run, { echo: 1, fork: 1, haste: 8 })
       Object.assign(run, { weapon: id, awakened })
       const pose = new HeroPose(run)
-      const target = run.spawn('brute', run.player.x + 140, run.player.y + 140)
+      const melee = isMelee(id)
+      const d = melee ? 60 : 140
+      const target = run.spawn('brute', run.player.x + d, run.player.y + d)
       target.hp = 100000
       run.cast = 0.025
       pose.advance(run, dt)
       assert.equal(pose.action, 'Technique')
       const meta = clipMeta(pose.key)
       assert.ok(pose.frame < meta.releaseFrame)
+      if (melee) target.x += 400
       run.hasRoom = () => false
       assert.equal(run.castSpell(run.runes), false)
       run.cast = 0
@@ -267,9 +274,10 @@ test('only successful primary volleys release the correct technique, even when t
         run.events.some((e) => e.primary),
         false,
       )
-      run.hasRoom = () => true
-      assert.ok(run.castSpell(run.runes))
-      const first = run.shots[0]
+      if (melee) target.x -= 400
+      run.hasRoom = () => !melee
+      assert.ok(run.castSpell(run.runes), id)
+      const first = melee ? run.player : run.shots[0]
       tickCraft(run, 0.3)
       castCraft(run, 0, run.player, 1, true)
       run.useSkill()

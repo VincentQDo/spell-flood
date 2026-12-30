@@ -8,6 +8,7 @@ import { HEROES, TIMING, tickSkill } from './heroes.js'
 import { Wildlands } from './wildlands.js'
 import { enableProgress, setModifiers } from './progression.js'
 import { equip } from './armory.js'
+import { isMelee } from './melee.js'
 import { WEAPONS } from './weapons.js'
 import { maxRanks } from './modifiers.js'
 import { hitPriority, isStrongHit } from './hitFeedback.js'
@@ -172,23 +173,24 @@ test('all 15 weapons retain one launch through palette changes, echoes and parri
     assert.equal(preview[0], id)
     assert.ok(preview.every((key) => bank[key]))
     assert.equal(bank[id].length, 4)
-    r.spawn('brute', r.player.x + 230, r.player.y)
+    const close = isMelee(weapon.id)
+    r.spawn('king', r.player.x + (close ? 100 : 230), r.player.y)
     for (const [i, rune] of ['fork', 'chain', 'frost'].entries()) {
       setModifiers(r, { [rune]: 1 })
       assert.ok(r.castSpell())
       const event = r.events.find((e) => e.type === 'cast' && e.primary === weapon.id)
-      assert.equal(event.rune, rune)
+      assert.equal(event.rune, close ? weapon.art : rune)
       const extra = { type: 'cast', rune: 'prism', angle: 1 }
       r.events.unshift(extra)
       r.events.push(extra, { ...extra, charged: true })
       const before = JSON.stringify(r.saveCampaign())
       frame(r, i * 0.25)
       assert.equal(JSON.stringify(r.saveCampaign()), before)
-      assert.equal(played.filter((c) => c.travel === true).at(-1).key, id)
+      assert.equal(played.filter((c) => c.key === id).at(-1).travel, !close)
     }
     assert.equal(keys().filter((k) => k === id).length, 3)
-    assert.equal(played.filter((c) => c.travel === true).length, 3)
-    unique.add(keys()[0])
+    assert.equal(played.filter((c) => c.travel === true).length, close ? 0 : 3)
+    unique.add(keys().find((key) => key.startsWith('weapon_')))
   }
   assert.equal(unique.size, 15)
 })

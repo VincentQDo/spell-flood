@@ -1,9 +1,10 @@
-// Weapon choices belong to heroes, not to the random level-up pool. All 15
-// use the same bolt and modifier machinery. Only the primary trigger advances
-// a weapon's rhythm. Extra rays, reflected spells and echoes never advance it.
+// Ranged volleys and melee attacks share the modifier machinery.
+// Only the primary trigger advances the weapon's rhythm. Reflected
+// spells, extra rays and echoes never advance it.
 import { layField, poison } from './elements.js'
+import { isMelee, meleeInterval } from './melee.js'
 
-// Power is damage per bolt. Size, flight speed, fan spread and the time
+// Power is damage per bolt or contact. Size, flight speed, fan spread and the time
 // between attacks are multipliers on the player's current modifier ranks.
 const catalog = [
   {
@@ -82,9 +83,10 @@ const catalog = [
     name: 'Dawn Maul',
     color: '#ffbe4b',
     art: 'blast',
-    description: 'Heavy bolts. Every second swing slams the ground ahead.',
+    description: 'Crush a pack ahead. Every second swing lands a heavy slam.',
     surge: 'Slams grow wider and knock enemies back.',
-    power: 18,
+    power: 36,
+    interval: 0.76,
     size: 1.7,
     speed: 0.82,
   },
@@ -94,8 +96,10 @@ const catalog = [
     name: 'Citadel',
     color: '#ff8760',
     art: 'ricochet',
-    description: 'Throw a broad shield. Every third cast breaks nearby enemy shots.',
-    surge: 'Each shield pulse strikes harder for every shot it absorbs.',
+    description: 'Bash foes in front. Every third bash breaks nearby enemy shots.',
+    surge: 'Each shot absorbed adds power to the heavy bash.',
+    power: 27,
+    interval: 0.59,
     size: 1.55,
     speed: 1.05,
     spread: 0.76,
@@ -106,10 +110,10 @@ const catalog = [
     name: 'Sun Glaive',
     color: '#ffe56e',
     art: 'ember',
-    description: 'Quick blades. Every second throw sweeps a half circle in front.',
-    surge: 'The sweep also cuts behind you.',
-    power: 15,
-    interval: 0.8,
+    description: 'Cut a half circle in front. Sweep farther every second swing.',
+    surge: 'The second sweep also cuts behind you.',
+    power: 23,
+    interval: 0.51,
     speed: 1.08,
     spread: 1.15,
   },
@@ -156,10 +160,10 @@ const catalog = [
     name: 'Storm Tonfa',
     color: '#64eaff',
     art: 'chain',
-    description: 'Alternate fists. Every second cast sparks against a close foe.',
-    surge: 'Sparks strike three times as hard while dash recharges.',
-    power: 14,
-    interval: 0.74,
+    description: 'Alternate fists. Every third punch releases a wider lightning strike.',
+    surge: 'Finishers deal extra damage while dash recharges.',
+    power: 18,
+    interval: 0.34,
     speed: 1.13,
     spread: 0.89,
   },
@@ -169,11 +173,11 @@ const catalog = [
     name: 'Thunder Drum',
     color: '#88acff',
     art: 'blast',
-    description: 'Two quick beats, then a thunderclap around the target.',
+    description: 'Pulse around yourself twice, then unleash a wider thunderclap.',
     surge: 'Thunderclaps shave half a second off dash cooldown.',
-    power: 14,
-    interval: 0.53,
     speed: 0.96,
+    power: 19,
+    interval: 0.45,
     size: 1.32,
   },
   {
@@ -182,9 +186,10 @@ const catalog = [
     name: 'Sky Needle',
     color: '#b3fcff',
     art: 'pierce',
-    description: 'Fast spears. Every third cast skips lightning across two foes.',
-    surge: 'The lightning reaches farther and strikes up to five foes.',
-    power: 18,
+    description: 'Thrust through a line. Every third thrust arcs lightning to a nearby foe.',
+    surge: 'Lightning reaches farther and jumps to four neighbors.',
+    power: 25,
+    interval: 0.5,
     speed: 1.5,
     spread: 0.63,
   },
@@ -208,7 +213,9 @@ export function weaponFor(hero, id) {
 // This interval follows a successful cast. The drum rests on its downbeat.
 export function weaponInterval(run) {
   const weapon = weaponFor(run.hero, run.weapon)
-  return weapon.id === 'drum' && run.weaponCasts % 3 === 0 ? 1 : weapon.interval
+  if (!isMelee(weapon.id)) return weapon.interval
+  const rest = weapon.id === 'drum' && run.weaponCasts > 0 && run.weaponCasts % 3 === 0
+  return meleeInterval(run, rest ? 0.74 : weapon.interval)
 }
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi))
@@ -240,8 +247,6 @@ export function planWeapon(run, target, boltSpeed) {
     origin = offset(run, p, facing + Math.PI / 2, cast % 2 ? -flank : flank)
   } else if (weapon.id === 'lantern') {
     origin = offset(run, p, ((cast % 6) * Math.PI) / 3, 86)
-  } else if (weapon.id === 'tonfa') {
-    origin = offset(run, p, facing + Math.PI / 2, cast % 2 ? -18 : 18)
   }
   const x = target.x - (origin ?? p).x
   const y = target.y - (origin ?? p).y
@@ -357,35 +362,6 @@ export function finishWeapon(run, attack, push) {
       if (awakened && cast % 2 === 0)
         strike(run, offset(run, p, facing - Math.PI / 2, 124), target, color, 23)
       break
-    case 'maul':
-      if (cast % 2 === 0) {
-        const center = offset(run, p, facing, 68)
-        const r = (awakened ? 127 : 84) * reach
-        run.emit('burst', center, { rune: 'blast', color, r })
-        area(run, center, r, (e) => {
-          if (awakened) push(run, e, (e.x - p.x) * 0.32, (e.y - p.y) * 0.32)
-          run.damage(e, 17, color)
-        })
-      }
-      break
-    case 'bulwark':
-      if (third) {
-        const r = 158 * reach
-        const before = run.shots.length
-        run.shots = run.shots.filter(
-          (s) => !s.hostile || (s.x - p.x) ** 2 + (s.y - p.y) ** 2 > (r + s.r) ** 2,
-        )
-        const absorbed = before - run.shots.length
-        run.emit('burst', p, { r, color })
-        if (awakened) area(run, p, r, (e) => run.damage(e, 10 + 12 * absorbed, color))
-      }
-      break
-    case 'glaive':
-      if (cast % 2 === 0) {
-        sweep(run, facing, 149, 14, color)
-        if (awakened) sweep(run, facing + Math.PI, 149, 14, color)
-      }
-      break
     case 'fan':
       run.emit('burst', p, { rune: 'fork', r: 56, color, angle: attack.angle })
       if (awakened && third) sweep(run, facing, 193, 10, color, true)
@@ -403,36 +379,6 @@ export function finishWeapon(run, attack, push) {
           if (awakened && !isBoss(e)) e.frozen = Math.max(e.frozen ?? 0, 0.42)
           run.damage(e, 9, color)
         })
-      }
-      break
-    case 'tonfa':
-      if (cast % 2 === 0 && (target.x - p.x) ** 2 + (target.y - p.y) ** 2 <= (160 * reach) ** 2) {
-        const charged = awakened && p.cooldown > 0
-        strike(run, origin, target, color, charged ? 36 : 12)
-        if (charged) run.emit('lightning', target, { color, r: 45 })
-      }
-      break
-    case 'drum':
-      if (third) {
-        const r = 91 * reach
-        run.emit('lightning', target, { color, r })
-        area(run, target, r, (e) => run.damage(e, 12, color))
-        if (awakened) p.cooldown = Math.max(0, p.cooldown - 0.5)
-      }
-      break
-    case 'needle':
-      if (third) {
-        strike(run, p, target, color, 14)
-        // Start the jumping arc on the struck enemy, not at the player.
-        const seen = new Set([target.id])
-        let from = target
-        for (let i = 1; i < (awakened ? 5 : 2); i++) {
-          const next = run.nearest(from.x, from.y, seen, (awakened ? 240 : 150) * reach)
-          if (!next) break
-          strike(run, from, next, color, 14)
-          seen.add(next.id)
-          from = next
-        }
       }
       break
   }

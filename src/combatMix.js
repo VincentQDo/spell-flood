@@ -368,7 +368,7 @@ export class CombatMix {
       1,
       0,
       'combat',
-      true,
+      !cast.melee,
     )
     if (!cast.charged && accent && this.t >= this.peakUntil && this.ready('surge', 0.4))
       this.play('surge', 0.5, 0.99 - 0.09 * power, 0, 1, 0.009)

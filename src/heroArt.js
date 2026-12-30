@@ -271,3 +271,5 @@ export function companions(c, run, t, calm, glow, hero = run.player) {
     c.restore()
   }
 }
+
+export { heroPortrait } from './heroFrames.js'

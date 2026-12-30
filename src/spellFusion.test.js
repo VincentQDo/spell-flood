@@ -3,12 +3,12 @@ import assert from 'node:assert/strict'
 import { WEAPONS } from './weapons.js'
 import { createSpellCache, describeSpell, fullBolt, spellName } from './spellFusion.js'
 import { spellPixels } from './spellPixels.js'
-import { drawShot, addTrails } from './spellArt.js'
+import { drawShot, addTrails, fusionForShot, HorizonArt, horizonBolt } from './spellArt.js'
 import { Campaign } from './campaign.js'
 import { snapshot, restore } from './saves.js'
 import { setModifiers } from './progression.js'
 import { createSpellDemo } from './spellPreview.js'
-import { maxRanks } from './modifiers.js'
+import { maxRanks, maxMelee, meleeHero } from './modifiers.js'
 import { castCraft, compactShots, tickCraft } from './spellcraft.js'
 
 const ranks = (mask) =>
@@ -127,10 +127,22 @@ test('ten primary casts per weapon and awakening, parry fans, skill rings and ec
     for (const awakened of [false, true]) {
       const { run } = createSpellDemo({ hero: w.hero, weapon: w.id, mods, awakened })
       const style = cache.resolve(run)
+      const melee = meleeHero(w.hero)
       const traces = new Set()
+      const points = run.enemies.map(({ x, y }) => ({ x, y }))
       for (let i = 0; i < 10; i++) {
+        if (melee) {
+          for (const [j, enemy] of run.enemies.entries()) Object.assign(enemy, points[j])
+          run.reindex()
+        }
         assert.ok(run.castSpell(run.runes))
         tickCraft(run, 0.3)
+        if (melee) {
+          assert.equal(run.shots.some(fullBolt), false)
+          assert.ok(run.events.some((e) => e.type === 'melee' && e.weapon === w.id))
+          tickCraft(run, 0.2)
+          continue
+        }
         assert.equal(run.shots.length, 12)
         for (const s of run.shots) {
           traces.add(s.art)
@@ -139,8 +151,11 @@ test('ten primary casts per weapon and awakening, parry fans, skill rings and ec
         for (const s of run.shots) s.life = 0
         compactShots(run)
       }
-      assert.ok(traces.size > 1)
-      assert.equal(run.events.filter((e) => e.type === 'cast' && e.charged).length, 2)
+      if (melee) {
+        assert.equal(run.weaponCasts, 10)
+        assert.equal(run.craftState.echoes.length, 0)
+      } else assert.ok(traces.size > 1)
+      assert.equal(run.events.filter((e) => e.type === 'cast' && e.primary && e.charged).length, 2)
       castCraft(run, 0, run.player, 1, true)
       castCraft(run, 0, run.player, 6)
       tickCraft(run, 0.3)
@@ -250,4 +265,97 @@ test('a resumed return keeps the same skin when its legacy school says Recall', 
   const expected = cache.resolve(source).sheet
   assert.equal(head(resumed.shots[0], cache.resolve(resumed)).sheet, expected)
   assert.deepEqual(save(resumed), data)
+})
+
+test('a live equipment change preserves bolts in flight and their current elemental palette', () => {
+  const cache = createSpellCache((s) => ({ id: s.weapon.id }))
+  const run = { hero: 'hero', weapon: 'astrolabe', mods: {} }
+  const old = cache.resolve(run)
+  const shot = {
+    kind: 'bolt', id: 1, r: 15, x: 4, y: 10, vx: 5, vy: 5, runes: ['ember'],
+    craft: { phase: 'back', primary: run.weapon },
+  }
+  run.weapon = 'sundial'
+  const current = cache.resolve(run)
+  assert.equal(head(shot, current).sheet, old.sheet)
+  const fresh = { ...shot, craft: { ...shot.craft, primary: 'sundial' } }
+  assert.equal(head(fresh, current).sheet, current.sheet)
+  run.mods = ranks(3)
+  const fusion = cache.resolve(run)
+  const recolored = fusionForShot(shot, fusion)
+  assert.equal(recolored.weapon.id, 'astrolabe')
+  assert.equal(recolored.color, fusion.color)
+  assert.equal(recolored.wakeKey, 'bolts/astrolabe/03-frostfire')
+  const trails = new Map()
+  addTrails(trails, [shot], dt, false, true, fusion, run.mods)
+  assert.equal(trails.get(shot.id).key, recolored.key)
+  for (let i = 0; i < 500; i++) assert.equal(head(shot, fusion).sheet, recolored.sheet)
+  assert.equal(cache.stats.compositions, 4)
+})
+
+test('each melee preview performs five real strikes, including its full talent build', () => {
+  for (const w of weapons.filter((w) => meleeHero(w.hero))) {
+    for (const mods of [{}, maxMelee]) {
+      const demo = createSpellDemo({ hero: w.hero, weapon: w.id, mods, awakened: true })
+      assert.equal(demo.run.mods.reach, mods.reach ?? 0)
+      let contacts = 0
+      while (!demo.ended) {
+        demo.step()
+        contacts += demo.run.events.filter((e) => e.type === 'melee' && e.targets > 0).length
+      }
+      assert.equal(demo.run.casts, 5)
+      assert.equal(demo.run.weaponCasts, 5)
+      assert.ok(contacts >= 5)
+      assert.equal(demo.run.craftState.echoes.length, 0)
+    }
+  }
+})
+
+test('Event Horizon draws at most twelve actual stars and leaves normal bolts and permanent stars intact', () => {
+  const horizon = new HorizonArt()
+  const player = { x: 72, y: 60 }
+  const star = (i) => {
+    const angle = i * Math.PI / 60
+    return Object.freeze({
+      id: i, x: player.x + 66 * Math.cos(angle), y: player.y + 66 * Math.sin(angle),
+      vx: -Math.sin(angle), vy: Math.cos(angle), r: 20, kind: 'bolt',
+      craft: { phase: 'horizon' }, runes: [],
+    })
+  }
+  const shots = Array.from({ length: 240 }, (_, i) => star(i))
+  const rest = ['star', 'out', 'back'].map((phase, i) => ({
+    ...star(i + 240), art: 'orbit', craft: { phase },
+  }))
+  rest.push({ ...star(243), hostile: true, art: 'archer' })
+  for (const s of shots) {
+    assert.ok(horizonBolt(s))
+    horizon.collect(s)
+  }
+  assert.ok(rest.every((s) => !horizonBolt(s)))
+  assert.equal(horizon.count, 12)
+  const style = describeSpell({ mods: maxRanks })
+  const trails = new Map()
+  addTrails(trails, [...shots, ...rest], dt, false, true, style, maxRanks)
+  assert.deepEqual([...trails.keys()], rest.map(s => s.id))
+  const positions = []
+  let rings = 0
+  const noop = () => {}
+  const c = {
+    translate: (x, y) => positions.push([x, y]),
+    arc(x, y, r) {
+      assert.deepEqual([x, y, r], [player.x, player.y, 66])
+      rings++
+    },
+    save: noop, restore: noop, moveTo: noop, lineTo: noop, beginPath: noop,
+    rotate: noop, closePath: noop, fill: noop, stroke: noop,
+  }
+  horizon.draw(c, player, style, false)
+  assert.equal(horizon.count, 0)
+  assert.equal(positions.length, 12)
+  assert.ok(positions.every(([x, y]) => shots.some(s => s.x === x && s.y === y)))
+  horizon.collect(star(1))
+  horizon.collect(star(2))
+  horizon.draw(c, player, style, true)
+  assert.equal(rings, 1)
+  assert.equal(positions.length, 13)
 })

@@ -1,5 +1,6 @@
 import { paintImpact } from './combatFx.js'
 import { hitPriority, isStrongHit } from './hitFeedback.js'
+import { projectileSignature } from './projectileFx.js'
 import { WEAPONS } from './weapons.js'
 
 const tau = 2 * Math.PI
@@ -65,6 +66,7 @@ export class BattleFeedback {
       launch.facing = shot.facing
       launch.weapon = WEAPONS[shot.primary]
       launch.charged = shot.charged
+      launch.melee = !!shot.melee
     }
 
     this.kickAge = calm ? Infinity : this.kickAge + dt
@@ -85,6 +87,7 @@ export class BattleFeedback {
       f.id = e.id
       f.strong = isStrongHit(e) || e.lethal
       f.material = hitMaterial(e)
+      f.weapon = WEAPONS[e.weapon]
       f.color = e.reflected ? '#77fffa' : e.critical ? '#ffe97f' : f.material.color
       if (!calm && (e.reflected || e.critical) && this.kickAge >= 0.55) {
         this.kickAge = 0
@@ -112,33 +115,8 @@ export function recoilPose(c, f) {
   c.translate(0, -27)
 }
 
-// Stroke silhouettes in local shot space. Unlike the hand, the flare on a
-// detached gate must face back toward its target, not toward the gate.
-function vanes(c, hero) {
-  c.beginPath()
-  for (let sign = -1; sign <= 1; sign += 2) {
-    c.moveTo(-4, sign * 3)
-    if (hero === 'tempest') {
-      c.lineTo(8, sign * 11)
-      c.lineTo(6, sign * 5)
-      c.lineTo(20, sign * 9)
-    } else if (hero === 'ranger') {
-      c.lineTo(-13, sign * 10)
-    } else if (hero === 'knightess') {
-      c.lineTo(2, sign * 12)
-      c.lineTo(9, sign * 12)
-    } else if (hero === 'kitsune') {
-      c.lineTo(9, sign * 12)
-      c.lineTo(14, sign * 11)
-      c.lineTo(9, sign * 6)
-      c.lineTo(-4, sign * 3)
-    } else c.lineTo(0, sign * 13)
-  }
-  c.stroke()
-}
-
 export function paintLaunch(c, f, calm, zoom) {
-  if (f.age >= f.life) return
+  if (f.melee || f.age >= f.life) return
   const t = calm ? 0.35 : f.age / f.life
   const size = (f.charged ? 1.3 : 1) * Math.max(1, 0.6 / zoom)
   c.save()
@@ -147,16 +125,7 @@ export function paintLaunch(c, f, calm, zoom) {
   c.translate(26 + t * 18, 0)
   c.scale(size * f.weapon.speed, size * Math.sqrt(f.weapon.size))
   c.globalAlpha = calm ? 0.7 : Math.min(1, 1.6 * (1 - t))
-  c.strokeStyle = f.weapon.color
-  c.lineWidth = 4
-  vanes(c, f.weapon.hero)
-  c.fillStyle = '#fffbd4'
-  c.beginPath()
-  c.moveTo(-9, 0)
-  c.lineTo(0, -4)
-  c.lineTo(24, 0)
-  c.lineTo(0, 4)
-  c.fill()
+  projectileSignature(c, f.weapon, t, false)
   c.restore()
 }
 
@@ -166,6 +135,13 @@ export function paintContact(c, f, calm) {
   c.save()
   c.globalAlpha = calm ? 0.7 : Math.min(1, (1 - t) * 1.6)
   const drawn = paintImpact(c, f.material.clip, f, calm, f.strong ? 49 : 30)
+  if (f.weapon) {
+    c.save()
+    c.translate(f.x, f.y)
+    c.rotate(f.angle)
+    projectileSignature(c, f.weapon, t, true)
+    c.restore()
+  }
   if (f.strong || !drawn) {
     c.translate(f.x, f.y)
     c.rotate(f.angle)

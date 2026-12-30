@@ -1,6 +1,6 @@
 // Campaign rewards are separate from level offers. The seed chooses cards.
 // A unique receipt identifies the attempt for idempotent victory credit.
-import { MODS, modIds } from './modifiers.js'
+import { MODS, rankIds, allIds } from './modifiers.js'
 import { nearestShrine } from './sites.js'
 
 function catalog(rows) {
@@ -31,7 +31,7 @@ export const RELICS = catalog([
   ['grimoire', 'Cursed Grimoire', '#e93e9c', 'Deal 20% more damage. Enemies move 10% faster.'],
 ])
 
-const normal = modIds.filter((id) => MODS[id].rarity === 'normal')
+const normal = allIds.filter((id) => MODS[id].rarity === 'normal')
 const openNormals = (run) => normal.filter((id) => run.mods[id] < MODS[id].max)
 export const relicWave = (wave) => wave === 3 || wave === 6 || wave === 9
 
@@ -93,7 +93,7 @@ function treasureOffer(run) {
   ]
   if (!run.homecoming) groups.push(['compass'])
   const build = []
-  if (run.rerolls < 3 && modIds.some((id) => run.mods[id] < MODS[id].max)) build.push('crystal')
+  if (run.rerolls < 3 && rankIds(run.mods).some((id) => run.mods[id] < MODS[id].max)) build.push('crystal')
   if (!run.rewards.lens && openNormals(run).length) build.push('lens')
   if (build.length) groups.push(build)
 
@@ -293,7 +293,7 @@ export function restoreRewards(run, data) {
     run.wave > 1 && !relicWave(run.wave - 1) && run.status === 'playing'))
   check(!shield || treasure === 'shield')
   check(treasure !== 'chalice' || !run.pacts.includes('drought'))
-  check(lens === null || (normal.includes(lens) && run.wave > 1))
+  check(lens === null || (normal.includes(lens) && Object.hasOwn(run.mods, lens) && run.wave > 1))
   check(!legacy || (!relics.length && !treasure && !lens))
   check(legacy || (!run.chests && run.offer?.kind !== 'chest'))
   const r = run.rewards = { ...newRewards(receipt), legacy, relics: [...relics],

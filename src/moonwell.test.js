@@ -74,6 +74,8 @@ test('production packs match the source PNGs and exclude rehearsal and reference
   assert.equal(report.packs, packs.size)
   assert.equal(selection('mobs/strips/M04-crownroot-hart-action'), 'rehearsal')
   assert.equal(selection('hazards/strips/H08-last'), 'rehearsal')
+  assert.equal(selection('heroes/Orin/Idle-S'), 'reference')
+  assert.equal(selection('loadouts/astrolabe/E'), 'reference')
   assert.equal(selection('world/thornveil/verdant-oath'), 'game')
   assert.equal(selection('bosses/strips/B04-ash-king-05-crown-orbit'), 'rehearsal')
 })
@@ -169,7 +171,7 @@ test('lazy atlas loads isolate a damaged pack, deduplicate requests and evict co
   })
   const warnings = t.mock.method(console, 'warn', () => {})
   const requests = t.mock.method(globalThis, 'fetch', async (name) => {
-    if (name.endsWith('heroes-Raik.pack')) return new Response('bad data')
+    if (name.endsWith('mobs.pack')) return new Response('bad data')
     return new Response(readFileSync(new URL('../public/' + name, import.meta.url)))
   })
   const settle = async () => {
@@ -177,8 +179,13 @@ test('lazy atlas loads isolate a damaged pack, deduplicate requests and evict co
       await new Promise((done) => setImmediate(done))
     assert.equal(artStats().pending, 0)
   }
-  const key = 'heroes/Orin/Idle-S'
-  const bad = 'heroes/Raik/Idle-S'
+  const key = 'bosses/strips/B01-oathbreaker-01-arrival'
+  const {
+    w: width,
+    h: height,
+    origin: [ax, ay],
+  } = clipMeta(key)
+  const bad = 'mobs/strips/M01-briar-guard-action'
   prewarm([key, key, bad, bad])
   await settle()
   assert.equal(requests.mock.callCount(), 2)
@@ -189,7 +196,7 @@ test('lazy atlas loads isolate a damaged pack, deduplicate requests and evict co
   const source = PNG.sync.read(
     readFileSync(new URL('../art/motion/' + key + '.png', import.meta.url)),
   )
-  const pack = readFileSync(new URL('../public/moonwell/heroes-Orin.pack', import.meta.url))
+  const pack = readFileSync(new URL('../public/moonwell/bosses.pack', import.meta.url))
   const end = 4 + pack.readUInt32LE()
   const [pos, size] = JSON.parse(pack.subarray(4, end))[key]
   const grid = PNG.sync.read(pack.subarray(end + pos, end + pos + size))
@@ -207,10 +214,19 @@ test('lazy atlas loads isolate a damaged pack, deduplicate requests and evict co
       drawImage(image, sx, sy, w, h, dx, dy, dw, dh) {
         assert.equal(image, mask)
         assert.deepEqual([dw, dh], [w * 2, h * 2])
-        const restored = new PNG({ width: 96, height: 96, fill: true })
-        PNG.bitblt(grid, restored, sx, sy, w, h, (dx + 100) / 2 + 48, (dy - 70) / 2 + 75)
-        const original = new PNG({ width: 96, height: 96 })
-        PNG.bitblt(source, original, i * 96, 0, 96, 96, 0, 0)
+        const restored = new PNG({ width, height, fill: true })
+        PNG.bitblt(
+          grid,
+          restored,
+          sx,
+          sy,
+          w,
+          h,
+          (dx + 100) / 2 + width * ax,
+          (dy - 70) / 2 + height * ay,
+        )
+        const original = new PNG({ width, height })
+        PNG.bitblt(source, original, i * width, 0, width, height, 0, 0)
         assert.ok(restored.data.equals(original.data), 'frame ' + i)
       },
     }
@@ -223,8 +239,8 @@ test('lazy atlas loads isolate a damaged pack, deduplicate requests and evict co
   }
   assert.equal(scales, clipMeta(key).n * 2)
   prewarm(
-    Object.keys(clips).filter(
-      (key) => key.startsWith('heroes/Orin/') || key.startsWith('heroes/Briar/'),
+    Object.keys(motionClips).filter(
+      (key) => selection(key) === 'game' && ['bosses', 'effects'].includes(packFor(key)),
     ),
   )
   await settle()

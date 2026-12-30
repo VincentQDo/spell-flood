@@ -1,5 +1,14 @@
 import { crowdSizes } from './wildlands.js'
-import { activeMods, maxRanks, modIds, modRanks, volleySize } from './modifiers.js'
+import {
+  activeMods,
+  maxRanks,
+  maxMelee,
+  maxFor,
+  hasTechniques,
+  rankIds,
+  modRanks,
+  attackSummary,
+} from './modifiers.js'
 import { RUNES } from './sim.js'
 import { HEROES } from './heroes.js'
 import { icon } from './icons.js'
@@ -52,10 +61,23 @@ export const presets = [
   ['All 34 max', 'blast', maxRanks],
 ].map(([name, art, ranks]) => ({ name, art, mods: modRanks(ranks) }))
 
+const ultimate = presets.at(-1)
 const namedBuilds = [...presets, ...Object.values(showcases)]
+const maxName = (mods) => 'All ' + rankIds(mods).length + ' max'
+export function presetRanks(index, hero) {
+  const choice = presets[index]
+  return modRanks(choice === ultimate ? maxFor(hero) : choice.mods, hero)
+}
 export function presetName(mods) {
+  const melee = hasTechniques(mods)
+  if (melee && rankIds(mods).every((id) => mods[id] === maxMelee[id])) return maxName(mods)
   return (
-    namedBuilds.find((p) => modIds.every((id) => p.mods[id] === (mods[id] || 0)))?.name || 'Custom'
+    namedBuilds.find(
+      (p) =>
+        (!melee || p !== ultimate) &&
+        (melee || !hasTechniques(p.mods)) &&
+        rankIds(mods).every((id) => (p.mods[id] || 0) === (mods[id] || 0)),
+    )?.name || 'Custom'
   )
 }
 
@@ -63,6 +85,7 @@ export function workshop(draft, { close, btn, touch, hasKey, portrait, asset }, 
   const current = presetName(draft.mods)
   const picks = presets
     .map(({ name, art }, i) => {
+      if (presets[i] === ultimate) name = maxName(draft.mods)
       const key = (i + 1) % 10
       return `<button class="spellpick" data-do="preset-${i}" aria-pressed="${current === name}" style="--tone:${RUNES[art].color}">${bolt(art)}<span class="combo">${name}</span>${touch || hasKey('Digit' + key) ? '' : '<kbd>' + key + '</kbd>'}</button>`
     })
@@ -70,7 +93,7 @@ export function workshop(draft, { close, btn, touch, hasKey, portrait, asset }, 
   const crew = Object.entries(HEROES)
     .map(
       ([id, h]) =>
-        `<button class="lab-hero" data-do="castas-${id}" aria-pressed="${draft.hero === id}" style="--hero:${h.color}">${portrait(id, asset)}${h.name}</button>`,
+        `<button class="lab-hero" data-do="castas-${id}" aria-pressed="${draft.hero === id}" style="--hero:${h.color}">${portrait(id, asset, '', id === draft.hero ? draft.weapon : undefined)}${h.name}</button>`,
     )
     .join('')
   const choice = (key, title, options) =>
@@ -84,9 +107,8 @@ export function workshop(draft, { close, btn, touch, hasKey, portrait, asset }, 
       .join('')}</div></div>`
   const toggle = (id, name, value) =>
     `<button class="lab-toggle" data-do="${id}" aria-pressed="${value}">${name}<b>${value ? 'On' : 'Off'}</b></button>`
-  const n = volleySize(draft.mods)
   return `${close}<h2>Sandbox</h2>
-    <div class="lab-tags">${current} · ${activeMods(draft.mods).length} modifiers · ${n} ${n === 1 ? 'bolt' : 'bolts'} per cast</div>
+    <div class="lab-tags">${current} · ${activeMods(draft.mods).length} modifiers · ${attackSummary(draft.mods)}</div>
     <div class="presets fill">${picks}</div>
     <div class="lab-crew fill">${crew}</div>
     ${armoryEntry(draft.hero, draft)}

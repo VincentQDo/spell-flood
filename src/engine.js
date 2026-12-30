@@ -30,10 +30,21 @@ import { HEROES } from './heroes.js'
 import { paintActiveSkill, paintSkill, warmSkills, companions } from './heroArt.js'
 import { HeroPose, drawPose } from './heroPose.js'
 import { paintImpact, paintSpark, paintSpellAccent, sparkFamily, warmImpacts } from './combatFx.js'
-import { MODS, modIds } from './modifiers.js'
+import { WeaponFx } from './weaponFx.js'
+import { MODS, allIds } from './modifiers.js'
 import { RUNES } from './sim.js'
-import { addTrails, drawShot, drawTrails, bloom, corona, spellWake } from './spellArt.js'
-import { createSpellCache, fullBolt } from './spellFusion.js'
+import {
+  addTrails,
+  HorizonArt,
+  horizonBolt,
+  fusionForShot,
+  drawShot,
+  drawTrails,
+  bloom,
+  corona,
+  spellWake,
+} from './spellArt.js'
+import { createSpellCache } from './spellFusion.js'
 import { warmElements, paintElements, paintFields, badges, faultWarning } from './elementArt.js'
 import { REACTIONS } from './elements.js'
 import { drawSorcery, warmSorcery } from './sorcery.js'
@@ -388,6 +399,7 @@ class Arena extends Phaser.Scene {
     this.heroPose = null
     this.elementFx = []
     this.cleaves = []
+    this.weaponFx = new WeaponFx()
     this.fallen = []
     this.clearedCircles = []
     this.bossTracks = new WeakMap()
@@ -785,9 +797,13 @@ class Arena extends Phaser.Scene {
         this.sparks(x, y, '#ffe08c', 30, 340)
         this.shake = 0.18
         break
+      case 'melee':
+        this.weaponFx.strike(e, this.spellCache.resolve(this.run))
+        break
       case 'cast': {
         this.heroPose.event(e)
         this.feedback.cast(e)
+        if (e.melee) break
         if (e.charged || this.clock - this.lastCast >= 0.13) {
           this.lastCast = this.clock
           const style = this.run.mods && this.spellCache.resolve(this.run)
@@ -851,9 +867,9 @@ class Arena extends Phaser.Scene {
     if (this.run.mods && this.ranks !== this.run.mods) {
       if (this.run.campaign && this.ranks) {
         const gained = (id) => this.run.mods[id] > this.ranks[id]
-        const rarity = modIds.some((id) => gained(id) && MODS[id].rarity === 'unique')
+        const rarity = allIds.some((id) => gained(id) && MODS[id].rarity === 'unique')
           ? 'unique'
-          : modIds.some((id) => gained(id) && MODS[id].rarity === 'rare')
+          : allIds.some((id) => gained(id) && MODS[id].rarity === 'rare')
             ? 'rare'
             : null
         if (rarity) this.accent(rarity, this.run.player, 118, 0.54)
@@ -900,6 +916,7 @@ class Arena extends Phaser.Scene {
         recoil ? recoil * Math.sin(this.clock * 67) : this.feedback.kickX,
         recoil ? recoil * Math.sin(this.clock * 83) : this.feedback.kickY,
       )
+    this.weaponFx.advance(dt)
     this.expire(this.cleaves, dt)
     this.expire(this.fallen, dt)
     this.expire(this.clearedCircles, dt)
@@ -1074,32 +1091,34 @@ class Arena extends Phaser.Scene {
     for (const d of run.drops) if (inView(run.view, d.x, d.y, 60)) item(c, d, t)
     const target =
       !run.photo && this.api.settings.target && run.time > 0 && run.status === 'playing'
-        ? run.nearest(p.x, p.y)
+        ? run.weaponTarget()
         : null
     if (target) aimBrackets(c, target, 1 - run.cast / run.castInterval, calm)
     for (const f of this.fx)
       if (f.kind === 'ghost' && !calm) {
         c.globalAlpha = (1 - f.age / f.life) * 0.45
-        // Leave a gap while decoding instead of mixing in a different walk sprite.
-        drawPose(c, f.key, f.frame, f.x, f.y, 1, 1.18 * Math.max(1, 0.72 / run.view.zoom))
+        const scale = 1.18 * Math.max(1, 0.72 / run.view.zoom)
+        drawPose(c, f.key, f.frame, f.x, f.y, 1, scale, this.heroPose.weapon)
       }
     c.globalAlpha = 1
+    const horizon = (this.horizon ??= new HorizonArt())
     // Dense volleys share an additive layer. Paint every projectile over
     // the combined glow to keep individual sprite silhouettes visible.
     if (this.dense && !this.fast && !calm) {
       c.globalCompositeOperation = 'lighter'
       c.globalAlpha = 0.28
       for (const s of run.shots)
-        if (!s.hostile && inView(run.view, s.x, s.y, 64)) {
-          const light = glowTexture(fullBolt(s) ? style.color : s.color)
+        if (!s.hostile && !horizonBolt(s) && inView(run.view, s.x, s.y, 64)) {
+          const light = glowTexture(fusionForShot(s, style)?.color ?? s.color)
           const size = Math.min(56, Math.round(15 + s.r * 2))
           c.drawImage(light, Math.round(s.x) - size, Math.round(s.y) - size, size * 2, size * 2)
         }
       c.globalAlpha = 1
       c.globalCompositeOperation = 'source-over'
     }
-    for (const s of run.shots)
-      if (!s.hostile && inView(run.view, s.x, s.y, wake ? 200 : 64))
+    for (const s of run.shots) {
+      if (horizonBolt(s)) horizon.collect(s)
+      else if (!s.hostile && inView(run.view, s.x, s.y, wake ? 200 : 64))
         drawShot(
           c,
           s,
@@ -1111,6 +1130,8 @@ class Arena extends Phaser.Scene {
           wake,
           this.fast ? 46 : this.dense ? 28 : 0,
         )
+    }
+    horizon.draw(c, run.player, style, calm)
     // Leave telegraphs and the player above all friendly impact fragments.
     for (const f of this.fx) {
       if (f.kind === 'ghost' || !inView(run.view, f.x, f.y, f.r || 160)) continue
@@ -1132,6 +1153,7 @@ class Arena extends Phaser.Scene {
       }
     }
     c.globalAlpha = 1
+    this.weaponFx.draw(c, run.view, calm, this.fast || this.dense)
     paintLaunch(c, this.feedback.launch, calm, run.view.zoom)
     paintContact(c, this.feedback.contact, calm)
     for (const f of this.fallen)

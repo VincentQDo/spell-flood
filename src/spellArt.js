@@ -1,6 +1,7 @@
 import { RUNES } from './sim.js'
 import { fullBolt } from './spellFusion.js'
 import { getArt } from './moonwell.js'
+import { engraveWake } from './projectileFx.js'
 
 const tau = Math.PI * 2
 // Each row is four hand-pixelled poses facing right. Keep the row contract
@@ -55,7 +56,7 @@ const nameOf = (shot) =>
 // 1.5 MiB head cache. The original images stay in Moonwell's resident set.
 const joined = new Map()
 export const wakeBytes = 960 * 48 * 4
-export function composeWake(source, head) {
+export function composeWake(source, head, style) {
   const sheet = document.createElement('canvas')
   sheet.width = 960
   sheet.height = 48
@@ -67,6 +68,7 @@ export function composeWake(source, head) {
     // untouched wake pixels, extending the join beneath the live bevel.
     const x = i * 120
     c.drawImage(source, x, 0, 80, 48, x, 0, 90, 48)
+    if (style) engraveWake(c, x, i, style)
     c.drawImage(head, (i & 3) * 32, 0, 32, 32, x + 80, 8, 32, 32)
   }
   return sheet
@@ -79,13 +81,97 @@ export function spellWake(style) {
   if (!source) return null
   let image = null
   try {
-    image = composeWake(source, style.sheet)
+    image = composeWake(source, style.sheet, style)
   } catch {
     // Drawing is still possible with the existing 32 px head and ribbons.
   }
   if (joined.size === 2) joined.delete(joined.keys().next().value)
   joined.set(style.key, image)
   return image
+}
+
+export function fusionForShot(s, style) {
+  if (!style || !fullBolt(s)) return null
+  const id = s.craft.primary
+  return id && id !== style.weapon.id ? style.forWeapon?.(id) ?? style : style
+}
+
+// During a gear change there may be three weapons in flight on one hero.
+// Use a resident strip or fall back to the original head plus curved trail.
+// Never recompose or evict a wake per shot.
+function wakeFor(fusion, style, wake) {
+  return fusion === style ? wake : fusion && joined.get(fusion.key)
+}
+
+// Returned bolts can pile up by the hundreds at the same radius. Render
+// at most one marker per occupied sector, anchored to a real moving star.
+// Empty sectors stay empty, so a close cluster never implies full coverage.
+export function horizonBolt(s) {
+  return !s.hostile && s.craft?.phase === 'horizon'
+}
+
+export class HorizonArt {
+  constructor() {
+    this.slots = new Array(12)
+    this.clear()
+  }
+
+  clear() {
+    this.count = 0
+    this.filled = 0
+  }
+
+  collect(s) {
+    if (this.filled === 4095) return
+    // Velocity is tangent to the orbit. Use the first tangent as the
+    // reference so sector boundaries move with the orbit, without flicker.
+    let slot = 0
+    if (!this.count) {
+      this.x = s.vx
+      this.y = s.vy
+    } else {
+      const dot = this.x * s.vx + this.y * s.vy
+      const cross = this.x * s.vy - this.y * s.vx
+      slot = (12 + Math.round(12 * Math.atan2(cross, dot) / tau)) % 12
+    }
+    if (this.filled & (1 << slot)) return
+    this.filled |= 1 << slot
+    this.slots[this.count++] = s
+  }
+
+  draw(c, player, style, calm) {
+    const n = this.count
+    if (!n) return
+    c.save()
+    if (n >= 6) {
+      const s = this.slots[0]
+      const r = Math.hypot(s.x - player.x, s.y - player.y)
+      c.beginPath()
+      c.arc(player.x, player.y, r, 0, tau)
+      c.strokeStyle = style.wake
+      c.lineWidth = 2
+      c.globalAlpha = calm ? 0.25 : 0.46
+      c.stroke()
+    }
+    c.globalAlpha = calm ? 0.83 : 1
+    for (let i = 0; i < n; i++) {
+      const s = this.slots[i]
+      c.save()
+      c.translate(s.x, s.y)
+      const size = Math.min(15, Math.max(9, s.r * 0.68))
+      spike(c, 0, size, size * 0.6, style.rim)
+      c.rotate(Math.PI)
+      spike(c, 0, size, size * 0.6, style.rim)
+      c.rotate(Math.PI / 2)
+      spike(c, 0, size * 0.92, size * 0.43, '#fff9c7')
+      c.rotate(Math.PI)
+      spike(c, 0, size * 0.92, size * 0.43, '#fff9c7')
+      c.restore()
+      this.slots[i] = undefined
+    }
+    c.restore()
+    this.clear()
+  }
 }
 
 function trailLife(hostile, school, calm, dense) {
@@ -106,9 +192,12 @@ export function addTrails(live, shots, dt, calm, dense = false, style, mods) {
     if (!pts.length) live.delete(key)
   }
   for (const s of shots) {
+    // Leave the outbound and return ribbons to fade at the catch point.
+    if (horizonBolt(s)) continue
     let trail = live.get(s.id)
-    const fusion = style && fullBolt(s) ? style : null
-    if (wake && fusion && (straight || calm)) continue
+    const fusion = fusionForShot(s, style)
+    const strip = wakeFor(fusion, style, wake)
+    if (strip && (straight || calm)) continue
     if (!trail || trail.key !== fusion?.key) {
       const school = fusion ? 'fusion' : nameOf(s)
       const tail = s.kind === 'bolt' ? s.runes[1] : s.runes?.[0]
@@ -128,7 +217,7 @@ export function addTrails(live, shots, dt, calm, dense = false, style, mods) {
     }
     // Once a wake is available keep just one light path through the actual
     // turn. A straight volley needs no extra ribbons or trailing sparks.
-    trail.hasWake = !!(wake && fusion)
+    trail.hasWake = !!strip
     if (s.lit) {
       trail.color = s.color
       trail.second = '#fff150'
@@ -257,7 +346,7 @@ export function drawTrails(c, live, calm, dense = false, fast = false) {
 }
 
 export function drawShot(c, s, sheet, t, calm, glow, style, wake, trim = 0) {
-  const fusion = style && fullBolt(s) ? style : null
+  const fusion = fusionForShot(s, style)
   const school = fusion ? 'fusion' : nameOf(s)
   const index = fusion?.sheet ? 0 : rows.indexOf(fusion?.weapon.art ?? school)
   const x = Math.round(s.x),
@@ -267,7 +356,7 @@ export function drawShot(c, s, sheet, t, calm, glow, style, wake, trim = 0) {
     s.orbitTime > 0
       ? s.angle + (1 - s.orbitTime / 0.84) * tau + Math.PI / 2
       : Math.atan2(s.vy, s.vx)
-  const strip = fusion && wake
+  const strip = wakeFor(fusion, style, wake)
   const phase = calm ? 0 : Math.floor(t * (strip ? 20 : 13) + s.id) & 7
   const frame = phase & 3
   if (glow) glow(c, x, y, size * 0.99, fusion?.color ?? s.color, s.hostile ? 0.83 : 0.57)

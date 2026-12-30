@@ -77,17 +77,21 @@ function stamp(pixels, style, frame) {
 
   // Keep a different contour even when viewed without color or enchantments.
   switch (weapon.id) {
-    case 'astrolabe': // Crescent framing a white moon
-      jewel(17, 16, 11, shade)
-      jewel(17, 16, 9, rim)
-      jewel(17, 16, 7, body)
-      shape(shade, 16, 8, 12, 13, 12, 19, 17, 24, 9, 20, 8, 14)
-      line(light, 17, 6, 26, 15, 22, 13)
-      jewel(18, 16, 5, light)
-      line(light, 4, 16, 11, 16)
+    case 'astrolabe': // A cyan half-moon cradles a pulsing four-point star.
+      shape(shade, 23, 3, 13, 10, 11, 17, 15, 23, 24, 29, 9, 26, 4, 17, 9, 6)
+      shape(rim, 21, 4, 11, 11, 9, 16, 12, 22, 20, 28, 9, 24, 5, 16, 9, 7)
+      line(0x96ffff, 18, 5, 9, 10, 7, 16, 9, 22, 16, 26)
+      jewel(19, 16, 7 + pulse, mask ? body : 0x40dbff)
+      line(light, 18, 9, 18, 23)
+      line(light, 11, 16, 28, 16)
+      jewel(18, 16, 4, light)
       break
     case 'sundial':
-      for (const x of [7, 25]) for (const y of [7, 25]) jewel(x, y, 2, rim)
+      // Teeth rotate at the corners and tick by two pixels on a four-frame loop.
+      for (let i = 0; i < 8; i++) {
+        const a = (i + frame / 4) * Math.PI / 4
+        jewel(16 + Math.round(13 * Math.cos(a)), 16 + Math.round(13 * Math.sin(a)), 2, gold)
+      }
       jewel(16, 16, 14, shade)
       jewel(16, 16, 12, body)
       shape(rim, 5, 11, 11, 5, 21, 5, 27, 11, 27, 21, 21, 27, 11, 27, 5, 21)
@@ -170,13 +174,11 @@ function stamp(pixels, style, frame) {
       jewel(7, 16, 4, rim)
       break
     case 'lantern':
-      shape(body, 7, 11, 12, 6, 20, 6, 25, 11, 25, 21, 20, 26, 12, 26, 7, 21)
-      shape(shade, 10, 5, 22, 5, 22, 9, 10, 9)
-      shape(shade, 10, 23, 22, 23, 22, 27, 10, 27)
-      line(light, 12, 6, 20, 6)
-      line(light, 11, 11, 11, 20)
-      line(rim, 21, 10, 21, 22)
-      jewel(16, 16, 5, light)
+      shape(rim, 1, 4 + pulse, 12, 9, 19, 7, 25, 10, 29, 15, 26, 21, 21, 25,
+        12, 24, 3, 29 - pulse, 8, 19, 2, 15, 8, 14)
+      shape(body, 5, 9, 16, 12, 16, 9, 23, 11, 26, 16, 22, 22, 15, 21, 8, 24, 13, 17)
+      shape(0x92ffff, 12, 15, 19, 11, 24, 16, 19, 21, 12, 18)
+      jewel(18, 16, 4, light)
       break
     case 'bell':
       shape(body, 5, 13, 11, 8, 19, 8, 25, 4, 25, 28, 19, 24, 11, 24, 5, 19)
@@ -266,6 +268,58 @@ function stamp(pixels, style, frame) {
       dot(17, 24, light)
       jewel(17, 16, 4, light)
     }
+  }
+  // Keep one identifying edge outside the shared fusion overlays. A
+  // maxed build should still distinguish a bow from a quill without hue.
+  const signature = rgb(weapon.color)
+  switch (weapon.id) {
+    case 'astrolabe':
+      jewel(27, 16, 3, 0x7cfcff)
+      line(light, 25, 16, 30, 16)
+      line(0x83ffff, 7, 12, 6, 17, 9, 22)
+      break
+    case 'sundial':
+      line(gold, 20, 4, 27, 9, 29, 17, 25, 25, 18, 28)
+      jewel(16, 28, 2, gold)
+      break
+    case 'rift':
+      line(signature, 2, 3 + pulse, 15, 8, 20, 12)
+      line(light, 22, 17, 28, 15, 22, 21)
+      line(signature, 24, 24, 18, 28, 21, 25)
+      break
+    case 'longbow':
+      shape(signature, 1, 5, 10, 11, 11, 15, 4, 12)
+      shape(signature, 1, 27, 10, 21, 11, 17, 4, 20)
+      line(light, 18, 9, 30, 16, 18, 23)
+      break
+    case 'briartrap':
+      shape(signature, 17, 9, 26, 5 - pulse, 30, 10, 26, 8, 22, 12)
+      shape(signature, 17, 23, 26, 27 + pulse, 30, 22, 26, 24, 22, 20)
+      break
+    case 'hawk':
+      shape(signature, 2, 2, 16, 4, 25, 11, 13, 8)
+      shape(signature, 1, 30, 16, 27, 25, 21, 13, 24)
+      line(light, 4, 4, 14, 7, 24, 11)
+      break
+    case 'fan':
+      for (let i = 0; i < 5; i++) {
+        const a = (i - 2) * 0.35 + (pulse - 1) * 0.05
+        const x = 7 + Math.round(21 * Math.cos(a))
+        const y = 16 + Math.round(21 * Math.sin(a))
+        jewel(x, y, 3, signature)
+        line(light, x - 3, y, x + 1, y)
+      }
+      break
+    case 'lantern':
+      shape(0x9effff, 3, 5 + pulse, 15, 11, 12, 13)
+      shape(0x9effff, 3, 27 - pulse, 15, 21, 12, 19)
+      line(light, 23, 10, 27, 16, 23, 22)
+      break
+    case 'bell':
+      shape(signature, 23, 6, 27, 3, 27, 29, 23, 26)
+      line(light, 26, 5, 26, 27)
+      jewel(29, 16, 2, gold)
+      break
   }
   dot(3 + frame, 12 - pulse, wake)
   dot(5 - frame, 19 + pulse, wake)

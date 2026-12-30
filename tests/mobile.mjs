@@ -208,7 +208,7 @@ try {
   await page.evaluate(async () => {
     const name = (await caches.keys()).find((n) => n.startsWith('spell-flood:'))
     const cache = await caches.open(name)
-    if (!(await cache.delete('./moonwell/heroes-Orin.pack'))) throw Error('Missing Orin pack')
+    if (!(await cache.delete('./moonwell/bosses.pack'))) throw Error('Missing boss pack')
   })
   await page.reload()
   await page.waitForSelector('#offlineBadge[data-state=missing]')
