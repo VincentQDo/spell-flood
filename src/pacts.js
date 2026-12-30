@@ -7,12 +7,12 @@ export const pactSpeed = 6
 export const PACTS = {
   crosswind: {
     name: 'Crosswind',
-    description: 'Two Swift Duskwings flank each Ironhorn. Leave a gap to dash through.',
+    description: 'Two Swift Duskwings flank each Ironhorn.',
     bonus: 10,
   },
   retinue: {
     name: 'Royal Guard',
-    description: 'Shield crabs escort bosses and the first Ironhorn each wave. Slow the crabs.',
+    description: 'Shield crabs guard bosses and the first Ironhorn each wave.',
     bonus: 10,
   },
   iron: {
@@ -22,7 +22,7 @@ export const PACTS = {
   },
   drought: {
     name: 'Drought',
-    description: 'No healing between waves. Collect hearts or visit Sunpetal Vale.',
+    description: 'No healing between waves. Hearts and Sunpetal Vale still heal.',
     bonus: 15,
   },
 }

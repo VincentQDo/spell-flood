@@ -1,6 +1,6 @@
 import { icon } from './icons.js'
-import { MODS, modRanks, rankIds, hasTechniques, meleeText } from './modifiers.js'
-import { canReroll, levelBands, SURGE_PEAK, SURGE_DECAY } from './progression.js'
+import { MODS, POWER_PER_RANK, HASTE_PER_RANK, modRanks, rankIds } from './modifiers.js'
+import { canReroll, levelBands } from './progression.js'
 import { sideSpells, linkRanks } from './sideSpells.js'
 import { strip, rewardFrame, utilityIcon } from './uiArt.js'
 import { techniqueGlyphs, rankBar } from './techniqueArt.js'
@@ -114,27 +114,16 @@ function seal(id) {
 }
 
 const categories = ['normal', 'rare', 'unique']
-const surgeSteps = Array.from(
-  { length: Math.ceil(SURGE_PEAK / SURGE_DECAY) },
-  (_, wave) => '+' + (SURGE_PEAK - wave * SURGE_DECAY) + '%',
-)
-
 function tierName(tier) {
   return tier.charAt(0).toUpperCase() + tier.slice(1)
 }
 
-function caption(mod, rank, melee) {
-  if (melee) {
-    if (mod.id === 'fork') return `${rank + 2} strikes`
-    if (mod.id === 'velocity') return `+${8 * rank}% attack speed`
-    if (mod.id === 'reach') return `+${12 * rank}% reach`
-    if (mod.id === 'ricochet') return `${rank} redirects`
-  }
+function caption(mod, rank) {
   const { id, max } = mod
   const totals = {
     fork: `${rank + 2} bolts`,
-    power: `+${rank * 15}% damage`,
-    haste: `+${rank * 10}% cast speed`,
+    power: `+${Math.round(rank * POWER_PER_RANK * 100)}% damage`,
+    haste: `+${Math.round(rank * HASTE_PER_RANK * 100)}% cast speed`,
     velocity: `+${rank * 15}% speed`,
     magnify: `+${rank * 15}% size`,
     crit: `+${rank * 5}% crit`,
@@ -151,8 +140,7 @@ function caption(mod, rank, melee) {
   return totals[id] || (rank === max ? 'Max rank' : 'Stackable')
 }
 
-function description(mod, rank, melee) {
-  if (melee && meleeText(mod.id, rank)) return meleeText(mod.id, rank)
+function description(mod, rank) {
   // The opening unlock and subsequent upgrades grant different bolt counts.
   if (mod.id === 'fork' && rank > 1)
     return `Fire ${rank + 2} bolts in a fan. Each extra rank adds one bolt.`
@@ -199,18 +187,18 @@ export function oddsPanel(level) {
     <table><tbody>${guarantees.map(([levels, what]) => '<tr><th>' + levels + '</th><td>' + what + '</td></tr>').join('')}</tbody></table></div>
   </div>
   <p>Only the first card rolls for rarity. The others are Normal while available. Rerolls keep each card’s rarity. Maxed cards leave the pool.</p>
-  <p>Uniques last the whole run. Each refreshes a ${surgeSteps.length}-wave damage surge that fades each wave (${surgeSteps.join(', ')}).</p>`
+  <p>Bosses offer Mythics on waves 3, 6 and 9. All upgrades last through Endless and reset on a new run.</p>`
 }
 
-function rewardCard(mod, rank, key, link, melee) {
+function rewardCard(mod, rank, key, link) {
   const { id, rarity, name, max } = mod
   const next = rank + 1
   const rankText =
     rarity === 'unique'
-      ? `+${SURGE_PEAK}% damage · ${surgeSteps.length}-wave surge`
+      ? 'One of a kind · Lasts this run'
       : max === 1
         ? 'Single rank'
-        : `Rank ${next}/${max}  ·  ${caption(mod, next, melee)}`
+        : `Rank ${next}/${max}  ·  ${caption(mod, next)}`
   return `<button class="mod-offer mod-frame mod-${rarity}" data-do="learn-${id}" data-mod-id="${id}">
     ${rewardFrame(rarity)}
     ${rarity === 'unique' ? sparkle() : ''}
@@ -219,7 +207,7 @@ function rewardCard(mod, rank, key, link, melee) {
     ${link ? `<span class="link-note">${link}</span>` : ''}
     <span class="mod-badge">${rarity === 'unique' ? icon('crown') : ''}${tierName(rarity)}</span>
     <span class="mod-name">${name}</span>
-    <span class="mod-effect">${description(mod, next, melee)}</span>
+    <span class="mod-effect">${description(mod, next)}</span>
     <span class="mod-rank">${rankText}</span>
     ${rankBar(mod, next)}
   </button>`
@@ -272,15 +260,7 @@ export function rewardPanel({
   return `${head(kicker, choose ? 'Choose any unique' : 'Choose an upgrade', true)}
     <div class="mod-offers">${options
       .slice(start, start + 3)
-      .map((mod, i) =>
-        rewardCard(
-          mod,
-          current[mod.id],
-          i + 1,
-          linkHint(spells, current, mod.id),
-          hasTechniques(current),
-        ),
-      )
+      .map((mod, i) => rewardCard(mod, current[mod.id], i + 1, linkHint(spells, current, mod.id)))
       .join('')}</div>
     ${footer}`
 }
@@ -294,14 +274,14 @@ function slot(mod, value, i, selected) {
   </button>`
 }
 
-function inspector(mod, value, editable, melee) {
+function inspector(mod, value, editable) {
   const { id, name, max } = mod
   const state = max === 1 ? (value ? 'Equipped' : 'Not equipped') : `Rank ${value}/${max}`
   return `<div class="mod-inspector mod-frame">
     ${seal(id)}
     <div class="mod-details" aria-live="polite">
       <span class="mod-name">${name}</span>
-      <span class="mod-effect">${description(mod, value, melee)}</span>
+      <span class="mod-effect">${description(mod, value)}</span>
     </div>
     <div class="mod-stepper">
       ${editable ? `<button class="square" data-do="minus-${id}" ${value === 0 ? 'disabled' : ''} aria-label="Decrease ${name} rank">−</button>` : ''}
@@ -344,7 +324,7 @@ export function modPanel({
     <div class="mod-tabs">${tabs}</div>
     <div class="mod-workspace mod-${category}">
       <div class="mod-grid${list.length > 12 ? ' expanded' : ''}">${list.map((mod, i) => slot(mod, current[mod.id], i, mod === selected)).join('')}</div>
-      ${inspector(selected, current[selected.id], editable, hasTechniques(current))}
+      ${inspector(selected, current[selected.id], editable)}
     </div>
     ${actions}`
 }

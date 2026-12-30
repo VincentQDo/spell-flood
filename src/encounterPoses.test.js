@@ -100,9 +100,10 @@ test('boss commitment survives the half-health transition and restore skips phas
   assert.equal(bossPose({ ...king, type: 'knight' }, {}).clip, 'primary')
   for (const [type, boss] of Object.entries(bosses)) {
     for (const [pose, key] of Object.entries(boss)) {
-      if (pose === 'size') continue
+      if (pose === 'size' || pose === 'shift') continue
       assert.ok(clipMeta(key))
-      if (pose === 'secondary') assert.equal(selection(key), 'rehearsal', type)
+      if (pose === 'secondary')
+        assert.equal(selection(key), ['king', 'knight'].includes(type) ? 'game' : 'rehearsal', type)
     }
   }
 })
@@ -156,7 +157,7 @@ test('all boss actions keep their pivots, authored durations and one-shot bounda
     for (const [action, duration] of Object.entries(times)) {
       const key = skin[action]
       const meta = clipMeta(key)
-      const rehearsal = type === 'moth' || type === 'dragon' || action === 'secondary'
+      const rehearsal = type === 'moth' || type === 'dragon'
       assert.equal(selection(key), rehearsal ? 'rehearsal' : 'game', key)
       assert.equal(meta.n, action === 'finish' ? 32 : 28, key)
       assert.equal(meta.ms.length, meta.n, key)
@@ -239,13 +240,18 @@ test('both boss bodies draw above player impacts without dropping hostile telegr
   const { paintSpecials } = await import('./worldArt.js')
   const draws = []
   const scene = {
-    specials: ['brute', 'knight', 'mage', 'king'].map(type => ({ type })),
+    specials: ['brute', 'knight', 'mage', 'king'].map((type) => ({ type })),
     frontBosses: [],
-    actor(_c, e) { draws.push(e.type) },
+    actor(_c, e) {
+      draws.push(e.type)
+    },
   }
   paintSpecials(scene, {}, 0)
   assert.deepEqual(draws, ['brute', 'mage'])
-  assert.deepEqual(scene.frontBosses.map(e => e.type), ['knight', 'king'])
+  assert.deepEqual(
+    scene.frontBosses.map((e) => e.type),
+    ['knight', 'king'],
+  )
   assert.equal(scene.specials.length, 4)
   scene.specials.length = 0
   paintSpecials(scene, {}, 1)

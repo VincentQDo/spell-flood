@@ -50,16 +50,15 @@ export class Wildlands extends Sandbox {
     legion = false,
     population,
     frame,
-    zoomIndex = defaultZoom,
     resuming = false,
     ...options
   } = {}) {
-    super({ ...options, pair }, worldSize)
+    super({ ...options, pair, hero: 'hero' }, worldSize)
     this.legion = legion === true
     this.population = !this.legion && crowdSizes.includes(population) ? population : 0
     this.stock = scaledCrowd(this.threat, this.population)
     if (frame) this.frame = frame
-    this.zoomIndex = zoomIndex
+    this.zoomIndex = defaultZoom
     Object.assign(this.player, { x: WIDTH / 2, y: HEIGHT / 2 })
     this.nextBoss = 10
     this.nextCharge = 0
@@ -120,7 +119,8 @@ export class Wildlands extends Sandbox {
           const last = this.events[this.lastHitIndex]
           if (
             last?.type === 'hit' &&
-            hitPriority(candidate, this.view, this.player) > hitPriority(last, this.view, this.player)
+            hitPriority(candidate, this.view, this.player) >
+              hitPriority(last, this.view, this.player)
           )
             this.events[this.lastHitIndex] = candidate
         }
@@ -189,7 +189,7 @@ export class Wildlands extends Sandbox {
       // Close a long pursuit without increasing the speed of a melee lunge.
       const dx = this.player.x - e.x,
         dy = this.player.y - e.y
-      if (dx * dx + dy * dy > 730 ** 2) {
+      if (dx * dx + dy * dy > 280 ** 2) {
         const speed = e.speed
         e.speed = 605
         super.pursue(e, dt)

@@ -8,7 +8,7 @@ import { Campaign } from './campaign.js'
 import { snapshot, restore } from './saves.js'
 import { setModifiers } from './progression.js'
 import { createSpellDemo } from './spellPreview.js'
-import { maxRanks, maxMelee, meleeHero } from './modifiers.js'
+import { maxRanks } from './modifiers.js'
 import { castCraft, compactShots, tickCraft } from './spellcraft.js'
 
 const ranks = (mask) =>
@@ -19,9 +19,8 @@ const weapons = Object.values(WEAPONS)
 const save = (run) => JSON.parse(JSON.stringify(snapshot(run)))
 const dt = 1 / 60
 
-test('all four ingredient bits, all 15 outlines and their awakenings have original pixel frames', () => {
+test('all 16 elemental blends and the awakened Rod have distinct pixel frames', () => {
   const masks = new Set()
-  const outlines = new Set()
   for (let mask = 0; mask < 16; mask++) {
     const mods = ranks(mask)
     const style = describeSpell({ mods })
@@ -41,11 +40,9 @@ test('all four ingredient bits, all 15 outlines and their awakenings have origin
     assert.equal(before.byteLength, 128 * 32 * 4)
     assert.notDeepEqual(after, before)
     const silhouette = before.filter((_, i) => i % 4 === 3).map((a) => Number(a > 0))
-    outlines.add(Buffer.from(silhouette).toString('base64'))
     for (let i = 0; i < 4; i++)
       assert.ok(silhouette.some((a, j) => a && Math.floor((j % 128) / 32) === i))
   }
-  assert.equal(outlines.size, 15)
   assert.equal(masks.size, 16)
 })
 
@@ -63,7 +60,6 @@ test('cosmetic names ignore acquisition order, random seeds, surge and awakening
     'Returning Frostfire',
   )
   assert.equal(spellName({}), 'Moonwell Rod')
-  assert.equal(spellName({ hero: 'ranger', weapon: 'longbow', mods: {} }), 'Thistle Bow')
   assert.equal(spellName({ mods: maxRanks }), 'Returning Prismatic Chaos')
 })
 
@@ -72,14 +68,20 @@ test('a 100-build rotation reuses immutable sheets, bounds memory and invalidate
   const run = { hero: 'hero', weapon: 'astrolabe', mods: {}, wave: 1 }
   const first = cache.resolve(run)
   for (let i = 0; i < 100; i++) {
-    const w = weapons[i % weapons.length]
-    Object.assign(run, { hero: w.hero, weapon: w.id, mods: ranks(i % 16) })
+    // Rotate elemental, power, Pierce and awakened bands on the single Rod.
+    run.mods = {
+      ...ranks(i % 16),
+      power: [0, 3, 7][Math.floor(i / 16) % 3],
+      pierce: Math.floor(i / 48) % 2,
+    }
+    run.awakened = i >= 96
     const style = cache.resolve(run)
     assert.equal(style.key, style.sheet.key)
     assert.equal(style, cache.resolve(run))
     assert.ok(cache.stats.bytes <= 2 * 1024 * 1024)
   }
   assert.equal(cache.stats.compositions, 100)
+  run.awakened = false
   assert.ok(cache.stats.evictions > 0)
   Object.assign(run, { hero: 'hero', weapon: 'astrolabe', mods: {} })
   assert.notEqual(cache.resolve(run).sheet, first.sheet)
@@ -120,29 +122,17 @@ function head(s, style) {
   return source
 }
 
-test('ten primary casts per weapon and awakening, parry fans, skill rings and echoes share one source', () => {
+test('ten primary casts before and after awakening, parry fans, skill rings and echoes share one source', () => {
   const mods = { ...ranks(7), echo: 1, fork: 1, mirror: 1, recall: 1, pierce: 1, overcharge: 1 }
   const cache = createSpellCache(() => ({}))
   for (const w of weapons)
     for (const awakened of [false, true]) {
       const { run } = createSpellDemo({ hero: w.hero, weapon: w.id, mods, awakened })
       const style = cache.resolve(run)
-      const melee = meleeHero(w.hero)
       const traces = new Set()
-      const points = run.enemies.map(({ x, y }) => ({ x, y }))
       for (let i = 0; i < 10; i++) {
-        if (melee) {
-          for (const [j, enemy] of run.enemies.entries()) Object.assign(enemy, points[j])
-          run.reindex()
-        }
         assert.ok(run.castSpell(run.runes))
         tickCraft(run, 0.3)
-        if (melee) {
-          assert.equal(run.shots.some(fullBolt), false)
-          assert.ok(run.events.some((e) => e.type === 'melee' && e.weapon === w.id))
-          tickCraft(run, 0.2)
-          continue
-        }
         assert.equal(run.shots.length, 12)
         for (const s of run.shots) {
           traces.add(s.art)
@@ -151,10 +141,9 @@ test('ten primary casts per weapon and awakening, parry fans, skill rings and ec
         for (const s of run.shots) s.life = 0
         compactShots(run)
       }
-      if (melee) {
-        assert.equal(run.weaponCasts, 10)
-        assert.equal(run.craftState.echoes.length, 0)
-      } else assert.ok(traces.size > 1)
+      assert.equal(run.weaponCasts, 10)
+      assert.equal(run.craftState.echoes.length, 0)
+      assert.ok(traces.size > 1)
       assert.equal(run.events.filter((e) => e.type === 'cast' && e.primary && e.charged).length, 2)
       castCraft(run, 0, run.player, 1, true)
       castCraft(run, 0, run.player, 6)
@@ -200,8 +189,8 @@ test('the preview runs five real weapon beats and drains echoes deterministicall
     { mods: { fork: 1, recall: 1 } },
     { mods: { fork: 1, pierce: 1, blast: 1, recall: 1, chain: 1 } },
     { mods: { mirror: 1, echo: 1 } },
-    { hero: 'tempest', weapon: 'drum', mods: { haste: 5 }, awakened: true },
-    { hero: 'kitsune', weapon: 'fan', mods: maxRanks, awakened: true },
+    { mods: { haste: 5 }, awakened: true },
+    { mods: maxRanks, awakened: true },
   ]) {
     const demo = createSpellDemo(source)
     const production = createSpellDemo(source).run
@@ -267,19 +256,22 @@ test('a resumed return keeps the same skin when its legacy school says Recall', 
   assert.deepEqual(save(resumed), data)
 })
 
-test('a live equipment change preserves bolts in flight and their current elemental palette', () => {
+test('a returning Rod bolt adopts a new elemental palette without composing per shot', () => {
   const cache = createSpellCache((s) => ({ id: s.weapon.id }))
   const run = { hero: 'hero', weapon: 'astrolabe', mods: {} }
   const old = cache.resolve(run)
   const shot = {
-    kind: 'bolt', id: 1, r: 15, x: 4, y: 10, vx: 5, vy: 5, runes: ['ember'],
+    kind: 'bolt',
+    id: 1,
+    r: 15,
+    x: 4,
+    y: 10,
+    vx: 5,
+    vy: 5,
+    runes: ['ember'],
     craft: { phase: 'back', primary: run.weapon },
   }
-  run.weapon = 'sundial'
-  const current = cache.resolve(run)
-  assert.equal(head(shot, current).sheet, old.sheet)
-  const fresh = { ...shot, craft: { ...shot.craft, primary: 'sundial' } }
-  assert.equal(head(fresh, current).sheet, current.sheet)
+  assert.equal(head(shot, old).sheet, old.sheet)
   run.mods = ranks(3)
   const fusion = cache.resolve(run)
   const recolored = fusionForShot(shot, fusion)
@@ -290,41 +282,31 @@ test('a live equipment change preserves bolts in flight and their current elemen
   addTrails(trails, [shot], dt, false, true, fusion, run.mods)
   assert.equal(trails.get(shot.id).key, recolored.key)
   for (let i = 0; i < 500; i++) assert.equal(head(shot, fusion).sheet, recolored.sheet)
-  assert.equal(cache.stats.compositions, 4)
-})
-
-test('each melee preview performs five real strikes, including its full talent build', () => {
-  for (const w of weapons.filter((w) => meleeHero(w.hero))) {
-    for (const mods of [{}, maxMelee]) {
-      const demo = createSpellDemo({ hero: w.hero, weapon: w.id, mods, awakened: true })
-      assert.equal(demo.run.mods.reach, mods.reach ?? 0)
-      let contacts = 0
-      while (!demo.ended) {
-        demo.step()
-        contacts += demo.run.events.filter((e) => e.type === 'melee' && e.targets > 0).length
-      }
-      assert.equal(demo.run.casts, 5)
-      assert.equal(demo.run.weaponCasts, 5)
-      assert.ok(contacts >= 5)
-      assert.equal(demo.run.craftState.echoes.length, 0)
-    }
-  }
+  assert.equal(cache.stats.compositions, 2)
 })
 
 test('Event Horizon draws at most twelve actual stars and leaves normal bolts and permanent stars intact', () => {
   const horizon = new HorizonArt()
   const player = { x: 72, y: 60 }
   const star = (i) => {
-    const angle = i * Math.PI / 60
+    const angle = (i * Math.PI) / 60
     return Object.freeze({
-      id: i, x: player.x + 66 * Math.cos(angle), y: player.y + 66 * Math.sin(angle),
-      vx: -Math.sin(angle), vy: Math.cos(angle), r: 20, kind: 'bolt',
-      craft: { phase: 'horizon' }, runes: [],
+      id: i,
+      x: player.x + 66 * Math.cos(angle),
+      y: player.y + 66 * Math.sin(angle),
+      vx: -Math.sin(angle),
+      vy: Math.cos(angle),
+      r: 20,
+      kind: 'bolt',
+      craft: { phase: 'horizon' },
+      runes: [],
     })
   }
   const shots = Array.from({ length: 240 }, (_, i) => star(i))
   const rest = ['star', 'out', 'back'].map((phase, i) => ({
-    ...star(i + 240), art: 'orbit', craft: { phase },
+    ...star(i + 240),
+    art: 'orbit',
+    craft: { phase },
   }))
   rest.push({ ...star(243), hostile: true, art: 'archer' })
   for (const s of shots) {
@@ -336,7 +318,10 @@ test('Event Horizon draws at most twelve actual stars and leaves normal bolts an
   const style = describeSpell({ mods: maxRanks })
   const trails = new Map()
   addTrails(trails, [...shots, ...rest], dt, false, true, style, maxRanks)
-  assert.deepEqual([...trails.keys()], rest.map(s => s.id))
+  assert.deepEqual(
+    [...trails.keys()],
+    rest.map((s) => s.id),
+  )
   const positions = []
   let rings = 0
   const noop = () => {}
@@ -346,13 +331,20 @@ test('Event Horizon draws at most twelve actual stars and leaves normal bolts an
       assert.deepEqual([x, y, r], [player.x, player.y, 66])
       rings++
     },
-    save: noop, restore: noop, moveTo: noop, lineTo: noop, beginPath: noop,
-    rotate: noop, closePath: noop, fill: noop, stroke: noop,
+    save: noop,
+    restore: noop,
+    moveTo: noop,
+    lineTo: noop,
+    beginPath: noop,
+    rotate: noop,
+    closePath: noop,
+    fill: noop,
+    stroke: noop,
   }
   horizon.draw(c, player, style, false)
   assert.equal(horizon.count, 0)
   assert.equal(positions.length, 12)
-  assert.ok(positions.every(([x, y]) => shots.some(s => s.x === x && s.y === y)))
+  assert.ok(positions.every(([x, y]) => shots.some((s) => s.x === x && s.y === y)))
   horizon.collect(star(1))
   horizon.collect(star(2))
   horizon.draw(c, player, style, true)

@@ -3,7 +3,6 @@ import { TIMING } from './heroes.js'
 import { WEAPONS, weaponFor } from './weapons.js'
 import { clipMeta, frameAt } from './moonwell.js'
 import { equippedFrame } from './heroFrames.js'
-import { isMelee } from './melee.js'
 
 const compass = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE']
 // These asset names remain stable when the displayed hero names are localized.
@@ -31,7 +30,7 @@ export function facing(angle, previous) {
 // The anchor stays at the same world position as the legacy 96px rig.
 function blit(c, tile, x, y, zoom, scale, glow, tint) {
   const unit = scale * 2
-  const ground = y + 27 / Math.max(1, 0.72 / zoom)
+  const ground = y + 27
   c.drawImage(tile.image, x + unit * tile.dx, ground + unit * tile.dy, unit * tile.w, unit * tile.h)
   if (glow) glow(c, x + unit * tile.gx, ground + unit * tile.gy, 16, tint, 0.48)
 }
@@ -175,7 +174,7 @@ export class HeroPose {
     // A rapid barrage must not replace every running frame with a windup.
     // Allow an abbreviated moving strike at ordinary cast rates.
     const recovery = Math.min(moving ? 0.1 : 0.2, period * 0.38)
-    if (age < recovery && (!moving || period >= 0.32 || isMelee(this.weapon))) {
+    if (age < recovery && (!moving || period >= 0.32)) {
       if (!moving) this.direction = this.aim
       this.clip('Technique', this.aim)
       const { releaseFrame, n } = this.meta

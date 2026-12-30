@@ -5,9 +5,9 @@ import { Run } from './sim.js'
 import { Campaign } from './campaign.js'
 import { Sandbox } from './sandbox.js'
 import { Wildlands } from './wildlands.js'
-import { maxRanks } from './modifiers.js'
+import { maxRanks, modIds } from './modifiers.js'
 import { enableProgress, setModifiers } from './progression.js'
-import { castCraft, skillHit } from './spellcraft.js'
+import { castCraft, castWeapon, skillHit, tickCraft } from './spellcraft.js'
 
 function arena(ranks, seed = 2) {
   const run = new Run(seed)
@@ -26,7 +26,7 @@ const bursts = (run) => run.events.filter((e) => e.type === 'burst' && e.rune ==
 const json = (v) => JSON.parse(JSON.stringify(v))
 
 test('Fork fires three immediate returning bolts and one more per added rank', () => {
-  for (const rank of [1, 2, 10]) {
+  for (const rank of [1, 2, 3, 4, 5]) {
     const run = arena({ fork: rank, recall: 1 })
     dummy(run, 960)
     run.castSpell(run.runes)
@@ -93,7 +93,10 @@ test('Campaign keeps every piercing blast and direct hit on both legs of Recall'
   }
   // Each pass deals 20 direct, 14 from the first blast and 4 from overlap.
   assert.equal(bursts(run).length, 4)
-  assert.deepEqual(enemies.map((e) => e.maxHp - e.hp), [76, 76])
+  assert.deepEqual(
+    enemies.map((e) => e.maxHp - e.hp),
+    [76, 76],
+  )
 })
 
 test('Campaign splash windows follow each victim, survive saves and expire 150ms after the first hit', () => {
@@ -185,7 +188,7 @@ test('Velocity, Magnify, Power, critical damage, Celestial Rain and Knockback st
   assert.equal(run.shots[0].speed, 1040)
   assert.equal(run.shots[0].r, 10.4)
   advance(run, 10)
-  assert.equal(run.events.find((e) => e.type === 'hit').damage, 114)
+  assert.equal(run.events.find((e) => e.type === 'hit').damage, 104)
   assert.equal(run.events.filter((e) => e.type === 'lightning').length, 1)
   assert.ok(e.x > 805)
 })
@@ -364,4 +367,87 @@ test('A Homing hit marks a foe for Refraction from a second Chain target', () =>
   assert.equal(marked.marked, 0)
   assert.equal(other.marked, 2.5)
   assert.equal(run.shots.filter((s) => s.art === 'prism' && s.kind === 'pierce').length, 3)
+})
+
+test('every rank hits a stationary or crossing body at near and far range and on a diagonal', () => {
+  for (const fork of [0, 1, 2, 3, 4, 5]) {
+    for (const distance of [125, 450, 750]) {
+      for (const angle of [0, Math.PI / 2, -Math.PI / 4]) {
+        for (const speed of [0, 250]) {
+          for (const type of ['bat', 'brute', 'king']) {
+            const run = new Campaign(54)
+            setModifiers(run, { fork, velocity: 1 })
+            const x = Math.cos(angle),
+              y = Math.sin(angle)
+            const target = run.spawn(type, run.player.x + x * distance, run.player.y + y * distance)
+            target.vx = -speed * y
+            target.vy = speed * x
+            assert.ok(castWeapon(run, target))
+            assert.equal(run.shots.length, fork ? fork + 2 : 1)
+            for (let i = 0; i < 60 && target.hp === target.maxHp; i++) {
+              target.x += target.vx / 60
+              target.y += target.vy / 60
+              run.grid.move(target)
+              run.moveShots(1 / 60)
+            }
+            assert.ok(target.hp < target.maxHp, [fork, distance, angle, speed, type].join('/'))
+          }
+        }
+      }
+    }
+  }
+})
+
+test('the outer lane alternates only on accepted rod beats, even across a save before Echo', () => {
+  const run = new Campaign(54)
+  setModifiers(run, { fork: 2, mirror: 1, echo: 1 })
+  const target = dummy(run, run.player.x + 500, run.player.y)
+  assert.ok(castWeapon(run, target))
+  const angles = (game) => game.shots.map((s) => s.craft.angle)
+  const first = angles(run)
+  assert.deepEqual(first.slice(0, 4), [0, -0.24, 0.24, -0.48])
+  assert.deepEqual(
+    first.slice(4),
+    first.slice(0, 4).map((n) => n + Math.PI),
+  )
+  const resumed = Campaign.loadCampaign(json(run.saveCampaign()))
+  for (const game of [run, resumed]) {
+    const enemy = game.enemies[0]
+    const shots = game.shots
+    game.shots = Array(255).fill({})
+    assert.equal(castWeapon(game, enemy), false)
+    game.shots = shots
+    assert.equal(game.weaponCasts, 1)
+    assert.ok(castWeapon(game, enemy))
+    assert.deepEqual(angles(game).slice(8, 12), [0, -0.24, 0.24, 0.48])
+    const released = angles(game)
+    setModifiers(game, { fork: 5, echo: 1 })
+    tickCraft(game, 0.3)
+    assert.deepEqual(angles(game).slice(16), released)
+    assert.equal(game.weaponCasts, 2)
+  }
+})
+
+test('all shared effects and pairs allow a complete release with finite motion', () => {
+  const run = new Campaign(54)
+  const target = dummy(run, run.player.x + 130, run.player.y, 90000)
+  let accepted = 0
+  for (const [index, id] of modIds.entries()) {
+    for (const second of modIds.slice(index)) {
+      target.hp = target.maxHp
+      target.x = run.player.x + 130
+      target.y = run.player.y
+      run.grid.move(target)
+      run.shots = []
+      run.craftState = null
+      run.events = []
+      setModifiers(run, { [id]: 1, [second]: 1 })
+      if (castWeapon(run, target)) accepted++
+      assert.equal(run.shots.length, (run.mods.fork ? 3 : 1) * (1 + run.mods.mirror))
+      advance(run, 20)
+      assert.ok(run.shots.every((s) => Number.isFinite(s.x + s.y + s.life)))
+      assert.equal(run.craftState.echoes.length, 0)
+    }
+  }
+  assert.equal(accepted, 34 + 561)
 })

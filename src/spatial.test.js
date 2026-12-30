@@ -42,7 +42,10 @@ test('world queries cover every circle intersection and match exhaustive nearest
     const x = rand() * (size.width + 200) - 100
     const y = rand() * (size.height + 200) - 100
     const range = [0, 32, 96, 160, 600, Infinity][i % 6]
-    assert.equal(run.nearest(x, y, ignore, range), referenceNearest(run.enemies, x, y, ignore, range))
+    assert.equal(
+      run.nearest(x, y, ignore, range),
+      referenceNearest(run.enemies, x, y, ignore, range),
+    )
     const r = rand() * 250
     const found = run.targets(x, y, r, scratch)
     assert.equal(found, scratch)
@@ -119,12 +122,12 @@ test('the original arena keeps its movement, projectile reach and limits without
   assert.equal(run.projectile('bolt', 300, 300, 0, run.runes).speed, 650)
 })
 
-test('world shrine bonuses stack with hero and perk bonuses and never alter dash speed', () => {
+test('world shrine bonuses stack with perks, ignore retired speed bonuses and never alter dash speed', () => {
   const run = openWorld('tempest')
   const p = run.player
   run.sitePower = run.siteHaste = true
   run.moveHero(0.5, { x: 1 })
-  assert.equal(p.x, 4096 + 355 * 1.2 * 1.15 * 0.5)
+  assert.equal(p.x, 4096 + 355 * 1.2 * 0.5)
   const x = p.x
   run.moveHero(0.1, { x: 1, dash: true })
   assert.equal(p.x - x, 114)

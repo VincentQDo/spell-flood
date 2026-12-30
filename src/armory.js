@@ -1,29 +1,13 @@
-import { weaponFor, WEAPONS } from './weapons.js'
-import { defaultSpells, validSpells, sideSpells } from './sideSpells.js'
+import { sideSpells } from './sideSpells.js'
 import { validPacts } from './pacts.js'
 
-// Each weapon has its own best clear. Replaying a checkpoint cannot farm
-// rewards. Temper only changes the level threshold on the next campaign.
-export const awakeningLevels = [10, 8, 6, 4]
-export const trials = [
-  { wave: 3, pacts: 0 },
-  { wave: 6, pacts: 1 },
-  { wave: 9, pacts: 2 },
-]
-export function temperEarned(run) {
-  if (!run.campaign || !['reward', 'won'].includes(run.status)) return 0
-  return trials.filter(({ wave, pacts }) => run.wave >= wave && run.pacts.length >= pacts).length
-}
-export function recordTemper(armory, run) {
-  const tier = temperEarned(run)
-  if (tier <= (armory.temper[run.weapon] || 0)) return false
-  armory.temper[run.weapon] = tier
-  return true
-}
+// Earlier saves can have an already-awakened rod. A new campaign always starts at tier 0.
+export const awakeningLevel = 10
+export const rod = Object.freeze({
+  weapon: 'astrolabe',
+  sideSpells: Object.freeze(['gate', 'comet']),
+})
 
-const validTier = (n) => Number.isInteger(n) && n >= 0 && n < awakeningLevels.length
-const validWeapon = (hero, id) =>
-  typeof id === 'string' && Object.hasOwn(WEAPONS, id) && WEAPONS[id].hero === hero
 const object = (data) => data && typeof data === 'object' && !Array.isArray(data)
 
 export function emptyArmory() {
@@ -32,44 +16,17 @@ export function emptyArmory() {
 export function validateArmory(data) {
   if (!object(data) || !object(data.heroes) || !validPacts(data.pacts) || !object(data.temper))
     throw Error('Invalid armory')
-  const armory = emptyArmory()
-  for (const [hero, entry] of Object.entries(data.heroes)) {
-    if (!object(entry) || !validWeapon(hero, entry.weapon) || !validSpells(entry.sideSpells))
-      throw Error('Invalid hero equipment')
-    armory.heroes[hero] = { weapon: entry.weapon, sideSpells: [...entry.sideSpells] }
-  }
-  for (const [weapon, tier] of Object.entries(data.temper)) {
-    if (!Object.hasOwn(WEAPONS, weapon) || !validTier(tier)) throw Error('Invalid weapon temper')
-    armory.temper[weapon] = tier
-  }
-  armory.pacts = [...data.pacts]
-  return armory
-}
-export function selectedGear(armory, hero) {
-  const saved = armory.heroes[hero]
-  return {
-    weapon: weaponFor(hero, saved?.weapon).id,
-    sideSpells: [...(saved?.sideSpells ?? defaultSpells[hero])],
-  }
+  if (Object.keys(data.heroes).length || Object.keys(data.temper).length)
+    throw Error('Retired equipment in current profile')
+  return { ...emptyArmory(), pacts: [...data.pacts] }
 }
 
-// Equipping in the Sandbox preserves timers of spells already in use.
-// A fresh spell must wind up before its first cast.
-export function equip(run, gear, tier = 0) {
-  const weapon = weaponFor(run.hero, gear?.weapon).id
-  if (run.weapon !== weapon) {
-    run.weaponCasts = 0
-    const flow = run.craftState
-    if (flow) {
-      flow.echoes = flow.echoes.filter((echo) => !echo.melee)
-      flow.trails.length = 0
-      for (const key of ['momentum', 'dashCharge', 'guard', 'rush']) delete flow[key]
-    }
-  }
-  run.weapon = weapon
-  run.temper = tier
-  run.awakened = run.sandbox ? (gear?.awakened ?? true) : run.level >= awakeningLevels[tier]
-  const ids = gear?.sideSpells || defaultSpells[run.hero]
+export function equip(run, gear) {
+  if (run.weapon !== rod.weapon) run.weaponCasts = 0
+  run.weapon = rod.weapon
+  run.temper = 0
+  run.awakened = run.sandbox ? (gear?.awakened ?? true) : run.level >= awakeningLevel
+  const ids = rod.sideSpells
   run.sideTimers = ids.map((id, slot) => {
     const previous = run.sideSpells?.indexOf(id) ?? -1
     return previous >= 0 ? run.sideTimers[previous] : 1 + slot * 1.5
@@ -95,12 +52,14 @@ export function loadGear(run, saved) {
   }
   if (
     !object(saved) ||
-    !validWeapon(run.hero, saved.weapon) ||
-    !validTier(saved.temper) ||
+    saved.weapon !== rod.weapon ||
+    saved.temper !== 0 ||
     !Number.isSafeInteger(saved.casts) ||
     saved.casts < 0 ||
     typeof saved.awakened !== 'boolean' ||
-    !validSpells(saved.spells) ||
+    !Array.isArray(saved.spells) ||
+    saved.spells.length !== 2 ||
+    !saved.spells.every((id, i) => rod.sideSpells[i] === id) ||
     !Array.isArray(saved.timers) ||
     saved.timers.length !== 2 ||
     !saved.timers.every(
@@ -108,11 +67,10 @@ export function loadGear(run, saved) {
     )
   )
     throw Error('Invalid weapon checkpoint')
-  equip(
-    run,
-    { weapon: saved.weapon, sideSpells: saved.spells, awakened: saved.awakened },
-    saved.temper,
-  )
+  equip(run, saved)
+  // An older profile could have earned the awakening early. Keep it only
+  // in this checkpoint, without carrying a temper tier to the next attempt.
+  if (run.campaign && saved.awakened) run.awakened = true
   run.sideTimers = [...saved.timers]
   run.weaponCasts = saved.casts
 }

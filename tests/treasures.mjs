@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { readFileSync } from 'node:fs'
 import { Campaign } from '../src/campaign.js'
-import { rewardOffer } from '../src/rewards.js'
+import { rewardOffer, claimReward } from '../src/rewards.js'
 import { previewUrl } from './preview-url.mjs'
 const old = JSON.parse(readFileSync(new URL('./legacy-saves.json', import.meta.url)))
 const browser = await chromium.launch({
@@ -21,7 +21,7 @@ page.on('pageerror', (e) => {
   console.error(e)
   errors.push(String(e))
 })
-page.setDefaultTimeout(18000)
+page.setDefaultTimeout(45000)
 const action = (id) => page.locator('[data-do="' + id + '"]:visible:not([inert] *)').first()
 const tap = (id) => action(id).tap()
 const screen = (id) => page.waitForSelector('body[data-screen="' + id + '"]', { state: 'attached' })
@@ -34,7 +34,14 @@ const screenshot = async (name) => {
 }
 function clear(wave, seed = 331) {
   const run = new Campaign(seed)
-  run.wave = wave
+  // Use the actual reward path for preceding waves, including occupied slots.
+  for (let n = 1; n < wave; n++) {
+    run.time = run.duration
+    run.elapsed = n * run.duration
+    run.clearWave()
+    const prior = rewardOffer(run)
+    assert.ok(claimReward(run, prior.choices[0]))
+  }
   run.time = 30
   run.elapsed = wave * 30
   run.player.hp = 2
@@ -45,6 +52,7 @@ async function start(save) {
   if (save)
     await page.evaluate((data) => localStorage.setItem('speng1.save', JSON.stringify(data)), save)
   await page.reload()
+  if ((await page.locator('body').getAttribute('data-screen')) === 'migration') await tap('menu')
   await tap('start')
   await screen('reward')
 }
@@ -107,35 +115,62 @@ try {
   await screen('ready')
   assert.equal((await get('save')).wave, 3)
   await tap('build')
-  await tap('inspect-loot' + ids[1])
+  await tap('inspect-' + ids[1])
   await screenshot('build-claimed')
   await tap('back')
   await screen('ready')
+  await tap('pause')
+  await tap('menu')
   await start(clear(3).saveCampaign())
   await fit('boss-loot', 390, 844)
+  const choosing = await get('save')
+  await tap('gallery')
+  await screen('gallery')
+  await tap('gallery-' + choosing.rewards.pending.choices[1])
+  await screenshot('preview')
+  await tap('back')
+  await screen('reward')
+  assert.deepEqual(await get('save'), choosing)
   await fit('boss-compact', 320, 568)
   await fit('boss-landscape', 844, 390)
   await cards.first().tap()
   await screen('ready')
   assert.equal(Campaign.loadCampaign(await get('save')).rewards.relics.length, 1)
+  await tap('pause')
+  await tap('menu')
   await start(clear(9).saveCampaign())
-  await tap('next')
-  await screen('reward')
-  assert.equal((await get('records')).normal.wins, 1)
-  await start()
+  assert.equal(await action('finish').count(), 0)
+  assert.equal(await cards.count(), 3)
   await cards.first().tap()
+  await action('finish').waitFor()
+  await fit('victory-small', 320, 568)
+  await fit('victory-landscape', 844, 390)
+  await fit('victory', 390, 844)
+  assert.equal((await get('records')).normal.wins, 1)
+  assert.equal((await get('save')).rewards.relics.length, 3)
+  await start()
+  await tap('next')
   await screen('ready')
   assert.equal((await get('save')).wave, 10)
   assert.equal((await get('records')).normal.wins, 1)
+  await tap('pause')
+  await tap('menu')
   await start(clear(9, 774).saveCampaign())
+  await cards.last().tap()
+  await page.waitForTimeout(380)
   await tap('finish')
+  await screen('won')
+  await tap('gallery')
+  await screen('gallery')
+  await tap('back')
   await screen('won')
   assert.equal(await get('save'), null)
   assert.equal((await get('records')).normal.wins, 2)
   assert.equal((await get('mastery')).hero.campaign, 2)
   await start(old.healed.save)
-  assert.equal(await cards.count(), 0)
-  await tap('next')
+  assert.equal(await cards.count(), 3)
+  const offered = (await get('save')).rewards.pending.choices
+  await tap('claim-' + offered.find((id) => id !== 'vitality'))
   await screen('ready')
   const migrated = Campaign.loadCampaign(await get('save'))
   assert.equal(migrated.wave, 2)

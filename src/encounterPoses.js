@@ -1,3 +1,5 @@
+import { changeDuration, crown } from './bossPatterns.js'
+
 // Skin keys follow the Moonwell catalog. A role never changes speed, radius,
 // attacks or loot. Champions are separate rehearsal actors, never elite skins.
 export const creatures = [
@@ -38,26 +40,27 @@ const effects = [
   null,
 ]
 
-function skin(number, size) {
+function skin(number, size, shift) {
   const name = 'mobs/strips/' + creatures[number - 1]
   return {
     action: name + '-action',
     defeat: name + '-defeat',
     finish: 'effects/strips/fx-' + effects[number - 1],
     size,
+    shift,
   }
 }
 
 // One registration per existing role. Burrowers, gunners, archers, summoners
 // and warders keep their unique silhouettes and distinct attack cues.
 const packs = {
-  bat: [skin(1, 42), skin(5, 44), skin(9, 42), skin(13, 44)],
-  wisp: [skin(3, 42), skin(7, 44), skin(9, 42), skin(15, 44)],
-  brute: [skin(2, 76), null, skin(10, 78), skin(14, 72)],
-  mage: [null, skin(6, 60), null, null],
+  bat: [skin(1, 74, -1), skin(5, 88, -1), skin(9, 80, -3), skin(13, 88, -2)],
+  wisp: [skin(3, 64, -2), skin(7, 72, -3), skin(9, 80, -3), skin(15, 72, -2)],
+  brute: [skin(2, 102, 1), null, skin(10, 118, -6), skin(14, 106, -2)],
+  mage: [null, skin(6, 93, 0), null, null],
 }
 // Alternate between the armoured defenders of Cinder Scar.
-const firebound = skin(11, 76)
+const firebound = skin(11, 116, -1)
 export const packSkins = [...Object.values(packs).flat().filter(Boolean), firebound]
 export const eliteFinish = 'effects/strips/fx-56-elite-harvest'
 
@@ -85,7 +88,7 @@ export function windupProgress(e) {
   return Math.max(0, Math.min(1, 1 - e.timer / e.windup))
 }
 
-function boss(name, primary, secondary, finish, crest, size) {
+function boss(name, primary, secondary, finish, crest, size, shift = 0) {
   const prefix = 'bosses/strips/' + name + '-'
   return {
     arrival: prefix + '01-arrival',
@@ -99,10 +102,19 @@ function boss(name, primary, secondary, finish, crest, size) {
     finish: 'effects/strips/fx-' + finish,
     crest: 'effects/motion/crest-' + crest,
     size,
+    shift,
   }
 }
 export const bosses = {
-  knight: boss('B01-oathbreaker', 'sundering-arc', 'shield-flare', '51-broken-oath', 'oath', 138),
+  knight: boss(
+    'B01-oathbreaker',
+    'sundering-arc',
+    'shield-flare',
+    '51-broken-oath',
+    'oath',
+    410,
+    9,
+  ),
   moth: boss(
     'B02-eclipse-moth',
     'starfall-silk',
@@ -119,14 +131,14 @@ export const bosses = {
     'wyrm',
     180,
   ),
-  king: boss('B04-ash-king', 'meteor-rain', 'crown-orbit', '54-crown-of-ash', 'ash', 174),
+  king: boss('B04-ash-king', 'meteor-rain', 'crown-orbit', '54-crown-of-ash', 'ash', 379, 3),
 }
 
 // The first and last poses of adjoining actions meet at the same joints.
 // Keep this clock outside gameplay and checkpoint state. The simulation's
 // telegraph, actual distance travelled and rest timers own attack timing.
 const arrivalSeconds = 0.72
-const phaseSeconds = 0.735
+const phaseSeconds = changeDuration
 const kingSettleSeconds = 0.42
 
 export function bossPose(e, track) {
@@ -145,6 +157,18 @@ export function bossPose(e, track) {
   }
 
   const elapsed = Math.max(0, e.age - track.start)
+  if (e.pattern === 'change') {
+    track.pending = false
+    track.attack = null
+    return { clip: 'change', seconds: phaseSeconds - e.timer }
+  }
+  if (e.pattern === 'recovery') return { clip: 'recovery', progress: 1 - e.timer / crown.recovery }
+  if (e.pattern === 'sweep')
+    return { clip: 'secondary', progress: 0.45 + 0.55 * (1 - e.timer / crown.duration) }
+  if (e.pattern === 'flare' || e.pattern === 'orbit') {
+    track.attack = e.pattern
+    return { clip: 'secondary', progress: windupProgress(e) * (e.pattern === 'orbit' ? 0.45 : 1) }
+  }
   if (e.state === 'aim') {
     const target = e.aim[0]
     track.attack = target?.kind

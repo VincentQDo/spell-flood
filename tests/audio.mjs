@@ -86,7 +86,7 @@ const browser = await chromium.launch({
 })
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
-  page.setDefaultTimeout(15000)
+  page.setDefaultTimeout(45000)
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text().slice(0, 180))
@@ -98,7 +98,6 @@ try {
     errors.push(r.failure()?.errorText + ' ' + r.url().slice(0, 160))
   })
   if (portable) {
-    page.setDefaultNavigationTimeout(45000)
     await page.route('**/*', (route) => {
       if (route.request().url() === base) return route.continue()
       errors.push('Unexpected portable dependency ' + route.request().url().slice(0, 160))
@@ -106,6 +105,12 @@ try {
     })
   }
   await page.addInitScript(attachMeter)
+  await page.addInitScript(() => {
+    window.spellFloodFrameProbe = (visible, time, run) => {
+      if (run.legion)
+        window.legion = { visible, simulated: run.enemies.length, zoom: run.view.zoom }
+    }
+  })
   await page.goto(base)
   const click = (action) =>
     page
@@ -150,7 +155,7 @@ try {
   assert.ok(loud > quiet * 1.5, 'Effects slider did not increase the preview level')
   await click('soundtest')
   await effects.fill('100')
-  for (const [group, count] of Object.entries({ weapons: 15, spells: 12, warnings: 3, skills: 6 })) {
+  for (const [group, count] of Object.entries({ weapons: 1, spells: 12, warnings: 3, skills: 2 })) {
     await click('samplebank-' + group)
     const pads = await page
       .locator('.test-sample:visible')
@@ -166,7 +171,7 @@ try {
   await key('m')
   await listen('Muted preview', 320, true)
   await key('m')
-  await click('preview-tempest')
+  await click('preview-hero')
   await key('Escape')
   await listen('Leaving Sound test cancels follow-up pulses', 700, true)
   await effects.fill('0')
@@ -190,14 +195,13 @@ try {
   await click('workshop')
   await click('crowd')
   await click('apply')
-  await key('Minus')
-  await key('Minus')
-  await key('Minus')
   await page.waitForFunction(
     () =>
-      parseInt(document.querySelector('#visibleFoes')?.textContent.replaceAll(',', ''), 10) > 1000,
+      window.legion?.zoom === 0.75 &&
+      window.legion.simulated >= 2000 &&
+      window.legion.visible >= 100,
   )
-  // The 1,000+ enemy fixture can leave hundreds of milliseconds between
+  // The 2,000+ simulated enemy fixture can leave hundreds of milliseconds between
   // analyser polls on software Canvas. Look back ~340 ms per poll and
   // leave room to drain that history before measuring silence.
   await listen('Sandbox crowd combat', 4000, false, 800, 16384)

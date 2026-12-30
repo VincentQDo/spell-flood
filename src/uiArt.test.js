@@ -1,16 +1,16 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import catalog from '../art/moonwell/atlas/icons/catalog.json' with { type: 'json' }
-import { techniqueGlyphs, rankBar } from './techniqueArt.js'
 import { MODS, modIds } from './modifiers.js'
 import { WEAPONS } from './weapons.js'
 import { HEROES } from './heroes.js'
+import { selection } from './moonwellSelection.js'
 import { clipMeta } from './moonwell.js'
 import { rankKey, strip, weaponIcon, rewardFrame } from './uiArt.js'
 import { bindCooldown, heartArt, abilityArt, meterFrame, stickFrame, sigils } from './hudArt.js'
 import { stickVector } from './stick.js'
 
-test('all 98 Moonwell icons match equipped IDs, rarity, cap, owner and both resolutions', () => {
+test('Moonwell icons match IDs and live rank strips reflect the new cap and rarity', () => {
   const rows = new Map(catalog.map((item) => [item.file, item]))
   let count = 0
   for (const [size, side] of [
@@ -26,14 +26,19 @@ test('all 98 Moonwell icons match equipped IDs, rarity, cap, owner and both reso
         const row = rows.get(path + '.png')
         const meta = clipMeta('icons/' + path)
         assert.ok(row && meta, path)
+        assert.equal(selection('icons/' + path), 'interface')
         assert.equal(meta.n, 8)
         assert.equal(meta.w, side)
         assert.equal(meta.h, side)
         assert.equal(meta.ms[0], 1000 / 16)
         if (category === 'modifiers') {
           assert.equal(row.modifierId, item.id)
-          assert.equal(row.rarity, item.rarity)
-          assert.equal(row.maxRank, item.max)
+          // Source artwork predates the 2.8 economy. The animated border
+          // and pip count follow MODS, never the old atlas metadata.
+          if (item.id !== 'fork') {
+            assert.equal(row.rarity, item.rarity)
+            assert.equal(row.maxRank, item.max)
+          }
           assert.equal(clipMeta(rankKey(item)).n, item.max + 1)
         } else {
           assert.equal(row.weaponId, item.id)
@@ -44,21 +49,8 @@ test('all 98 Moonwell icons match equipped IDs, rarity, cap, owner and both reso
       }
     }
   }
-  assert.equal(count, 98)
-})
-
-test('all nine melee techniques have their own native glyph and the right number of rank pips', () => {
-  const added = Object.keys(MODS).filter((id) => !modIds.includes(id))
-  assert.deepEqual(added, Object.keys(techniqueGlyphs))
-  assert.equal(new Set(added.map((id) => techniqueGlyphs[id][1])).size, 9)
-  for (const id of added) {
-    const mod = MODS[id]
-    for (let rank = 0; rank <= mod.max; rank++) {
-      const art = rankBar(mod, rank)
-      assert.equal(art.match(/<i class="/g).length, mod.max)
-      assert.equal(art.match(/class="on"/g)?.length ?? 0, rank)
-    }
-  }
+  assert.equal(count, 70)
+  assert.equal(selection('icons/menu/weapons/sundial'), 'reference')
 })
 
 test('rank strips cover zero, offer and owned values for every cap', () => {
@@ -81,8 +73,10 @@ test('rank strips cover zero, offer and owned values for every cap', () => {
 })
 
 test('every live skill uses tap poses and a ring, frame 15 is reserved for completion', () => {
-  for (const id of [...Object.keys(HEROES), 'dash', 'nova']) {
+  for (const id of ['hero', 'dash', 'nova']) {
     const [skill, theme] = sigils[id]
+    assert.equal(selection('ui/sigils/' + skill), 'interface')
+    assert.equal(selection('ui/cooldown/' + theme + '/ring'), 'interface')
     const meta = clipMeta('ui/sigils/' + skill)
     assert.equal(meta.mode, 'tap')
     assert.equal(meta.press, 5)
@@ -93,6 +87,8 @@ test('every live skill uses tap poses and a ring, frame 15 is reserved for compl
     assert.ok(markup.includes('fallback'))
     assert.ok(markup.includes('ui/sigils/' + skill))
   }
+  for (const name of ['thorn-rain', 'foxfire', 'sunward', 'tempest'])
+    assert.equal(selection('ui/sigils/' + name), 'reference')
   assert.deepEqual([-1, 0, 0.1, 0.5, 0.99, 1, 2].map(meterFrame), [0, 0, 1, 7, 14, 15, 15])
 })
 

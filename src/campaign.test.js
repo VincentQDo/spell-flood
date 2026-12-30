@@ -1,8 +1,9 @@
+import { settle } from '../tests/campaign-policy.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Run } from './sim.js'
 import { Campaign } from './campaign.js'
-import { HEROES } from './heroes.js'
+import { priorHeroes as HEROES } from './legacyCatalog.js'
 import { collectXP, enableProgress, learn, setModifiers } from './progression.js'
 import { tickSites } from './sites.js'
 import { snapshot, slotFor, restore } from './saves.js'
@@ -12,7 +13,7 @@ const copy = (value) => JSON.parse(JSON.stringify(value))
 const save = (run) => copy(snapshot(run))
 const load = (run) => restore(slotFor(run), save(run))
 
-test('every hero starts on the world map, moves beyond the old bounds and resumes a live skill', () => {
+test('every legacy selection starts as Orin on the world map, moves beyond the old bounds and resumes a live skill', () => {
   for (const hero of Object.keys(HEROES)) {
     const run = new Campaign(945, 'normal', hero)
     assert.equal(slotFor(run), 'save')
@@ -25,11 +26,11 @@ test('every hero starts on the world map, moves beyond the old bounds and resume
     assert.ok(run.player.x > 4900)
     run.useSkill()
     const data = save(run)
-    assert.equal(data.version, 6)
+    assert.equal(data.version, 7)
     assert.ok(!('runes' in data || 'unlocked' in data || 'choices' in data))
     assert.ok(data.battle.shots.every((s) => !('runes' in s)))
     const live = Campaign.loadCampaign(data)
-    assert.equal(live.hero, hero)
+    assert.equal(live.hero, 'hero')
     assert.equal(live.skillActive, run.skillActive)
     assert.deepEqual(save(live), data)
     for (let i = 0; i < 260; i++) {
@@ -45,7 +46,9 @@ test('every hero starts on the world map, moves beyond the old bounds and resume
 
 test('tracking, site rewards, a travelling pulse and wave clocks survive saves and Endless', () => {
   let run = new Campaign()
-  run.wave = 9
+  run.wave = 8
+  run.rewards.claimed = 8
+  run.startWave()
   run.time = run.elapsed = 30
   run.spawnIndex = run.schedule.length
   for (const site of run.sites) {
@@ -72,7 +75,7 @@ test('tracking, site rewards, a travelling pulse and wave clocks survive saves a
   run.clearWave()
   run = load(run)
   assert.equal(run.status, 'reward')
-  run.startWave()
+  settle(run, 'defense', true)
   assert.equal(run.wave, 10)
   assert.equal(run.nextPulse, 15)
   assert.equal(run.nextBloom, 8)

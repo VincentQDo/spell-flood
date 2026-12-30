@@ -1,3 +1,5 @@
+import { inCrown } from './bossPatterns.js'
+
 // Presentation-only observers. A freeze can extend the windup and a kill
 // can cancel it. Nothing is scheduled ahead on the Web Audio clock.
 const bosses = { knight: 0.91, king: 0.77 }
@@ -96,9 +98,9 @@ export class EncounterMix {
       mix.focus(0.35, 0.4)
       mix.play(e.type + '_entry', 0.85, 1, mix.pan(e) * 0.55, 2)
     }
-    if (!this.low && e.hp < e.maxHp / 2) this.low = this.phase = true
+    if (!this.low && e.hp <= e.maxHp / 2) this.low = this.phase = true
     // Match bossPose: a committed attack and the arrival finish first.
-    if (this.phase && e.state === 'move' && e.age >= 0.72) {
+    if (this.phase && (e.pattern === 'change' || (e.state === 'move' && e.age >= 0.72))) {
       this.phase = false
       mix.focus(0.32, 0.4)
       mix.play(e.type + '_phase', 0.78, 1, mix.pan(e) * 0.55, 2)
@@ -131,7 +133,7 @@ export class EncounterMix {
         !actor.frozen &&
         finalWindow(actor) &&
         actor.type !== 'summoner' &&
-        crossesHero(paths, run.player)
+        (actor.pattern === 'orbit' ? inCrown(actor, run.player) : crossesHero(paths, run.player))
       ) {
         attack.final = true
         imminent = prefer(imminent, attack, mix)

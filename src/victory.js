@@ -2,7 +2,10 @@
 // write can finish the other half without replaying the first increment.
 export function creditVictory(run, progress, records, write) {
   const id = run.rewards.receipt
-  const hero = (progress[run.hero] ??= {})
+  // An old Continue may already belong to the hero who defeated the King.
+  // Recover the unpaid half of that receipt without also crediting Orin.
+  const hero =
+    Object.values(progress).find((entry) => entry.lastVictory === id) ?? (progress[run.hero] ??= {})
   const first = !hero.ascended
   if (hero.lastVictory !== id) {
     hero.campaign = (hero.campaign ?? 0) + 1

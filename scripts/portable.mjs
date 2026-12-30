@@ -2,7 +2,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
 const read = (file) => fs.readFileSync(file, 'utf8')
-const types = { '.pack': 'application/octet-stream', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.png': 'image/png' }
+const types = {
+  '.pack': 'application/octet-stream',
+  '.woff2': 'font/woff2',
+  '.mp3': 'audio/mpeg',
+  '.png': 'image/png',
+}
 function asURI(file) {
   const type = types[path.extname(file)]
   if (!type) throw new Error('Unsupported asset ' + file)
@@ -10,7 +15,7 @@ function asURI(file) {
 }
 const assets = {}
 for (const file of fs.readdirSync('public', { recursive: true })) {
-  if (file.startsWith('icons')) continue
+  if (file.startsWith('icons') || !fs.existsSync(path.join('dist', file))) continue
   if (types[path.extname(file)])
     assets[file.split(path.sep).join('/')] = asURI(path.join('dist', file))
 }

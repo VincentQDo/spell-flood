@@ -12,24 +12,6 @@ export const sideSpells = {
     links: ['blast', 'ember', 'power'],
     boost: 'Strikes up to eight targets in a wider crater.',
   },
-  halo: {
-    name: 'Rime Halo',
-    glyph: 'frost',
-    color: '#86eaff',
-    cooldown: 6,
-    text: 'Freeze up to five close attackers and break nearby arrows.',
-    links: ['frost', 'vitality', 'magnify'],
-    boost: 'Double the freeze time and reach farther.',
-  },
-  relay: {
-    name: 'Static Relay',
-    glyph: 'chain',
-    color: '#c0acff',
-    cooldown: 4,
-    text: 'Lightning leaps between three different enemies.',
-    links: ['chain', 'haste', 'crit'],
-    boost: 'Jump to six enemies and reach farther between jumps.',
-  },
   gate: {
     name: 'Backdraft',
     glyph: 'recall',
@@ -39,40 +21,6 @@ export const sideSpells = {
     links: ['recall', 'pierce', 'velocity'],
     boost: 'A second gate fires from the opposite side.',
   },
-  bloom: {
-    name: 'Briar Knot',
-    glyph: 'toxin',
-    color: '#b7f870',
-    cooldown: 6,
-    text: 'Entangle up to six foes near your target and slow them for 2s.',
-    links: ['toxin', 'fork', 'agility'],
-    boost: 'Pull the pack together and fire through the knot.',
-  },
-  twin: {
-    name: 'Ghost Wing',
-    glyph: 'mirror',
-    color: '#ff98da',
-    cooldown: 5,
-    text: 'A flanking spirit casts your volley at a second target if possible.',
-    links: ['homing', 'orbit', 'quickstep'],
-    boost: 'Two spirits attack from opposite flanks.',
-  },
-}
-export const defaultSpells = {
-  hero: ['gate', 'comet'],
-  ranger: ['bloom', 'twin'],
-  knightess: ['halo', 'comet'],
-  kitsune: ['twin', 'bloom'],
-  tempest: ['relay', 'gate'],
-}
-
-export function validSpells(ids) {
-  return (
-    Array.isArray(ids) &&
-    ids.length === 2 &&
-    ids[0] !== ids[1] &&
-    ids.every((id) => typeof id === 'string' && Object.hasOwn(sideSpells, id))
-  )
 }
 export function linkRanks(id, ranks) {
   return sideSpells[id].links.reduce((sum, key) => sum + (ranks[key] || 0), 0)
@@ -96,41 +44,20 @@ function attackFrom(run, center, angle, target, color, cast) {
 
 // Area spells have a fixed hit budget. Every direct hit can in turn run
 // the player's ordinary blast, chain, status and critical-hit logic.
-function area(run, id, target, linked, hit, cast) {
-  const { color } = sideSpells[id]
-  const frost = id === 'halo'
-  const roots = id === 'bloom'
-  const center = frost ? run.player : target
-  const { x, y } = center
-  const r = (frost ? 185 : roots ? 135 : 108) * run.spellReach * (linked && !roots ? 1.45 : 1)
-  const limit = frost ? 5 : roots ? 6 : linked ? 8 : 4
-  run.emit(roots && linked ? 'vortex' : 'burst', { x, y }, { r, color })
-  if (id === 'comet') run.emit('lightning', { x, y }, { r, color })
-  if (frost) {
-    run.shots = run.shots.filter(
-      (shot) => !shot.hostile || (shot.x - x) ** 2 + (shot.y - y) ** 2 > r * r,
-    )
-  }
+function comet(run, target, linked, hit) {
+  const { color } = sideSpells.comet
+  const { x, y } = target
+  const r = 108 * run.spellReach * (linked ? 1.45 : 1)
+  const limit = linked ? 8 : 4
+  run.emit('burst', { x, y }, { r, color })
+  run.emit('lightning', { x, y }, { r, color })
   let count = 0
   for (const e of run.targets(x, y, r, (run.sideTargets ??= []))) {
     if (e.hp <= 0 || (e.x - x) ** 2 + (e.y - y) ** 2 > (r + e.r) ** 2) continue
-    if (frost) {
-      e.slow = Math.max(e.slow, 1.4)
-      if (!['king', 'knight', 'dragon', 'moth'].includes(e.type))
-        e.frozen = Math.max(e.frozen || 0, linked ? 1 : 0.5)
-    } else if (roots) {
-      e.slow = Math.max(e.slow, 2)
-      if (linked && e.state === 'move' && !['king', 'knight', 'dragon', 'moth'].includes(e.type)) {
-        e.x += (x - e.x) * 0.5
-        e.y += (y - e.y) * 0.5
-        run.grid?.move(e)
-      }
-      run.emit('arc', { x, y }, { tx: e.x, ty: e.y, color })
-    } else e.burn = Math.max(e.burn || 0, 1.5)
-    hit(run, e, frost ? 12 : roots ? 10 : 21, color, { x, y })
+    e.burn = Math.max(e.burn || 0, 1.5)
+    hit(run, e, 21, color, { x, y })
     if (++count >= limit) break
   }
-  if (roots && linked) castThrough(run, { x, y }, color, cast, false)
 }
 
 function castThrough(run, target, color, cast, linked) {
@@ -142,28 +69,10 @@ function castThrough(run, target, color, cast, linked) {
 function trigger(run, id, hit, cast) {
   const p = run.player
   const linked = isLinked(id, run.mods)
-  const close = (linked ? 268 : 185) * run.spellReach
-  const enemy = run.nearest(p.x, p.y, null, id === 'halo' ? close : 740 * run.spellReach)
+  const enemy = run.nearest(p.x, p.y, null, 740 * run.spellReach)
   if (!enemy) return false
-  const { color } = sideSpells[id]
-  if (id === 'relay') {
-    const used = new Set()
-    let from = p
-    let to = enemy
-    for (let i = 0; i < (linked ? 6 : 3) && to; i++) {
-      used.add(to.id)
-      run.emit('arc', from, { tx: to.x, ty: to.y, color })
-      hit(run, to, 15, color, from)
-      from = to
-      to = run.nearest(from.x, from.y, used, (linked ? 330 : 210) * run.spellReach)
-    }
-  } else if (id === 'twin') {
-    const angle = Math.atan2(enemy.y - p.y, enemy.x - p.x)
-    const other = run.nearest(p.x, p.y, new Set([enemy.id]), 740 * run.spellReach)
-    attackFrom(run, p, angle + Math.PI / 2, other || enemy, color, cast)
-    if (linked) attackFrom(run, p, angle - Math.PI / 2, enemy, color, cast)
-  } else if (id === 'gate') castThrough(run, enemy, color, cast, linked)
-  else area(run, id, enemy, linked, hit, cast)
+  if (id === 'gate') castThrough(run, enemy, sideSpells.gate.color, cast, linked)
+  else comet(run, enemy, linked, hit)
   return true
 }
 

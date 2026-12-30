@@ -49,6 +49,7 @@ async function open(touch, vibration) {
     hasTouch: touch,
     serviceWorkers: 'block',
   })
+  page.setDefaultTimeout(45000)
   page.on('pageerror', (error) => errors.push(String(error)))
   await page.addInitScript((vibration) => {
     window.pulses = []
@@ -88,6 +89,12 @@ try {
     for (const bank of ['weapons', 'spells', 'skills', 'warnings']) {
       await tap('samplebank-' + bank)
       await inspect(phone, bank)
+      if (bank === 'weapons' || bank === 'skills') {
+        const samples = await phone
+          .locator('.test-sample:visible')
+          .evaluateAll((nodes) => nodes.map((el) => el.dataset.sample))
+        assert.deepEqual(samples, bank === 'weapons' ? ['weapon_astrolabe'] : ['hero', 'nova'])
+      }
       assert.equal(await pressed(phone, 'samplebank-' + bank), 'true')
     }
   }

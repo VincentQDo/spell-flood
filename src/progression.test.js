@@ -33,7 +33,15 @@ test('34 normal, rare and unique ranks cover every starter and compose into one 
   assert.equal(modIds.length, 34)
   assert.equal(volleySize(starterRanks(['fork', 'recall'])), 3)
   assert.equal(volleySize(modRanks({ fork: 2 })), 4)
-  assert.equal(volleySize(maxRanks), 48)
+  assert.equal(volleySize(maxRanks), 28)
+  assert.equal(MODS.fork.rarity, 'rare')
+  assert.equal(MODS.fork.max, 5)
+  for (const [tier, count] of [
+    ['normal', 9],
+    ['rare', 13],
+    ['unique', 12],
+  ])
+    assert.equal(modIds.filter((id) => MODS[id].rarity === tier).length, count)
   assert.equal(starterRanks(['prism', 'vortex']).homing, 1)
   assert.equal(starterRanks(['prism', 'vortex']).singularity, 1)
   assert.equal(MODS.recall.max, 1)
@@ -220,57 +228,69 @@ test('hundreds of seeded level offers and rerolls respect caps through exhaustio
   }
 })
 
-test('campaign starters are Normal and the first two milestones alternate tiers', () => {
+test('Orin starts with Fork I and Velocity I, the first two milestones alternate tiers', () => {
   for (const hero of ['hero', 'ranger', 'kitsune', 'knightess', 'tempest']) {
     const run = new Campaign(99, 'normal', hero)
     const starter = modIds.filter((id) => run.mods[id])
     assert.equal(starter.length, 2)
-    assert.ok(starter.every((id) => MODS[id].rarity === 'normal'))
+    assert.deepEqual(run.mods, modRanks({ fork: 1, velocity: 1 }))
     assert.equal(nextMilestone(run.level, run.mods), 'Lv 5 · Rare')
     assert.equal(nextMilestone(5, run.mods), 'Lv 10 · Unique')
     assert.equal(nextMilestone(5, { ...maxRanks, blast: 0 }), 'Lv 10 · Rare')
   }
 })
 
-test('Unique damage peaks once, fades over five waves and leaves the ability intact', () => {
+test('Unique effects persist across waves and reloads without blanket damage buffs', () => {
   let run = new Campaign(81)
   run.level = 9
   run.xp = xpCost(9)
   const pick = advance(run).choices[0]
   assert.equal(surgePercent(run), 0)
   assert.ok(learn(run, pick))
-  for (const percent of [50, 40, 30, 20, 10, 0]) {
+  for (let wave = 1; wave <= 6; wave++) {
     run = Campaign.loadCampaign(serialized(run.saveCampaign()))
     assert.equal(run.mods[pick], 1)
-    assert.equal(surgePercent(run), percent)
+    assert.equal(surgePercent(run), 0)
     const foe = run.spawn('knight', 200, 200)
     run.damage(foe, 100)
-    assert.equal(foe.maxHp - foe.hp, 100 + percent)
+    assert.equal(foe.maxHp - foe.hp, 100)
     run.startWave()
   }
 })
-test('surges refresh, start next wave on a clear, and cannot be fabricated by old saves', () => {
-  const run = new Campaign(77)
-  run.time = run.elapsed = 30
-  run.clearWave()
-  for (const level of [9, 19]) {
-    run.level = level
-    run.xp = xpCost(level)
-    assert.ok(learn(run, advance(run).choices[0]))
+test('each unguaranteed band matches its published odds over 10,000 deals', () => {
+  const random = generator(32958)
+  const ranks = modRanks({ fork: 1, velocity: 1 })
+  for (const level of [2, 11, 26, 51, 76]) {
+    const counts = { normal: 0, rare: 0, unique: 0 }
+    for (let n = 0; n < 10000; n++) {
+      const offer = deal(ranks, level, random)
+      assert.ok(!offer.choices.includes('precision'))
+      assert.equal(new Set(offer.choices).size, 3)
+      counts[rarity(offer)[0]]++
+    }
+    for (const [i, observed] of Object.values(counts).entries()) {
+      const p = odds(level)[i] / 100
+      assert.ok(Math.abs(observed - 10000 * p) < 4 * Math.sqrt(10000 * p * (1 - p)))
+    }
+    assert.equal(deal(maxRanks, level, random), null)
+    const saturated = { ...maxRanks, crit: 0, precision: 0, celestial: 0 }
+    assert.deepEqual(deal(saturated, level, random).choices.sort(), ['celestial', 'crit'])
   }
-  const save = serialized(run.saveCampaign())
-  const live = Campaign.loadCampaign(save)
-  assert.equal(live.surgeWave, 2)
-  live.startWave()
-  assert.equal(surgePercent(live), 50)
-  live.startWave()
-  assert.equal(surgePercent(live), 40)
-  save.spellbook.surgeWave = 3
-  assert.throws(() => Campaign.loadCampaign(save))
-  delete save.spellbook.surgeWave
-  const old = Campaign.loadCampaign(save)
-  assert.equal(surgePercent(old), 0)
-  assert.deepEqual(old.mods, run.mods)
+})
+
+test('Haste preserves fractional frames. Power scales the base before rounding', () => {
+  const run = new Campaign(54)
+  const target = run.spawn('brute', run.player.x + 450, run.player.y)
+  target.maxHp = target.hp = 90000
+  setModifiers(run, { haste: 1, power: 1 })
+  assert.equal(run.castCD, 1 / 1.12)
+  for (let tick = 0; tick < 3600; tick++) {
+    run.moveHero(1 / 60, {})
+    run.moveShots(1 / 60)
+    run.events.length = 0
+  }
+  assert.equal(run.weaponCasts, 67)
+  assert.equal(target.maxHp - target.hp, 67 * 22)
 })
 
 test('legacy high-tier offers and starter ranks survive even when new rolls would differ', () => {
@@ -286,5 +306,5 @@ test('legacy high-tier offers and starter ranks survive even when new rolls woul
   assert.ok(reroll(live))
   assert.deepEqual(rarity(live.offer), ['unique', 'unique', 'unique'])
   assert.ok(learn(live, live.offer.choices[0]))
-  assert.equal(surgePercent(live), 50)
+  assert.equal(surgePercent(live), 0)
 })

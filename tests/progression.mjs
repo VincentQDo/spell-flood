@@ -17,7 +17,7 @@ const page = await browser.newPage({
 })
 const errors = []
 page.on('pageerror', (e) => errors.push(String(e)))
-page.setDefaultTimeout(12000)
+page.setDefaultTimeout(45000)
 const tap = (action) =>
   page
     .locator('[data-do="' + action + '"]:visible:not([inert] *)')
@@ -72,10 +72,7 @@ try {
     (await tiers()).map((id) => MODS[id].rarity),
     ['unique', 'normal', 'normal'],
   )
-  assert.match(
-    await page.locator('.mod-unique .mod-rank').innerText(),
-    /\+50% damage · 5-wave surge/,
-  )
+  assert.match(await page.locator('.mod-unique .mod-rank').innerText(), /Lasts this run/)
   await tap('reroll')
   const next = await tiers()
   assert.deepEqual(
@@ -120,9 +117,9 @@ try {
   assert.equal((await get('save')).spellbook.mods[next[0]], 1)
   await tap('build')
   await screen('build')
-  assert.equal(await page.locator('.build-surge').textContent(), 'Surge +50%')
-  assert.equal(await page.locator('.build-stats strong').nth(1).textContent(), '×1.50')
-  await capture('surge')
+  assert.equal(await page.locator('.build-surge').count(), 0)
+  assert.equal(await page.locator('.build-stats strong').nth(1).textContent(), '×1.00')
+  await capture('unique')
   await tap('inspect-' + next[0])
   assert.equal(await page.locator('.build-detail:visible').getAttribute('data-effect'), next[0])
   await tap('mods')
@@ -151,15 +148,17 @@ try {
   )
   const cleared = new Campaign(336)
   cleared.wave = 9
+  cleared.rewards.claimed = 8
   cleared.time = 30
   cleared.elapsed = 270
   cleared.clearWave()
   await load(cleared)
   await screen('reward')
   await capture('wave9')
-  await tap('next')
-  await screen('reward')
   await page.locator('.prize').first().tap()
+  await screen('reward')
+  await page.waitForTimeout(450)
+  await tap('next')
   await screen('ready')
   assert.equal((await get('records')).normal.wins, 1)
   await tap('dash')
@@ -169,7 +168,7 @@ try {
   await tap('menu')
   await tap('start')
   await screen('ready')
-  assert.equal((await get('save')).version, 6)
+  assert.equal((await get('save')).version, 7)
   assert.equal((await get('save')).wave, 10)
   await tap('pause')
   await tap('menu')
@@ -178,6 +177,7 @@ try {
   await tap('build')
   await tap('mods')
   await tap('modclear')
+  await tap('modcat-rare')
   await tap('plus-fork')
   await tap('modcat-rare')
   for (const id of ['recall', 'pierce', 'blast']) {

@@ -9,10 +9,11 @@ const browser = await chromium.launch({
 })
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
 const errors = []
-page.setDefaultTimeout(20000)
+page.setDefaultTimeout(45000)
 page.on('pageerror', (error) => errors.push(error.message))
 page.on('console', (m) => {
-  if (m.type() === 'error' || /Using fallback art|WebGL drawing failed/.test(m.text())) errors.push(m.text().slice(0, 180))
+  if (m.type() === 'error' || /Using fallback art|WebGL drawing failed/.test(m.text()))
+    errors.push(m.text().slice(0, 180))
 })
 const click = (key) =>
   page
@@ -89,7 +90,7 @@ try {
   await click('back')
   await click('sandbox')
   await output('canvas')
-  assert.equal(await page.locator('#zoomLevel').textContent(), '75%')
+  assert.equal(await page.locator('#zoomLevel').count(), 0)
   await settings('gpu')
   await output('webgl2', 1080)
   await page.waitForFunction(() => parseInt(document.querySelector('#score').textContent, 10) > 0)

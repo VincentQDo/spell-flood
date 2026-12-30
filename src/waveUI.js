@@ -1,7 +1,11 @@
 import { wavePlan } from './sim.js'
 import { formationFor } from './formations.js'
 import { icon } from './icons.js'
-import { rewardCard, rewardOffer, activeRewards, TREASURES, RELICS } from './rewards.js'
+import { rewardCard, rewardOffer, activeRewards, MYTHICS } from './rewards.js'
+import { mythicPreview } from './mythicUI.js'
+import { modIcon } from './modUI.js'
+import { MODS } from './modifiers.js'
+import { sideSpells, linkRanks } from './sideSpells.js'
 import { treasureIcon } from './treasureArt.js'
 import { rewardFrame, utilityIcon } from './uiArt.js'
 import './waveUI.css'
@@ -15,7 +19,7 @@ export const foes = [
   ['archer', 'Hollow bow', 'Sidestep its red sight line.'],
   ['mage', 'Hex keeper', 'Leave the marked circles.'],
   ['knight', 'Oathbreaker', 'Dodge across its charge.'],
-  ['king', 'Ash King', 'Watch for faster attacks at half health.'],
+  ['king', 'Ash King', 'Follow the gap in the crown sweep.'],
 ]
 export const specialists = [
   ['burrower', 'Rift maw', 'Escape the circle before it erupts.'],
@@ -43,91 +47,86 @@ function forecast(run, asset) {
     .join('')
   return `<div class="forecast">
     <div><strong>Wave ${wave} · ${group.name}</strong>
-    <p>${first && ['knight', 'king'].includes(first[0]) ? first[1] + ' · ' + first[2] : group.hint}</p></div>
+    <p>${first && ['knight', 'king'].includes(first[0]) ? first[1] + ' · ' + (wave === 6 ? 'Reverse to escape Shield Flare.' : first[2]) : group.hint}</p></div>
     <div class="threats">${portraits}</div>
   </div>`
 }
 
-const risk = new Set(['blood', 'grimoire', 'crown'])
-function cardView(run, id, index, relic) {
+function cardView(run, id, index) {
   const card = rewardCard(run, id)
-  return `<button data-do="claim-${id}" data-wave="${run.wave}" class="prize" style="--jewel:${card.color};--delay:${index * 55}ms">
-    ${rewardFrame(relic ? 'relic' : 'treasure')}
+  const mythic = Object.hasOwn(MYTHICS, id)
+  const mod = MODS[id]
+  const link =
+    mod &&
+    run.sideSpells.find(
+      (spell) => sideSpells[spell].links.includes(id) && linkRanks(spell, run.mods) === 2,
+    )
+  const tier = card.rarity[0].toUpperCase() + card.rarity.slice(1)
+  const rank = card.rank - 1 + ' → ' + card.rank + (card.max ? '/' + card.max : '')
+  return `<button data-do="claim-${id}" data-wave="${run.wave}" data-receipt="${run.rewards.receipt}"
+    class="prize" style="--jewel:${card.color};--delay:${index * 55}ms">
+    ${rewardFrame(mythic ? 'relic' : card.rarity)}
     <span class="prize-key" aria-hidden="true">${index + 1}</span>
-    <span class="prize-icon">${treasureIcon(card)}</span>
+    <span class="prize-icon">${mod ? modIcon(id) : treasureIcon(card)}</span>
     <span class="prize-details">
-    ${risk.has(id) ? '<small>Trade-off</small>' : ''}
-    <strong>${card.name}</strong><span>${card.desc}</span></span>
+      <strong>${card.name}</strong>
+      <span>${card.desc}</span>
+      <small>${tier} · ${mythic ? card.style + ' · ' : ''}Rank ${rank}${link ? ' · Links ' + sideSpells[link].name : ''}</small>
+    </span>
   </button>`
 }
 
-export function wavePanel(run, { asset, number, temper }) {
+export function wavePanel(run, { asset, number }) {
   const offer = rewardOffer(run)
-  const relic = offer.kind === 'relic'
+  const slots = run.rewards.relics
   const victory = offer.kind === 'victory'
-  const legacy = offer.kind === 'legacy'
-  const heading = victory
-    ? 'The Ash King falls'
-    : legacy
-      ? 'Wave complete'
-      : relic
-        ? 'Choose a Relic'
-        : 'Choose a treasure'
-  const slots = run.rewards.relics.length
-  const subtitle = relic
-    ? 'For this run · Slot ' + (slots + 1) + ' of 3'
-    : victory
-      ? 'Your victory is secure.'
-      : legacy
-        ? 'Previous rules · Rewards collected'
-        : 'Pick one · Move when ready'
+  const title = {
+    victory: 'The Ash King falls',
+    mythic: 'Choose a Mythic',
+    improve: 'Refine a Mythic',
+    upgrade: 'Grow your spell',
+  }[offer.kind]
+  const preview = victory || slots.length || offer.choices.some((id) => Object.hasOwn(MYTHICS, id))
+  const pick = offer.kind === 'mythic' ? 'Slot ' + (slots.length + 1) + '/3' : 'Pick one'
   return `<div class="prize-top">
     <button class="prize-tool" data-do="build" aria-label="My build">${icon('fork')}<span>Build</span></button>
     <div><div class="prize-label">Wave ${run.wave} cleared${run.waveHits === 0 ? ' · Flawless +150' : ''}</div>
-    <h2>${heading}</h2></div>
+    <h2>${title}</h2></div>
     <button class="prize-tool" data-do="pause" aria-label="Pause">${utilityIcon('pause')}</button>
   </div>
-  <div class="prize-stats"><span>${icon('heart')}${run.player.hp}/${run.player.maxHp}</span><span>Level ${run.level}</span><span>${number(run.score)} pts</span></div>
-  ${temper ? `<div class="temper-note">${temper}</div>` : ''}
-  <div class="prize-prompt">${subtitle}</div>
+  <div class="prize-stats"><span>${icon('heart')}${run.player.hp}/${run.player.maxHp}</span><span>Level ${run.level}</span><span>${number(run.score)} pts</span>
+    ${preview ? `<button class="prize-tool see-mythics" data-do="gallery" aria-label="Preview Mythics">${icon('play')} ${slots.length}/3</button>` : ''}</div>
+  <div class="prize-prompt">${victory ? 'Victory secured' : pick + ' · Lasts this run'}</div>
   ${
-    offer.choices.length
-      ? `<div class="prize-list">${offer.choices.map((id, i) => cardView(run, id, i, relic)).join('')}</div>`
-      : `<div class="victory-actions">${
-          victory
-            ? `<div class="victory-seal">${icon('crown')}</div>
-      <p>Finish here or carry your build into Endless.${run.rewards.legacy ? '' : ' Continue to choose a Relic.'}</p>
-      <button data-do="finish">Finish</button>`
-            : ''
-        }
-      <button data-do="next">${victory ? 'Continue' : 'Next wave'} ${icon('play')}</button>
-    </div>`
-  }
-  ${forecast(run, asset)}`
+    victory
+      ? `${mythicPreview(slots.at(-1))}
+    <div class="victory-actions">
+    <p>${slots.map((id) => MYTHICS[id].name).join(' · ')}<br>Keep this build in Endless. A new run starts fresh.</p>
+    <button data-do="finish">Finish run</button>
+    <button data-do="next">Continue to Endless ${icon('play')}</button></div>`
+      : `<div class="prize-list">${offer.choices.map((id, i) => cardView(run, id, i)).join('')}</div>
+    ${forecast(run, asset)}`
+  }`
 }
 
 export function rewardSummary(run) {
-  const active = activeRewards(run)
-  const recent =
-    active.find((c) => c.id === run.rewards.treasure) ||
-    active.find((c) => c.id === run.rewards.relics.at(-1))
+  const recent = activeRewards(run).at(-1)
   return recent ? `<span class="ready-loot">${treasureIcon(recent)}${recent.name}</span>` : ''
 }
 
 export function rewardIndex(page) {
-  const entries = page ? RELICS : TREASURES
-  const other = page ? 'Treasures' : 'Relics'
+  const entries = page
+    ? Object.values(MYTHICS)
+    : Object.values(MODS).filter((m) => m.rarity === 'normal' && !['reach', 'heavy'].includes(m.id))
   const tip = page
-    ? 'Choose at waves 3 and 6. Continue after wave 9 for a third. Keep them for this run.'
-    : 'Choose one after ordinary waves in place of a free heart. Heroes under Drought cannot take a Chalice.'
+    ? 'Waves 3, 6 and 9 grant one Mythic each. Strengthen them every third wave in Endless.'
+    : 'Choose one rank at each ordinary clear. Every upgrade lasts through Endless. Start fresh on a new run.'
   return `<header><button class="prize-tool" data-do="back" aria-label="Back">${icon('close')}</button>
-    <h2>${page ? 'Relics' : 'Treasures'}</h2><button class="prize-tool" data-do="catalog-${1 - page}">${other}</button></header>
-    <p>${tip}</p><div class="reward-examples" role="region" aria-label="Reward effects" tabindex="0">${Object.values(
-      entries,
-    )
+    <h2>${page ? 'Mythics' : 'Wave ranks'}</h2><button class="prize-tool" data-do="catalog-${1 - page}">${page ? 'Ranks' : 'Mythics'}</button></header>
+    <p>${tip}</p><div class="reward-examples" role="region" aria-label="Reward effects" tabindex="0">${entries
       .map(
         (card) =>
-          `<div style="--jewel:${card.color}">${treasureIcon(card)}<span><b>${card.name}</b>${card.desc}</span></div>`,
+          `<div style="--jewel:${card.color || '#a0efff'}">${page ? treasureIcon(card) : modIcon(card.id)}<span><b>${card.name}</b>${card.desc}</span></div>`,
       )
       .join('')}</div>`
 }

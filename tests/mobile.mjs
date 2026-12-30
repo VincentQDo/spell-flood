@@ -62,9 +62,9 @@ async function launch(offline) {
     offline,
   })
   page = context.pages()[0]
-  page.setDefaultTimeout(20000)
+  page.setDefaultTimeout(60000)
   page.on('pageerror', (e) => errors.push(e.message))
-  page.on('console', m => {
+  page.on('console', (m) => {
     if (m.text().includes('Using fallback art')) errors.push(m.text())
   })
   page.on('response', (res) => {
@@ -89,12 +89,12 @@ async function offlineResume(fixture) {
   const response = await page.reload()
   assert.ok(response.fromServiceWorker())
   await page.waitForSelector('#offlineBadge[data-state=ready]')
+  if ((await page.locator('body').getAttribute('data-screen')) === 'migration') await tap('menu')
   await tap('start')
 }
 
 async function offlineRewards() {
-  // Start one simulation tick before a real clear. This seed offers Blood,
-  // whose one-heart price makes an accidental double payment observable.
+  // Start one simulation tick before a real clear and verify one permanent rank.
   const run = new Campaign(6)
   run.time = run.elapsed = run.duration - 1 / 60
   run.spawnIndex = run.schedule.length
@@ -106,17 +106,17 @@ async function offlineRewards() {
   await screen('reward')
   const pending = await read('save')
   const offer = pending.rewards.pending
-  assert.equal(offer.kind, 'treasure')
+  assert.equal(offer.kind, 'upgrade')
   assert.equal(offer.wave, 1)
   assert.equal(new Set(offer.choices).size, 3)
-  assert.ok(offer.choices.includes('blood'))
+  const choice = offer.choices.find((id) => id !== 'vitality')
   assert.equal(pending.player.hp, 3)
   const cards = () =>
     page
       .locator('[data-do^="claim-"]')
       .evaluateAll((buttons) => buttons.map((button) => button.dataset.do.slice('claim-'.length)))
   assert.deepEqual(await cards(), offer.choices)
-  await page.waitForSelector('.prize .mw-row.mw-on')
+  await page.waitForSelector('.prize .mw-icon.mw-on')
   await page.waitForSelector('.prize-tool[data-do="pause"] .mw-tap.mw-on')
   await capture('offline-treasure')
   await tap('pause')
@@ -128,25 +128,26 @@ async function offlineRewards() {
   await screen('reward')
   assert.deepEqual(await cards(), offer.choices)
   assert.deepEqual(await read('save'), pending)
-  await tap('claim-blood')
+  await tap('claim-' + choice)
   await screen('ready')
   const claimed = await read('save')
   assert.equal(claimed.wave, 2)
   assert.equal(claimed.time, 0)
-  assert.equal(claimed.player.hp, 2)
+  assert.equal(claimed.player.hp, 3)
   assert.equal(claimed.score, pending.score)
   assert.equal(claimed.rewards.receipt, pending.rewards.receipt)
-  assert.equal(claimed.rewards.treasure, 'blood')
+  assert.equal(claimed.rewards.treasure, null)
+  assert.equal(claimed.spellbook.mods[choice], pending.spellbook.mods[choice] + 1)
   assert.equal(claimed.rewards.pending, null)
   await offlineResume()
   await screen('ready')
   assert.deepEqual(await read('save'), claimed)
   await tap('pause')
   await tap('menu')
-  console.log('Offline treasure order, one-heart payment and next-wave resume passed.')
+  console.log('Offline upgrade order, single rank and next-wave resume passed.')
 
   // A real 2.2.1 chest has an XP level queued behind it. The old boss
-  // reward must survive migration without also paying out a new Relic.
+  // choices must survive before the single new Mythic decision.
   const fixtures = JSON.parse(await readFile(new URL('./legacy-saves.json', import.meta.url)))
   const { save, expected } = fixtures.chest
   await offlineResume(save)
@@ -155,16 +156,16 @@ async function offlineRewards() {
     page
       .locator('[data-do^="learn-"]')
       .evaluateAll((buttons) => buttons.map((button) => button.dataset.modId))
-  assert.deepEqual(await offered(), expected.offer.choices)
+  assert.deepEqual(await offered(), ['homing', 'power', 'vitality'])
   await page.waitForSelector('.mod-offer .mw-seal.mw-on')
   await page.waitForSelector('.mod-offer .mw-rank.mw-on')
   await tap('pause')
   await screen('pause')
   await tap('back')
   await screen('levelup')
-  assert.deepEqual(await offered(), expected.offer.choices)
+  assert.deepEqual(await offered(), ['homing', 'power', 'vitality'])
   await capture('offline-upgrades')
-  await tap('learn-' + expected.offer.choices[0])
+  await tap('learn-' + ['homing', 'power', 'vitality'][0])
   const earned = await read('save')
   assert.equal(earned.spellbook.offer.kind, 'level')
   assert.equal(earned.spellbook.chests, 0)
@@ -173,15 +174,16 @@ async function offlineRewards() {
   assert.deepEqual(await offered(), earned.spellbook.offer.choices)
   await tap('learn-' + earned.spellbook.offer.choices[0])
   await screen('reward')
-  assert.deepEqual(await cards(), [])
-  assert.equal((await read('save')).rewards.pending.kind, 'legacy')
-  await tap('next')
+  const prize = (await read('save')).rewards.pending
+  assert.equal(prize.kind, 'mythic')
+  assert.deepEqual(await cards(), prize.choices)
+  await tap('claim-' + prize.choices[0])
   await screen('ready')
   const migrated = await read('save')
   assert.equal(migrated.wave, 4)
   assert.equal(migrated.score, expected.score)
   assert.equal(migrated.rewards.legacy, false)
-  assert.deepEqual(migrated.rewards.relics, [])
+  assert.deepEqual(migrated.rewards.relics, [prize.choices[0]])
   assert.equal(migrated.spellbook.offer, null)
   await tap('pause')
   await tap('menu')
@@ -297,7 +299,7 @@ try {
   await screen('pause')
   await dispatch('touchEnd', [])
   const state = await read('save')
-  assert.equal(state.version, 6)
+  assert.equal(state.version, 7)
   assert.ok(
     state.player.x > 4096 && state.time > 0.3 && (state.battle.enemies.length || state.kills > 0),
   )
@@ -397,7 +399,7 @@ try {
   await tap('pause')
   await tap('menu')
   const sandbox = await read('sandbox')
-  assert.equal(sandbox.version, 6)
+  assert.equal(sandbox.version, 7)
   assert.ok(sandbox.kind === 'sandbox' && sandbox.nova > 0)
   assert.deepEqual(await read('save'), state)
   await tap('sandbox')

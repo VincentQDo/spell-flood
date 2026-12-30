@@ -1,3 +1,4 @@
+import { bodyHalf, drawMargin, fallback } from './bodyScale.js'
 import { walker } from './regionalArt.js'
 import { inView, paintSpecials, worldSkin } from './worldArt.js'
 import { badges } from './elementArt.js'
@@ -16,11 +17,13 @@ const rgbaLight = rgba(128, 128, 128, 255)
 const bright = rgba(192, 192, 192, 255)
 const quarterChannels = rgba(63, 63, 63, 0)
 
-function poses(img, feet, zoom, width, output, skin) {
+function poses(img, key, foot, zoom, width, output, skin) {
   const side = img.height
-  const radius = skin ? skin.size / 2 : side
+  const body = skin ?? fallback[key]
+  const radius = body ? body.size / 2 : side
   const size = Math.round(radius * zoom * output) * 2
-  feet *= side / radius
+  const shift = body?.shift ?? 0
+  const feet = ((foot - shift) * side) / (radius * 2)
   const frames = []
   const surface = document.createElement('canvas')
   surface.width = surface.height = size
@@ -40,7 +43,7 @@ function poses(img, feet, zoom, width, output, skin) {
     const pixels = new Uint32Array(data.buffer)
     const spans = []
     for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size;) {
+      for (let x = 0; x < size; ) {
         if (data[4 * (y * size + x) + 3] < 60) {
           x++
           continue
@@ -60,7 +63,7 @@ function poses(img, feet, zoom, width, output, skin) {
     }
     frames.push(new Int32Array(spans))
   }
-  return { frames, half: size / 2 }
+  return { frames, half: size / 2, shift }
 }
 
 export class Crowd {
@@ -101,7 +104,7 @@ export class Crowd {
     if (this.poses[zoom]) return
     const cache = (this.poses[zoom] = {})
     for (const key of ['bat', 'bat2', 'bat3', 'wisp', 'wisp2', 'wisp3']) {
-      cache[key] = poses(art[key], feet[key], zoom, this.width, this.scale)
+      cache[key] = poses(art[key], key, 27, zoom, this.width, this.scale)
     }
   }
   terrain(v) {
@@ -137,8 +140,8 @@ export class Crowd {
     let count = 0
     for (const e of run.enemies) {
       const { x, y, type } = e
-      if (e.hp <= 0 || !inView(v, x, y, bosses[type] ? 154 : 100)) continue
-      if (inView(v, x, y)) count++
+      if (e.hp <= 0 || !inView(v, x, y, drawMargin(type))) continue
+      if (!e.approaching && inView(v, x, y)) count++
       if (e.elite || e.state !== 'move' || bosses[type]) {
         prime.push(e)
         continue
@@ -147,7 +150,8 @@ export class Crowd {
       const key = skin?.action ?? worldSkin(type, e.id)
       const sheet = (cache[key] ??= poses(
         skin ? getArt(key) : scene.art[key],
-        feet[type],
+        key,
+        bodyHalf(e),
         v.zoom,
         WIDTH,
         this.scale,
@@ -155,7 +159,7 @@ export class Crowd {
       ))
       const i = (e.dx < 0 ? 4 : 0) + (skin ? travelPose(e, tick) : (e.id + frames) & 3)
       const px = Math.round(x * a + left) - sheet.half,
-        py = Math.round(y * d + top) - sheet.half
+        py = Math.round((y + sheet.shift) * d + top) - sheet.half
       if (px < 0 || py < 0 || px + 2 * sheet.half > WIDTH || py + 2 * sheet.half > HEIGHT) {
         // The native blitter clips partial sprites at the viewport edges.
         if (px + 2 * sheet.half > 0 && py + 2 * sheet.half > 0 && px < WIDTH && py < HEIGHT)
@@ -168,7 +172,7 @@ export class Crowd {
       if (flash) this.flashes.push(e)
       const offset = py * WIDTH + px,
         spans = sheet.frames[i]
-      for (let j = 0; j < spans.length;) {
+      for (let j = 0; j < spans.length; ) {
         let pos = offset + spans[j++]
         const length = spans[j++]
         if (length > 0) {
@@ -195,13 +199,12 @@ export class Crowd {
   foreground(scene, c, run, t, feet) {
     // Paint all the dark tracks together, then all the remaining health.
     c.fillStyle = '#110d21'
-    for (const e of this.flashes)
-      c.fillRect(e.x - e.r - 1, e.y - feet[e.type] * 2 - 9, 2 * e.r + 2, 7)
+    for (const e of this.flashes) c.fillRect(e.x - e.r - 1, e.y - bodyHalf(e) - 9, 2 * e.r + 2, 7)
     for (const e of this.flashes) {
       c.fillStyle = e.slow ? '#87e7ff' : '#ff6581'
-      c.fillRect(e.x - e.r + 1, e.y - feet[e.type] * 2 - 7, (2 * (e.r - 1) * e.hp) / e.maxHp, 3)
+      c.fillRect(e.x - e.r + 1, e.y - bodyHalf(e) - 7, (2 * (e.r - 1) * e.hp) / e.maxHp, 3)
     }
-    for (const e of this.marked) badges(c, e, e.y - feet[e.type] * 2)
+    for (const e of this.marked) badges(c, e, e.y - bodyHalf(e))
     paintSpecials(scene, c, t)
   }
 }

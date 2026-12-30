@@ -1,10 +1,11 @@
-import { weaponInterval } from './weapons.js'
+import { setModifiers } from './rankStats.js'
+export { setModifiers }
 import { applyLens, settleRewards } from './rewards.js'
-import { equip, awakeningLevels, gearSnapshot, loadGear } from './armory.js'
+import { equip, awakeningLevel, gearSnapshot, loadGear } from './armory.js'
 import {
   MODS,
   modIds,
-  allIds,
+  eligible,
   rankIds,
   modRanks,
   starterRanks,
@@ -19,8 +20,7 @@ const byTier = (ids) =>
     ]),
   )
 const shared = byTier(modIds)
-const melee = byTier(allIds)
-const poolFor = (ranks) => (rankIds(ranks) === allIds ? melee : shared)
+const poolFor = () => shared
 const complete = (ranks) => rankIds(ranks).every((id) => ranks[id] === MODS[id].max)
 export const xpCost = (level) => 14 + 4 * Math.min(20, level)
 
@@ -42,15 +42,14 @@ export function milestone(level) {
 export function nextMilestone(level, ranks) {
   const next = level + 5 - (level % 5)
   const bonus = milestone(next)
-  const available = (tier) => poolFor(ranks)[tier].some((id) => ranks[id] < MODS[id].max)
+  const available = (tier) => poolFor(ranks)[tier].some((id) => eligible(ranks, id))
   let label = bonus.label
   if (!available(bonus.tier ?? 'unique'))
     label = available('rare') ? 'Rare' : available('normal') ? 'Normal' : 'Unique'
   return 'Lv ' + next + ' · ' + label
 }
 
-// Only the surge fades. The chosen ability is permanent. A second Unique
-// refreshes the clock without multiplying the bonus from the first.
+// An already-active 2.7 surge may expire on its original clock. No new surge is awarded.
 export const SURGE_PEAK = 50
 export const SURGE_DECAY = 10
 export function surgePercent(run) {
@@ -71,7 +70,7 @@ function randomStream(seed) {
 export function deal(ranks, level, random = Math.random, chest = false, previous = []) {
   const pool = {}
   for (const [tier, list] of Object.entries(poolFor(ranks)))
-    pool[tier] = list.filter((id) => ranks[id] < MODS[id].max)
+    pool[tier] = list.filter((id) => eligible(ranks, id))
   const bonus = chest ? { tier: 'rare' } : milestone(level)
   if (bonus?.kind && pool.unique.length) return { kind: bonus.kind, choices: pool.unique }
   const choices = []
@@ -102,7 +101,7 @@ export function canReroll(ranks, kind, choices) {
   return rankIds(ranks).some(
     (id) =>
       !choices.includes(id) &&
-      ranks[id] < MODS[id].max &&
+      eligible(ranks, id) &&
       choices.some((key) => MODS[key].rarity === MODS[id].rarity),
   )
 }
@@ -121,7 +120,7 @@ export function advance(run) {
     else {
       run.xp -= xpCost(run.level)
       run.level++
-      if (run.campaign && run.level >= awakeningLevels[run.temper]) run.awakened = true
+      if (run.campaign && run.level >= awakeningLevel) run.awakened = true
     }
     if (!run.complete) {
       run.offer = draw(run, chest)
@@ -138,10 +137,6 @@ export function learn(run, id) {
   if (!offer || !(offer.kind === 'all' ? id === 'all' : offer.choices.includes(id))) return false
   const ranks = { ...run.mods }
   for (const key of id === 'all' ? offer.choices : [id]) ranks[key]++
-  if (run.campaign && (id === 'all' || MODS[id].rarity === 'unique')) {
-    // A chest or late gem claimed on the reward screen starts next wave.
-    run.surgeWave = run.wave + (run.status === 'reward' ? 1 : 0)
-  }
   setModifiers(run, ranks)
   run.offer = null
   run.complete = complete(run.mods)
@@ -149,24 +144,9 @@ export function learn(run, id) {
   return true
 }
 
-export function setModifiers(run, ranks) {
-  const max = run.player.maxHp
-  run.mods = modRanks(ranks, run.hero)
-  // Removing a technique via Sandbox must also end its temporary advantage.
-  if (run.craftState && run.mods.reach !== undefined) {
-    if (!run.mods.bloodlust) delete run.craftState.rush
-    if (!run.mods.unstoppable) delete run.craftState.guard
-  }
-  run.updateStats()
-  const p = run.player
-  p.hp = Math.min(p.maxHp, p.hp + Math.max(0, p.maxHp - max))
-  p.cooldown = Math.min(p.cooldown, p.dashCD)
-  run.castInterval = run.castCD * weaponInterval(run) * (p.haste ? 0.68 : 1)
-  run.cast = Math.min(run.cast, run.castInterval)
-}
 function drop(e) {
   const boss = ['knight', 'king', 'moth', 'dragon'].includes(e.type)
-  if (boss && (!this.rewards || this.rewards.legacy)) this.chests++
+  if (boss && !this.rewards) this.chests++
   this.gems.push({ x: e.x, y: e.y, value: boss ? 6 : e.points >= 40 ? 2 : 1, age: 0 })
   this.rewardPacts?.(e.points, this.gems.at(-1).value)
 }
@@ -215,7 +195,6 @@ export function saveProgress(run) {
       offer: offer && {
         kind: offer.kind,
         choices: [...offer.choices],
-        ...(offer.legacyPool && { legacyPool: true }),
       },
       gems: run.gems.map((g) => ({ ...g })),
     },
@@ -265,22 +244,14 @@ export function readProgress(run, book, wave = run.wave, reward = false) {
     return { x, y, value, age }
   })
   if (offer !== null) {
-    // A pending 2.6 offer can be smaller than the new melee pool.
-    const original =
-      poolFor(ranks) === melee && (offer?.legacyPool === true || book.mods.reach === undefined)
-    const catalog = original ? modRanks(book.mods, 'hero') : ranks
+    const catalog = ranks
     const expected = deal(catalog, level, () => 0, offer?.kind === 'chest')
     check(expected && offer?.kind === expected.kind && Array.isArray(offer.choices))
     const { kind, choices } = offer
     check(choices.length === expected.choices.length && new Set(choices).size === choices.length)
-    check(
-      choices.every(
-        (id) => typeof id === 'string' && Object.hasOwn(catalog, id) && catalog[id] < MODS[id].max,
-      ),
-    )
+    check(choices.every((id) => typeof id === 'string' && eligible(catalog, id)))
     if (kind === 'choose' || kind === 'all')
       check(choices.every((id) => MODS[id].rarity === 'unique'))
     run.offer = { kind, choices: [...choices] }
-    if (original) run.offer.legacyPool = true
   }
 }

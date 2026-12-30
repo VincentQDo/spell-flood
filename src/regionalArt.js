@@ -1,3 +1,4 @@
+import { eliteScale } from './bodyScale.js'
 import { clipMeta, drawClip, frameAt, getArt, prewarm } from './moonwell.js'
 import {
   bosses,
@@ -28,13 +29,13 @@ export function warmRegions() {
 export function warmBoss(type) {
   const b = bosses[type]
   if (!b || (type !== 'king' && type !== 'knight')) return
-  // Shield Flare and Crown Orbit have no corresponding live attack.
   prewarm([
     b.arrival,
     b.movement,
     b.windup,
     lane,
     b.primary,
+    b.secondary,
     b.recovery,
     b.change,
     b.crest,
@@ -143,13 +144,15 @@ export function drawRegionalActor(scene, c, e) {
   } else frame = actionFrame(e, skin, scene.run.time)
 
   const flip = e.dx < 0
-  const scale = skin.size / clipMeta(key).h
-  if (!drawClip(c, key, frame, e.x, e.y, scale, flip)) return false
+  const factor = e.elite ? eliteScale : 1
+  const y = e.y + skin.shift * factor
+  const scale = (skin.size * factor) / clipMeta(key).h
+  if (!drawClip(c, key, frame, e.x, y, scale, flip)) return false
   if (e.flash) {
     c.save()
     c.globalAlpha =
       (scene.api.settings.reduced ? 0.32 : scene.dense ? 0.46 : 0.72) * (boss ? 0.55 : 1)
-    drawClip(c, key, frame, e.x, e.y, scale, flip, flashMask)
+    drawClip(c, key, frame, e.x, y, scale, flip, flashMask)
     c.restore()
   }
   return true
@@ -184,11 +187,11 @@ export function queueDefeat(scene, e) {
   const life = finish ? Math.max(duration, delay + seconds(finish)) : duration
   scene.fallen.push({
     x: e.x,
-    y: e.y,
+    y: e.y + skin.shift * (e.elite ? eliteScale : 1),
     flip: e.flip,
     age: 0,
     life,
-    size: skin.size,
+    size: skin.size * (e.elite ? eliteScale : 1),
     key: skin.defeat,
     finish,
     boss: boss ? e.enemy : null,

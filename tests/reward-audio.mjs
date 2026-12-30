@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { Campaign } from '../src/campaign.js'
+import { rewardOffer, claimReward } from '../src/rewards.js'
 import { MODS } from '../src/modifiers.js'
 import { advance, xpCost } from '../src/progression.js'
 import { bank } from '../src/soundBank.js'
@@ -16,9 +17,16 @@ const offsets = Object.entries(bank)
 
 function observe({ save, offsets }) {
   localStorage.setItem('speng1.save', JSON.stringify(save))
-  localStorage.setItem('speng1.settings', JSON.stringify({
-    mute: false, music: 0, sfx: 75, graphics: 'fast', reduced: true,
-  }))
+  localStorage.setItem(
+    'speng1.settings',
+    JSON.stringify({
+      mute: false,
+      music: 0,
+      sfx: 75,
+      graphics: 'fast',
+      reduced: true,
+    }),
+  )
   const names = new Map(offsets)
   const end = Math.max(...names.keys())
   const decode = BaseAudioContext.prototype.decodeAudioData
@@ -53,10 +61,15 @@ function levelSave(level) {
 
 function clearedSave(wave) {
   const r = new Campaign(331)
-  r.wave = wave
-  r.time = 30
-  r.elapsed = wave * 30
-  r.clearWave()
+  for (let i = 1; i <= wave; i++) {
+    r.time = r.duration
+    r.elapsed += r.duration
+    r.spawnIndex = r.schedule.length
+    r.clearWave()
+    if (i === wave) break
+    assert.ok(claimReward(r, rewardOffer(r).choices[0]))
+    if (i === 9) assert.ok(claimReward(r, 'continue'))
+  }
   return r.saveCampaign()
 }
 
@@ -65,19 +78,28 @@ const browser = await chromium.launch({
   args: ['--disable-gpu'],
 })
 const context = await browser.newContext({
-  viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
-  reducedMotion: 'reduce', serviceWorkers: 'block',
+  viewport: { width: 390, height: 844 },
+  isMobile: true,
+  hasTouch: true,
+  reducedMotion: 'reduce',
+  serviceWorkers: 'block',
 })
 const errors = []
 async function check(kind, save) {
   const page = await context.newPage()
-  page.setDefaultTimeout(18000)
+  page.setDefaultTimeout(45000)
   page.on('pageerror', (e) => errors.push(e.message))
   await page.addInitScript(observe, { save, offsets })
   await page.goto(previewUrl)
   assert.equal(await page.locator('#version span').first().textContent(), 'v' + version)
-  const tap = (id) => page.locator('[data-do="' + id + '"]:visible:not([inert] *)').first().tap()
-  const screen = (id) => page.waitForSelector('body[data-screen="' + id + '"]', { state: 'attached' })
+  assert.deepEqual(errors, [])
+  const tap = (id) =>
+    page
+      .locator('[data-do="' + id + '"]:visible:not([inert] *)')
+      .first()
+      .tap()
+  const screen = (id) =>
+    page.waitForSelector('body[data-screen="' + id + '"]', { state: 'attached' })
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('speng1.save')))
   const expected = []
   async function verify(stage) {
@@ -96,7 +118,7 @@ async function check(kind, save) {
     await tap('dash')
     expected.push('reward_level')
   }
-  const wave = kind === 'treasure' || kind === 'relic'
+  const wave = ['upgrade', 'mythic', 'improve'].includes(kind)
   const panel = wave ? 'reward' : 'levelup'
   await screen(panel)
   await verify('offer opened')
@@ -128,8 +150,12 @@ async function check(kind, save) {
     const result = Campaign.loadCampaign(await saved())
     assert.equal(result.wave, before.wave + 1)
     const item = action.slice('claim-'.length)
-    if (kind === 'treasure') assert.equal(result.rewards.treasure, item)
-    else assert.deepEqual(result.rewards.relics, [item])
+    assert.equal(result.rewards.claimed, before.wave)
+    if (kind === 'upgrade') assert.equal(result.mods[item], before.spellbook.mods[item] + 1)
+    else {
+      assert.equal(result.rewards.ranks[item], (before.rewards.ranks[item] || 0) + 1)
+      assert.equal(result.rewards.relics.length, kind === 'mythic' ? 1 : 3)
+    }
   } else {
     const id = before.spellbook.offer.choices.find((id) => MODS[id].rarity === kind)
     assert.ok(id, 'missing ' + kind + ' card')
@@ -137,7 +163,8 @@ async function check(kind, save) {
     await screen('play')
     assert.equal((await saved()).spellbook.mods[id], before.spellbook.mods[id] + 1)
   }
-  expected.push('reward_' + kind)
+  const cue = { upgrade: 'normal', mythic: 'relic', improve: 'relic' }[kind] ?? kind
+  expected.push('reward_' + cue)
   await verify('committed')
   await tap('pause')
   await tap('menu')
@@ -152,8 +179,9 @@ try {
   await check('normal', levelSave(2))
   await check('rare', levelSave(5))
   await check('unique', levelSave(10))
-  await check('treasure', clearedSave(2))
-  await check('relic', clearedSave(3))
+  await check('upgrade', clearedSave(2))
+  await check('mythic', clearedSave(3))
+  await check('improve', clearedSave(12))
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

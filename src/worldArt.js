@@ -1,6 +1,7 @@
+import { bodyHalf, drawMargin, fallback } from './bodyScale.js'
 import { walker, drawShrine } from './regionalArt.js'
 import { siteRadius, destination } from './sites.js'
-import { standardFrame, scales, defaultZoom, projectView } from './viewport.js'
+import { standardFrame, scales, projectView } from './viewport.js'
 import { badges } from './elementArt.js'
 import { bosses, travelPose, travelTick } from './encounterPoses.js'
 import { getArt } from './moonwell.js'
@@ -18,7 +19,6 @@ export function camera(
   shakeY = 0,
 ) {
   const v = (run.view ??= { cx: run.player.x, cy: run.player.y })
-  run.zoomIndex ??= defaultZoom
   run.frame = frame
   if (dt <= 0 || calm || v.targetX === undefined) {
     v.cx = p.x
@@ -34,7 +34,7 @@ export function camera(
   }
   v.targetX = p.x
   v.targetY = p.y
-  return projectView(run.world, frame, run.zoomIndex, v.cx + shakeX, v.cy + shakeY, v)
+  return projectView(run.world, frame, v.cx + shakeX, v.cy + shakeY, v)
 }
 export function inView(v, x, y, pad = 0) {
   return x >= v.x - pad && x <= v.x + v.w + pad && y >= v.y - pad && y <= v.y + v.h + pad
@@ -101,22 +101,24 @@ export function paintCrowd(scene, c, run, t, feet) {
   prime.length = 0
   for (const e of run.enemies) {
     const { x, y, type } = e
-    if (e.hp <= 0 || !inView(v, x, y, bosses[type] ? 154 : 100)) continue
-    if (inView(v, x, y)) count++
+    if (e.hp <= 0 || !inView(v, x, y, drawMargin(type))) continue
+    if (!e.approaching && inView(v, x, y)) count++
     if (e.elite || e.state !== 'move' || bosses[type] || e.flash > 0.035) {
       prime.push(e)
       continue
     }
     const skin = walker(e)
     const key = skin?.action ?? worldSkin(type, e.id)
+    const body = skin ?? fallback[key]
     let img = scene.crowd[key]
     if (!img) {
       const source = skin ? getArt(key) : scene.art[key]
-      const scale = skin ? (2 * source.height) / skin.size : 1
-      scene.crowd[key] = img = crowdSheet(source, feet[type] * scale)
+      const half = bodyHalf(e)
+      const foot = body ? ((half - body.shift) * source.height) / body.size : feet[type]
+      scene.crowd[key] = img = crowdSheet(source, foot)
     }
     const s = img.height / 2
-    const half = skin ? skin.size / 2 : s
+    const half = body ? body.size / 2 : s
     const i = skin ? travelPose(e, tick) : 4 + ((e.id + frames) & 3)
     c.drawImage(
       img,
@@ -125,11 +127,11 @@ export function paintCrowd(scene, c, run, t, feet) {
       s,
       s,
       Math.round(x) - half,
-      Math.round(y) - half,
+      Math.round(y + (body?.shift ?? 0)) - half,
       half * 2,
       half * 2,
     )
-    if (!run.photo && (e.venom || e.burn || e.marked)) badges(c, e, y - feet[type] * 2)
+    if (!run.photo && (e.venom || e.burn || e.marked)) badges(c, e, y - bodyHalf(e))
   }
   paintSpecials(scene, c, t)
   run.visible = count
@@ -249,7 +251,7 @@ export function guideHero(c, run, t, calm, p = run.player) {
   const scale = c.canvas.width / (v.w * v.zoom)
   c.setTransform(scale, 0, 0, scale, x * scale, y * scale)
   const rise = calm ? 0 : Math.sin(t * 4) * 2
-  // A bright chevron stays the same size at every zoom.
+  // A bright chevron stays the same size on every device.
   c.fillStyle = '#0e0829'
   c.beginPath()
   c.moveTo(-10, -36 + rise)

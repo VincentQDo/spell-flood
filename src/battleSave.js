@@ -1,9 +1,10 @@
 // Version 5 adds the live battle to the existing progression header. Store
 // value data only. The encounter schedule, perk definitions, presentation
 // and input state are rebuilt locally and never taken from an imported file.
-import { defaultZoom, scales, standardFrame } from './viewport.js'
+import { standardFrame } from './viewport.js'
+import { restoreBossPattern } from './bossPatterns.js'
+import { priorHeroes, wasMelee, legacyBattle, validOldZoom } from './legacyCatalog.js'
 import { REACTIONS } from './elements.js'
-import { isMelee } from './melee.js'
 import { CombatLog } from './report.js'
 
 const clocks = [
@@ -71,14 +72,11 @@ export function captureBattle(run) {
   }
   if (run.campaign) {
     const { width, height } = run.frame ?? standardFrame
-    if (run.zoomIndex !== defaultZoom || width !== 1280 || height !== 720)
-      battle.viewport = { width, height, zoomIndex: run.zoomIndex }
+    if (width !== 1280 || height !== 720) battle.viewport = { width, height }
   }
   if (run.craftState?.wave === run.wave) {
     const { casts, drain, cooldown, echoes, trails } = run.craftState
     battle.craft = { casts, drain, cooldown, echoes: echoes.map(copy), trails: trails.map(copy) }
-    for (const key of Object.keys(closeClocks))
-      if (run.craftState[key] !== undefined) battle.craft[key] = run.craftState[key]
   }
   for (const key of clocks) battle[key] = run[key]
   for (const key of [...meters, ...flags]) battle.player[key] = run.player[key]
@@ -205,10 +203,11 @@ function enemy(e, id, types, time) {
   if (e.side !== undefined || e.type === 'moth') enemy.side = oneOf(e.side, [-1, 1])
   if (e.elite !== undefined) enemy.elite = oneOf(e.elite, ['swift', 'iron', 'brood'])
   if (e.trail !== undefined) enemy.trail = e.trail === null ? null : numbers(e.trail, ['x', 'y'])
+  restoreBossPattern(enemy, e)
   return enemy
 }
 
-function shot(s, id, types, targets, run) {
+function shot(s, id, types, targets, run, old) {
   const out = numbers(s, ['x', 'y', 'r', 'life', 'vx', 'vy'])
   out.id = id(s.id)
   check(typeof s.color === 'string' && /^#[a-f0-9]{6}$/i.test(s.color))
@@ -219,13 +218,14 @@ function shot(s, id, types, targets, run) {
   if (s.hostile) {
     out.kind = oneOf(s.kind, ['enemy'])
     out.source = oneOf(s.source, types)
+    if (s.caster !== undefined) out.caster = integer(s.caster, run.uid)
     return out
   }
   out.kind = oneOf(s.kind, ['bolt', 'fork', 'pierce', 'orbit', 'recall', 'ricochet', 'prism'])
   out.runes = list(
     s.craft && s.runes === undefined ? [] : s.runes,
     s.kind === 'bolt' ? 2 : 1,
-    (rune) => oneOf(rune, run.unlocked),
+    (rune) => oneOf(rune, old?.unlocked ?? run.unlocked),
   )
   check(
     (s.kind !== 'bolt' || s.craft || out.runes.length > 0) &&
@@ -233,7 +233,9 @@ function shot(s, id, types, targets, run) {
   )
   out.hit = new Set(list(s.hit, 512, (n) => integer(n, run.uid)))
   out.speed = number(s.speed, 1, 3000)
-  out.power = number(s.power, 1, 960)
+  // Extremely late Endless upgrades can exceed the historical limit.
+  const bonus = s.craft?.mythic ? run.wave * 32 : 0
+  out.power = number(s.power, 1, 960 + bonus)
   if (s.target !== undefined) {
     check(targets.has(s.target))
     out.target = targets.get(s.target)
@@ -250,12 +252,16 @@ function shot(s, id, types, targets, run) {
       seek: number(c.seek, 0, 0.1),
       separating: integer(c.separating, run.uid),
     }
+    if (c.mythic !== undefined) {
+      check(!old && c.primary === undefined)
+      out.craft.mythic = oneOf(c.mythic, ['gate', 'light', 'crown'])
+    }
     if (c.primary !== undefined) {
-      check(run.weapon && c.primary === run.weapon)
+      check(c.primary === (old?.weapon ?? run.weapon))
       out.craft.primary = c.primary
     }
     if (c.diceGroup !== undefined || c.diceAim !== undefined) {
-      check(run.campaign && integer(c.diceGroup, s.id) > 0)
+      check(old?.dice && run.campaign && integer(c.diceGroup, s.id) > 0)
       out.craft.diceGroup = c.diceGroup
       out.craft.diceAim = number(c.diceAim, -8, 8)
     }
@@ -285,13 +291,13 @@ function shot(s, id, types, targets, run) {
   return out
 }
 
-function meleeEcho(run, item) {
-  check(isMelee(run.weapon) && item.melee === run.weapon)
+function meleeEcho(old, item) {
+  check(wasMelee(old?.hero) && item.melee === old.weapon)
   const returning = bool(item.returning)
   const echo = bool(item.echo)
   check(returning || echo)
   return {
-    melee: run.weapon,
+    melee: old.weapon,
     beat: number(integer(item.beat, 6), 1),
     angle: number(item.angle, -8, 8),
     power: number(item.power, 1, 600),
@@ -303,6 +309,7 @@ function meleeEcho(run, item) {
 }
 
 export function restoreBattle(run, battle, monsters, generator) {
+  const old = battle?.[legacyBattle]
   const types = Object.keys(monsters)
   const sources = [...types, 'star', 'fissure']
   const ids = new Set()
@@ -315,14 +322,14 @@ export function restoreBattle(run, battle, monsters, generator) {
   integer(run.spawnIndex, run.schedule.length)
   if (run.campaign && battle.viewport !== undefined) {
     const { width, height, zoomIndex } = battle.viewport
-    run.zoomIndex = integer(zoomIndex, scales.length - 1)
+    check(old ? validOldZoom(zoomIndex) : zoomIndex === undefined)
     check(integer(width, 2048) >= 4 && integer(height, 2048) >= 4)
     run.frame = { width, height }
   }
   integer(run.casts)
   integer(run.reactions)
   integer(run.skillIndex, 4)
-  number(run.skill, 0, run.skillCD)
+  number(run.skill, 0, old ? priorHeroes[old.hero].skill : run.skillCD)
   number(run.skillActive, 0, 4)
   number(run.cast, 0, 2)
   number(run.castInterval, 0.01, 1)
@@ -367,7 +374,7 @@ export function restoreBattle(run, battle, monsters, generator) {
   }))
   run.enemies = list(battle.enemies, run.campaign ? 512 : 256, (e) => enemy(e, id, types, run.time))
   const targets = new Map(run.enemies.map((e) => [e.id, e]))
-  run.shots = list(battle.shots, 1024, (s) => shot(s, id, types, targets, run))
+  run.shots = list(battle.shots, 1024, (s) => shot(s, id, types, targets, run, old))
   if (battle.craft !== undefined) {
     const flow = battle.craft
     check(flow)
@@ -378,10 +385,16 @@ export function restoreBattle(run, battle, monsters, generator) {
       cooldown: number(flow.cooldown, 0, run.campaign ? 8 : 3),
       echoes: list(flow.echoes, 32, (echo) =>
         echo.melee !== undefined
-          ? meleeEcho(run, echo)
+          ? meleeEcho(old, echo)
           : {
               angle: number(echo.angle),
-              power: number(echo.power, 1, 72),
+              power: number(echo.power, 1, 72 + (echo.mythic ? run.wave * 4 : 0)),
+              ...(echo.hand === undefined ? {} : { hand: oneOf(echo.hand, [-1, 1]) }),
+              ...(echo.fan === undefined ? {} : { fan: oneOf(echo.fan, [1, 3, 4, 5, 6, 7]) }),
+              ...(echo.sides === undefined ? {} : { sides: oneOf(echo.sides, [1, 2]) }),
+              ...(echo.mythic === undefined
+                ? {}
+                : { mythic: oneOf(echo.mythic, ['gate', 'light', 'crown']) }),
               ...(echo.x === undefined ? {} : numbers(echo, ['x', 'y'])),
               ...(echo.spokes === undefined ? {} : { spokes: number(integer(echo.spokes, 12), 1) }),
               ...(echo.parry === undefined ? {} : { parry: bool(echo.parry) }),
@@ -390,15 +403,42 @@ export function restoreBattle(run, battle, monsters, generator) {
       ),
       trails: list(flow.trails, 256, (point) => ({
         ...numbers(point, ['x', 'y']),
-        power: number(point.power, 0, 300),
+        power: number(point.power, 0, old ? 300 : 300 + run.wave * 10),
         r: number(point.r, 1, 160),
         delay: number(point.delay, 0, 0.14),
       })),
     }
     for (const [key, limit] of Object.entries(closeClocks)) {
       if (flow[key] === undefined) continue
-      check(isMelee(run.weapon))
-      run.craftState[key] = number(flow[key], 0, limit)
+      check(wasMelee(old?.hero))
+      number(flow[key], 0, limit)
+    }
+  }
+  // Validate the entire old frame before dropping orphaned friendly events.
+  // The symbol is attached only by the importer and cannot come from JSON.
+  if (old) {
+    run.skill *= 10 / priorHeroes[old.hero].skill
+    run.player.cooldown = Math.min(run.player.dashCD, run.player.cooldown * old.dashRatio)
+    const castRatio = run.cast / run.castInterval
+    run.castInterval = (run.castCD * (run.player.haste ? 0.68 : 1)) / (old.thunder ? 1.2 : 1)
+    run.cast = Math.min(run.castInterval, castRatio * run.castInterval)
+    if (old.hero !== 'hero') run.skillActive = run.skillIndex = 0
+    run.spirits = []
+    run.marks = []
+    if (old.weapon !== 'astrolabe') {
+      // Retired primaries are orphaned. Orin's Starfall and reflected bolts
+      // are still legal even when he had a different primary equipped.
+      run.shots = run.shots.filter((s) => s.hostile || (old.hero === 'hero' && !s.craft?.primary))
+      if (run.craftState) {
+        run.craftState.echoes =
+          old.hero === 'hero' ? run.craftState.echoes.filter((e) => e.spokes) : []
+        run.craftState.trails = []
+      }
+    }
+    for (const s of run.shots) {
+      if (!s.craft) continue
+      delete s.craft.diceGroup
+      delete s.craft.diceAim
     }
   }
   // Constructors can emit new-boss events. Never replay those effects.

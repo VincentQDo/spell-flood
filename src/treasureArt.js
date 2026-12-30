@@ -259,7 +259,7 @@ const sprites = {
 }
 
 const cache = new Map()
-export function treasureIcon({ id, color }) {
+export function treasureIcon({ id, color, icon }) {
   if (!cache.has(id)) {
     const palette = {
       g: '#ffd170',
@@ -270,7 +270,7 @@ export function treasureIcon({ id, color }) {
       '.': '#28194f',
     }
     const layers = {}
-    for (const [y, row] of sprites[id].entries()) {
+    for (const [y, row] of (sprites[icon || id] || sprites.crystal).entries()) {
       for (const [x, shade] of [...row].entries()) {
         if (shade === ' ') continue
         layers[shade] = (layers[shade] || '') + 'M' + x + ' ' + y + 'h1v1h-1z'

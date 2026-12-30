@@ -2,8 +2,8 @@
    campaign and Sandbox actions in the same place across modes. */
 @media (pointer: coarse) {
   /* Only the world goes under notches and the home indicator. Input and
-     menus stay on the safe, scaled stage. Photo mode previews its 16:9 crop. */
-  body.game:not([data-screen='photo']) #world {
+     menus stay on the safe, scaled stage. Photo mode keeps this same framing. */
+  body.game #world {
     position: fixed;
     inset: 0;
     margin: 0;
@@ -11,11 +11,11 @@
     height: 100dvh;
     transform: none;
   }
-  body.game:not([data-screen='photo']) #world canvas {
+  body.game #world canvas {
     width: 100% !important;
     height: 100% !important;
   }
-  body.game:not(.victory, [data-screen='photo']) #sky {
+  body.game:not(.victory) #sky {
     visibility: hidden;
   }
   body.game #battle::after {

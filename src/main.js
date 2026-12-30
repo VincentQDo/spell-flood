@@ -1,5 +1,5 @@
 import './style.css'
-import { claimReward, rewardOffer } from './rewards.js'
+import { claimReward, rewardOffer, MYTHICS, setSandboxMythics } from './rewards.js'
 import {
   wavePanel,
   rewardSummary,
@@ -11,7 +11,7 @@ import { creditVictory } from './victory.js'
 import { spellPreviewPanel, mountSpellPreview } from './spellPreview.js'
 import './spellPreview.css'
 import { Campaign } from './campaign.js'
-import { scales, defaultZoom, phoneFrame } from './viewport.js'
+import { phoneFrame } from './viewport.js'
 import { stickVector } from './stick.js'
 import { CombatLog, report } from './report.js'
 import { ELITES } from './mobs.js'
@@ -37,7 +37,7 @@ import { audioPreferences, HapticFeedback, validProfile } from './audioPreferenc
 import { startEngine } from './engine.js'
 import { HeroMotion } from './motion.js'
 import { HEROES } from './heroes.js'
-import { roster, portrait } from './roster.js'
+import { portrait } from './roster.js'
 import './onslaught.css'
 import { createStore, decodeBackup, slotFor, snapshot, restore, modes as slots } from './saves.js'
 import { startOffline, offlineInfo, installGame, retryOffline } from './offline.js'
@@ -53,24 +53,16 @@ import {
   collectXP,
   xpCost,
   nextMilestone,
-  surgePercent,
   learn,
   reroll,
   setModifiers,
 } from './progression.js'
 
-import {
-  trials,
-  equip,
-  selectedGear,
-  emptyArmory,
-  validateArmory,
-  recordTemper,
-  awakeningLevels,
-} from './armory.js'
-import { armoryPanel, equipmentInfo } from './armoryUI.js'
+import { equip, rod, emptyArmory, validateArmory, awakeningLevel } from './armory.js'
+import { orinPanel, equipmentInfo } from './armoryUI.js'
 import { weaponFor } from './weapons.js'
-import { showcases } from './showcases.js'
+import { mythicPanel, mythicGallery } from './mythicUI.js'
+import './draftUI.css'
 import { sideSpells, slotLevels, isLinked } from './sideSpells.js'
 
 import { utilityIcon, bindPressArt } from './uiArt.js'
@@ -90,10 +82,10 @@ const campaignTip = [
   'Dodge across the knight’s charge, then close in.',
   'Dash through a shot to fire your build back at the enemy.',
   'Chill shield crabs to break their protective auras.',
-  'The Oathbreaker returns with a tougher shield.',
+  'Watch the shield flare. Reverse direction to escape its fan.',
   'Green circles call reinforcements. Stop the Bone cantor.',
   'Watch the arc at your feet. It fills as Dash recharges.',
-  'The Ash King attacks faster below half health.',
+  'Follow the opening in the crown. Watch for a reversal at half health.',
 ]
 const formatTime = (seconds) => {
   const ticks = Math.floor(seconds * 100 + 1e-7)
@@ -111,6 +103,7 @@ const modes = { relaxed: 'Apprentice', normal: 'Adept', hard: 'Master' }
 // A CSS custom property resolves relative URLs against the built stylesheet.
 const asset = (file) => window.offline?.[file] || new URL(file, document.baseURI).href
 const store = createStore()
+const migration = store.migrate()
 const { read } = store
 let storage = store.available()
 function write(key, value) {
@@ -146,12 +139,10 @@ const graphicsModes = {
   fast: ['Fast', 'Reduces effects and resolution to save power.'],
 }
 if (!Object.hasOwn(graphicsModes, settings.graphics)) settings.graphics = 'auto'
-if (!Number.isInteger(settings.zoomIndex) || !scales[settings.zoomIndex])
-  settings.zoomIndex = defaultZoom
+delete settings.zoomIndex
 upgradeBindings(settings)
-const savedHero = read('hero', 'hero')
-let hero = Object.hasOwn(HEROES, savedHero) ? savedHero : 'hero'
-let candidate, gearEditor
+const hero = 'hero'
+let pactDraft
 let armory
 try {
   armory = validateArmory(read('armory', emptyArmory()))
@@ -180,17 +171,15 @@ let engine,
   tab = 0
 const keys = new Set()
 let drag = null,
-  dash = false,
-  pinch = null
-const fingers = new Map()
+  dash = false
 const pad = { x: 0, y: 0 }
 
 function resize() {
   const root = document.documentElement
   const insets = getComputedStyle(root)
   const inset = (side) => parseFloat(insets.getPropertyValue('--safe-' + side)) || 0
-  const width = innerWidth - inset('left') - inset('right')
-  const height = innerHeight - inset('top') - inset('bottom')
+  const width = document.documentElement.clientWidth - inset('left') - inset('right')
+  const height = document.documentElement.clientHeight - inset('top') - inset('bottom')
   const css = root.style
   css.setProperty('--height-ratio', height / width)
   css.setProperty('--safe-width', width + 'px')
@@ -229,7 +218,7 @@ function nav() {
   $('navigation').innerHTML =
     btn('start', checkpoint ? 'Continue campaign' : 'Campaign', 'play', 'main gold') +
     btn('sandbox', 'Sandbox' + (touch ? '' : '<kbd>F2</kbd>'), 'nova', 'main laboratory') +
-    `<button class="btn main select-hero" data-do="heroes" style="--hero:${HEROES[hero].color}">${portrait(hero, asset, '', selectedGear(armory, hero).weapon)}<span>Heroes &amp; gear</span><b>${HEROES[hero].name}</b></button>` +
+    `<button class="btn main select-hero" data-do="orin" style="--hero:#c59aff">${portrait(hero, asset, '', rod.weapon)}<span>Orin</span><b>${armory.pacts.length ? armory.pacts.length + (armory.pacts.length === 1 ? ' pact' : ' pacts') : 'Pacts'}</b></button>` +
     '<div class="row subnav">' +
     btn('guide', 'Grimoire', 'book') +
     btn('settings', 'Settings', 'gear') +
@@ -260,8 +249,6 @@ function toast(text) {
 }
 function resetInput() {
   keys.clear()
-  fingers.clear()
-  pinch = null
   if (run) run.player.buffered = false
   releaseStick()
   dash = false
@@ -290,9 +277,9 @@ function fitDialog() {
     const insets = getComputedStyle(document.documentElement)
     const inset = (side) => (parseFloat(insets.getPropertyValue('--safe-' + side)) || 0) + 6
     const left = inset('left'),
-      right = innerWidth - inset('right')
+      right = document.documentElement.clientWidth - inset('right')
     const top = inset('top'),
-      bottom = innerHeight - inset('bottom')
+      bottom = document.documentElement.clientHeight - inset('bottom')
     if (r.left >= left && r.right <= right && r.top >= top && r.bottom <= bottom) return
     const scale = Math.min(1, (right - left) / r.width, (bottom - top) / r.height)
     const unit = over.getBoundingClientRect().width / over.offsetWidth
@@ -403,7 +390,7 @@ function settingsMenu() {
     </div>
     <div class="fill group play-options">${toggle('reduced', 'Reduced motion')}${toggle('numbers', 'Damage numbers')}${toggle('target', 'Show spell target')}${toggle('autoSkill', 'Auto skill')}</div>
     <div class="group col fill world-options">
-      <div class="row"><button class="tab camera-setting" data-do="camera" aria-label="Camera zoom">Zoom ${Math.round(scales[settings.zoomIndex] * 100)}%</button>
+      <div class="row">
       <div class="row tabs" role="group" aria-label="Graphics quality" aria-describedby="graphics-hint graphics-status">${graphics}</div>
       ${toggle('showFPS', 'Show FPS')}</div>
       <div aria-live="polite"><p id="graphics-hint">${graphicsModes[settings.graphics][1]}</p>
@@ -452,17 +439,23 @@ function deviceMenu() {
       <div class="summary">${summary}</div>
       <p>${storage ? 'Each mode saves separately. Export before clearing site data or changing browsers or devices.' : 'Export a backup before closing. Allow site storage or free up space to keep progress.'}</p>
       <div class="transfer row">${btn('export', 'Export save', 'save')}${!run ? btn('import', 'Import save', 'book') : ''}</div>
+      ${store.original() ? btn('original', 'Export pre-2.8 backup', 'save') : ''}
       ${run ? '<p>Return to the main menu to import.</p>' : ''}
     </div>
     ${btn('back', 'Done', 'check', 'gold')}`,
     'device-panel',
   )
 }
-function exportSave() {
-  const blob = new Blob([JSON.stringify(store.backup())], { type: 'application/json' })
+function exportSave(original = false) {
+  const blob = new Blob([JSON.stringify(original ? store.original() : store.backup())], {
+    type: 'application/json',
+  })
   const link = document.createElement('a')
   link.href = URL.createObjectURL(blob)
-  link.download = 'Spell-Flood-' + new Date().toISOString().slice(0, 10) + '.json'
+  link.download =
+    (original ? 'Spell-Flood-before-2.8-' : 'Spell-Flood-') +
+    new Date().toISOString().slice(0, 10) +
+    '.json'
   document.body.appendChild(link)
   link.click()
   link.remove()
@@ -504,6 +497,17 @@ function importSave() {
   }
 }
 startOffline(updateOffline)
+if (migration.migrated || (migration.failed && (storage || store.original()))) {
+  const message = migration.failed
+    ? 'Some progress could not be converted. Check your backup in Settings → Saves before starting over.'
+    : 'Your run continues with Orin and the Moonwell Rod. Retired upgrades have been converted. Your original backup is in Settings → Saves.'
+  ui(
+    'migration',
+    `<h2>Orin Reforged</h2><p>${message}</p>
+    ${store.original() ? btn('original', 'Export old save', 'save') : ''}
+    ${btn('menu', 'Continue', 'play', 'gold')}`,
+  )
+}
 
 let packPage = true
 function guide() {
@@ -530,8 +534,8 @@ function guide() {
  <div class="row"><div class="lesson">${icon('crown')}<h3>Explore the map</h3><p>Survive nine waves to defeat the Ash King. Visit shrines for extra powers. Tap the map to track one.</p></div>
  <div class="lesson">${icon('fork')}<h3>Stack your spells</h3><p>Bolts target the closest enemy. Collect gems to level up. Your attacks, skills and reflections use your full build.</p></div>
  <div class="lesson">${icon('dash')}<h3>Dash to reflect</h3><p>Dash through a hit for 50 points. Catch a shot to fire it back. Hearts heal you. Lightning speeds up casting.</p></div></div>
- <div class="keys row">${touch ? '<span>Drag to move</span><span>Pinch to zoom</span><span>Tap your build to see ranks</span>' : `<span><kbd>${moveLabel(settings)}</kbd> Move</span><span><kbd>${keyLabel(settings, 'dash')}</kbd> Dash</span><span><kbd>${keyLabel(settings, 'build')}</kbd> Build</span><span><kbd>${keyLabel(settings, 'skill')}</kbd> Skill</span><span><kbd>Esc</kbd> Pause</span>`}</div>
- <p>Every fifth level guarantees a Rare or Unique while available. Try any build in Sandbox.</p></div>`
+ <div class="keys row">${touch ? '<span>Drag to move</span><span>Tap Dash to dodge</span><span>Tap your build to see ranks</span>' : `<span><kbd>${moveLabel(settings)}</kbd> Move</span><span><kbd>${keyLabel(settings, 'dash')}</kbd> Dash</span><span><kbd>${keyLabel(settings, 'build')}</kbd> Build</span><span><kbd>${keyLabel(settings, 'skill')}</kbd> Skill</span><span><kbd>Esc</kbd> Pause</span>`}</div>
+ <p>Rare offers every 5 levels, Unique every 10. Bosses grant Mythics. Keep all upgrades through Endless. Each new run starts fresh.</p></div>`
   const foes = packPage ? specialists : regularFoes
   const elites = `<div class="champions"><h3>Elite packs</h3>${Object.values(ELITES)
     .map(
@@ -560,7 +564,7 @@ function guide() {
 function credits() {
   ui(
     'credits',
-    `${close}<div class="eyebrow">Version 2.7.0</div><h2>Spell Flood</h2>
+    `${close}<div class="eyebrow">Version 2.8.0</div><h2>Spell Flood</h2>
  <p>Based on the Boomerang concept in the original Spell Engineer plan. Built in Phaser with custom pixel sprites, arena art and spell effects.</p>
  <p>Title and victory illustrations created with OpenAI image generation. Original score and combat recordings created with Sound.</p>
  <p>Additional interface sounds from Kenney.nl via OpenGameArt.org, released under CC0.</p>
@@ -608,7 +612,6 @@ function continueSlot(key) {
   } catch {
     return toast('This save could not be read. You can start fresh.')
   }
-  run.zoomIndex = settings.zoomIndex
   if (run.sandbox) {
     clearTimeout(introTimer)
     $('announcement').innerHTML = ''
@@ -624,7 +627,6 @@ function continueSlot(key) {
   loadWave(data)
 }
 function loadWave(data) {
-  run.zoomIndex = settings.zoomIndex
   prepareWorldChart()
   enableProgress(run)
   if (run.status === 'reward') {
@@ -637,7 +639,7 @@ function loadWave(data) {
     waveClear()
   } else prepare()
 }
-function begin(seed, difficulty, chosen = hero) {
+function begin(seed, difficulty) {
   if (!engine) {
     if (!loading) toast('The map could not load. Reload to try again.')
     else {
@@ -658,11 +660,9 @@ function begin(seed, difficulty, chosen = hero) {
     run = new Campaign(
       seed || 1 + Math.floor(Math.random() * 999999),
       difficulty || settings.difficulty,
-      chosen,
+      hero,
     )
-    const loadout = previous || selectedGear(armory, chosen)
     run.pacts = [...(previous?.pacts ?? armory.pacts)]
-    equip(run, loadout, armory.temper[loadout.weapon] || 0)
   }
   loadWave(checkpoint)
 }
@@ -670,7 +670,6 @@ let resumeScreen = 'play',
   introTimer
 function prepare() {
   enableProgress(run)
-  run.zoomIndex = settings.zoomIndex
   run.ascended = !!progress[run.hero]?.ascended
   run.events.length = 0
   engine.start(run)
@@ -693,11 +692,7 @@ function announceWave() {
     return
   }
   const help = touch
-    ? run.hero === 'tempest'
-      ? 'Strike while moving · Dash to prime a hit'
-      : run.hero === 'knightess'
-        ? 'Get close to swing · Sunward blocks hits'
-        : 'Pinch to zoom · Tap the map to track shrines'
+    ? 'Tap the map for shrines · Dash through shots to reflect'
     : `<kbd>${moveLabel(settings)}</kbd> Move &nbsp; <kbd>${keyLabel(settings, 'dash')}</kbd> Dash &nbsp; <kbd>${keyLabel(settings, 'build')}</kbd> Build &nbsp; <kbd>${keyLabel(settings, 'skill')}</kbd> ${HEROES[run.hero].skill}`
   $('announcement').innerHTML =
     `<div class="nameplate"><div class="eyebrow">${subtitle}</div>${title}</div>
@@ -733,7 +728,7 @@ function pause() {
   <div class="row quickstats"><span>${number(run.kills)} defeated</span><span>${run.bosses} ${run.bosses === 1 ? 'boss' : 'bosses'}</span><span>${formatTime(run.elapsed)}</span></div>
   <div class="col pausebuttons">${btn('back', 'Resume', 'play', 'gold')}${btn('workshop', 'Change build', 'tools')}<div class="row">${btn('build', 'My build', 'fork')}${btn('graph-damage', 'Report', 'book')}</div>${btn('settings', 'Settings', 'gear')}
   <div class="row">${btn('again', 'Restart')}${btn('menu', 'Save & quit')}</div></div>
-  <p>${touch ? 'Tap the clock for slow motion. Pinch to zoom.' : 'Press 1–9 or 0 to switch builds. Scroll to zoom.'}</p>`,
+  <p>${touch ? 'Tap the clock for slow motion. Try Mythics in Presets.' : 'Press 1–9 or 0 to switch builds. Open Presets to try Mythics.'}</p>`,
     )
   const note = storage
     ? 'Saved on this device · ' +
@@ -857,8 +852,7 @@ function takeOffer(id) {
   const offeredLevel = run.offer.kind === 'level' ? run.level : 0
   if (!learn(run, id)) return
   const linked = run.sideSpells.find((key) => isLinked(key, run.mods) && !isLinked(key, before))
-  if (offeredLevel === awakeningLevels[run.temper])
-    toast(weaponFor(run.hero, run.weapon).name + ' awakened!')
+  if (offeredLevel === awakeningLevel) toast(weaponFor(run.hero, run.weapon).name + ' awakened!')
   else if (slotLevels.includes(offeredLevel))
     toast(
       sideSpells[run.sideSpells[slotLevels.indexOf(offeredLevel)]].name + ' · Auto spell learned',
@@ -874,43 +868,32 @@ function takeOffer(id) {
   ui('play')
   if (id === 'all' || MODS[id].rarity === 'unique') {
     const name = id === 'all' ? 'All Uniques' : MODS[id].name
-    return notice(`${name} · Surge +${surgePercent(run)}% damage`, 1600)
+    return notice(`${name} · Unique learned`, 1600)
   }
   notice(MODS[id].name + (MODS[id].max === 1 ? ' equipped' : ' · Rank ' + run.mods[id]), 950)
 }
 function settleCampaign() {
-  if (recordTemper(armory, run)) write('armory', armory)
-  // A recovery from an interruption after Continue can still need the
-  // mastery or score increment, even with the last Relic choice open.
-  if (run.wave === 9 && rewardOffer(run)?.kind === 'relic') payVictory()
+  if (run.wave === 9 && rewardOffer(run)?.kind === 'victory') payVictory()
 }
 function payVictory() {
-  if (creditVictory(run, progress, records, write))
-    toast(HEROES[run.hero].name + ' earned a celestial crown!')
+  creditVictory(run, progress, records, write)
 }
-function acceptReward(id, wave = run.wave) {
+function acceptReward(id, wave = run.wave, receipt = run.rewards.receipt) {
   if (screen !== 'reward') return
   const kind = rewardOffer(run)?.kind
-  if (!claimReward(run, id, wave)) return
-  if (kind === 'treasure' || kind === 'relic') sound.cue('reward_' + kind)
+  if (!claimReward(run, id, wave, receipt)) return
+  if (kind === 'upgrade') sound.cue('reward_normal')
+  if (kind === 'mythic' || kind === 'improve') sound.cue('reward_relic')
   if (run.status === 'won') return finish()
-  if (kind === 'victory') payVictory()
   if (run.status === 'reward') {
     checkpointRun()
+    settleCampaign()
     return waveClear()
   }
   prepare()
 }
 function waveClear() {
-  const tier = armory.temper[run.weapon] || 0
-  const tempered = tier > run.temper && trials[tier - 1].wave === run.wave
-  const newMark = tempered
-    ? weaponFor(run.hero, run.weapon).name +
-      ' · Awakens at Lv ' +
-      awakeningLevels[tier] +
-      ' next run'
-    : null
-  ui('reward', wavePanel(run, { asset, number, temper: newMark }), 'prize-panel')
+  ui('reward', wavePanel(run, { asset, number }), 'prize-panel')
 }
 function updateXP() {
   const strip = $('xp')
@@ -958,7 +941,9 @@ function updateXP() {
 function back() {
   if (screen === 'spellpreview') return openBuild()
   if (screen === 'catalog') return guide()
-  if (screen === 'armory') return gearEditor.sandbox ? showDraft() : heroes()
+  if (screen === 'gallery') return run.status === 'reward' ? waveClear() : showResult()
+  if (screen === 'mythics') return showDraft()
+  if (screen === 'orin' || screen === 'migration') return menu()
   if (screen === 'equipment') return openBuild()
   if (screen === 'odds') return oddsFrom === 'levelup' ? showOffer() : guide()
   if (screen === 'modifiers') return closeModifiers()
@@ -967,8 +952,7 @@ function back() {
     return deviceMenu()
   }
   if (screen === 'device') return fromSettings ? settingsMenu() : menu()
-  if (screen === 'camera') return settingsMenu()
-  if (screen === 'resume' || screen === 'heroes') return menu()
+  if (screen === 'resume') return menu()
   if (screen === 'report' && run.status !== 'playing') return sandboxResult()
   if (screen === 'atlas') return returnTo(mapFrom)
   if (screen === 'build') return returnTo(buildFrom)
@@ -1019,11 +1003,13 @@ function defeatTip() {
         ? 'Aim for a gap between the pink stars.'
         : 'Step across the dashed line before the shot lands.',
     circle:
-      source === 'fissure'
-        ? 'Turn back when the line of orange rings appears ahead of you.'
-        : source === 'burrower'
-          ? 'Move off the purple mark before the worm surfaces.'
-          : 'Leave the circle before its inner ring reaches the edge.',
+      source === 'king'
+        ? 'Follow the opening in the crown. Leave the marked meteor circles.'
+        : source === 'fissure'
+          ? 'Turn back when the line of orange rings appears ahead of you.'
+          : source === 'burrower'
+            ? 'Move off the purple mark before the worm surfaces.'
+            : 'Leave the circle before its inner ring reaches the edge.',
     charge: 'Dash sideways across the red lane as the charge begins.',
     contact:
       source === 'bat'
@@ -1048,6 +1034,12 @@ function finish() {
   }
   checkpoint = null
   write('save', null)
+  showResult(high)
+}
+function showResult(high = false) {
+  const d = run.difficulty
+  const r = records[d]
+  const won = run.status === 'won'
   ui(
     run.status,
     `<div class="emblem">${icon(won ? 'crown' : 'skull')}</div><div class="eyebrow">${modes[d]} · ${run.wave > 9 ? 'Wave ' + run.wave : 'Wave ' + run.wave + ' / 9'}</div>
@@ -1059,6 +1051,7 @@ function finish() {
     <div><div class="eyebrow">${high ? 'New best' : 'Best'}</div>${number(r.score)}</div></div>
     <div class="row quickstats"><span>${formatTime(run.elapsed)}</span><span>${dodgeCount()}</span></div>
     <div class="row">${btn('again', 'Retry seed', 'recall')}${btn('new', 'New run', 'play', 'gold')}</div>
+    ${won ? btn('gallery', 'Replay Mythics', 'play') : ''}
     ${btn('menu', 'Main menu')}`,
   )
 }
@@ -1294,9 +1287,7 @@ function tick(dt) {
           if (
             settings.autoSkill &&
             run.skill === 0 &&
-            (run.hero === 'knightess'
-              ? run.nearest(run.player.x, run.player.y, null, 260)
-              : run.enemies.some((e) => !e.approaching && e.hp > 0))
+            run.enemies.some((e) => !e.approaching && e.hp > 0)
           )
             run.useSkill()
           run.step(step, { ...input, dash })
@@ -1363,7 +1354,7 @@ const quietActions = new Set([
 function act(action) {
   const [a, k] = action.split('-')
   if (!quietActions.has(a)) sound.cue(['back', 'menu'].includes(a) ? 'back' : 'click')
-  if (['guide', 'tab', 'recruit'].includes(a)) sound.cue(a)
+  if (['guide', 'tab'].includes(a)) sound.cue(a)
   switch (a) {
     case 'odds':
       oddsFrom = screen
@@ -1417,6 +1408,9 @@ function act(action) {
       return installGame().catch(() => toast('Use the browser menu to install.'))
     case 'retryoffline':
       return retryOffline()
+    case 'original':
+      if (store.original()) return exportSave(true)
+      return
     case 'export':
       return exportSave()
     case 'import':
@@ -1428,37 +1422,40 @@ function act(action) {
       return ui('report', report(run, k, { close, btn, number }), 'wide')
     case 'equipment':
       return ui('equipment', equipmentInfo(run, { btn, close }), 'wide arm-panel')
-    case 'armory':
-      return openArmory()
-    case 'gearpage':
-    case 'weapon':
-    case 'spellslot':
-    case 'sidespell':
+    case 'orin':
+      pactDraft = [...armory.pacts]
+      return showOrin()
     case 'pact':
-    case 'awakening':
-      return changeGear(a, k)
-    case 'showcase': {
-      if (!gearEditor.sandbox) return
-      const build = showcases[gearEditor.gear.weapon]
-      draft.mods = modRanks(build.mods, draft.hero)
-      gearEditor.gear.sideSpells = [...build.sideSpells]
-      gearEditor.gear.awakened = true
-      confirmGear()
-      return toast(build.name + ' loaded · Apply to play')
-    }
-    case 'equip':
-      return confirmGear()
-    case 'heroes':
-      candidate = hero
-      return heroes()
-    case 'choose':
-      candidate = k
-      return heroes()
-    case 'recruit':
-      hero = candidate
-      write('hero', hero)
-      nav()
+      pactDraft = pactDraft.includes(k) ? pactDraft.filter((id) => id !== k) : [...pactDraft, k]
+      return showOrin()
+    case 'savepacts':
+      armory.pacts = pactDraft
+      write('armory', armory)
+      if (checkpoint) toast('Pacts apply to the next new run')
       return menu()
+    case 'gallery': {
+      if (!run || (!['reward', 'won'].includes(screen) && screen !== 'gallery')) return
+      const owned = run.rewards.relics
+      const choices = rewardOffer(run)?.choices ?? []
+      const previews = [
+        ...new Set([...choices.filter((id) => Object.hasOwn(MYTHICS, id)), ...owned]),
+      ]
+      if (previews.length)
+        ui(
+          'gallery',
+          mythicGallery(previews, run.rewards.ranks, k, close),
+          'prize-panel gallery-panel',
+        )
+      return
+    }
+    case 'mythics':
+      return showMythics()
+    case 'mythic':
+      if (screen !== 'mythics' || !Object.hasOwn(MYTHICS, k)) return
+      if (draft.mythics.includes(k)) draft.mythics = draft.mythics.filter((id) => id !== k)
+      else if (draft.mythics.length < 3) draft.mythics.push(k)
+      else return toast('Remove a Mythic to free a slot')
+      return showMythics()
     case 'skill':
       if (!['ready', 'play'].includes(screen)) return
       go()
@@ -1509,14 +1506,6 @@ function act(action) {
           1350,
         )
       return
-    case 'camera':
-      return cameraMenu()
-    case 'scale':
-      setZoom(+k)
-      return cameraMenu()
-    case 'zoom':
-      if (run && ['play', 'ready'].includes(screen)) setZoom(run.zoomIndex + (k === 'out' ? -1 : 1))
-      return
     case 'sandbox':
       return offerResume(a, () => launchSandbox())
     case 'continue':
@@ -1536,11 +1525,6 @@ function act(action) {
         return
       }
       draft.mods = presetRanks(+k, draft.hero)
-      return showDraft()
-    case 'castas':
-      if (draft.hero !== k) Object.assign(draft, selectedGear(armory, k))
-      draft.hero = k
-      draft.mods = modRanks(draft.mods, k)
       return showDraft()
     case 'threat':
     case 'power':
@@ -1562,6 +1546,7 @@ function act(action) {
       if (needsRestart()) return launchSandbox(draft)
       run.configure(draft)
       equip(run, draft)
+      setSandboxMythics(run, draft.mythics)
       setModifiers(run, draft.mods)
       checkpointRun()
       buildHud()
@@ -1583,7 +1568,7 @@ function act(action) {
     case 'fresh':
       return ui(
         'fresh',
-        `${close}<h2>New run?</h2><p>Start ${modes[settings.difficulty]} as ${HEROES[hero].name} with ${weaponFor(hero, selectedGear(armory, hero).weapon).name}?</p><p>This replaces your wave ${number(checkpoint.wave)} save · ${HEROES[checkpoint.hero]?.name || 'Orin'} with ${weaponFor(checkpoint.hero || 'hero', checkpoint.spellbook?.gear?.weapon).name}.</p><div class="row">${btn('back', 'Cancel')}${btn('new', 'Start run', 'play', 'gold')}</div>`,
+        `${close}<h2>New run?</h2><p>Start ${modes[settings.difficulty]} as ${HEROES[hero].name} with ${weaponFor(hero, rod.weapon).name}?</p><p>This replaces your wave ${number(checkpoint.wave)} save · ${HEROES[checkpoint.hero]?.name || 'Orin'} with ${weaponFor(checkpoint.hero || 'hero', checkpoint.spellbook?.gear?.weapon).name}.</p><div class="row">${btn('back', 'Cancel')}${btn('new', 'Start run', 'play', 'gold')}</div>`,
       )
     case 'new':
       run = null
@@ -1591,7 +1576,7 @@ function act(action) {
       return begin()
     case 'again':
       if (run.sandbox) return launchSandbox({ ...currentBuild(), seed: run.seed })
-      return begin(run.seed, run.difficulty, run.hero)
+      return begin(run.seed, run.difficulty)
     case 'guide':
     case 'settings':
       tab = 0
@@ -1702,7 +1687,7 @@ document.addEventListener('pointerover', (e) => {
   if (b && e.pointerType === 'mouse' && !b.contains(e.relatedTarget)) sound.cue('move')
 })
 // A second tap at the same position must not dash, move or choose the
-// newly revealed Relic after dismissing a card with a single tap.
+// newly revealed Mythic after dismissing a card with a single tap.
 let lastPick
 function repeatedPick(e) {
   return (
@@ -1715,11 +1700,15 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-do]')
   if (!b || b.disabled) return
   if (e.detail && repeatedPick(e)) return
-  if (e.detail && screen === 'reward' && (b.dataset.wave || b.dataset.do === 'next'))
+  if (
+    e.detail &&
+    ((screen === 'reward' && (b.dataset.wave || b.dataset.do === 'next')) || screen === 'levelup')
+  )
     lastPick = { time: e.timeStamp, x: e.clientX, y: e.clientY }
   if (e.detail) b.blur()
   if (e.detail && ['skill', 'dash', 'nova'].includes(b.dataset.do)) return
-  if (b.dataset.wave) return acceptReward(b.dataset.do.slice(6), Number(b.dataset.wave))
+  if (b.dataset.wave)
+    return acceptReward(b.dataset.do.slice(6), Number(b.dataset.wave), b.dataset.receipt)
   act(b.dataset.do)
 })
 document.addEventListener('input', (e) => {
@@ -1765,15 +1754,6 @@ document.addEventListener('keydown', (e) => {
   if (run?.world && ['play', 'ready', 'atlas'].includes(screen) && k === 'KeyG' && !hasKey(k)) {
     e.preventDefault()
     return act('atlas')
-  }
-  if (
-    run?.world &&
-    ['play', 'ready'].includes(screen) &&
-    ['Minus', 'Equal', 'NumpadAdd', 'NumpadSubtract'].includes(k) &&
-    !hasKey(k)
-  ) {
-    e.preventDefault()
-    return act(k === 'Minus' || k === 'NumpadSubtract' ? 'zoom-out' : 'zoom-in')
   }
   if (run?.sandbox && (screen === 'play' || screen === 'photo') && k === 'KeyC' && !hasKey(k)) {
     e.preventDefault()
@@ -1856,7 +1836,6 @@ document.addEventListener('keydown', (e) => {
   }
   if (k === 'Enter' && document.activeElement.tagName !== 'BUTTON') {
     const choice = {
-      heroes: 'recruit',
       sandboxend: 'again',
       workshop: 'apply',
       home: 'start',
@@ -1898,7 +1877,11 @@ function placeStick() {
   stick.style.left = (drag.x - rect.x) / drag.scale + 'px'
   stick.style.top = (drag.y - rect.y) / drag.scale + 'px'
   stick.hidden = false
-  drag.radius = drag.touch ? stick.offsetWidth * 0.375 : innerHeight > innerWidth ? 103 : 43
+  drag.radius = drag.touch
+    ? stick.offsetWidth * 0.375
+    : document.documentElement.clientHeight > document.documentElement.clientWidth
+      ? 103
+      : 43
   drawPad()
 }
 function drawPad() {
@@ -1920,46 +1903,6 @@ function movePad(e) {
   pad.y = next.y
   drawPad()
 }
-function setZoom(index) {
-  const next = Math.max(0, Math.min(scales.length - 1, index))
-  if (!Number.isInteger(next)) return
-  if (run) {
-    run.zoomIndex = next
-    run.lastSurvey = -1
-  }
-  if (settings.zoomIndex !== next) {
-    settings.zoomIndex = next
-    write('settings', settings)
-  }
-}
-function cameraMenu() {
-  ui(
-    'camera',
-    `${close}<div class="eyebrow">Campaign &amp; Sandbox</div><h2>Camera zoom</h2>
-    <p>Lower zoom shows more of the map. Pinch with two fingers or use the map buttons while playing.</p>
-    <div class="scale-grid fill">${scales.map((z, i) => `<button class="btn ${i === settings.zoomIndex ? 'gold' : ''}" data-do="scale-${i}" aria-pressed="${i === settings.zoomIndex}">${Math.round(z * 100)}%${i === defaultZoom ? ' · Default' : ''}</button>`).join('')}</div>
-    ${btn('back', 'Done', 'check', 'gold')}`,
-  )
-}
-function trackPointer(e) {
-  movePad(e)
-  const point = fingers.get(e.pointerId)
-  if (!point) return
-  point.x = e.clientX
-  point.y = e.clientY
-  if (!pinch) return
-  const distance = pinchDistance()
-  if (!distance) return
-  const ratio = distance / pinch.distance
-  if (ratio >= 1.18 || ratio <= 0.85) {
-    setZoom(run.zoomIndex + (ratio > 1 ? 1 : -1))
-    pinch.distance = distance
-  }
-}
-function pinchDistance() {
-  const [a, b] = [...fingers.values()]
-  return Math.hypot(a.x - b.x, a.y - b.y)
-}
 document.addEventListener('pointerdown', (e) => {
   if (!sound.started || ['suspended', 'interrupted'].includes(sound.ctx?.state)) sound.unlock()
   if (!['play', 'ready'].includes(screen) || repeatedPick(e)) return
@@ -1969,38 +1912,14 @@ document.addEventListener('pointerdown', (e) => {
     return
   }
   if (e.button !== 0) return
-  if (e.pointerType === 'touch' && fingers.size < 2) {
-    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY })
-    if (fingers.size === 2) {
-      pinch = { distance: Math.max(20, pinchDistance()) }
-      // A pinch from rest only zooms. A player already moving can keep
-      // steering with the original thumb throughout a two-finger gesture.
-      if (!pad.x && !pad.y) releaseStick()
-      return
-    }
-  }
-  if (drag || pinch) return
+  if (drag) return
   go()
   drag = { x: e.clientX, y: e.clientY, id: e.pointerId, touch: e.pointerType === 'touch' }
   placeStick()
   if (e.target.hasPointerCapture?.(e.pointerId) === false) e.target.setPointerCapture(e.pointerId)
 })
-document.addEventListener('pointermove', trackPointer)
-let wheelAt = -1000
-document.addEventListener(
-  'wheel',
-  (e) => {
-    if (!run?.world || !['play', 'ready'].includes(screen) || e.ctrlKey || !e.deltaY) return
-    e.preventDefault()
-    if (performance.now() - wheelAt < 170) return
-    wheelAt = performance.now()
-    setZoom(run.zoomIndex + (e.deltaY < 0 ? 1 : -1))
-  },
-  { passive: false },
-)
+document.addEventListener('pointermove', movePad)
 function release(e) {
-  fingers.delete(e.pointerId)
-  if (fingers.size < 2) pinch = null
   if (drag?.id === e.pointerId) releaseStick()
 }
 document.addEventListener('pointerup', release)
@@ -2083,7 +2002,7 @@ function currentBuild() {
     hero: run.hero,
     weapon: run.weapon,
     awakened: run.awakened,
-    sideSpells: [...run.sideSpells],
+    mythics: [...(run.rewards?.relics || [])],
     threat: run.threat,
     mods: { ...run.mods },
     legion: !!run.legion,
@@ -2121,11 +2040,13 @@ function launchSandbox(
   run = new Wildlands({
     hero,
     ...options,
-    zoomIndex: settings.zoomIndex,
-    frame: touch ? phoneFrame(innerWidth, innerHeight) : undefined,
+    frame: touch
+      ? phoneFrame(document.documentElement.clientWidth, document.documentElement.clientHeight)
+      : undefined,
   })
   enableProgress(run, options.mods)
-  equip(run, options.weapon ? options : selectedGear(armory, run.hero))
+  equip(run, rod)
+  setSandboxMythics(run, options.mythics || [])
   prepareWorldChart()
   run.log = new CombatLog()
   run.log.peak = run.enemies.length
@@ -2137,11 +2058,11 @@ function launchSandbox(
   ui('play')
   notice(
     touch
-      ? 'Tap Presets to try another build · Pinch to zoom'
+      ? 'Tap Presets to try builds and Mythics'
       : moveLabel(settings) +
           ' · Move    /    ' +
           (hasKey('KeyG') ? 'Click map' : 'G · Map') +
-          '    /    Scroll to zoom',
+          '    /    F2 · Presets',
     2400,
   )
 }
@@ -2157,7 +2078,6 @@ function editBuild() {
 }
 function needsRestart() {
   return (
-    run.hero !== draft.hero ||
     draft.legion !== !!run.legion ||
     draft.population !== run.population ||
     draft.threat !== run.threat ||
@@ -2198,77 +2118,10 @@ function saveFrame() {
   }, 'image/png')
 }
 
-// Gear edits stay in a separate draft until the player confirms them.
-// Sandbox drafts never overwrite a hero's Campaign preferences.
-function openArmory() {
-  const sandbox = screen === 'workshop'
-  const gear = sandbox
-    ? { ...draft, sideSpells: [...draft.sideSpells] }
-    : { hero: candidate, ...selectedGear(armory, candidate), pacts: [...armory.pacts] }
-  gearEditor = { gear, sandbox, section: 'weapons', slot: 0 }
-  drawArmory()
+// Pact edits stay in a separate draft until the player confirms them.
+function showOrin() {
+  ui('orin', orinPanel(pactDraft, { btn, close }), 'wide arm-panel draft-panel')
 }
-function drawArmory() {
-  ui('armory', armoryPanel(gearEditor, armory, { btn, close }), 'wide arm-panel')
-}
-function changeGear(action, key) {
-  const { gear, slot } = gearEditor
-  switch (action) {
-    case 'gearpage':
-      gearEditor.section = key
-      break
-    case 'weapon':
-      gear.weapon = key
-      break
-    case 'awakening':
-      gear.awakened = !gear.awakened
-      break
-    case 'spellslot':
-      gearEditor.slot = +key
-      break
-    case 'sidespell':
-      if (gear.sideSpells[1 - slot] === key) gear.sideSpells[1 - slot] = gear.sideSpells[slot]
-      gear.sideSpells[slot] = key
-      break
-    case 'pact':
-      gear.pacts = gear.pacts.includes(key)
-        ? gear.pacts.filter((id) => id !== key)
-        : [...gear.pacts, key]
-      break
-  }
-  drawArmory()
-}
-function confirmGear() {
-  const { gear, sandbox } = gearEditor
-  const { weapon, sideSpells } = gear
-  if (sandbox) {
-    Object.assign(draft, { weapon, sideSpells, awakened: gear.awakened })
-    return showDraft()
-  }
-  armory.heroes[gear.hero] = { weapon, sideSpells }
-  armory.pacts = gear.pacts
-  write('armory', armory)
-  act('recruit')
-  toast(checkpoint ? 'Equipped for your next run' : weaponFor(gear.hero, weapon).name + ' equipped')
-}
-
-// Roster preferences only apply to new attempts. A checkpoint owns its hero.
-function heroes() {
-  const note = checkpoint
-    ? 'Continue keeps ' + (HEROES[checkpoint.hero]?.name || 'Orin') + '. Choose New run to switch.'
-    : 'Choose a hero for your next Campaign or Sandbox.'
-  ui(
-    'heroes',
-    roster(candidate, progress, {
-      gear: selectedGear(armory, candidate),
-      weaponOf: (id) => selectedGear(armory, id).weapon,
-      pacts: armory.pacts,
-      asset,
-      btn,
-      close,
-      key: touch ? 'Tap' : keyLabel(settings, 'skill'),
-      note,
-    }),
-    'wide hero-panel',
-  )
+function showMythics() {
+  ui('mythics', mythicPanel(draft.mythics, { btn, close }), 'wide mythic-panel draft-panel')
 }

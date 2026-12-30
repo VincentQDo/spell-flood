@@ -55,12 +55,12 @@ test('approach gate excludes targeting, effects, wards and attacks through rotat
     guard.approaching = true
     assert.equal(mobDamage(run, e, 100), 100)
     const copy = resume(run)
-    assert.equal(copy.zoomIndex, zoomIndex)
+    assert.equal(encounterView(copy).zoom, 0.75)
     assert.deepEqual(copy.frame, run.frame)
     for (let tick = 0; tick < 48; tick++) {
       for (const game of [run, copy]) {
         if (tick % 6 === 0) {
-          game.zoomIndex = (game.zoomIndex + 2) % scales.length
+          game.zoomIndex = (zoomIndex + 2) % scales.length
           game.frame = tick % 12 ? phoneFrame(844, 390) : phoneFrame(390, 844)
         }
         game.step(dt, { x: 1, dash: tick === 5 })
@@ -72,7 +72,7 @@ test('approach gate excludes targeting, effects, wards and attacks through rotat
   }
 })
 
-test('stationary first contact crosses the edge once and preserves grace across zooms', () => {
+test('stationary first contact crosses the edge once and preserves grace with obsolete zoom settings', () => {
   for (const zoomIndex of scales.keys()) {
     const game = new Campaign()
     game.zoomIndex = zoomIndex
@@ -114,6 +114,7 @@ test('the preview catalog matches the seeded schedule, including Endless and leg
     assert.equal(seen.size, 7)
   }
   const old = snapshot(new Campaign())
+  old.version = 6
   delete old.rewards
   const game = Campaign.loadCampaign(old)
   const first = game.schedule[0]

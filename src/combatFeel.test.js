@@ -13,6 +13,7 @@ import {
 import { hitPriority } from './hitFeedback.js'
 import { drawDefeat, queueDefeat } from './regionalArt.js'
 import { addTrails } from './spellArt.js'
+import { worldScale } from './viewport.js'
 import { WEAPONS } from './weapons.js'
 
 // The same path vocabulary is supported by Canvas and GLPaint. Reject
@@ -123,7 +124,7 @@ test('identical priority retains the first event, critical contact preempts and 
   assert.equal(new Set(clips).size, 6)
 })
 
-test('only accepted primary casts tilt the release pose, and a remote gate fires backward', () => {
+test('only an accepted Rod cast tilts the pose and its flash follows the shot angle', () => {
   for (const weapon of Object.values(WEAPONS)) {
     const feedback = new BattleFeedback()
     feedback.cast({ angle: 0 })
@@ -141,13 +142,13 @@ test('only accepted primary casts tilt the release pose, and a remote gate fires
     assert.ok(hand.calls[1][1] < 0)
     assert.deepEqual(hand.calls.at(-1), ['translate', 0, -27])
     const origin = recorder()
-    paintLaunch(origin, shot, false, 0.375)
+    paintLaunch(origin, shot, false, worldScale)
     assert.deepEqual(origin.calls[0], ['translate', 145, 123])
     assert.deepEqual(origin.calls[1], ['rotate', Math.PI])
     origin.check()
     feedback.advance(0.14, player)
     const expired = recorder()
-    paintLaunch(expired, shot, true, 1)
+    paintLaunch(expired, shot, true, worldScale)
     recoilPose(expired, shot)
     assert.deepEqual(expired.calls, [])
   }
@@ -155,43 +156,41 @@ test('only accepted primary casts tilt the release pose, and a remote gate fires
 
 test('circle, lane and arrow keylines retain the locked world geometry and minimum apparent width', () => {
   const source = Object.freeze({ x: 10, y: 20, tx: 310, ty: 420, progress: 0.8, r: 45 })
-  for (const zoom of [0.375, 0.75, 1]) {
-    const scale = Math.max(1, 0.9 / zoom)
-    for (const kind of ['circle', 'charge', 'arrow']) {
-      const c = recorder()
-      telegraph(c, { ...source, kind }, scale, true, true)
-      const [edge, rail] = c.calls.filter((a) => a[0] === 'stroke')
-      assert.ok((edge[2] - rail[2]) * zoom >= 2.69)
-      assert.ok(rail[2] * zoom >= 3.59)
-      if (kind === 'circle') {
-        const arcs = c.calls.filter((a) => a[0] === 'arc')
-        assert.equal(arcs[0][3], 45)
-        assert.equal(arcs[1][3], 36)
-        assert.equal(c.calls.find((a) => a[0] === 'fill')[1], '#ff67591f')
-      } else if (kind === 'charge') {
-        const rects = c.calls.filter((a) => a[0] === 'fillRect')
-        assert.deepEqual(rects[0], ['fillRect', 0, -45, 500, 90])
-        assert.deepEqual(rects[1], ['fillRect', 0, -45, 400, 90])
-        assert.ok(c.calls.some((a) => a[0] === 'lineTo' && a[1] === 500 && a[2] === 45))
-      } else
-        assert.deepEqual(
-          c.calls.find((a) => a[0] === 'dash'),
-          ['dash', 12 * scale, 7 * scale],
-        )
-      c.check()
-    }
-    const released = recorder()
-    releaseCues(released, [{ ...source, state: 'charge' }], [], true, scale)
-    assert.equal(released.calls.filter((a) => a[0] === 'arc').length, 1)
-    assert.equal(released.calls.filter((a) => a[0] === 'fillRect').length, 0)
-    released.check()
+  const scale = Math.max(1, 0.9 / worldScale)
+  for (const kind of ['circle', 'charge', 'arrow']) {
+    const c = recorder()
+    telegraph(c, { ...source, kind }, scale, true, true)
+    const [edge, rail] = c.calls.filter((a) => a[0] === 'stroke')
+    assert.ok((edge[2] - rail[2]) * worldScale >= 2.69)
+    assert.ok(rail[2] * worldScale >= 3.59)
+    if (kind === 'circle') {
+      const arcs = c.calls.filter((a) => a[0] === 'arc')
+      assert.equal(arcs[0][3], 45)
+      assert.equal(arcs[1][3], 36)
+      assert.equal(c.calls.find((a) => a[0] === 'fill')[1], '#ff67591f')
+    } else if (kind === 'charge') {
+      const rects = c.calls.filter((a) => a[0] === 'fillRect')
+      assert.deepEqual(rects[0], ['fillRect', 0, -45, 500, 90])
+      assert.deepEqual(rects[1], ['fillRect', 0, -45, 400, 90])
+      assert.ok(c.calls.some((a) => a[0] === 'lineTo' && a[1] === 500 && a[2] === 45))
+    } else
+      assert.deepEqual(
+        c.calls.find((a) => a[0] === 'dash'),
+        ['dash', 12 * scale, 7 * scale],
+      )
+    c.check()
   }
+  const released = recorder()
+  releaseCues(released, [{ ...source, state: 'charge' }], [], true, scale)
+  assert.equal(released.calls.filter((a) => a[0] === 'arc').length, 1)
+  assert.equal(released.calls.filter((a) => a[0] === 'fillRect').length, 0)
+  released.check()
 })
 
 test('dash readiness has two wings, a full ring and the same foot anchor throughout recovery', () => {
   for (const cooldown of [0, 0.01, 0.5, 1]) {
     const c = recorder()
-    dashMeter(c, player, { cooldown, dashCD: 1 }, 0.375)
+    dashMeter(c, player, { cooldown, dashCD: 1 }, worldScale)
     assert.deepEqual(c.calls[0], ['translate', 100, 147])
     const arcs = c.calls.filter((a) => a[0] === 'ellipse')
     assert.equal(arcs[1].at(-1), (1 - cooldown) * 2 * Math.PI)

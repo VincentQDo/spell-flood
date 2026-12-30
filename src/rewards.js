@@ -1,7 +1,11 @@
 // Campaign rewards are separate from level offers. The seed chooses cards.
 // A unique receipt identifies the attempt for idempotent victory credit.
-import { MODS, rankIds, allIds } from './modifiers.js'
+import { MODS, eligible, HASTE_PER_RANK, POWER_PER_RANK, modIds } from './modifiers.js'
+import { setModifiers } from './rankStats.js'
+import { MYTHICS, mythicPower, validMythics } from './mythics.js'
 import { nearestShrine } from './sites.js'
+
+export { MYTHICS }
 
 function catalog(rows) {
   return Object.fromEntries(
@@ -9,66 +13,77 @@ function catalog(rows) {
   )
 }
 
-export const TREASURES = catalog([
-  ['chalice', 'Healing Chalice', '#ff96ae', 'Heal up to 2 missing hearts now. Unavailable in Drought.'],
+// Existing effects can finish on an imported attempt. Never draft these.
+const TREASURES = catalog([
   ['shield', 'Spectral Shield', '#83d9ff', 'Block one hit next wave, before spending your ward.'],
   ['thunder', 'Bottled Thunder', '#ffe674', 'Cast your primary weapon 20% faster next wave.'],
-  ['crystal', 'Fate Crystal', '#ecaaef', 'Recover one spent reroll now, up to 3.'],
-  ['compass', 'Golden Compass', '#ffc550', 'Double pickup range and track an unlit shrine next wave.'],
+  [
+    'compass',
+    'Golden Compass',
+    '#ffc550',
+    'Double pickup range and track an unlit shrine next wave.',
+  ],
   ['blood', 'Berserker’s Blood', '#ff7e74', 'Spend 1 heart now for +25% damage next wave.'],
   ['hourglass', 'Hourglass', '#67f7dc', 'Recharge your hero skill 40% faster next wave.'],
   ['lens', 'Crystal Lens', '#acbeff', 'Reserve a Normal choice in your next eligible level offer.'],
 ])
 
-export const RELICS = catalog([
-  ['glass', 'Glass Heart', '#ff9eae', 'Deal 50% more damage while at exactly 1 heart.'],
-  ['feather', 'Phoenix Feather', '#ffab56', 'Survive one lethal hit with 2 hearts and 1.5s of invulnerability.'],
-  ['boots', 'Thunder Boots', '#d89cff', 'Dash through foes to strike up to 6 for 25 base damage each.'],
-  ['lantern', 'Void Lantern', '#c29bff', 'Every 50 kills, pull up to 12 moving foes toward the last kill.'],
-  ['winter', 'Eternal Winter', '#9deaff', 'Frost or Absolute Zero. Frozen kills chill up to 6 nearby foes for 1s.'],
-  ['dice', 'Gambler’s Dice', '#f7ca7d', 'First weapon crit per volley has a 15% chance to repeat at 40% power. 1s cooldown.'],
-  ['crown', 'Blood Crown', '#ff8979', 'Lose 2 maximum hearts for +25% damage. Requires 4 maximum hearts.'],
-  ['grimoire', 'Cursed Grimoire', '#e93e9c', 'Deal 20% more damage. Enemies move 10% faster.'],
-])
-
-const normal = allIds.filter((id) => MODS[id].rarity === 'normal')
-const openNormals = (run) => normal.filter((id) => run.mods[id] < MODS[id].max)
-export const relicWave = (wave) => wave === 3 || wave === 6 || wave === 9
+const normal = modIds.filter((id) => MODS[id].rarity === 'normal')
+const rare = modIds.filter((id) => MODS[id].rarity === 'rare')
+const openNormals = (run) => normal.filter((id) => eligible(run.mods, id))
+export const relicWave = (wave) => wave > 0 && wave % 3 === 0
 
 function newReceipt() {
   const words = crypto.getRandomValues(new Uint32Array(4))
   return Array.from(words, (n) => n.toString(16).padStart(8, '0')).join('')
 }
 
-export function newRewards(receipt) {
+export function newRewards(receipt = newReceipt()) {
   return {
-    version: 1,
-    receipt: receipt ?? newReceipt(),
-    legacy: !!receipt,
+    version: 2,
+    receipt,
+    claimed: 0,
     pending: null,
     relics: [],
+    ranks: {},
+    mastery: 0,
+    dash: null,
+    strike: null,
+    // Only a converted save may have one of these active.
+    legacy: false,
+    continued: false,
     treasure: null,
     lens: null,
     shield: false,
-    spent: false,
-    counter: 0,
-    dash: null,
-    diceUntil: 0,
   }
 }
 
-export function resetRewards(run, treasure = null) {
+export function setSandboxMythics(run, ids) {
+  if (!run.sandbox || !validMythics(ids)) return false
+  // Editing only the spell ranks must not cancel a queued star or a dash.
+  const current = run.rewards?.relics
+  if (current?.length === ids.length && ids.every((id, i) => current[i] === id)) return true
+  // Sandbox saves only the preview selection. It never gets a Campaign receipt.
+  run.rewards = ids.length
+    ? {
+        ...newRewards('sandbox'),
+        relics: [...ids],
+        ranks: Object.fromEntries(ids.map((id) => [id, 1])),
+      }
+    : undefined
+  return true
+}
+
+export function resetRewards(run) {
   const r = run.rewards
-  r.legacy = false
-  r.pending = null
-  r.treasure = treasure
-  r.shield = treasure === 'shield'
-  r.dash = null
-  r.diceUntil = 0
+  r.pending = r.treasure = r.dash = r.strike = null
+  r.legacy = r.continued = r.shield = false
+  // Called immediately before startWave increments the wave.
+  r.claimed = run.wave
   run.updateStats()
 }
 
-// Stable across reloads, completely independent of loot, movement and XP.
+// Draw without replacement, independently of movement, XP and combat streams.
 function drawStream(run, salt) {
   let n = run.seed ^ Math.imul(run.wave, 0x85ebca6b) ^ salt
   return (list) => {
@@ -78,143 +93,215 @@ function drawStream(run, salt) {
   }
 }
 
-function lensTarget(run) {
-  return drawStream(run, 0x1e45)(openNormals(run))
-}
-
-function treasureOffer(run) {
-  const draw = drawStream(run, 0x762b1329)
-  const wounded = run.player.hp < run.player.maxHp
-  const healing = wounded && !run.pacts.includes('drought')
-  const groups = [
-    healing ? ['shield', 'chalice'] : ['shield'],
-    ['thunder', ...(run.player.hp > 1 ? ['blood'] : [])],
-    ['hourglass'],
-  ]
-  if (!run.homecoming) groups.push(['compass'])
-  const build = []
-  if (run.rerolls < 3 && rankIds(run.mods).some((id) => run.mods[id] < MODS[id].max)) build.push('crystal')
-  if (!run.rewards.lens && openNormals(run).length) build.push('lens')
-  if (build.length) groups.push(build)
-
-  // Guarantee protection when wounded. Keep healing and shielding from
-  // crowding out other styles, then shuffle the order to vary placement.
-  const choices = wounded ? [draw(groups.shift())] : []
-  const positions = [[0], [0, 1], [0, 1, 2]]
-  while (choices.length < 3) {
-    const group = draw(groups)
-    groups.splice(groups.indexOf(group), 1)
-    choices.splice(draw(positions[choices.length]), 0, draw(group))
-  }
-  return choices
-}
-
-function relicOffer(run) {
-  const draw = drawStream(run, 0x43614201)
-  const m = run.mods
-  const pool = Object.keys(RELICS).filter((id) => {
-    if (run.rewards.relics.includes(id)) return false
-    if (id === 'winter') return m.frost || m.absolute
-    if (id === 'dice') return m.crit || m.precision || m.celestial
-    if (id === 'crown') return run.player.maxHp >= 4
-    return true
-  })
+function hand(draw, groups, pools) {
   const choices = []
-  while (pool.length && choices.length < 3) {
-    const id = draw(pool)
-    choices.push(id)
-    pool.splice(pool.indexOf(id), 1)
+  const add = (pool) => {
+    const options = pool.filter((id) => !choices.includes(id))
+    if (!options.length) return false
+    choices.push(draw(options))
+    return true
+  }
+  for (const group of groups) add(group)
+  for (const pool of pools) {
+    while (choices.length < 3 && add(pool)) {
+      // A partially exhausted pool falls through to the next one.
+    }
   }
   return choices
 }
 
-function dealReward(run, continuing = false) {
-  const wave = run.wave
-  if (wave === 9 && !continuing) return { wave, kind: 'victory', choices: [] }
-  if (run.rewards.legacy) return { wave, kind: 'legacy', choices: [] }
-  if (relicWave(wave)) return { wave, kind: 'relic', choices: relicOffer(run) }
-  return { wave, kind: 'treasure', choices: treasureOffer(run) }
+const families = [
+  ['power', 'haste', 'crit', 'precision'],
+  ['vitality', 'quickstep', 'agility'],
+  ['velocity', 'magnify'],
+]
+function upgrades(run) {
+  const available = openNormals(run)
+  const choices = hand(
+    drawStream(run, 0x762b1329),
+    families.map((group) => group.filter((id) => available.includes(id))),
+    [available, rare.filter((id) => eligible(run.mods, id)), run.rewards.relics],
+  )
+  return choices.length ? choices : ['mastery']
+}
+
+function mythics(run) {
+  const available = Object.keys(MYTHICS).filter((id) => !run.rewards.relics.includes(id))
+  const groups = ['Rod', 'Dash', 'Starfall'].map((style) =>
+    available.filter((id) => MYTHICS[id].style === style),
+  )
+  return hand(drawStream(run, 0x43614201), groups, [available])
+}
+
+function dealReward(run) {
+  const { wave, rewards: r } = run
+  const offer = (kind, choices) => ({ wave, receipt: r.receipt, kind, choices })
+  if (wave === 9 && r.claimed === wave) return offer('victory', [])
+  if (!relicWave(wave)) return offer('upgrade', upgrades(run))
+  if (r.relics.length === 3) return offer('improve', [...r.relics])
+  return offer('mythic', mythics(run))
 }
 
 export function settleRewards(run) {
-  if (run.rewards && run.status === 'reward' && !run.offer)
+  if (run.campaign && run.status === 'reward' && !run.offer && run.rewards)
     run.rewards.pending ??= dealReward(run)
 }
 
 export function rewardOffer(run) {
-  return run?.status === 'reward' && !run.offer ? run.rewards?.pending ?? null : null
+  return run?.campaign && run.status === 'reward' && !run.offer
+    ? (run.rewards?.pending ?? null)
+    : null
 }
 
-export function claimReward(run, id, wave = run.wave) {
+function matchesHand(actual, expected) {
+  return (
+    actual?.kind === expected.kind &&
+    actual.wave === expected.wave &&
+    actual.receipt === expected.receipt &&
+    Array.isArray(actual.choices) &&
+    actual.choices.length === expected.choices.length &&
+    actual.choices.every((id, i) => id === expected.choices[i])
+  )
+}
+
+export function claimReward(run, id, wave = run.wave, receipt = run.rewards?.receipt) {
   const offer = rewardOffer(run)
-  if (!offer || wave !== run.wave || offer.wave !== wave) return false
   const r = run.rewards
+  if (
+    !offer ||
+    wave !== run.wave ||
+    receipt !== r.receipt ||
+    run.player.hp <= 0 ||
+    !matchesHand(offer, dealReward(run))
+  )
+    return false
   if (offer.kind === 'victory') {
     if (id === 'finish') {
       r.pending = null
       run.status = 'won'
-      return true
-    }
-    if (id !== 'continue') return false
-    if (r.legacy) run.startWave()
-    else r.pending = dealReward(run, true)
-  } else if (offer.kind === 'legacy') {
-    if (id !== 'next') return false
-    run.startWave()
-  } else {
-    if (!offer.choices.includes(id)) return false
-    if (offer.kind === 'relic') {
-      if (r.relics.length >= 3 || r.relics.includes(id)) return false
-      r.relics.push(id)
-      run.startWave()
-      run.player.hp = Math.min(run.player.hp, run.player.maxHp)
-    } else {
-      if (id === 'chalice') run.heal(2)
-      if (id === 'blood') run.player.hp--
-      if (id === 'crystal') run.rerolls++
-      if (id === 'lens') r.lens = lensTarget(run)
-      run.startWave(id)
-    }
+    } else if (id === 'continue') run.startWave()
+    else return false
+    return true
   }
+  if (r.claimed >= wave || !offer.choices.includes(id)) return false
+  if (id === 'mastery') r.mastery++
+  else if (Object.hasOwn(MYTHICS, id)) {
+    if (!r.ranks[id]) r.relics.push(id)
+    r.ranks[id] = (r.ranks[id] ?? 0) + 1
+  } else {
+    setModifiers(run, { ...run.mods, [id]: run.mods[id] + 1 })
+  }
+  r.claimed = wave
+  // The completed build is itself a resumable checkpoint. A converted 2.7
+  // Continue already paid the win, so claiming that hand skips this screen.
+  if (wave === 9 && !r.continued) r.pending = dealReward(run)
+  else run.startWave()
   return true
 }
 
+const statIcons = {
+  power: ['blood', '#ff967d'],
+  haste: ['thunder', '#ffe674'],
+  velocity: ['compass', '#ffc550'],
+  magnify: ['lens', '#acbeff'],
+  crit: ['dice', '#f7ca7d'],
+  precision: ['crystal', '#ecaaef'],
+  vitality: ['chalice', '#ff96ae'],
+  agility: ['boots', '#d89cff'],
+  quickstep: ['hourglass', '#67f7dc'],
+}
+
+function statChange(run, id, rank) {
+  const change = (value, unit = '') => value(rank - 1) + ' → ' + value(rank) + unit
+  switch (id) {
+    case 'power':
+      return (
+        'Base damage ' +
+        change((n) => Math.round(100 * (1 + POWER_PER_RANK * n)), '%') +
+        '. Rod ' +
+        change((n) => Math.round(20 * (1 + POWER_PER_RANK * n)), ' per bolt.')
+      )
+    case 'haste': {
+      const speed = (n) => 1 + HASTE_PER_RANK * n
+      return (
+        change((n) => speed(n).toFixed(2), ' casts/s') +
+        ' · ' +
+        change((n) => (1 / speed(n)).toFixed(2), 's per cast.')
+      )
+    }
+    case 'vitality':
+      return (
+        'Max hearts ' +
+        run.player.maxHp +
+        ' → ' +
+        (run.player.maxHp + 1) +
+        (run.pacts?.includes('drought') ? '. Drought prevents healing.' : '. Heal 1 heart.')
+      )
+    case 'quickstep':
+      return 'Dash cooldown ' + change((n) => (1.65 * (1 - 0.1 * n)).toFixed(2), 's.')
+    case 'agility':
+      return 'Movement speed ' + change((n) => 100 + 10 * n, '%.')
+    case 'velocity':
+      return 'Bolt speed ' + change((n) => 100 + 15 * n, '%.')
+    case 'magnify':
+      return 'Bolt size ' + change((n) => 100 + 15 * n, '%.')
+    case 'crit':
+      return 'Critical chance ' + change((n) => 5 * (n + run.mods.celestial), '%.')
+    case 'precision':
+      return 'Critical damage ' + change((n) => (2 + 0.25 * n).toFixed(2), '×.')
+    case 'fork':
+      return 'Bolts per fan ' + change((n) => (n ? n + 2 : 1), '. Keep the aimed shot.')
+    default:
+      return MODS[id].desc
+  }
+}
+
+function mythicCard(id, rank, preview) {
+  const item = MYTHICS[id]
+  const power = mythicPower(id, rank)
+  const desc =
+    preview && rank > 1
+      ? `Power ${mythicPower(id, rank - 1)} → ${power}. ` + item.describe(power)
+      : item.describe(power)
+  return { ...item, desc, power, rank }
+}
+
 export function rewardCard(run, id) {
-  const card = TREASURES[id] ?? RELICS[id]
-  const { hp, maxHp } = run.player
-  if (id === 'chalice') return { ...card, desc: 'Heal now. ' + hp + ' → ' + Math.min(maxHp, hp + 2) + ' hearts.' }
-  if (id === 'blood') return { ...card, desc: hp + ' → ' + (hp - 1) + ' hearts now. +25% damage next wave.' }
-  if (id === 'crown') return { ...card, desc: maxHp + ' → ' + (maxHp - 2) + ' max hearts. +25% damage this run.' }
-  if (id === 'lens') {
-    const target = MODS[lensTarget(run)]
-    if (target) return { ...card, name: 'Lens of ' + target.name }
-  }
-  if (id === 'compass') {
-    const shrine = nearestShrine(run)
-    if (shrine) return { ...card, desc: 'Double pickup range next wave. Nearest shrine · ' + shrine.name }
-  }
-  return card
+  if (Object.hasOwn(MYTHICS, id)) return mythicCard(id, (run.rewards.ranks[id] || 0) + 1, true)
+  if (id === 'mastery')
+    return {
+      id,
+      name: 'Rod Mastery',
+      color: '#ecaaef',
+      icon: 'crystal',
+      rank: run.rewards.mastery + 1,
+      rarity: 'normal',
+      desc: '+1% of base rod damage for this run.',
+    }
+  const rank = run.mods[id] + 1
+  const [icon, color] = statIcons[id] ?? ['grimoire', '#92bbff']
+  return { ...MODS[id], icon, color, rank, desc: statChange(run, id, rank) }
 }
 
 export function activeRewards(run) {
   const r = run?.rewards
   if (!r) return []
-  const cards = r.relics.map((id) => {
-    const card = RELICS[id]
-    if (id === 'feather' && r.spent) return { ...card, desc: 'Spent. Already revived this run.' }
-    if (id === 'lantern') return { ...card, desc: r.counter + '/50 kills. ' + card.desc }
-    return card
-  })
+  const cards = r.relics.map((id) => mythicCard(id, r.ranks[id], false))
+  if (r.mastery)
+    cards.push({
+      ...rewardCard(run, 'mastery'),
+      rank: r.mastery,
+      desc: '+' + r.mastery + '% base rod damage.',
+    })
   if (r.lens) cards.push({ ...TREASURES.lens, name: 'Lens of ' + MODS[r.lens].name })
   if (r.treasure && r.treasure !== 'lens' && run.status === 'playing') {
     const card = TREASURES[r.treasure]
-    const desc = {
-      shield: r.shield ? '1 block remaining this wave.' : 'Spent. Hit blocked.',
-      blood: '+25% damage this wave.',
-      crystal: 'One reroll recovered.',
-      chalice: 'Healing received.',
-      compass: card.id === 'compass' && 'Double pickup range. ' + compassHint(run),
-    }[card.id] ?? card.desc.replace('next wave', 'this wave')
+    const desc =
+      {
+        shield: r.shield ? '1 block remaining this wave.' : 'Spent. Hit blocked.',
+        blood: '+25% damage this wave.',
+        compass: card.id === 'compass' && 'Double pickup range. ' + compassHint(run),
+      }[card.id] ?? card.desc.replace('next wave', 'this wave')
     cards.unshift({ ...card, desc })
   }
   return cards
@@ -225,7 +312,7 @@ function compassHint(run) {
   if (!shrine) return 'All shrines lit.'
   const dx = shrine.x - run.player.x
   const dy = shrine.y - run.player.y
-  const angle = Math.round(Math.atan2(dy, dx) * 4 / Math.PI)
+  const angle = Math.round((Math.atan2(dy, dx) * 4) / Math.PI)
   const bearing = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'][(angle + 8) % 8]
   return shrine.name + ' · ' + bearing + ' · ' + Math.round(Math.hypot(dx, dy)) + ' units'
 }
@@ -246,71 +333,144 @@ export function applyLens(run, offer) {
 }
 
 export function rewardDamage(run) {
-  const r = run.rewards
-  if (!r) return 1
-  return (
-    1 +
-    (r.treasure === 'blood' ? 0.25 : 0) +
-    (r.relics.includes('crown') ? 0.25 : 0) +
-    (r.relics.includes('grimoire') ? 0.2 : 0) +
-    (run.player.hp === 1 && r.relics.includes('glass') ? 0.5 : 0)
-  )
+  return run.rewards?.treasure === 'blood' ? 1.25 : 1
 }
 
 export function saveRewards(run) {
-  const { pending, dash, relics } = run.rewards
+  const { pending, dash, strike, relics, ranks } = run.rewards
   return {
     ...run.rewards,
     relics: [...relics],
+    ranks: { ...ranks },
     dash: dash && { ...dash },
+    strike: strike && { ...strike },
     pending: pending && { ...pending, choices: [...pending.choices] },
   }
 }
 
-// Old checkpoints preserve the old chest and clear heal through this wave.
-// A deterministic legacy receipt also survives an interrupted first migration.
-export function restoreRewards(run, data) {
-  const rolling = run.shots.some(s => s.craft?.diceGroup)
-  if (data === undefined) {
-    if (rolling) throw Error('Missing Campaign rewards')
-    const seed = (run.seed < 0 ? 'n' : 'p') + Math.abs(run.seed).toString(36)
-    run.rewards = newRewards('legacy' + seed + run.hero + run.difficulty)
-    return
+const oldRelics = {
+  boots: 'path',
+  winter: 'halo',
+  dice: 'gate',
+  lantern: 'crown',
+  glass: 'comet',
+  crown: 'comet',
+  grimoire: 'gate',
+  feather: 'light',
+}
+
+// The frozen reader has already checked old choices and costs against the old
+// build. Only active effects transfer. A spent charge cannot become a new one.
+function convertRewards(run, data, overflow) {
+  const seed = (run.seed < 0 ? 'n' : 'p') + Math.abs(run.seed).toString(36)
+  const r = newRewards(data?.receipt ?? 'legacy' + seed + run.hero + run.difficulty)
+  r.legacy = !data || data.legacy
+  r.mastery = overflow
+  r.claimed = run.wave - 1
+  if (data) {
+    for (const old of data.relics) {
+      let id = oldRelics[old]
+      if (r.ranks[id]) id = Object.keys(MYTHICS).find((key) => !r.ranks[key])
+      r.relics.push(id)
+      r.ranks[id] = 1
+    }
+    if (data.dash) r.dash = { ...data.dash }
+    if (data.lens) r.lens = normal.includes(data.lens) ? data.lens : normal[0]
+    if (!['chalice', 'crystal', 'lens'].includes(data.treasure)) r.treasure = data.treasure
+    r.shield = data.shield
+    r.continued = run.wave === 9 && data.pending?.kind === 'relic'
   }
-  const check = ok => { if (!ok) throw Error('Invalid Campaign rewards') }
-  check(data?.version === 1 && typeof data.receipt === 'string' && /^[a-z0-9]{1,64}$/i.test(data.receipt))
-  const { receipt, legacy, relics, treasure, lens, shield, spent, counter, diceUntil, dash, pending } = data
-  check([legacy, shield, spent].every(v => typeof v === 'boolean'))
-  check(Array.isArray(relics) && relics.length <= Math.min(3, Math.floor((run.wave - 1) / 3)))
-  check(new Set(relics).size === relics.length && relics.every(id => typeof id === 'string' && Object.hasOwn(RELICS, id)))
-  check(!spent || relics.includes('feather'))
-  check(!rolling || relics.includes('dice'))
-  check(!relics.includes('dice') || run.mods.crit || run.mods.precision || run.mods.celestial)
-  check(!relics.includes('winter') || run.mods.frost || run.mods.absolute)
-  check(Number.isInteger(counter) && counter >= 0 && counter < 50 && (!counter || relics.includes('lantern')))
-  check(Number.isFinite(diceUntil) && diceUntil >= 0 && diceUntil <= run.time + 1 && (!diceUntil || relics.includes('dice')))
-  check(treasure === null || (typeof treasure === 'string' && Object.hasOwn(TREASURES, treasure) &&
-    run.wave > 1 && !relicWave(run.wave - 1) && run.status === 'playing'))
+  run.rewards = r
+  run.updateStats()
+  if (data) settleRewards(run)
+}
+
+export function restoreRewards(run, data, version, overflow = 0) {
+  if (version < 7) return convertRewards(run, data, overflow)
+  const check = (ok) => {
+    if (!ok) throw Error('Invalid Campaign rewards')
+  }
+  check(
+    data?.version === 2 &&
+      typeof data.receipt === 'string' &&
+      /^[a-z0-9]{1,64}$/i.test(data.receipt),
+  )
+  const {
+    receipt,
+    claimed,
+    legacy,
+    continued,
+    relics,
+    ranks,
+    mastery,
+    treasure,
+    lens,
+    shield,
+    dash,
+    strike,
+    pending,
+  } = data
+  check([legacy, continued, shield].every((v) => typeof v === 'boolean'))
+  const victory =
+    run.status === 'reward' && run.wave === 9 && !run.offer && pending?.kind === 'victory'
+  check(claimed === (victory ? run.wave : run.wave - 1))
+  check(!continued || (run.status === 'reward' && run.wave === 9 && pending?.kind === 'mythic'))
+  check(validMythics(relics) && relics.length <= Math.floor(claimed / 3))
+  check(
+    ranks &&
+      typeof ranks === 'object' &&
+      !Array.isArray(ranks) &&
+      Object.keys(ranks).length === relics.length,
+  )
+  check(relics.every((id) => Number.isInteger(ranks[id]) && ranks[id] > 0 && ranks[id] <= claimed))
+  check(relics.reduce((total, id) => total + ranks[id], 0) <= claimed)
+  check(Number.isSafeInteger(mastery) && mastery >= 0 && mastery <= claimed + 32)
+  check(
+    treasure === null ||
+      (typeof treasure === 'string' &&
+        Object.hasOwn(TREASURES, treasure) &&
+        run.wave > 1 &&
+        run.status === 'playing'),
+  )
   check(!shield || treasure === 'shield')
-  check(treasure !== 'chalice' || !run.pacts.includes('drought'))
-  check(lens === null || (normal.includes(lens) && Object.hasOwn(run.mods, lens) && run.wave > 1))
-  check(!legacy || (!relics.length && !treasure && !lens))
+  check(lens === null || (normal.includes(lens) && run.wave > 1))
   check(legacy || (!run.chests && run.offer?.kind !== 'chest'))
-  const r = run.rewards = { ...newRewards(receipt), legacy, relics: [...relics],
-    treasure, lens, shield, spent, counter, diceUntil }
+  const r = (run.rewards = {
+    ...newRewards(receipt),
+    legacy,
+    continued,
+    claimed,
+    relics: [...relics],
+    ranks: { ...ranks },
+    mastery,
+    treasure,
+    lens,
+    shield,
+  })
+  const point = (value) => Number.isFinite(value?.x) && Number.isFinite(value?.y)
   if (dash !== null) {
-    check(run.status === 'playing' && relics.includes('boots') && run.player.dash > 0)
-    check(Number.isFinite(dash?.x) && Number.isFinite(dash?.y) &&
-      Math.hypot(dash.x - run.player.x, dash.y - run.player.y) <= 200)
+    check(run.status === 'playing' && ranks.path && run.player.dash > 0 && point(dash))
+    check(Math.hypot(dash.x - run.player.x, dash.y - run.player.y) <= 200)
     r.dash = { x: dash.x, y: dash.y }
   }
+  if (strike !== null) {
+    check(run.status === 'playing' && ranks.comet && point(strike))
+    check(
+      strike.x >= 0 &&
+        strike.y >= 0 &&
+        strike.x <= run.bounds.width &&
+        strike.y <= run.bounds.height,
+    )
+    check(Number.isFinite(strike.delay) && strike.delay > 0 && strike.delay <= 0.35)
+    r.strike = { x: strike.x, y: strike.y, delay: strike.delay }
+  }
+  for (const shot of run.shots) if (shot.craft?.mythic) check(ranks[shot.craft.mythic])
+  for (const echo of run.craftState?.echoes ?? []) if (echo.mythic) check(ranks[echo.mythic])
   run.updateStats()
   check(run.player.maxHp >= 2 && run.player.hp <= run.player.maxHp)
   if (run.status === 'reward' && !run.offer) {
-    const expected = dealReward(run, run.wave === 9 && pending?.kind === 'relic')
-    check(pending?.wave === run.wave && pending.kind === expected.kind &&
-      Array.isArray(pending.choices) && pending.choices.length === expected.choices.length &&
-      expected.choices.every((id, i) => pending.choices[i] === id))
+    const expected = dealReward(run)
+    check(matchesHand(pending, expected))
     r.pending = expected
   } else check(pending === null)
 }

@@ -1,15 +1,15 @@
+import { drawMargin } from './bodyScale.js'
 import { projectView } from './viewport.js'
 
 // Fixed-step geometry is independent of render rate. At maximum dash speed
 // the follow spring trails by <= 1140 / 13 units. Reserve a further dash
 // frame, interpolation and recoil, plus space for each sprite and badge.
 const FOLLOW = 192
-export const margin = (type) =>
-  FOLLOW + (type === 'king' || type === 'knight' ? 152 : type === 'brute' ? 110 : 84)
+export const margin = (type) => FOLLOW + drawMargin(type)
 
 export function encounterView(run) {
   const p = run.player
-  return projectView(run.world, run.frame, run.zoomIndex, p.x, p.y, (run.entryView ??= {}))
+  return projectView(run.world, run.frame, p.x, p.y, (run.entryView ??= {}))
 }
 
 export function outside(v, x, y, pad) {
