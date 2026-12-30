@@ -339,10 +339,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
 
-Combat audio in Spell Engineer 1.7.0
+Combat audio in Spell Flood 2.6.0
 
-Original sound recordings generated with Sound. The combat bank includes custom
-layering, filtering, pitch, resonance and stereo effects.
+Three new original Sound effects recordings were edited and layered with
+the earlier Spell Engineer bank (two original Sound recordings). Custom cuts,
+pitch, transients, resonances, fades, positional audio and output profiles.
+Source credits and cue recipes in art/resonance/.
 
 Additional interface audio
 
