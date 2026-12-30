@@ -52,8 +52,9 @@ function attachMeter() {
     return decoding
   }
 
-  async function measure(ms) {
-    const samples = new Float32Array(4096)
+  async function measure(ms, size = 4096) {
+    const samples = new Float32Array(size)
+    for (const meter of meters.values()) meter.fftSize = size
     let peak = 0,
       power = 0,
       count = 0,
@@ -73,8 +74,7 @@ function attachMeter() {
         count++
       }
       await new Promise((resolve) => setTimeout(resolve, 16))
-    // A software renderer with 1,000+ enemies can block the main thread
-    // across a whole window. Require multiple readings even after a stall.
+      // Keep the minimum reading count even if a frame stalls.
     } while (performance.now() < end || (count < 4 && performance.now() < end + 6000))
     return { peak, rms: Math.sqrt(power / count), count, audible }
   }
@@ -114,12 +114,12 @@ try {
       .click()
   const key = (name) => page.keyboard.press(name)
   const effects = page.locator('input[data-set=sfx]')
-  async function listen(label, duration, silent = false, settle = 450) {
+  async function listen(label, duration, silent = false, settle = 450, size = 4096) {
     // Discard button tones, audio ramps and samples left over in the FFT window.
     if (settle) await page.waitForTimeout(settle)
     const { peak, rms, count, audible } = await page.evaluate(
-      (ms) => window.audioTest.measure(ms),
-      duration,
+      ([ms, size]) => window.audioTest.measure(ms, size),
+      [duration, size],
     )
     console.log(
       label,
@@ -197,11 +197,14 @@ try {
     () =>
       parseInt(document.querySelector('#visibleFoes')?.textContent.replaceAll(',', ''), 10) > 1000,
   )
-  await listen('Sandbox crowd combat', 1300)
+  // The 1,000+ enemy fixture can leave hundreds of milliseconds between
+  // analyser polls on software Canvas. Look back ~340 ms per poll and
+  // leave room to drain that history before measuring silence.
+  await listen('Sandbox crowd combat', 4000, false, 800, 16384)
   await key('m')
-  await listen('Sandbox crowd muted', 1000, true)
+  await listen('Sandbox crowd muted', 2000, true, 800, 16384)
   await key('m')
-  await listen('Sandbox crowd unmuted', 1300)
+  await listen('Sandbox crowd unmuted', 4000, false, 800, 16384)
   await page.waitForFunction(() => !window.audioTest.files.pending)
   const { decoded, failed } = await page.evaluate(() => window.audioTest.files)
   assert.deepEqual(errors, [])

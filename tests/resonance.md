@@ -85,3 +85,11 @@ The cache figures sum uncompressed file sizes and exclude the worker and browser
 - `npm run test:webgl` and `node tests/mobile-render.mjs` exercise the renderer switch, resolution, context restoration and orientation paths. SwiftShader is a software GPU.
 
 The tests make no claim about physical phone loudness, vibration strength, sustained thermals or 60 FPS. On iOS especially, check media volume, switching back from the lock screen and installation over HTTPS.
+
+### Final review results
+
+314 Node checks passed, including the local server's four checks and regressions for late parries, crowded boss deaths and audio retry. The phone control and reward suites passed on the review build. All 36 sound pads produced audio in both the web and standalone checks. The standalone run served the one exported HTML document on loopback with all other requests blocked. Direct file navigation is blocked by this test browser.
+
+In the 1,000-plus enemy audio stress case, the original short analyser window missed readings during long software frames. The final meter keeps about 340 ms of history at 48 kHz for that case and samples four seconds of active audio. All 15 readings were active before mute, all eight were silent during mute, and all 26 were active after unmuting. This is an audibility check only. It does not establish smooth gameplay at that count.
+
+Both Canvas and WebGL 2 passed portrait and landscape edge coverage, HUD checks, Sandbox, photo, resume and manual override. Forced context loss preserved progress on Canvas, and restoration returned to WebGL. The 1920 × 1080 and 1280 × 720 photo downloads passed. Browser suites ran separately where contention caused timeouts. The updated analyser affects tests only.
