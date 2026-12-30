@@ -73,7 +73,9 @@ function attachMeter() {
         count++
       }
       await new Promise((resolve) => setTimeout(resolve, 16))
-    } while (performance.now() < end)
+    // A software renderer with 1,000+ enemies can block the main thread
+    // across a whole window. Require multiple readings even after a stall.
+    } while (performance.now() < end || (count < 4 && performance.now() < end + 6000))
     return { peak, rms: Math.sqrt(power / count), count, audible }
   }
   window.audioTest = { measure, files }
