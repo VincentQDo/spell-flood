@@ -1,6 +1,6 @@
 /* Keep this choice in device pixels so a rotated phone retains real 44px
    controls. The safe box is measured by resize() and excludes the notch. */
-body:is([data-screen='reward'], [data-screen='catalog']) #stage {
+body:is([data-screen='reward'], [data-screen='catalog'], [data-screen='gallery']) #stage {
   width: var(--safe-width);
   height: var(--safe-height);
   top: var(--safe-top, 0px);
@@ -8,14 +8,16 @@ body:is([data-screen='reward'], [data-screen='catalog']) #stage {
   transform: none;
   overflow: visible;
 }
-body:is([data-screen='reward'], [data-screen='catalog']) #stage #over {
+body:is([data-screen='reward'], [data-screen='catalog'], [data-screen='gallery']) #stage #over {
   inset: 0;
   transform: none;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   overflow: visible;
   background: transparent;
 }
-body:is([data-screen='reward'], [data-screen='catalog']) #stage #over::before {
+body:is([data-screen='reward'], [data-screen='catalog'], [data-screen='gallery'])
+  #stage
+  #over::before {
   content: '';
   position: fixed;
   inset: 0;
@@ -436,6 +438,15 @@ body:not(.reduced) .prize {
     padding-block: 7px 9px;
   }
   .prize-details small {
+    font-size: 11px;
+  }
+  .prize-details {
+    gap: 2px;
+  }
+  .prize-details strong {
+    font-size: 21px;
+  }
+  .forecast .threats {
     display: none;
   }
   .forecast {
@@ -516,5 +527,85 @@ body #stage #over .panel.catalog-panel {
   }
   .victory-actions p {
     padding-bottom: 3px;
+  }
+}
+
+.prize-panel .see-mythics {
+  font: 21px/1 var(--block);
+  padding-inline: 9px;
+  gap: 5px;
+}
+.prize-stats:has(.see-mythics) {
+  gap: 0.5em;
+}
+.prize-stats:has(.see-mythics) span + span {
+  padding-left: 0.5em;
+}
+.prize-details {
+  padding-inline: 5px;
+}
+.prize-list:has(.prize:only-child) .prize {
+  max-width: 100%;
+}
+body #stage #over .gallery-panel {
+  width: min(550px, 100% - 20px);
+}
+#over .gallery-panel .close {
+  display: none;
+}
+.gallery-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+.gallery-tabs .prize-tool {
+  flex-direction: column;
+  gap: 2px;
+  justify-self: stretch;
+  font-size: clamp(17px, 4vmin, 23px);
+  padding: 5px;
+}
+.gallery-tabs .prize-tool[aria-pressed='true'] {
+  background: #684881;
+  color: var(--gold2);
+}
+.gallery-tabs small {
+  font: 12px/1.3 var(--body);
+}
+.gallery-desc {
+  color: #e2e7ff;
+  max-width: 440px;
+  text-align: center;
+}
+.gallery-panel > button:last-child {
+  align-self: center;
+}
+@media (max-width: 370px) {
+  .prize-stats:has(.see-mythics) {
+    font-size: 17px;
+  }
+  .prize-stats:has(.see-mythics) .see-mythics {
+    font-size: 18px;
+    padding-inline: 7px;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .gallery-panel .mythic-demo {
+    height: 76px;
+  }
+  .prize-panel:has(.mythic-demo) .prize-stats:has(.see-mythics) {
+    display: flex;
+  }
+  .prize-panel:has(.mythic-demo) .prize-stats:has(.see-mythics) span {
+    display: none;
+  }
+  .prize-panel:has(.mythic-demo) .see-mythics {
+    position: absolute;
+    top: 10px;
+    left: 74px;
+  }
+  .prize-panel .prize-icon {
+    width: 43px;
   }
 }

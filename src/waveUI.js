@@ -62,7 +62,7 @@ function cardView(run, id, index) {
       (spell) => sideSpells[spell].links.includes(id) && linkRanks(spell, run.mods) === 2,
     )
   const tier = card.rarity[0].toUpperCase() + card.rarity.slice(1)
-  const rank = card.rank + (card.max ? '/' + card.max : '')
+  const rank = card.rank - 1 + ' → ' + card.rank + (card.max ? '/' + card.max : '')
   return `<button data-do="claim-${id}" data-wave="${run.wave}" data-receipt="${run.rewards.receipt}"
     class="prize" style="--jewel:${card.color};--delay:${index * 55}ms">
     ${rewardFrame(mythic ? 'relic' : card.rarity)}
@@ -86,6 +86,7 @@ export function wavePanel(run, { asset, number }) {
     improve: 'Refine a Mythic',
     upgrade: 'Grow your spell',
   }[offer.kind]
+  const preview = victory || slots.length || offer.choices.some((id) => Object.hasOwn(MYTHICS, id))
   const pick = offer.kind === 'mythic' ? 'Slot ' + (slots.length + 1) + '/3' : 'Pick one'
   return `<div class="prize-top">
     <button class="prize-tool" data-do="build" aria-label="My build">${icon('fork')}<span>Build</span></button>
@@ -93,7 +94,8 @@ export function wavePanel(run, { asset, number }) {
     <h2>${title}</h2></div>
     <button class="prize-tool" data-do="pause" aria-label="Pause">${utilityIcon('pause')}</button>
   </div>
-  <div class="prize-stats"><span>${icon('heart')}${run.player.hp}/${run.player.maxHp}</span><span>Level ${run.level}</span><span>${number(run.score)} pts</span></div>
+  <div class="prize-stats"><span>${icon('heart')}${run.player.hp}/${run.player.maxHp}</span><span>Level ${run.level}</span><span>${number(run.score)} pts</span>
+    ${preview ? `<button class="prize-tool see-mythics" data-do="gallery" aria-label="Preview Mythics">${icon('play')} ${slots.length}/3</button>` : ''}</div>
   <div class="prize-prompt">${victory ? 'Victory secured' : pick + ' · Lasts this run'}</div>
   ${
     victory

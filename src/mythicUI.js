@@ -1,4 +1,4 @@
-import { MYTHICS } from './mythics.js'
+import { MYTHICS, mythicPower } from './mythics.js'
 import { treasureIcon } from './treasureArt.js'
 import { heroPortrait } from './heroFrames.js'
 import './mythicUI.css'
@@ -26,4 +26,16 @@ export function mythicPreview(id) {
   return `<div class="mythic-demo demo-${id}" style="--jewel:${item.color}" role="img" aria-label="${item.name} · ${item.desc}">
     <img alt="" src="${heroPortrait('hero', 'astrolabe')}"><span>${rays}</span>
     <strong>${item.name}</strong></div>`
+}
+
+// Browsing the offered and owned powers uses no combat objects or clocks.
+export function mythicGallery(ids, ranks, selected, close) {
+  const id = ids.includes(selected) ? selected : ids[0]
+  const m = MYTHICS[id]
+  const rank = ranks[id] || 1
+  return `${close}<h2>Mythic preview</h2>
+    <div class="gallery-tabs">${ids.map((key) => `<button aria-pressed="${id === key}" data-do="gallery-${key}" class="prize-tool">${MYTHICS[key].name}<small>${ranks[key] ? 'Owned · ' + ranks[key] : 'Offered'}</small></button>`).join('')}</div>
+    ${mythicPreview(id)}
+    <div class="gallery-desc">${m.describe(mythicPower(id, rank))}</div>
+    <button class="prize-tool" data-do="back">Back</button>`
 }

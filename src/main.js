@@ -61,7 +61,7 @@ import {
 import { equip, rod, emptyArmory, validateArmory, awakeningLevel } from './armory.js'
 import { orinPanel, equipmentInfo } from './armoryUI.js'
 import { weaponFor } from './weapons.js'
-import { mythicPanel } from './mythicUI.js'
+import { mythicPanel, mythicGallery } from './mythicUI.js'
 import { sideSpells, slotLevels, isLinked } from './sideSpells.js'
 
 import { utilityIcon, bindPressArt } from './uiArt.js'
@@ -496,7 +496,7 @@ function importSave() {
   }
 }
 startOffline(updateOffline)
-if (migration.failed || migration.migrated) {
+if (migration.migrated || (migration.failed && (storage || store.original()))) {
   const message = migration.failed
     ? 'Some progress could not be converted. Check your backup in Settings → Saves before starting over.'
     : 'Your run continues with Orin and the Moonwell Rod. Retired upgrades have been converted. Your original backup is in Settings → Saves.'
@@ -875,8 +875,7 @@ function settleCampaign() {
   if (run.wave === 9 && rewardOffer(run)?.kind === 'victory') payVictory()
 }
 function payVictory() {
-  if (creditVictory(run, progress, records, write))
-    toast(HEROES[run.hero].name + ' earned a celestial crown!')
+  creditVictory(run, progress, records, write)
 }
 function acceptReward(id, wave = run.wave, receipt = run.rewards.receipt) {
   if (screen !== 'reward') return
@@ -941,6 +940,7 @@ function updateXP() {
 function back() {
   if (screen === 'spellpreview') return openBuild()
   if (screen === 'catalog') return guide()
+  if (screen === 'gallery') return run.status === 'reward' ? waveClear() : showResult()
   if (screen === 'mythics') return showDraft()
   if (screen === 'orin' || screen === 'migration') return menu()
   if (screen === 'equipment') return openBuild()
@@ -1033,6 +1033,12 @@ function finish() {
   }
   checkpoint = null
   write('save', null)
+  showResult(high)
+}
+function showResult(high = false) {
+  const d = run.difficulty
+  const r = records[d]
+  const won = run.status === 'won'
   ui(
     run.status,
     `<div class="emblem">${icon(won ? 'crown' : 'skull')}</div><div class="eyebrow">${modes[d]} · ${run.wave > 9 ? 'Wave ' + run.wave : 'Wave ' + run.wave + ' / 9'}</div>
@@ -1044,6 +1050,7 @@ function finish() {
     <div><div class="eyebrow">${high ? 'New best' : 'Best'}</div>${number(r.score)}</div></div>
     <div class="row quickstats"><span>${formatTime(run.elapsed)}</span><span>${dodgeCount()}</span></div>
     <div class="row">${btn('again', 'Retry seed', 'recall')}${btn('new', 'New run', 'play', 'gold')}</div>
+    ${won ? btn('gallery', 'Replay Mythics', 'play') : ''}
     ${btn('menu', 'Main menu')}`,
   )
 }
@@ -1425,6 +1432,21 @@ function act(action) {
       write('armory', armory)
       if (checkpoint) toast('Pacts apply to the next new run')
       return menu()
+    case 'gallery': {
+      if (!run || (!['reward', 'won'].includes(screen) && screen !== 'gallery')) return
+      const owned = run.rewards.relics
+      const choices = rewardOffer(run)?.choices ?? []
+      const previews = [
+        ...new Set([...choices.filter((id) => Object.hasOwn(MYTHICS, id)), ...owned]),
+      ]
+      if (previews.length)
+        ui(
+          'gallery',
+          mythicGallery(previews, run.rewards.ranks, k, close),
+          'prize-panel gallery-panel',
+        )
+      return
+    }
     case 'mythics':
       return showMythics()
     case 'mythic':
@@ -1664,7 +1686,7 @@ document.addEventListener('pointerover', (e) => {
   if (b && e.pointerType === 'mouse' && !b.contains(e.relatedTarget)) sound.cue('move')
 })
 // A second tap at the same position must not dash, move or choose the
-// newly revealed Relic after dismissing a card with a single tap.
+// newly revealed Mythic after dismissing a card with a single tap.
 let lastPick
 function repeatedPick(e) {
   return (
