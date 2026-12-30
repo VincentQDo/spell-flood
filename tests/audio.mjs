@@ -140,13 +140,18 @@ try {
   assert.ok(loud > quiet * 1.5, 'Effects slider did not increase the preview level')
   await click('soundtest')
   await effects.fill('100')
-  const pads = await page.locator('.test-sample').evaluateAll((all) => all.map((b) => b.dataset.do))
-  assert.equal(pads.length, 18)
-  for (const id of pads) {
-    await click(id)
-    const meter = await page.evaluate(() => window.audioTest.measure(235))
-    assert.ok(meter.peak > 0.025 && meter.peak < 0.72, id + ' peak ' + meter.peak)
-    assert.equal(await page.locator('.test-sample[aria-current]').getAttribute('data-do'), id)
+  for (const [group, count] of Object.entries({ weapons: 15, spells: 12, warnings: 3, skills: 6 })) {
+    await click('samplebank-' + group)
+    const pads = await page
+      .locator('.test-sample:visible')
+      .evaluateAll((all) => all.map((b) => b.dataset.do))
+    assert.equal(pads.length, count)
+    for (const id of pads) {
+      await click(id)
+      const meter = await page.evaluate(() => window.audioTest.measure(235))
+      assert.ok(meter.peak > 0.025 && meter.peak < 0.72, id + ' peak ' + meter.peak)
+      assert.equal(await page.locator('.test-sample[aria-current]').getAttribute('data-do'), id)
+    }
   }
   await key('m')
   await listen('Muted preview', 320, true)
