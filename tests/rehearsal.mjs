@@ -13,12 +13,13 @@ try {
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
   // Serve just the static study in memory. Any game bundle or network
-  // access outside this folder is a test failure.
+  // access outside the two art folders is a test failure.
   await page.route('**/*', route => {
     const file = new URL(route.request().url()).pathname.substring(1)
     if (file === 'favicon.ico') return route.fulfill({ status: 204 })
-    const path = new URL(file, root)
-    assert.ok(path.href.startsWith(root.href))
+    const motion = new URL('../motion/', root)
+    const path = file.startsWith('motion/') ? new URL('../' + file, root) : new URL(file, root)
+    assert.ok(path.href.startsWith(root.href) || path.href.startsWith(motion.href))
     return route.fulfill({ path: fileURLToPath(path) })
   })
   await page.addInitScript(() => {

@@ -28,7 +28,7 @@ test('regional art binds twelve ordinary skins, leaving champions out of combat'
   for (const skin of packSkins) {
     for (const key of [skin.action, skin.defeat, skin.finish]) {
       assert.equal(selection(key), 'game')
-      assert.equal(clipMeta(key).n, 8)
+      assert.equal(clipMeta(key).n, key === skin.finish ? 24 : 8)
     }
     assert.doesNotMatch(skin.action, /M(04|08|12|16)-/)
     assert.deepEqual(clipMeta(skin.action).ms.slice(0, 4), [120, 120, 120, 120])
@@ -137,4 +137,117 @@ test('every shrine overlay shares the base dimensions and authored pivot', () =>
     assert.equal(aura.n, 8)
     assert.deepEqual([base.w, base.h, base.origin], [aura.w, aura.h, aura.origin])
   }
+})
+
+test('all boss actions keep their pivots, authored durations and one-shot boundaries', () => {
+  const times = {
+    arrival: 720,
+    movement: 960,
+    windup: 790,
+    primary: 605,
+    secondary: 680,
+    change: 735,
+    recovery: 735,
+    defeat: 870,
+    crest: 735,
+    finish: 870,
+  }
+  for (const [type, skin] of Object.entries(bosses)) {
+    for (const [action, duration] of Object.entries(times)) {
+      const key = skin[action]
+      const meta = clipMeta(key)
+      const rehearsal = type === 'moth' || type === 'dragon' || action === 'secondary'
+      assert.equal(selection(key), rehearsal ? 'rehearsal' : 'game', key)
+      assert.equal(meta.n, action === 'finish' ? 32 : 28, key)
+      assert.equal(meta.ms.length, meta.n, key)
+      assert.equal(
+        meta.ms.reduce((a, b) => a + b),
+        duration,
+        key,
+      )
+      assert.deepEqual(meta.origin, [0.5, 0.5], key)
+      assert.equal(frameAt(key, duration / 1000), action === 'movement' ? 0 : meta.n - 1, key)
+    }
+  }
+})
+
+test('a shortened charge follows the actual dash and freezes with it, then recovers', () => {
+  const actor = {
+    type: 'knight',
+    state: 'aim',
+    age: 3,
+    hp: 80,
+    maxHp: 100,
+    timer: 0.1,
+    windup: 0.72,
+    aim: [{ kind: 'charge', x: 5, y: 5, tx: 125, ty: 5 }],
+  }
+  const track = {}
+  const pose = () => bossPose(actor, track)
+  assert.equal(pose().clip, 'windup')
+  Object.assign(actor, { state: 'charge', x: 65, y: 5, endX: 125, endY: 5, aim: [] })
+  assert.deepEqual(pose(), { clip: 'primary', progress: 0.5 })
+  actor.age += 0.9
+  assert.deepEqual(pose(), { clip: 'primary', progress: 0.5 })
+  Object.assign(actor, { state: 'rest', timer: 0.68 })
+  assert.deepEqual(pose(), { clip: 'recovery', progress: 0 })
+  actor.timer = 0.17
+  assert.deepEqual(pose(), { clip: 'recovery', progress: 0.75 })
+  Object.assign(actor, { state: 'move', timer: 0, age: 6 })
+  assert.deepEqual(pose(), { clip: 'movement', seconds: 0 })
+})
+
+test('bosses settle after a volley without a phantom swing or meteor shower', () => {
+  for (const type of ['knight', 'king']) {
+    const actor = {
+      type,
+      hp: 80,
+      maxHp: 100,
+      age: 2,
+      state: 'aim',
+      aim: [{ kind: 'arrow' }],
+      timer: 0.01,
+      windup: 0.64,
+    }
+    const track = {}
+    bossPose(actor, track)
+    Object.assign(actor, { state: 'rest', timer: 0.5, aim: [] })
+    assert.deepEqual(bossPose(actor, track), { clip: 'windup', progress: 1 })
+    actor.timer = 0.125
+    assert.deepEqual(bossPose(actor, track), { clip: 'windup', progress: 0.25 })
+  }
+})
+
+test('arrival and meteor recovery lead into the start of the movement loop', () => {
+  const actor = { type: 'king', hp: 80, maxHp: 100, state: 'move', age: 0.15 }
+  const track = {}
+  assert.equal(bossPose(actor, track).clip, 'arrival')
+  actor.age = 0.72
+  assert.deepEqual(bossPose(actor, track), { clip: 'movement', seconds: 0 })
+  track.attack = 'circle'
+  Object.assign(actor, { state: 'rest', timer: 0.1, age: 3 })
+  assert.deepEqual(bossPose(actor, track), { clip: 'primary', progress: 0.8 })
+  Object.assign(actor, { state: 'move', timer: 0, age: 3.1 })
+  assert.deepEqual(bossPose(actor, track), { clip: 'recovery', progress: 0 })
+  actor.age = 3.53
+  const pose = bossPose(actor, track)
+  assert.equal(pose.clip, 'movement')
+  assert.ok(Math.abs(pose.seconds - 0.01) < 1e-9)
+})
+
+test('both boss bodies draw above player impacts without dropping hostile telegraphs', async () => {
+  const { paintSpecials } = await import('./worldArt.js')
+  const draws = []
+  const scene = {
+    specials: ['brute', 'knight', 'mage', 'king'].map(type => ({ type })),
+    frontBosses: [],
+    actor(_c, e) { draws.push(e.type) },
+  }
+  paintSpecials(scene, {}, 0)
+  assert.deepEqual(draws, ['brute', 'mage'])
+  assert.deepEqual(scene.frontBosses.map(e => e.type), ['knight', 'king'])
+  assert.equal(scene.specials.length, 4)
+  scene.specials.length = 0
+  paintSpecials(scene, {}, 1)
+  assert.equal(scene.frontBosses.length, 0)
 })

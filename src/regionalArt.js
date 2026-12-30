@@ -37,6 +37,7 @@ export function warmBoss(type) {
     b.primary,
     b.recovery,
     b.change,
+    b.crest,
     b.defeat,
     b.finish,
   ])
@@ -112,33 +113,48 @@ export function drawRegionalActor(scene, c, e) {
     key = skin[pose.clip]
     const elapsed = pose.seconds ?? pose.progress * seconds(key)
     frame = frameAt(key, elapsed, pose.clip === 'movement')
+    // A long fight can evict advance decodes. Keep a live boss on its
+    // previous pose during a miss and refresh the finisher as health falls.
+    if (getArt(key)) {
+      track.key = key
+      track.frame = frame
+    } else if (track.key && getArt(track.key)) {
+      key = track.key
+      frame = track.frame
+    } else if (getArt(skin.movement)) {
+      key = skin.movement
+      frame = frameAt(key, e.age, true)
+    } else return false
+    if (e.hp <= e.maxHp / 3 && !scene.api.settings.reduced) {
+      getArt(skin.defeat)
+      getArt(skin.finish)
+    }
+    if (pose.clip === 'change' && !scene.api.settings.reduced) {
+      const crest = skin.crest
+      drawClip(
+        c,
+        crest,
+        frameAt(crest, elapsed, false),
+        e.x,
+        e.y - 4,
+        skin.size / clipMeta(crest).h,
+      )
+    }
   } else frame = actionFrame(e, skin, scene.run.time)
 
-  const img = getArt(key)
-  if (!img) return false
-  const size = skin.size
   const flip = e.dx < 0
-  drawClip(c, key, frame, e.x, e.y, size / img.height, flip)
+  const scale = skin.size / clipMeta(key).h
+  if (!drawClip(c, key, frame, e.x, e.y, scale, flip)) return false
   if (e.flash) {
     c.save()
-    c.globalAlpha = scene.api.settings.reduced ? 0.32 : 0.78
-    if (flip) c.scale(-1, 1)
-    const s = img.height
-    c.drawImage(
-      flashMask(img),
-      frame * s,
-      0,
-      s,
-      s,
-      (flip ? -e.x : e.x) - size / 2,
-      e.y - size / 2,
-      size,
-      size,
-    )
+    c.globalAlpha = (scene.api.settings.reduced ? 0.32 : 0.78) * (boss ? 0.55 : 1)
+    drawClip(c, key, frame, e.x, e.y, scale, flip, flashMask)
     c.restore()
   }
   return true
 }
+
+const bossFinishDelay = 0.25
 
 // Death snapshots hold only presentation data. Never retain the target, its
 // spatial cell, or a reference to the run. Preserve a slot for a boss finish.
@@ -159,7 +175,9 @@ export function queueDefeat(scene, e) {
         ? skin.finish
         : null
   if (finish) getArt(finish)
-  const life = seconds(skin.defeat)
+  const duration = seconds(skin.defeat)
+  const delay = boss ? bossFinishDelay : 0
+  const life = finish ? Math.max(duration, delay + seconds(finish)) : duration
   scene.fallen.push({
     x: e.x,
     y: e.y,
@@ -176,8 +194,9 @@ export function queueDefeat(scene, e) {
 
 export function drawDefeat(c, f) {
   const key = f.key
-  drawClip(c, key, frameAt(key, f.age, false), f.x, f.y, f.size / clipMeta(key).w, f.flip)
-  const elapsed = f.age - (f.boss ? 0.25 : 0)
+  if (f.age < seconds(key))
+    drawClip(c, key, frameAt(key, f.age, false), f.x, f.y, f.size / clipMeta(key).h, f.flip)
+  const elapsed = f.age - (f.boss ? bossFinishDelay : 0)
   if (f.finish && elapsed >= 0 && elapsed < seconds(f.finish)) {
     drawClip(c, f.finish, frameAt(f.finish, elapsed, false), f.x, f.y, f.boss ? 1.8 : 0.58)
   }

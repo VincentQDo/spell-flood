@@ -82,6 +82,16 @@ export function crowdSheet(img, feet) {
     }
   return atlas
 }
+// Keep the boss silhouette above friendly projectiles and their impact sparks.
+// Both renderers retain the complete specials list for attack warnings.
+export function paintSpecials(scene, c, t) {
+  scene.frontBosses.length = 0
+  for (const e of scene.specials) {
+    if (bosses[e.type]) scene.frontBosses.push(e)
+    else scene.actor(c, e, false, t)
+  }
+}
+
 export function paintCrowd(scene, c, run, t, feet) {
   const v = run.view,
     frames = Math.floor(t * 11),
@@ -121,7 +131,7 @@ export function paintCrowd(scene, c, run, t, feet) {
     )
     if (!run.photo && (e.venom || e.burn || e.marked)) badges(c, e, y - feet[type] * 2)
   }
-  for (const e of prime) scene.actor(c, e, false, t)
+  paintSpecials(scene, c, t)
   run.visible = count
 }
 export function terrain(c, run, img, t, calm, glow) {

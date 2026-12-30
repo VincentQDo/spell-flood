@@ -1,4 +1,4 @@
-// A pack is a four-byte header length, UTF-8 JSON directory, and unmodified
+// A pack is a four-byte header length, UTF-8 JSON directory, and independent
 // PNGs. Offsets are relative to the end of the directory. Each strip can be
 // decoded independently, even on devices with small GPU texture pages.
 import {
@@ -11,6 +11,8 @@ import {
 } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join, resolve } from 'node:path'
+import { motionGrid } from './motionGrid.mjs'
+import { motionClips } from '../src/motionLibrary.js'
 import { selection, packFor } from '../src/moonwellSelection.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -18,9 +20,21 @@ const art = join(root, 'art/moonwell')
 const output = join(root, 'public/moonwell')
 const read = (file) => JSON.parse(readFileSync(join(art, file), 'utf8'))
 
+export function productionRows() {
+  const rows = new Map(read('library.json').items.map((row) => [row.path, row]))
+  for (const [key, clip] of Object.entries(motionClips)) {
+    const path = 'atlas/' + key + '.png'
+    const { n, ms, origin } = clip
+    if (ms.length !== n || !ms.every((t) => t > 0) || origin.length !== 2) {
+      throw Error('Invalid motion timeline ' + key)
+    }
+    rows.set(path, { ...clip, path, motion: true, kind: 'sprite' })
+  }
+  return rows.values()
+}
+
 export function prepareMoonwell() {
-  const library = read('library.json')
-  const runtime = read('runtime.json')
+  const runtime = { ...read('runtime.json'), ...motionClips }
   const packs = new Map()
   const written = new Set()
   const manifest = {}
@@ -35,7 +49,7 @@ export function prepareMoonwell() {
     written.add(file)
     bytes += data.length
   }
-  for (const row of library.items) {
+  for (const row of productionRows()) {
     if (Object.hasOwn(manifest, row.path)) throw Error('Duplicate library path ' + row.path)
     manifest[row.path] = 'reference'
     if (row.kind !== 'sprite' && row.kind !== 'particle') {
@@ -52,23 +66,31 @@ export function prepareMoonwell() {
     if (n > 1 && (runtime[key]?.n !== n || runtime[key]?.w !== w || runtime[key]?.h !== h)) {
       throw Error('Stale runtime grid ' + row.path)
     }
-    const png = readFileSync(join(art, row.path))
+    let png = readFileSync(
+      row.motion ? join(root, 'art/motion', key + '.png') : join(art, row.path),
+    )
     if (png.readUInt32BE(16) !== w * n || png.readUInt32BE(20) !== h)
       throw Error('Grid mismatch ' + key)
+    let grid
+    if (row.motion) ({ grid, png } = motionGrid(png, row))
+    const width = png.readUInt32BE(16),
+      height = png.readUInt32BE(20)
     const owner = key.split('/')[0]
     const stats = (groups[owner] ??= {
       files: 0,
       pngBytes: 0,
       rgbaBytes: 0,
+      originalBytes: 0,
       maxWidth: 0,
       maxHeight: 0,
     })
     stats.files++
     stats.pngBytes += png.length
-    stats.rgbaBytes += w * h * n * 4
-    stats.maxWidth = Math.max(stats.maxWidth, w * n)
-    stats.maxHeight = Math.max(stats.maxHeight, h)
-    raw += w * h * n * 4
+    stats.originalBytes += w * h * n * 4
+    stats.rgbaBytes += width * height * 4
+    stats.maxWidth = Math.max(stats.maxWidth, width)
+    stats.maxHeight = Math.max(stats.maxHeight, height)
+    raw += width * height * 4
     if (use === 'interface') {
       write(key + '.png', png)
       continue
@@ -77,12 +99,13 @@ export function prepareMoonwell() {
     if (!packs.has(group)) packs.set(group, { size: 0, index: {}, data: [] })
     const pack = packs.get(group)
     if (pack.index[key]) throw Error('Duplicate art key ' + key)
-    pack.index[key] = [pack.size, png.length]
+    pack.index[key] = grid ? [pack.size, png.length, grid] : [pack.size, png.length]
     pack.data.push(png)
     pack.size += png.length
   }
   for (const [key, { index, data }] of packs) {
     const dir = Buffer.from(JSON.stringify(index))
+    if (dir.length > 65536) throw Error('Oversize pack directory ' + key)
     const length = Buffer.alloc(4)
     length.writeUInt32LE(dir.length)
     write(key + '.pack', Buffer.concat([length, dir, ...data]))

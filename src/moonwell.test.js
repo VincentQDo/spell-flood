@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
-import { clipMeta, frameAt, getArt, artStats } from './moonwell.js'
+import { drawClip, clipMeta, frameAt, getArt, artStats } from './moonwell.js'
 import { selection, packFor } from './moonwellSelection.js'
-import { prepareMoonwell } from '../scripts/moonwell.mjs'
+import { motionClips } from './motionLibrary.js'
+import { motionGrid } from '../scripts/motionGrid.mjs'
+import { PNG } from 'pngjs'
+import { prepareMoonwell, productionRows } from '../scripts/moonwell.mjs'
 import { GLPaint } from './glPaint.js'
 import { Wildlands, crowdSizes } from './wildlands.js'
 import { enableProgress } from './progression.js'
@@ -33,18 +36,19 @@ test('production packs match the source PNGs and exclude rehearsal and reference
   assert.equal(Object.keys(clips).length, 1100)
   assert.equal(
     Object.values(report.counts).reduce((a, b) => a + b),
-    1293,
+    library.items.length + Object.keys(motionClips).filter((k) => !clips[k]).length,
   )
   const packs = new Map()
   const read = (name) => readFileSync(new URL('../public/moonwell/' + name, import.meta.url))
-  for (const row of library.items) {
+  for (const row of productionRows()) {
     if (!['sprite', 'particle'].includes(row.kind)) continue
     const key = row.path.slice(6, -4)
     const use = selection(key)
     if (use === 'reference' || use === 'rehearsal') continue
     const { n, w, h } = clipMeta(key)
     assert.deepEqual([n, w, h], [row.n, row.w, row.h], key)
-    const source = readFileSync(new URL('../art/moonwell/' + row.path, import.meta.url))
+    const file = row.motion ? 'motion/' + key + '.png' : 'moonwell/' + row.path
+    const source = readFileSync(new URL('../art/' + file, import.meta.url))
     if (use === 'interface') {
       assert.ok(read(key + '.png').equals(source), key)
       continue
@@ -56,8 +60,14 @@ test('production packs match the source PNGs and exclude rehearsal and reference
       packs.set(group, { index: JSON.parse(bytes.subarray(4, end)), data: bytes.subarray(end) })
     }
     const { index, data } = packs.get(group)
-    const [pos, size] = index[key]
-    assert.ok(data.subarray(pos, pos + size).equals(source), key)
+    const [pos, size, grid] = index[key]
+    const expected = row.motion ? motionGrid(source, row) : { png: source }
+    assert.deepEqual(grid, expected.grid, key)
+    assert.ok(data.subarray(pos, pos + size).equals(expected.png), key)
+    if (grid) {
+      assert.ok(expected.png.readUInt32BE(16) <= 2048)
+      assert.ok(expected.png.readUInt32BE(20) <= 2048)
+    }
     delete index[key]
   }
   for (const { index } of packs.values()) assert.deepEqual(Object.keys(index), [])
@@ -138,10 +148,17 @@ test('lazy atlas loads isolate a damaged pack, deduplicate requests and evict co
   const { resetArt, prewarm } = await import('./moonwell.js')
   const savedImage = globalThis.Image
   const savedBitmap = globalThis.createImageBitmap
+  let closed = 0
   globalThis.Image = class {}
   globalThis.createImageBitmap = async (file) => {
     const info = new DataView(await file.slice(0, 24).arrayBuffer())
-    return { width: info.getUint32(16), height: info.getUint32(20) }
+    return {
+      width: info.getUint32(16),
+      height: info.getUint32(20),
+      close() {
+        closed++
+      },
+    }
   }
   t.after(() => {
     resetArt()
@@ -168,7 +185,43 @@ test('lazy atlas loads isolate a damaged pack, deduplicate requests and evict co
   assert.equal(warnings.mock.callCount(), 1)
   assert.deepEqual(artStats().failed, [bad])
   assert.equal(getArt(bad), null)
-  assert.equal(getArt(key).height, 96)
+  const bitmap = getArt(key)
+  const source = PNG.sync.read(
+    readFileSync(new URL('../art/motion/' + key + '.png', import.meta.url)),
+  )
+  const pack = readFileSync(new URL('../public/moonwell/heroes-Orin.pack', import.meta.url))
+  const end = 4 + pack.readUInt32LE()
+  const [pos, size] = JSON.parse(pack.subarray(4, end))[key]
+  const grid = PNG.sync.read(pack.subarray(end + pos, end + pos + size))
+  assert.deepEqual([bitmap.width, bitmap.height], [grid.width, grid.height])
+  assert.ok(bitmap.width * bitmap.height < source.width * source.height)
+  // Reconstruct every visible pixel from the actual runtime draw calls.
+  const mask = {}
+  let scales = 0
+  for (let i = 0; i < clipMeta(key).n; i++) {
+    const ctx = {
+      scale(x, y) {
+        assert.deepEqual([x, y], [-1, 1])
+        scales++
+      },
+      drawImage(image, sx, sy, w, h, dx, dy, dw, dh) {
+        assert.equal(image, mask)
+        assert.deepEqual([dw, dh], [w * 2, h * 2])
+        const restored = new PNG({ width: 96, height: 96, fill: true })
+        PNG.bitblt(grid, restored, sx, sy, w, h, (dx + 100) / 2 + 48, (dy - 70) / 2 + 75)
+        const original = new PNG({ width: 96, height: 96 })
+        PNG.bitblt(source, original, i * 96, 0, 96, 96, 0, 0)
+        assert.ok(restored.data.equals(original.data), 'frame ' + i)
+      },
+    }
+    assert.ok(
+      drawClip(ctx, key, i, 100, 70, 2, true, (img) => {
+        assert.equal(img, bitmap)
+        return mask
+      }),
+    )
+  }
+  assert.equal(scales, clipMeta(key).n * 2)
   prewarm(
     Object.keys(clips).filter(
       (key) => key.startsWith('heroes/Orin/') || key.startsWith('heroes/Briar/'),
@@ -176,9 +229,12 @@ test('lazy atlas loads isolate a damaged pack, deduplicate requests and evict co
   )
   await settle()
   assert.ok(artStats().evictions > 0)
+  assert.equal(closed, artStats().evictions)
   assert.ok(artStats().bytes <= artStats().budget)
   assert.equal(requests.mock.callCount(), 3)
+  const loaded = artStats().ready + artStats().evictions
   resetArt()
+  assert.equal(closed, loaded)
   assert.equal(artStats().bytes, 0)
   assert.deepEqual(artStats().failed, [])
 })

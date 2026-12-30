@@ -2,7 +2,7 @@
 // All motion is local to the scene clock so slow motion and frame stepping work.
 import { TIMING } from './heroes.js'
 import { drawClip, frameAt, prewarm } from './moonwell.js'
-import { paintImpact } from './combatFx.js'
+import { heroMotions, paintImpact } from './combatFx.js'
 
 const skillKeys = {
   hero: ['orin-starfall', 'orin-star-core'],
@@ -15,7 +15,8 @@ for (const id in skillKeys)
   skillKeys[id] = skillKeys[id].map((name) => 'effects/strips/skill-' + name)
 
 export function warmSkills(hero) {
-  prewarm(skillKeys[hero])
+  const { dash, aura } = heroMotions[hero]
+  prewarm([...skillKeys[hero], dash, aura])
 }
 
 // Bow and marks are separate downloads. A miss on one keeps only its own
@@ -26,11 +27,16 @@ const marksReady = 2
 // Read sustained layers directly from live positions. They continue during
 // dash and hurt, and survive a checkpoint without replaying any gameplay event.
 export function paintActiveSkill(c, run, hero, calm) {
-  if (!run.skillActive || calm || run.hero === 'kitsune') return 0
+  if (!run.skillActive || calm) return 0
   let ready = 0
   const [caster, contact] = skillKeys[run.hero]
   const timing = TIMING[run.hero]
   const age = timing.duration - run.skillActive
+  // This inner ring follows the caster, even when the damaging effects are
+  // remote marks or independent spirits. Keep it behind the hero and HUD.
+  const { aura } = heroMotions[run.hero]
+  drawClip(c, aura, frameAt(aura, age), hero.x, hero.y, 1.47)
+  if (run.hero === 'kitsune') return 0
   const scale = (timing.radius * run.spellReach) / 56
   if (run.hero === 'ranger' && run.marks.length) {
     const frame = frameAt(contact, age)
@@ -235,7 +241,7 @@ export function companions(c, run, t, calm, glow, hero = run.player) {
         tint = i ? '#ff92c6' : '#7dfaff'
       glow(c, s.x, s.y, 42, tint, 0.68)
       const key = skillKeys.kitsune[i]
-      const frame = calm ? 4 : frameAt(key, TIMING.kitsune.duration - run.skillActive, true)
+      const frame = frameAt(key, calm ? 0.25 : TIMING.kitsune.duration - run.skillActive, true)
       if (drawClip(c, key, frame, s.x, s.y, 0.78)) continue
       if (!calm)
         for (let j = 7; j >= 1; j--) {

@@ -31,7 +31,7 @@ for (const [name, items] of [
 function source(key) {
   if (!images.has(key)) {
     const image = new Image()
-    image.src = './atlas/' + key + '.png'
+    image.src = (strips[key].motion ? '../motion/' : './atlas/') + key + '.png'
     images.set(key, image)
   }
   return images.get(key)
@@ -44,7 +44,7 @@ function length(key) {
 function cell(key, ms) {
   let i = 0
   for (const hold of strips[key].ms) {
-    if (ms < hold) break
+    if (ms + 1e-7 < hold) break
     ms -= hold
     i++
   }
@@ -67,7 +67,7 @@ function add(name, key, total = length(key), attack = -1) {
   phases.push({name, key, start: duration, total, attack})
   let progress = 0
   for (const hold of strips[key].ms) {
-    steps.push(duration + Math.floor(total * progress / length(key)))
+    steps.push(duration + Math.ceil(total * progress / length(key) - 1e-7))
     progress += hold
   }
   duration += total
@@ -99,6 +99,7 @@ function reset() {
     })
     add('Defeat', p.defeat)
     source(p.finish)
+    source(p.crest)
     byId('note').textContent = [
       'Leave the lane before commitment. Shield Flare is a proposed follow-up.',
       'Watch the moths part. Follow the bright wing tips, then turn with the second gap.',
@@ -272,8 +273,13 @@ function frame(now) {
       if (stage.attack >= 0) pattern(stage, elapsed, angle, calm)
       const turn = angle + (current === encounters[2] && stage.attack === 0 ? -tau/4 : 0)
       const distance = stage.attack < 0 ? 30 : 84
+      if (stage.key === current.poses.change && !calm) draw(current.poses.crest, local, Math.sin(turn)*distance, -Math.cos(turn)*distance, 1.1)
       draw(stage.key, local, Math.sin(turn)*distance, -Math.cos(turn)*distance, 0.98, Math.sin(turn)>0)
-      if (defeat && elapsed>240) draw(current.poses.finish, elapsed-240, 0,-30)
+      if (defeat && elapsed>=240) {
+        const finish = current.poses.finish
+        const tail = (elapsed-240) / (stage.total-240) * length(finish)
+        draw(finish, tail, Math.sin(turn)*distance, -Math.cos(turn)*distance)
+      }
     }
     if (byId('hero').checked) {
       c.beginPath()
