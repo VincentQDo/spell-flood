@@ -1205,7 +1205,7 @@ export class Run {
         }
       }
     }
-    this.emit('warn', e, { kind })
+    this.emit('warn', e, { kind, source: e.type, caster: e.id })
   }
 
   release(e) {
@@ -1475,7 +1475,7 @@ export class Run {
     }
   }
 
-  damage(e, power, color, shot) {
+  damage(e, power, color, shot, critical = false) {
     if (e.hp <= 0 || e.approaching) return
     if (this.mods) power *= 1 + 0.15 * this.mods.power
     if (this.rewards) power *= rewardDamage(this)
@@ -1502,7 +1502,10 @@ export class Run {
         id: e.id,
         boosted: e.chill > 0,
         impactRune,
+        vx: shot?.vx,
+        vy: shot?.vy,
         reflected: !!shot?.parry,
+        critical,
         lethal: !e.hp,
       })
     }

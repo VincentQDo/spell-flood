@@ -395,7 +395,7 @@ function impact(run, s, e) {
   const power = s.power * (crit ? 2 + 0.25 * m.precision : 1)
   status(run, s, e, pass)
   const dice = crit && s.craft.diceGroup && e.hp > 0
-  run.damage(e, power, crit ? '#fff18c' : s.color, s)
+  run.damage(e, power, crit ? '#fff18c' : s.color, s, !!crit)
   if (dice) rollDice(run, s)
   if (m.blast || m.singularity || m.reaction) {
     const r = (m.blast ? 61 + 15 * m.blast : 48) * size(run)

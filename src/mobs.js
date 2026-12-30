@@ -40,7 +40,7 @@ function aim(run, e, kind, duration, paths) {
   e.state = 'aim'
   e.aim = paths
   e.timer = e.windup = duration * run.mode.warning
-  run.emit('warn', e, { kind })
+  run.emit('warn', e, { kind, source: e.type, caster: e.id })
 }
 
 function mark(run, source, x, y, r) {

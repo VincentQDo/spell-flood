@@ -184,9 +184,9 @@ export class Wildlands extends Sandbox {
     super.pursue(e, dt)
   }
 
-  damage(e, power, color, shot) {
+  damage(e, power, color, shot, critical) {
     const alive = e.hp > 0
-    super.damage(e, power, color, shot)
+    super.damage(e, power, color, shot, critical)
     if (alive && !e.hp && isBoss(e)) this.nextBoss = this.time + 15 - this.pressure
   }
 
