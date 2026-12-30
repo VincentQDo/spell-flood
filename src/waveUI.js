@@ -1,3 +1,4 @@
+import { heavyAttacks, SIGIL_PERCENT, FINAL_WAVE } from './campaignPacing.js'
 import { wavePlan } from './sim.js'
 import { formationFor } from './formations.js'
 import { icon } from './icons.js'
@@ -34,11 +35,17 @@ const priority = [
 ]
 function forecast(run, asset) {
   const wave = run.wave + 1
-  const plan = wavePlan(run.seed, wave)
+  const plan = wavePlan(run.seed, wave, run.finalWave)
   const present = new Set(plan.map((e) => e.type))
   const featured = priority.filter(([id]) => present.has(id)).slice(0, 3)
   const group = formationFor(run.seed, wave)
   const first = featured[0]
+  const danger = heavyAttacks(run, wave)
+  const advice = danger
+    ? 'Charges and circles cost 2 hearts.'
+    : wave === 6
+      ? 'Reverse to escape Shield Flare.'
+      : first?.[2]
   const portraits = featured
     .map(
       ([id, name]) =>
@@ -47,7 +54,7 @@ function forecast(run, asset) {
     .join('')
   return `<div class="forecast">
     <div><strong>Wave ${wave} · ${group.name}</strong>
-    <p>${first && ['knight', 'king'].includes(first[0]) ? first[1] + ' · ' + (wave === 6 ? 'Reverse to escape Shield Flare.' : first[2]) : group.hint}</p></div>
+    <p>${first && ['knight', 'king'].includes(first[0]) ? first[1] + ' · ' + advice : group.hint}</p></div>
     <div class="threats">${portraits}</div>
   </div>`
 }
@@ -86,20 +93,25 @@ export function wavePanel(run, { asset, number }) {
     improve: 'Refine a Mythic',
     upgrade: 'Grow your spell',
   }[offer.kind]
+  const featured = run.rewards.victoryMythic ?? slots.at(-1)
+  const bounty = run.huntWon && run.rewards.bounties && !victory
+  const label = bounty
+    ? (run.schedule[run.huntIndex].type === 'king' ? 'Ash King' : 'Oathbreaker') + ' slain · +1,000'
+    : 'Wave ' + run.wave + ' cleared' + (run.waveHits === 0 ? ' · Flawless +150' : '')
   const preview = victory || slots.length || offer.choices.some((id) => Object.hasOwn(MYTHICS, id))
   const pick = offer.kind === 'mythic' ? 'Slot ' + (slots.length + 1) + '/3' : 'Pick one'
   return `<div class="prize-top">
     <button class="prize-tool" data-do="build" aria-label="My build">${icon('fork')}<span>Build</span></button>
-    <div><div class="prize-label">Wave ${run.wave} cleared${run.waveHits === 0 ? ' · Flawless +150' : ''}</div>
+    <div><div class="prize-label">${label}</div>
     <h2>${title}</h2></div>
     <button class="prize-tool" data-do="pause" aria-label="Pause">${utilityIcon('pause')}</button>
   </div>
-  <div class="prize-stats"><span>${icon('heart')}${run.player.hp}/${run.player.maxHp}</span><span>Level ${run.level}</span><span>${number(run.score)} pts</span>
+  <div class="prize-stats">${bounty ? `<b class="compact-sigil">Boss Sigil · +${SIGIL_PERCENT}% damage</b>` : ''}<span>${icon('heart')}${run.player.hp}/${run.player.maxHp}</span><span>Level ${run.level}</span><span>${number(run.score)} pts</span>
     ${preview ? `<button class="prize-tool see-mythics" data-do="gallery" aria-label="Preview Mythics">${icon('play')} ${slots.length}/3</button>` : ''}</div>
-  <div class="prize-prompt">${victory ? 'Victory secured' : pick + ' · Lasts this run'}</div>
+  <div class="prize-prompt${bounty ? ' sigil-earned' : ''}">${bounty ? 'Boss Sigil · +' + SIGIL_PERCENT + '% damage this run' : victory ? 'Victory secured' : pick + ' · Lasts this run'}</div>
   ${
     victory
-      ? `${mythicPreview(slots.at(-1))}
+      ? `${mythicPreview(featured, run.rewards.ranks[featured])}
     <div class="victory-actions">
     <p>${slots.map((id) => MYTHICS[id].name).join(' · ')}<br>Keep this build in Endless. A new run starts fresh.</p>
     <button data-do="finish">Finish run</button>
@@ -114,12 +126,14 @@ export function rewardSummary(run) {
   return recent ? `<span class="ready-loot">${treasureIcon(recent)}${recent.name}</span>` : ''
 }
 
-export function rewardIndex(page) {
+export function rewardIndex(page, finalWave = FINAL_WAVE) {
   const entries = page
     ? Object.values(MYTHICS)
     : Object.values(MODS).filter((m) => m.rarity === 'normal' && !['reach', 'heavy'].includes(m.id))
   const tip = page
-    ? 'Waves 3, 6 and 9 grant one Mythic each. Strengthen them every third wave in Endless.'
+    ? finalWave === FINAL_WAVE
+      ? `Bosses grant +${SIGIL_PERCENT}% damage each through wave ${FINAL_WAVE}. Pick Mythics on 3, 6 and 9, then refine one every third wave.`
+      : 'Pick Mythics on waves 3, 6 and 9. Refine one every third wave in Endless.'
     : 'Choose one rank at each ordinary clear. Every upgrade lasts through Endless. Start fresh on a new run.'
   return `<header><button class="prize-tool" data-do="back" aria-label="Back">${icon('close')}</button>
     <h2>${page ? 'Mythics' : 'Wave ranks'}</h2><button class="prize-tool" data-do="catalog-${1 - page}">${page ? 'Ranks' : 'Mythics'}</button></header>

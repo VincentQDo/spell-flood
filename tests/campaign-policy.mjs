@@ -45,7 +45,7 @@ export function settle(run, policy = 'defense', endless = false) {
     assert.ok(id && claimReward(run, id, wave), 'Rejected reward ' + JSON.stringify(offer))
     decisions.push({ kind, choices: [...choices], id })
   }
-  assert.equal(run.status, previous === 9 && !endless ? 'won' : 'playing')
+  assert.equal(run.status, previous === run.finalWave && !endless ? 'won' : 'playing')
   return decisions
 }
 

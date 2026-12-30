@@ -1,3 +1,4 @@
+import { heavyAttacks, SIGIL_PERCENT, FINAL_WAVE } from './campaignPacing.js'
 import './style.css'
 import { claimReward, rewardOffer, MYTHICS, setSandboxMythics } from './rewards.js'
 import {
@@ -79,13 +80,19 @@ const bosses = { knight: 'Oathbreaker', king: 'The Ash King' }
 const campaignTip = [
   'Collect the glowing gems to level up.',
   'Escape the violet circle before the Rift maw erupts.',
-  'Dodge across the knight’s charge, then close in.',
+  'Slay the Oathbreaker to earn a Boss Sigil and a Mythic.',
   'Dash through a shot to fire your build back at the enemy.',
   'Chill shield crabs to break their protective auras.',
   'Watch the shield flare. Reverse direction to escape its fan.',
   'Green circles call reinforcements. Stop the Bone cantor.',
   'Watch the arc at your feet. It fills as Dash recharges.',
   'Follow the opening in the crown. Watch for a reversal at half health.',
+  'Leave room to turn as the ranged lanes close in.',
+  'Break the shield aura with Chill. Keep moving past the flankers.',
+  'The Oathbreaker returns. Step out of the line of eruptions.',
+  'Circle back for the Bone cantors before they fill the field.',
+  'Keep Dash ready to cross the next volley.',
+  'Slay the Ash King. Follow the crown gap and dodge across the fault line.',
 ]
 const formatTime = (seconds) => {
   const ticks = Math.floor(seconds * 100 + 1e-7)
@@ -331,7 +338,7 @@ function ui(name, html = '', width = '') {
         ? 'moon'
         : run.sandbox
           ? 'eclipse'
-          : run.wave > 9
+          : run.wave > run.finalWave
             ? 'rift'
             : 'fight',
       !['ready', 'play'].includes(name),
@@ -511,6 +518,7 @@ if (migration.migrated || (migration.failed && (storage || store.original()))) {
 
 let packPage = true
 function guide() {
+  const finalWave = run?.finalWave ?? FINAL_WAVE
   const tabs = ['Basics', 'Combos', 'Enemies', 'Records']
   const combos = [
     [
@@ -531,11 +539,11 @@ function guide() {
   ]
   const synergy = `<div class="reaction-list col fill"><p>Every bolt carries your build. Fire, frost, poison and lightning share one shape.</p>${combos.map(([a, b, name, hint]) => `<div class="group combo-hint" style="--tint:#9ceeff"><span class="recipe-pair row">${icon(a)} ${MODS[a].name} + ${icon(b)} ${MODS[b].name}</span><span class="formula"><strong>${name}</strong><span>${hint}</span></span></div>`).join('')}</div>`
   const controls = `<div class="how">
- <div class="row"><div class="lesson">${icon('crown')}<h3>Explore the map</h3><p>Survive nine waves to defeat the Ash King. Visit shrines for extra powers. Tap the map to track one.</p></div>
+ <div class="row"><div class="lesson">${icon('crown')}<h3>Explore the map</h3><p>Defeat the Ash King on wave ${finalWave}. Visit shrines for extra powers. Tap the map to track one.</p></div>
  <div class="lesson">${icon('fork')}<h3>Stack your spells</h3><p>Bolts target the closest enemy. Collect gems to level up. Your attacks, skills and reflections use your full build.</p></div>
  <div class="lesson">${icon('dash')}<h3>Dash to reflect</h3><p>Dash through a hit for 50 points. Catch a shot to fire it back. Hearts heal you. Lightning speeds up casting.</p></div></div>
  <div class="keys row">${touch ? '<span>Drag to move</span><span>Tap Dash to dodge</span><span>Tap your build to see ranks</span>' : `<span><kbd>${moveLabel(settings)}</kbd> Move</span><span><kbd>${keyLabel(settings, 'dash')}</kbd> Dash</span><span><kbd>${keyLabel(settings, 'build')}</kbd> Build</span><span><kbd>${keyLabel(settings, 'skill')}</kbd> Skill</span><span><kbd>Esc</kbd> Pause</span>`}</div>
- <p>Rare offers every 5 levels, Unique every 10. Bosses grant Mythics. Keep all upgrades through Endless. Each new run starts fresh.</p></div>`
+ <p>Rare offers every 5 levels, Unique every 10. ${finalWave === FINAL_WAVE ? 'Kill bosses for Sigils and Mythics.' : 'Bosses grant Mythics.'} Keep all upgrades through Endless. Each new run starts fresh.</p></div>`
   const foes = packPage ? specialists : regularFoes
   const elites = `<div class="champions"><h3>Elite packs</h3>${Object.values(ELITES)
     .map(
@@ -564,7 +572,7 @@ function guide() {
 function credits() {
   ui(
     'credits',
-    `${close}<div class="eyebrow">Version 2.8.0</div><h2>Spell Flood</h2>
+    `${close}<div class="eyebrow">Version 2.9.0</div><h2>Spell Flood</h2>
  <p>Based on the Boomerang concept in the original Spell Engineer plan. Built in Phaser with custom pixel sprites, arena art and spell effects.</p>
  <p>Title and victory illustrations created with OpenAI image generation. Original score and combat recordings created with Sound.</p>
  <p>Additional interface sounds from Kenney.nl via OpenGameArt.org, released under CC0.</p>
@@ -683,7 +691,13 @@ function prepare() {
 function announceWave() {
   const title = run.sites[run.region]?.name || 'Moonwell'
   const subtitle = waveLabel()
-  const tips = campaignTip[run.wave - 1] || 'The horde grows tougher with every wave.'
+  const tips =
+    heavyAttacks(run) && run.huntIndex >= 0
+      ? 'Boss charges and marked circles cost 2 hearts. Dodge sideways.'
+      : run.wave === 3 && run.finalWave === 9
+        ? 'Dodge across the knight’s charge, then close in.'
+        : (run.wave <= run.finalWave && campaignTip[run.wave - 1]) ||
+          'The horde grows tougher with every wave.'
   if (run.time > 0) {
     $('announcement').innerHTML =
       `<div class="nameplate"><div class="eyebrow">${subtitle}</div>${title}</div>
@@ -751,7 +765,7 @@ function pause() {
 }
 let buildFrom, mapFrom
 function waveLabel() {
-  return run.wave > 9 ? 'Wave ' + run.wave : 'Wave ' + run.wave + ' / 9'
+  return 'Wave ' + run.wave + (run.wave > run.finalWave ? '' : ' / ' + run.finalWave)
 }
 function openBuild() {
   const fromPreview = screen === 'spellpreview'
@@ -842,6 +856,7 @@ function showOffer(fresh = false) {
       rerolls: run.rerolls,
       kind,
       page: offerPage,
+      bossLoot: run.status === 'reward' && run.huntWon,
     }),
     'mod-panel',
   )
@@ -873,7 +888,7 @@ function takeOffer(id) {
   notice(MODS[id].name + (MODS[id].max === 1 ? ' equipped' : ' · Rank ' + run.mods[id]), 950)
 }
 function settleCampaign() {
-  if (run.wave === 9 && rewardOffer(run)?.kind === 'victory') payVictory()
+  if (run.wave === run.finalWave && rewardOffer(run)?.kind === 'victory') payVictory()
 }
 function payVictory() {
   creditVictory(run, progress, records, write)
@@ -1042,7 +1057,7 @@ function showResult(high = false) {
   const won = run.status === 'won'
   ui(
     run.status,
-    `<div class="emblem">${icon(won ? 'crown' : 'skull')}</div><div class="eyebrow">${modes[d]} · ${run.wave > 9 ? 'Wave ' + run.wave : 'Wave ' + run.wave + ' / 9'}</div>
+    `<div class="emblem">${icon(won ? 'crown' : 'skull')}</div><div class="eyebrow">${modes[d]} · ${waveLabel()}</div>
     <h2>${won ? 'The dawn returns' : 'Run over'}</h2>
     <p>${won ? 'The Ash King falls. For the first time in a century, morning reaches the Moonwell.' : defeatTip()}</p>
     <div class="row spread group fill results">
@@ -1062,7 +1077,7 @@ function buildHud() {
   if (run.world) run.lastSurvey = -1
   $('hud').innerHTML =
     `<div class="row plate vital"><div id="health"></div><span id="buff"></span></div>
-  <div class="plate row wave"><span id="waveName">${run.sandbox ? presetName(run.mods) : run.wave > 9 ? 'Wave ' + run.wave : 'Wave ' + run.wave + '<small> / 9</small>'}</span><i></i><span id="time"></span></div>
+  <div class="plate row wave"><span id="waveName">${run.sandbox ? presetName(run.mods) : run.wave > run.finalWave ? 'Wave ' + run.wave : 'Wave ' + run.wave + '<small> / ' + run.finalWave + '</small>'}</span><i></i><span id="time"></span></div>
   ${run.world ? expeditionTools() : ''}
   <div class="row points">${run.world ? '<span class="plate row in-view" title="Living enemies inside the camera view"><span id="visibleFoes">…</span><small>in view</small></span>' : ''}<span class="plate row">${icon(run.sandbox ? 'skull' : 'star')}<span id="score"></span></span>${run.sandbox ? '<span id="pressure"></span>' : ''}${run.sandbox ? square('photo', hasKey('KeyC') ? 'Photo mode' : 'Photo mode (C)', 'camera') : ''}${square('pause', 'Pause (Esc)', 'pause')}</div>
   <div id="boss" hidden><span id="bossName"></span><div><i></i></div></div>
@@ -1150,8 +1165,16 @@ function hud() {
       update('time', formatTime(seconds).slice(0, -3))
     }
   } else {
-    const left = Math.ceil(run.duration - run.time)
-    update('time', left > 0 ? '0:' + ('0' + left).slice(-2) : run.enemies.length + ' left')
+    if (run.status === 'reward') {
+      update('time', run.huntIndex >= 0 ? 'Boss slain' : 'Cleared')
+      update('visibleFoes', '0')
+    } else if (run.huntIndex >= 0) {
+      const untilBoss = Math.ceil(run.schedule[run.huntIndex].time - run.time)
+      update('time', untilBoss > 0 ? 'Boss ' + untilBoss + 's' : 'Slay boss')
+    } else {
+      const left = Math.ceil(run.duration - run.time)
+      update('time', left > 0 ? formatTime(left).slice(0, -3) : run.enemies.length + ' left')
+    }
   }
   const score = run.sandbox ? run.kills : run.score
   // In the Wildlands kills can change every tick. Refresh both adjacent
@@ -1224,7 +1247,15 @@ function hud() {
     hudCache.bossEnemy = boss
     hudCache.bossHP = null
     $('boss').hidden = !boss
-    if (boss) update('bossName', bosses[boss.type])
+    if (boss) {
+      const title =
+        run.huntIndex >= 0 && run.wave >= 12
+          ? boss.type === 'king'
+            ? 'Ash King Reborn'
+            : 'Oathbreaker Ascendant'
+          : bosses[boss.type]
+      update('bossName', title)
+    }
   }
   if (hudCache.buffered !== !!p.buffered) {
     hudCache.buffered = !!p.buffered
@@ -1266,7 +1297,12 @@ function tick(dt) {
   if (screen === 'ending') {
     endDelay -= dt
     if (endDelay > 0) return true
-    if (run.status === 'reward') waveClear()
+    clearTimeout(introTimer)
+    $('announcement').innerHTML = ''
+    if (run.status === 'reward' && run.offer) {
+      sound.cue('reward_level')
+      showOffer(true)
+    } else if (run.status === 'reward') waveClear()
     else finish()
     return true
   }
@@ -1306,6 +1342,15 @@ function tick(dt) {
   }
   for (const e of run.events) {
     engine.handle(e)
+    if (e.type === 'bounty' && screen === 'play') {
+      sound.cue('reward_rare')
+      const prize = run.sandbox
+        ? 'Abilities ready'
+        : e.sigil
+          ? `Boss Sigil · +${SIGIL_PERCENT}% damage`
+          : 'Boss slain'
+      notice(prize + ' · +1,000' + (e.reroll ? ' · +1 reroll' : ''), 1850)
+    }
     if (e.parried && run.log) run.log.reflected++
     if (e.type === 'shrine') {
       const site = run.sites[e.site]
@@ -1316,7 +1361,8 @@ function tick(dt) {
   run.events.length = 0
   hud()
   if (run.status === 'reward') settleCampaign()
-  if (run.offer) {
+  // Let the boss chest open even if its XP crossed a level threshold.
+  if (run.offer && !(run.status === 'reward' && run.huntWon)) {
     // A fresh level can also offer a milestone choice or every Unique. Loading
     // a saved draft and paging or rerolling its cards never enter this path.
     if (screen === 'play' && run.offer.kind !== 'chest') sound.cue('reward_level')
@@ -1329,10 +1375,10 @@ function tick(dt) {
     if (run.sandbox) run.photo = false
     checkpointRun()
     resetInput()
-    endDelay = settings.reduced ? 0.1 : run.wave % 3 === 0 ? 0.55 : 0.32
+    endDelay = settings.reduced ? 0.1 : run.huntWon ? 0.86 : run.wave % 3 === 0 ? 0.55 : 0.32
     screen = 'ending'
     document.body.dataset.screen = screen
-    $('announcement').innerHTML = ''
+    if (!run.huntWon) $('announcement').innerHTML = ''
   }
   return true
 }
@@ -1622,7 +1668,7 @@ function act(action) {
       else haptics.cancel(performance.now())
       return updateSoundTest(settings)
     case 'catalog':
-      return ui('catalog', rewardIndex(+k), 'prize-panel catalog-panel')
+      return ui('catalog', rewardIndex(+k, run?.finalWave), 'prize-panel catalog-panel')
     case 'preview':
       if (k === 'spell' && screen === 'build') {
         selectedEffect = over.querySelector('[data-effect]:not([hidden])')?.dataset.effect

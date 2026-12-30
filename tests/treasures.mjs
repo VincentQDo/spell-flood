@@ -32,20 +32,29 @@ const screenshot = async (name) => {
   if (process.env.CAPTURE_DIR)
     await page.screenshot({ path: process.env.CAPTURE_DIR + '/' + name + '.png' })
 }
-function clear(wave, seed = 331) {
+function beforeClear(wave, seed = 331) {
   const run = new Campaign(seed)
   // Use the actual reward path for preceding waves, including occupied slots.
   for (let n = 1; n < wave; n++) {
     run.time = run.duration
-    run.elapsed = n * run.duration
+    run.elapsed += run.duration
     run.clearWave()
     const prior = rewardOffer(run)
     assert.ok(claimReward(run, prior.choices[0]))
   }
-  run.time = 30
-  run.elapsed = wave * 30
+  run.time = run.huntIndex >= 0 ? run.schedule[run.huntIndex].time : run.duration
+  run.elapsed += run.time
   run.player.hp = 2
-  run.clearWave()
+  return run
+}
+function clear(wave, seed) {
+  const run = beforeClear(wave, seed)
+  if (run.huntIndex >= 0) {
+    run.spawnIndex = run.huntIndex + 1
+    const boss = run.spawn(run.schedule[run.huntIndex].type, run.player.x + 150, run.player.y)
+    run.damage(boss, 1e6)
+    run.step(1 / 60)
+  } else run.clearWave()
   return run
 }
 async function start(save) {
@@ -121,8 +130,38 @@ try {
   await screen('ready')
   await tap('pause')
   await tap('menu')
-  await start(clear(3).saveCampaign())
+  // Resume a live encounter with a weak boss and a healthy guard. The
+  // browser must render the chest, settle early, and retain the Sigil.
+  const duel = beforeClear(3)
+  duel.spawnIndex = duel.huntIndex + 1
+  duel.spawn('brute', duel.player.x - 320, duel.player.y)
+  duel.spawn('knight', duel.player.x + 175, duel.player.y).hp = 1
+  duel.rerolls = 1
+  await page.evaluate((data) => {
+    localStorage.setItem('speng1.save', JSON.stringify(data))
+    localStorage.setItem(
+      'speng1.settings',
+      JSON.stringify({ graphics: 'fast', reduced: false, mute: true }),
+    )
+  }, duel.saveCampaign())
+  await page.reload()
+  await tap('start')
+  await screen('ready')
+  await page.keyboard.press('ArrowRight')
+  await screen('ending')
+  assert.equal(await page.locator('#time').innerText(), 'Boss slain')
+  assert.equal(await page.locator('#visibleFoes').innerText(), '0')
+  await screenshot('boss-cache')
+  await screen('reward')
+  const dropped = await get('save')
+  assert.equal(dropped.rewards.bounties, 1)
+  assert.equal(dropped.spellbook.rerolls, 2)
+  assert.equal(dropped.kills, 1)
+  assert.ok(dropped.time < duel.duration)
+  assert.equal(dropped.battle.enemies.length, 0)
   await fit('boss-loot', 390, 844)
+  assert.match(await page.locator('.prize-label').textContent(), /Oathbreaker slain/)
+  assert.match(await page.locator('.sigil-earned').textContent(), /\+8% damage/)
   const choosing = await get('save')
   await tap('gallery')
   await screen('gallery')
@@ -132,17 +171,27 @@ try {
   await screen('reward')
   assert.deepEqual(await get('save'), choosing)
   await fit('boss-compact', 320, 568)
+  assert.ok(await page.locator('.compact-sigil').isVisible())
   await fit('boss-landscape', 844, 390)
+  assert.ok(await page.locator('.compact-sigil').isVisible())
   await cards.first().tap()
   await screen('ready')
   assert.equal(Campaign.loadCampaign(await get('save')).rewards.relics.length, 1)
+  await tap('build')
+  await tap('inspect-lootsigil')
+  assert.match(await page.locator('.build-detail:visible').innerText(), /\+8% to all damage/)
+  await tap('back')
+  await screen('ready')
   await tap('pause')
   await tap('menu')
-  await start(clear(9).saveCampaign())
+  await start(clear(15).saveCampaign())
   assert.equal(await action('finish').count(), 0)
   assert.equal(await cards.count(), 3)
   await cards.first().tap()
   await action('finish').waitFor()
+  const victory = await get('save')
+  assert.equal(victory.rewards.victoryMythic, victory.rewards.relics[0])
+  assert.ok(await page.locator('.demo-' + victory.rewards.victoryMythic).isVisible())
   await fit('victory-small', 320, 568)
   await fit('victory-landscape', 844, 390)
   await fit('victory', 390, 844)
@@ -151,11 +200,11 @@ try {
   await start()
   await tap('next')
   await screen('ready')
-  assert.equal((await get('save')).wave, 10)
+  assert.equal((await get('save')).wave, 16)
   assert.equal((await get('records')).normal.wins, 1)
   await tap('pause')
   await tap('menu')
-  await start(clear(9, 774).saveCampaign())
+  await start(clear(15, 774).saveCampaign())
   await cards.last().tap()
   await page.waitForTimeout(380)
   await tap('finish')

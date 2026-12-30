@@ -99,14 +99,16 @@ test('the preview catalog matches the seeded schedule, including Endless and leg
   const limits = [1, 2, 2, 2, 3, 4, 6]
   for (const seed of [777, 45, 5923, 991, 17]) {
     const run = new Campaign(seed)
+    assert.equal(run.finalWave, 15)
     let previous
     const seen = new Set()
-    for (let wave = 1; wave <= 14; wave++) {
+    for (let wave = 1; wave <= run.finalWave + 5; wave++) {
       const f = formationFor(seed, wave)
       assert.equal(run.formation.id, f.id)
       assert.notEqual(previous, f.id)
       assert.ok(wave >= limits[formations.indexOf(f)])
-      assert.deepEqual(run.schedule, wavePlan(seed, wave))
+      assert.deepEqual(run.schedule, wavePlan(run.seed, run.wave, run.finalWave))
+      assert.ok(run.schedule.every((entry) => entry.time <= run.duration))
       seen.add(f.id)
       previous = f.id
       run.startWave()
@@ -115,12 +117,18 @@ test('the preview catalog matches the seeded schedule, including Endless and leg
   }
   const old = snapshot(new Campaign())
   old.version = 6
+  delete old.finalWave
   delete old.rewards
   const game = Campaign.loadCampaign(old)
+  assert.equal(game.finalWave, 9)
   const first = game.schedule[0]
   assert.equal(bearing(game, first), Math.atan2((first.y - 360) / 322, (first.x - 640) / 616))
   game.startWave()
   assert.equal(game.rewards.legacy, false)
+  for (; game.wave <= 14; game.startWave()) {
+    assert.equal(game.duration, 30)
+    assert.deepEqual(game.schedule, wavePlan(game.seed, game.wave, 9))
+  }
 })
 
 test('Pincer has two separate fronts and an escape route even against corner walls', () => {

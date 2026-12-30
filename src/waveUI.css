@@ -634,3 +634,21 @@ body #stage #over .gallery-panel {
     width: 43px;
   }
 }
+
+.prize-prompt.sigil-earned,
+.compact-sigil {
+  color: var(--gold);
+}
+.compact-sigil {
+  display: none;
+}
+@media (max-height: 510px) and (orientation: landscape),
+  (max-height: 680px) and (orientation: portrait) {
+  .compact-sigil {
+    display: block;
+    font-weight: normal;
+  }
+  .compact-sigil ~ span:not(:first-of-type) {
+    display: none;
+  }
+}

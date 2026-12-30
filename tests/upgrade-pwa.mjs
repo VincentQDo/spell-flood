@@ -96,7 +96,7 @@ try {
   // The 2.7 game may rewrite viewport dimensions to this phone on resume.
   const before = { ...initial, save: await save() }
   assert.equal(before.save.hero, 'knightess')
-  await switchBuild(candidate, 'v2.8.0')
+  await switchBuild(candidate, 'v2.9.0')
   await screen('migration')
   const [download] = await Promise.all([page.waitForEvent('download'), tap('original')])
   const backup = await readFile(await download.path())
@@ -131,7 +131,7 @@ try {
   const sandbox = await page.evaluate(() => JSON.parse(localStorage.getItem('speng1.sandbox')))
   assert.equal(sandbox.hero, 'hero')
   assert.equal(sandbox.roll, before.sandbox.roll)
-  console.log('2.7 → 2.8 converted both slots and resumed offline without replaying a frame.')
+  console.log('2.7 → 2.9 converted both slots and resumed offline without replaying a frame.')
   await context.setOffline(false)
   await switchBuild(previous, 'v2.7.0')
   await tap('device')

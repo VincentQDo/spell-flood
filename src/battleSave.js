@@ -191,6 +191,7 @@ function enemy(e, id, types, time) {
   for (const key of ['endX', 'endY', 'windup', 'venom', 'poisonTime', 'burn', 'marked', 'reactAt'])
     if (e[key] !== undefined) enemy[key] = number(e[key])
   for (const key of ['contagious', 'enraged']) if (e[key] !== undefined) enemy[key] = bool(e[key])
+  if (e.freezeGuard !== undefined) enemy.freezeGuard = number(e.freezeGuard, 0, 1.25)
   if (e.frozen !== undefined) enemy.frozen = number(e.frozen, 0, 1)
   if (e.splashAt !== undefined) enemy.splashAt = number(e.splashAt, 0, time)
   if (e.pulsed !== undefined) enemy.pulsed = bool(e.pulsed)

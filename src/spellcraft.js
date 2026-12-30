@@ -2,6 +2,7 @@
 // current leg, the enemies hit on that leg, and its remaining wall bounces.
 // Only the cast creates a fan, an echo or a mirrored volley. Fragments never
 // cast another spell, and secondary explosions cannot trigger another detonation.
+import { FINAL_WAVE } from './campaignPacing.js'
 import { mythicPower } from './mythics.js'
 import { rodMythics, tickComet } from './relicCombat.js'
 import { RUNES } from './sim.js'
@@ -375,7 +376,10 @@ function status(run, s, e, rollId) {
   if (m.frost || frozen) {
     e.slow = Math.max(e.slow, 1 + 0.3 * m.frost)
     e.chill = 1 + 0.3 * m.frost
-    if (frozen) {
+    if (frozen && !e.freezeGuard) {
+      // Rapid frost hits still chill and shatter. Telegraphs must have time to finish.
+      if (boss(e) && (run.finalWave === FINAL_WAVE || (run.sandbox && run.threat !== 'training')))
+        e.freezeGuard = 1.25
       e.frozen = boss(e) ? 0.11 : 0.32 + 0.1 * m.frost
       fx(run, 'burst', e, { r: 40, color: RUNES.frost.color, rune: 'frost' })
     }

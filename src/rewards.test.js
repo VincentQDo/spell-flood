@@ -139,12 +139,15 @@ test('normal ranks can complete a link. A Drought clear raises max hearts withou
   assert.equal(xp.player.hp, 1)
 })
 
-test('six ordinary ranks and three Mythics before the wave-9 result, then one reward per clear', () => {
+test('ten ranks, three Mythics and two improvements before victory on wave 15, then Endless', () => {
   let run = at(1, 42)
+  assert.equal(run.finalWave, 15)
   const observed = []
   const picked = []
   for (let wave = 1; wave <= 18; wave++) {
     const input = load(clear(run))
+    assert.equal(input.finalWave, 15)
+    assert.equal(input.duration, run.duration)
     const offer = rewardOffer(input)
     assert.equal(new Set(offer.choices).size, 3)
     assert.equal(offer.wave, wave)
@@ -160,8 +163,15 @@ test('six ordinary ranks and three Mythics before the wave-9 result, then one re
       assert.ok(offer.choices.every((k) => !run.rewards.relics.includes(k)))
       assert.equal(card.rank, 1)
     } else {
+      assert.equal(offer.kind, 'improve')
       assert.deepEqual(offer.choices, run.rewards.relics)
-      assert.equal(card.power, activeRewards(input)[0].power + 2)
+      for (const key of offer.choices) {
+        const next = rewardCard(input, key)
+        const current = activeRewards(input).find((item) => item.id === key)
+        const bonus = current.rank < 3 ? Math.round(MYTHICS[key].power * 0.35) : 2
+        assert.equal(next.rank, current.rank + 1)
+        assert.equal(next.power, current.power + bonus)
+      }
     }
     assert.ok(!claimReward(input, 'continue'))
     assert.ok(!claimReward(input, 'finish'))
@@ -169,7 +179,12 @@ test('six ordinary ranks and three Mythics before the wave-9 result, then one re
     run = load(input)
     assert.equal(run.rewards.claimed, wave)
     assert.equal(claimReward(run, id, wave, offer.receipt), false)
-    if (wave === 9) {
+    if (offer.kind === 'improve') {
+      const actual = activeRewards(run).find((item) => item.id === id)
+      assert.equal(actual.rank, card.rank)
+      assert.equal(actual.power, card.power)
+    }
+    if (wave === 15) {
       assert.equal(run.status, 'reward')
       assert.equal(rewardOffer(run).kind, 'victory')
       assert.equal(run.rewards.relics.length, 3)
@@ -193,6 +208,59 @@ test('six ordinary ranks and three Mythics before the wave-9 result, then one re
   const fresh = at(1, 42)
   assert.notEqual(fresh.rewards.receipt, run.rewards.receipt)
   assert.deepEqual(activeRewards(fresh), [])
+})
+
+test('a 2.8 save without finalWave keeps its wave-9 victory, including both exits after reload', () => {
+  const legacy = save(at(1, 42))
+  delete legacy.finalWave
+  delete legacy.rewards.bounties
+  let run = Campaign.loadCampaign(legacy)
+  for (let wave = 1; wave <= 9; wave++) {
+    assert.equal(run.wave, wave)
+    assert.equal(run.finalWave, 9)
+    assert.equal(run.duration, 30)
+    const offer = rewardOffer(clear(run))
+    assert.equal(offer.kind, wave % 3 === 0 ? 'mythic' : 'upgrade')
+    assert.ok(claimReward(run, offer.choices[0]))
+    run = load(run)
+  }
+  assert.equal(run.rewards.claimed, 9)
+  assert.equal(run.rewards.relics.length, 3)
+  const result = save(run)
+  delete result.finalWave
+  delete result.rewards.bounties
+  const finish = Campaign.loadCampaign(result)
+  const endless = Campaign.loadCampaign(result)
+  assert.equal(rewardOffer(finish).kind, 'victory')
+  assert.ok(claimReward(finish, 'finish'))
+  assert.equal(finish.status, 'won')
+  assert.ok(!claimReward(finish, 'finish'))
+  assert.ok(claimReward(endless, 'continue'))
+  assert.equal(endless.wave, 10)
+  assert.equal(endless.status, 'playing')
+  assert.equal(load(endless).finalWave, 9)
+  assert.equal(at(1, 42).finalWave, 15)
+})
+
+test('all six Mythic previews show two major gains before the Endless increment', () => {
+  const powers = {
+    comet: [20.3, 27.3, 34.3, 36.3],
+    gate: [11, 15, 19, 21],
+    path: [35, 47, 59, 61],
+    light: [14, 19, 24, 26],
+    crown: [15, 20, 25, 27],
+    halo: [40, 54, 68, 70],
+  }
+  assert.deepEqual(Object.keys(powers).sort(), Object.keys(MYTHICS).sort())
+  for (const [id, expected] of Object.entries(powers)) {
+    const run = at(12)
+    for (const [rank, power] of expected.entries()) {
+      run.rewards.ranks[id] = rank
+      const next = rewardCard(run, id)
+      assert.equal(next.power, power, id)
+      assert.ok(next.desc.includes(String(power)))
+    }
+  }
 })
 
 test('saturated drafts fill with Rares, existing Mythic upgrades and finally rod mastery', () => {

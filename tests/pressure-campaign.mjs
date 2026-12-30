@@ -12,7 +12,7 @@ import { writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 
 const policy = process.env.REWARDS || 'defense'
-const last = Number(process.env.WAVES || 9)
+const last = Number(process.env.WAVES || 15)
 const frame = process.env.FRAME
   ? phoneFrame(...process.env.FRAME.split('x').map(Number))
   : standardFrame
@@ -168,7 +168,7 @@ function play(seed, style) {
     previousPerfects = run.perfects
     const row = rows.at(-1)
     const before = run.player.hp
-    if (clear) row.rewards = settle(run, policy, last > 9)
+    if (clear) row.rewards = settle(run, policy, last > run.finalWave)
     row.owned = { ...run.mods }
     row.mythics = [...run.rewards.relics]
     if (run.player.hp > before) healed.treasure = run.player.hp - before

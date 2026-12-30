@@ -1,8 +1,10 @@
-# Spell Flood 2.8.0 · Orin Reforged
+# Spell Flood 2.9.0 · Boss Bounties
 
-Guide **Orin** through nine waves, defeat the Ash King and see how far your spell carries you in Endless. Or jump straight into **Sandbox** and try a fully upgraded build.
+Guide **Orin** through 15 waves, defeat the Ash King and see how far your spell carries you in Endless. Or jump straight into **Sandbox** and try a fully upgraded build.
 
 Both modes use the **Moonwell Rod**, one pool of 34 modifiers and the same 8192 × 6144 world. The camera follows Orin at a fixed **0.75×**. Rotate your phone to change the shape of the view. Enemies and bosses now have larger silhouettes. The thin ring at a boss’s feet shows where contact hurts.
+
+**Coming from 2.8?** Continuing a saved campaign keeps the original nine-wave route, including its boss timing and victory. Start a fresh Campaign for the five boss hunts and the new rewards. [See the playtest results](tests/bounties/README.md).
 
 **Coming from 2.7?** Export your save before updating. Old heroes and weapons convert to Orin and the Moonwell Rod. [See what carries over and how to recover your original save](docs/save-migration.md).
 
@@ -49,7 +51,7 @@ Open the hosted game over HTTPS. On the title screen, **Offline ready** means th
 - **Android** — In Chrome, use **Install app** or **Add to Home screen**. The game also offers **Settings → Saves → Install game** when the browser supplies an installation prompt.
 - **Fullscreen** — The battlefield adapts to the available phone viewport in portrait and landscape. The mobile camera follows your hero, and controls account for cutouts and the home indicator. Use the fullscreen button where supported. Launching the installed app from the home screen also removes the browser toolbar. The operating system controls any remaining system bars.
 - **Touch** — Drag anywhere away from buttons with one thumb. Use the other to dash or cast your skill. Switching apps pauses combat.
-- **Offline repairs and updates** — If a download is incomplete, tap the status below the title menu and choose **Retry download** while connected. To upgrade, stay online until the badge says **Update ready**. Close every Spell Flood tab and the installed copy. Reopen the game and check for **v2.8.0** and **Offline ready**. If the old version still appears, let the download finish before closing and reopening again.
+- **Offline repairs and updates** — If a download is incomplete, tap the status below the title menu and choose **Retry download** while connected. To upgrade, stay online until the badge says **Update ready**. Close every Spell Flood tab and the installed copy. Reopen the game and check for **v2.9.0** and **Offline ready**. If the old version still appears, let the download finish before closing and reopening again.
 
 The service worker caches the code, art, fonts, music and sound effects in Cache Storage. Saves use localStorage. Some phones give the installed app a separate storage area. Before installing, export a backup in **Settings → Saves**, then import it from the installed game's title screen if needed.
 
@@ -58,7 +60,7 @@ The service worker caches the code, art, fonts, music and sound effects in Cache
 1. Select **Campaign**. Drag away from the buttons to move. Orin automatically leads the nearest target. **Fork I** gives you three bolts and **Velocity I** speeds them up. Keep moving sideways to catch enemies in the outer lanes.
 2. Dash through hostile shots to reflect your spell. Two cyan wings at Orin’s feet mean Dash is ready. A perfect dodge cuts two seconds from **Starfall**’s ten-second cooldown. Cast it inside a pack to fire three rotating rings over 0.75 seconds.
 3. Collect gems, choose a level-up, then take a separate upgrade for each wave you clear. Inspect your ranks in **Build**. **Test spell** shows five casts against practice targets while the battle stays paused. **Rod** explains the automatic spells and their links.
-4. Kill the Ash King on wave 9 and claim your third Mythic before choosing **Finish run** or **Continue to Endless**. Both choices credit one victory. Endless keeps your position, blessings, ranks and Mythics. A new Campaign starts fresh.
+4. Beat the Ash King on wave 9, then face two stronger rematches. Refine a Mythic on wave 15 before choosing **Finish run** or **Continue to Endless**. Both choices credit one victory. Endless keeps your position, blessings, ranks and Mythics. A new Campaign starts fresh.
 
 ### The rod grows with you
 
@@ -95,11 +97,17 @@ For extra pressure, open **Orin** on the title screen. Each optional pact adds 3
 
 ## Boss guide
 
+Ten ordinary waves last 36–54 seconds each, plus time to finish off stragglers. Every third wave is a hunt. The clock counts down to the boss’s arrival. Kill the boss to end the wave immediately. Any guards still alive flee without giving XP or points.
+
+On Adept and Master from wave 12 onward, boss charges and marked ground attacks, including Crown Orbit, take **two hearts**. Shots and ordinary contact still take one. Wards absorb a full hit. Apprentice keeps one-heart hits. A frozen boss gets a short break between freezes. Chill still works.
+
 | Wave | Watch for | What to do |
 | ---: | --- | --- |
 | 3 | **Oathbreaker** alternates a charge and an arrow fan. | Step across the marked lane, then close in during recovery so several bolts connect. Keep Dash ready for the fan. |
 | 6 | **Oathbreaker** follows the charge with Shield Flare. Five rays aim ahead of your escape. | Wait for the second warning to lock, then reverse direction. Below half health the fan shifts sides. Read the new lines each time. |
-| 9 | **Ash King** cycles through arrows, a charge and Crown Orbit. Below half health he opens with meteors and reverses the orbit. | Move into the clear center, leave the outer circle or follow the gap in the red ring. The sweep lasts 2.4 seconds. Use the 1.3-second recovery for Starfall. |
+| 9 | **Ash King** opens with Crown Orbit, then fires arrows and charges. Below half health he opens with meteors and reverses the orbit. | Move into the clear center, leave the outer circle or follow the gap in the red ring. The sweep lasts 2.4 seconds. Use the 1.3-second recovery for Starfall. |
+| 12 | **Oathbreaker Ascendant** trades every other flare for a line of eruptions along your path. | Wait for the circles to lock, then step across the line. |
+| 15 | **Ash King Reborn** adds a five-circle fault line and a faster volley. Below half health he strings meteors, charges and the reversed sweep together. | Keep a clear route to the side. Save Dash for the charge and brake inside the crown’s safe hub. |
 
 [Compare enemy sizes](tests/orin/silhouettes.png) · [See the boss poses and Crown Orbit path](tests/orin/bosses.png)
 
@@ -109,7 +117,11 @@ Every wave gives a choice that lasts **for the rest of this run**, including End
 
 **Ordinary clears** usually offer three ranks covering offense, survival or movement, and projectile size or speed. If one group runs out, another Normal can fill its place. Rares and improvements to equipped Mythics fill later gaps. Rod Mastery grants 1% base rod damage when all those pools are empty.
 
-**Waves 3, 6 and 9** each offer a new Mythic and heal one heart unless Drought blocks healing. Pick one of the offered Mythics. You can hold three distinct Mythics. When possible, the offer includes a Rod, Dash and Starfall option. Every third wave in Endless, choose one equipped Mythic to gain **+2 power**.
+**Every hunt** opens a chest automatically. The Boss Sigil adds **8% to all damage** for the run. Five stack to +40% through Endless. Check your total in **Build → Boss Sigil**. Each boss kill also grants 1,000 bonus points and restores one spent reroll, up to three. The clear heals one heart unless Drought blocks healing.
+
+**Waves 3, 6 and 9** each offer a new Mythic. When possible, the choices include a Rod, Dash and Starfall option. **Waves 12 and 15** let you refine one of your three Mythics. Ranks II and III each add 35% of the original power, rounded to the nearest point. You can focus both upgrades on one Mythic or split them. Later ranks add two power each.
+
+**Endless** starts on wave 16. Every boss still gives points and a reroll if you have room. Finish the whole wave to take the regular reward, with another Mythic refinement every third wave.
 
 | Mythic | Trigger | Rank I effect |
 | --- | --- | --- |
@@ -212,6 +224,7 @@ A fresh Sandbox opens with **Boomerang**, invincibility and both automatic spell
 
 - Choose from ten presets, including **Phantom Tide** and **All 34 max**. **Apply & play** changes the current build. Changing threat or crowd size shows **Restart & play** instead.
 - **Training** holds pressure at one. **Onslaught** and **Cataclysm** increase it every 12 and 9 seconds respectively, up to five. Turn off **Invincible** to see how long you survive.
+- **Boss bounties** grant 1,000 bonus points, heal one missing heart and immediately ready Dash, Starfall and Nova. Onslaught and Cataclysm bosses resist rapid bursts in the opening seconds. Training keeps its original durability.
 - **Crowd** offers Auto, 100, 200 or 500. **2K crowd** is an additional stress setting. These control population. The **in view** counter counts living, active enemy centers inside the camera. Your position, screen shape and kill rate affect that number.
 - **Nova** fires your build in rings. Tap the clock for 0.35× speed. **Pause → Report** shows damage, defeats and reactions. Photo mode can step through the action and save a PNG.
 

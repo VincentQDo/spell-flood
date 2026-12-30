@@ -146,6 +146,7 @@ export function learn(run, id) {
 
 function drop(e) {
   const boss = ['knight', 'king', 'moth', 'dragon'].includes(e.type)
+  if (boss) this.bossDefeated?.(e)
   if (boss && !this.rewards) this.chests++
   this.gems.push({ x: e.x, y: e.y, value: boss ? 6 : e.points >= 40 ? 2 : 1, age: 0 })
   this.rewardPacts?.(e.points, this.gems.at(-1).value)

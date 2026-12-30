@@ -7,7 +7,7 @@ function play(hero, mode, seed) {
   let run = new Campaign(seed, mode, hero)
   let hits = 0,
     relics = 0
-  for (let tick = 0; tick < 60 * 900; tick++) {
+  for (let tick = 0; tick < 60 * 1800; tick++) {
     if (!run.skill && run.enemies.some((e) => !e.approaching && e.hp > 0)) run.useSkill()
     run.step(dt, input(run, 'evade'))
     collectXP(run, dt)
@@ -23,11 +23,11 @@ function play(hero, mode, seed) {
     }
     if (run.status === 'reward') {
       hits += run.waveHits
-      if (run.wave === 9) {
+      if (run.wave === run.finalWave) {
         settle(run)
         relics = run.rewards.relics.length
         assert.equal(relics, 3)
-        return [9, run.level, hits, relics]
+        return [run.finalWave, run.level, hits, relics]
       }
       settle(run)
       relics = run.rewards.relics.length

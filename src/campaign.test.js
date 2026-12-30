@@ -27,9 +27,12 @@ test('every legacy selection starts as Orin on the world map, moves beyond the o
     run.useSkill()
     const data = save(run)
     assert.equal(data.version, 7)
+    assert.equal(data.finalWave, 15)
     assert.ok(!('runes' in data || 'unlocked' in data || 'choices' in data))
     assert.ok(data.battle.shots.every((s) => !('runes' in s)))
     const live = Campaign.loadCampaign(data)
+    assert.equal(live.finalWave, 15)
+    assert.equal(live.duration, run.duration)
     assert.equal(live.hero, 'hero')
     assert.equal(live.skillActive, run.skillActive)
     assert.deepEqual(save(live), data)
@@ -46,10 +49,9 @@ test('every legacy selection starts as Orin on the world map, moves beyond the o
 
 test('tracking, site rewards, a travelling pulse and wave clocks survive saves and Endless', () => {
   let run = new Campaign()
-  run.wave = 8
-  run.rewards.claimed = 8
+  run.wave = run.rewards.claimed = run.finalWave - 1
   run.startWave()
-  run.time = run.elapsed = 30
+  run.time = run.elapsed = run.duration
   run.spawnIndex = run.schedule.length
   for (const site of run.sites) {
     Object.assign(run.player, { x: site.x, y: site.y })
@@ -75,15 +77,16 @@ test('tracking, site rewards, a travelling pulse and wave clocks survive saves a
   run.clearWave()
   run = load(run)
   assert.equal(run.status, 'reward')
+  assert.equal(run.wave, 15)
   settle(run, 'defense', true)
-  assert.equal(run.wave, 10)
+  assert.equal(run.wave, 16)
   assert.equal(run.nextPulse, 15)
   assert.equal(run.nextBloom, 8)
   assert.ok(run.schedule.length > 50)
   assert.equal(run.player.x, 6030)
   assert.equal(run.player.y, 5312)
   assert.ok(run.sites.every((s) => s.active))
-  assert.equal(load(run).wave, 10)
+  assert.equal(load(run).wave, 16)
 })
 
 test('old live arena saves translate attack paths, gems, enemies and player without restarting', () => {
@@ -95,6 +98,7 @@ test('old live arena saves translate attack paths, gems, enemies and player with
   old.gems.push({ x: 101, y: 129, age: 0, value: 2 })
   const data = save(old)
   const live = Campaign.loadCampaign(data)
+  assert.equal(live.finalWave, 9)
   const offset = { x: 4096 - 640, y: 3072 - 366 }
   assert.equal(live.time, old.time)
   assert.equal(live.spawnIndex, old.spawnIndex)
@@ -112,7 +116,7 @@ test('old live arena saves translate attack paths, gems, enemies and player with
 
 test('an old pending perk becomes one bonus chest, never another equipment prompt', () => {
   const old = new Run()
-  old.time = old.elapsed = 30
+  old.time = old.elapsed = old.duration
   old.clearWave()
   assert.equal(old.choices.length, 3)
   const game = load(old)
@@ -150,7 +154,7 @@ test('a stranded enemy can close the entire map, and edge packs spawn at safe di
   run.time = run.duration
   for (let i = 0; i < 60 * 18; i++) run.pursue(foe, dt)
   assert.ok(Math.hypot(foe.x - run.player.x, foe.y - run.player.y) < 180)
-  run.wave = 8
+  run.wave = run.finalWave - 1
   run.startWave()
   run.player.moving = true
   for (const entry of run.schedule) run.spawnScheduled(entry)

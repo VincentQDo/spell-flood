@@ -1,7 +1,23 @@
+import {
+  FINAL_WAVE,
+  formationWave,
+  extendPlan,
+  huntStart,
+  heavyAttacks,
+  waveDuration,
+} from './campaignPacing.js'
 // Positions are in arena or scrolling-world units. Times are seconds. The renderer
 // owns its particles and consumes events without affecting the simulation.
 import { regionAt } from './sites.js'
-import { advanceSweep, changePhase, nextBossAttack, rematch, startSweep } from './bossPatterns.js'
+import {
+  bossArrowSpeed,
+  bossChargeSpeed,
+  advanceSweep,
+  changePhase,
+  nextBossAttack,
+  rematch,
+  startSweep,
+} from './bossPatterns.js'
 import { approach, encounterView } from './arrivals.js'
 import { HEROES, activateSkill, tickSkill, resetSkill } from './heroes.js'
 import { weaponFor, weaponInterval } from './weapons.js'
@@ -240,7 +256,9 @@ export function generator(seed) {
 
 // Packs arrive together. Splitting an incoming pack or using it to trigger
 // recall against an approaching brute is the central decision in wave one.
-export function wavePlan(seed, wave) {
+export function wavePlan(seed, wave, finalWave = 9) {
+  const routeWave = finalWave === FINAL_WAVE ? wave : 0
+  if (routeWave) wave = formationWave(wave)
   const roll = generator(seed + wave * 64781)
   const endless = Math.max(0, wave - 9)
   if (endless) wave = 7 + ((endless - 1) % 3)
@@ -313,6 +331,7 @@ export function wavePlan(seed, wave) {
     if (wave !== 9) group(16, 'knight')
     if (endless >= 5) group(6, 'king')
   }
+  if (routeWave) extendPlan(routeWave, plan, group)
   return plan.sort((a, b) => a.time - b.time)
 }
 
@@ -513,6 +532,10 @@ export class Run {
       : trial
         ? new Challenge(data.seed, difficulty, data.battle?.initialRunes, hero)
         : new Challenge(data.seed, difficulty, hero)
+    if (scrolling && data.version === 7 && data.finalWave !== undefined) {
+      check(data.finalWave === FINAL_WAVE)
+      run.finalWave = data.finalWave
+    }
     if (Challenge) check(trial ? run.trial : run.rift)
     const initial = run.upgrades.length
     if (scrolling) {
@@ -528,8 +551,11 @@ export class Run {
       check(list(data.choices, 0) || (reward && wave < 9 && list(data.choices, 3)))
     } else check(list(data.upgrades, initial + wave - 1) && list(data.choices, reward ? 3 : 0))
     check(run.upgrades.every((u, i) => u.id === data.upgrades[i]))
-    if (reward && !trial) check(finite(time, run.duration - EPSILON, Number.MAX_SAFE_INTEGER))
-    else check(live ? finite(time, 0, Number.MAX_SAFE_INTEGER) : time === 0)
+    if (reward && !trial) {
+      const earliest =
+        run.finalWave === FINAL_WAVE ? (huntStart(wave) ?? waveDuration(wave)) : run.duration
+      check(finite(time, earliest - EPSILON, Number.MAX_SAFE_INTEGER))
+    } else check(live ? finite(time, 0, Number.MAX_SAFE_INTEGER) : time === 0)
     check(finite(elapsed, time - EPSILON, Number.MAX_SAFE_INTEGER))
     for (const id of data.upgrades.slice(initial)) {
       const perk = PERKS.find((u) => u.id === id)
@@ -634,7 +660,7 @@ export class Run {
     if (!this.rewards || relicWave(this.wave)) this.heal(1)
     this.unlocked = earnedRunes(this.unlockOrder, this.wave)
     if (this.mods) {
-      this.emit(this.wave === 9 ? 'won' : 'clear', this.player)
+      this.emit(this.wave === (this.finalWave ?? 9) ? 'won' : 'clear', this.player)
       return
     }
     const roll = generator(this.seed + this.wave * 48611)
@@ -733,6 +759,8 @@ export class Run {
 
   step(dt, input = {}) {
     if (this.status !== 'playing' || !(dt > 0)) return
+    // A manual cast may have killed the boss between simulation ticks.
+    if (this.player.hp > 0 && this.huntWon) return this.clearWave()
     this.time += dt
     this.elapsed += dt
     while (
@@ -765,9 +793,10 @@ export class Run {
       this.status = 'dead'
       this.emit('dead', this.player)
     } else if (
-      this.time + EPSILON >= this.duration &&
-      !this.enemies.length &&
-      this.spawnIndex === this.schedule.length
+      this.huntWon ||
+      (this.time + EPSILON >= this.duration &&
+        !this.enemies.length &&
+        this.spawnIndex === this.schedule.length)
     ) {
       this.clearWave()
     }
@@ -1230,7 +1259,9 @@ export class Run {
       e.state = 'rest'
       e.timer = flare ? 1.1 : 0.5
       if (kind === 'arrow') {
-        const speed = (boss(e) ? 255 : 315) * this.mode.speed * (this.grid ? 1.42 : 1)
+        const speed = boss(e)
+          ? bossArrowSpeed(this, e)
+          : 315 * this.mode.speed * (this.grid ? 1.42 : 1)
         for (const a of e.aim) {
           this.shots.push({
             id: ++this.uid,
@@ -1361,6 +1392,7 @@ export class Run {
       e.slow = Math.max(0, e.slow - dt)
       e.chill = Math.max(0, e.chill - dt)
       e.flash = Math.max(0, e.flash - dt)
+      if (e.freezeGuard > 0) e.freezeGuard = Math.max(0, e.freezeGuard - dt)
       if (e.frozen > 0) {
         e.frozen = Math.max(0, e.frozen - dt)
         e.vx = e.vy = 0
@@ -1370,7 +1402,8 @@ export class Run {
       if (e.state === 'aim') {
         if (e.timer <= 0) this.release(e)
       } else if (e.state === 'charge') {
-        const step = dt * (boss(e) ? 790 : 675) * this.mode.speed * (this.grid ? 1.4 : 1)
+        const step =
+          dt * (boss(e) ? bossChargeSpeed(this) : 675 * this.mode.speed * (this.grid ? 1.4 : 1))
         if (Math.hypot(e.x - e.endX, e.y - e.endY) <= step) {
           e.x = e.endX
           e.y = e.endY
@@ -1453,7 +1486,9 @@ export class Run {
 
   hurt(source, attack = 'contact', parried = false) {
     const p = this.player
-    if (p.hp <= 0) return
+    // A burn or reflected projectile can finish a hunt before a later
+    // collision in the same tick. Escaping guards cannot take the kill back.
+    if (p.hp <= 0 || this.huntWon) return
     if (p.invuln > 0) {
       // One bonus per dash, only during the short active movement window.
       if (p.dash > 0 && !p.dodged) {
@@ -1477,7 +1512,11 @@ export class Run {
       this.emit('block', p)
       return
     }
-    p.hp--
+    const heavy =
+      (source === 'knight' || source === 'king') &&
+      (attack === 'charge' || attack === 'circle') &&
+      heavyAttacks(this)
+    p.hp = Math.max(0, p.hp - (heavy ? 2 : 1))
     this.waveHits++
     this.lastHit = { source, attack }
     this.emit('hurt', p)
@@ -1553,7 +1592,7 @@ export class Run {
       const roll = this.loot()
       const kind = roll < 0.45 ? 'heart' : 'haste'
       if (kind === 'heart' && this.campaign && this.difficulty !== 'relaxed') {
-        const chance = 0.45 - 0.06 * clamp(this.wave - 4, 0, 3)
+        const chance = heavyAttacks(this) ? 0.15 : 0.45 - 0.06 * clamp(this.wave - 4, 0, 3)
         if (roll >= chance) return
       }
       this.drops.push({

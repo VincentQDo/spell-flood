@@ -205,3 +205,138 @@ test('malformed sweep checkpoints cannot smuggle damage or unbounded timers', ()
   }
   assert.equal(actor.pattern, 'orbit')
 })
+
+// Hold back Orin's weapon so the checks isolate the boss's attack and
+// escape geometry without introducing damage rolls or encounter timers.
+function duel(wave, type, phase = 0, difficulty = 'normal') {
+  const run = new Campaign(352, difficulty)
+  run.wave = wave - 1
+  run.startWave()
+  run.cast = 2
+  const p = run.player
+  Object.assign(p, { moving: true, dx: 0, dy: 1 })
+  const e = run.spawn(type, p.x - 280, p.y)
+  Object.assign(e, { age: 1, phase, attackCD: 0 })
+  nextBossAttack(run, e)
+  return { run, e }
+}
+
+test('the Knight predicts a steady strafe but never corrects a committed charge', () => {
+  for (const difficulty of ['normal', 'hard']) {
+    for (const turn of [false, true]) {
+      const { run, e } = duel(3, 'knight', 0, difficulty)
+      const hp = run.player.hp
+      const lock = structuredClone(e.aim)
+      assert.equal(lock[0].kind, 'charge')
+      assert.ok(e.windup >= 0.6)
+      for (let i = 0; i < 120 && e.state !== 'rest'; i++) {
+        run.moveHero(tick, turn && i >= 14 ? { y: -1 } : { y: 1 })
+        run.moveEnemies(tick)
+        if (e.state === 'aim') assert.deepEqual(e.aim, lock)
+      }
+      assert.equal(e.state, 'rest')
+      assert.equal(e.timer, 1.1)
+      assert.equal(e.x, lock[0].tx)
+      assert.equal(e.y, lock[0].ty)
+      assert.equal(run.player.hp, turn ? hp : hp - 1)
+    }
+  }
+})
+
+test('late ground strikes mark a straight route and leave a walking exit on either side', () => {
+  for (const [wave, type, phase, count] of [
+    [12, 'knight', 3, 4],
+    [15, 'king', 1, 5],
+  ]) {
+    for (const difficulty of ['normal', 'hard']) {
+      for (const dir of [-1, 0, 1]) {
+        const { run, e } = duel(wave, type, phase, difficulty)
+        const hp = run.player.hp
+        const line = structuredClone(e.aim)
+        assert.equal(line.length, count)
+        assert.ok(line.every((a) => a.kind === 'circle' && a.x === line[0].x))
+        assert.equal(run.warnings.length, count)
+        for (let i = 0; i < 80 && e.state === 'aim'; i++) {
+          run.moveHero(tick, dir && i > 14 ? { x: dir } : { y: 1 })
+          run.moveEnemies(tick)
+          if (e.state === 'aim') assert.deepEqual(e.aim, line)
+        }
+        assert.equal(e.state, 'rest')
+        const impacts = run.events.filter((ev) => ev.type === 'burst')
+        assert.deepEqual(
+          impacts.map(({ x, y, r }) => [x, y, r]),
+          line.map(({ x, y, r }) => [x, y, r]),
+        )
+        assert.equal(run.player.hp, dir ? hp : hp - 2)
+      }
+    }
+  }
+})
+
+test('both Kings open with the crown and a player can brake in the hub on Master', () => {
+  for (const wave of [9, 15]) {
+    const { run, e } = duel(wave, 'king', 0, 'hard')
+    assert.equal(e.pattern, 'orbit')
+    const hp = run.player.hp
+    assert.ok(e.windup > 1)
+    for (let i = 0; i < 60; i++) {
+      run.moveHero(tick, e.crownY - run.player.y > 5 ? { y: 1 } : {})
+      run.moveEnemies(tick)
+    }
+    advance(run, 2.6)
+    assert.equal(run.player.hp, hp)
+    assert.equal(e.pattern, 'recovery')
+  }
+})
+
+test('late ground warnings survive checkpoints, and defeating a caster cancels its release', () => {
+  const { run, e } = duel(12, 'knight', 3)
+  run.moveEnemies(0.34)
+  const replay = resume(run)
+  assert.deepEqual(replay.warnings, run.warnings)
+  assert.equal(replay.boss.timer, e.timer)
+  replay.damage(replay.boss, 100000)
+  assert.equal(replay.warnings.length, 0)
+  replay.moveEnemies(1)
+  assert.ok(!replay.events.some((event) => event.type === 'burst' && event.source === 'knight'))
+})
+
+test('Sandbox Training retains the old King opener while Cataclysm previews late patterns', () => {
+  for (const threat of ['training', 'onslaught', 'cataclysm']) {
+    const run = new Wildlands({ resuming: true, threat })
+    const e = run.spawn('king', run.player.x - 270, run.player.y)
+    nextBossAttack(run, e)
+    if (threat === 'training') assert.equal(e.aim[0].kind, 'arrow')
+    else assert.equal(e.pattern, 'orbit')
+    const knight = run.spawn('knight', run.player.x + 270, run.player.y)
+    e.hp = 0
+    knight.phase = 3
+    nextBossAttack(run, knight)
+    assert.equal(knight.aim[0].kind, threat === 'cataclysm' ? 'circle' : 'arrow')
+  }
+})
+
+test('later flares switch flanks around the ground strike and match their painted lanes', () => {
+  const directions = []
+  for (const phase of [1, 5]) {
+    const { run, e } = duel(12, 'knight', phase)
+    // Compare the central ray to the locked heading with and without the
+    // half-health flank offset at the same position and approach velocity.
+    const before = Math.atan2(e.dy, e.dx)
+    e.phase = phase
+    e.enraged = true
+    nextBossAttack(run, e)
+    assert.equal(e.pattern, 'flare')
+    const rays = structuredClone(e.aim)
+    const middle = rays[2]
+    directions.push(Math.sign(Math.atan2(middle.ty - e.y, middle.tx - e.x) - before))
+    run.release(e)
+    assert.equal(run.shots.length, rays.length)
+    for (const [i, s] of run.shots.entries()) {
+      assert.ok(Math.abs(Math.hypot(s.vx, s.vy) - 540) < 1e-8)
+      const a = rays[i]
+      assert.ok(Math.abs(Math.atan2(s.vy, s.vx) - Math.atan2(a.ty - a.y, a.tx - a.x)) < 1e-8)
+    }
+  }
+  assert.deepEqual(directions, [1, -1])
+})
