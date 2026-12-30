@@ -1,6 +1,15 @@
 /* Keep this choice in device pixels so a rotated phone retains real 44px
    controls. The safe box is measured by resize() and excludes the notch. */
-body:is([data-screen='reward'], [data-screen='catalog'], [data-screen='gallery']) #stage {
+html
+  body:is(
+    [data-screen='reward'],
+    [data-screen='catalog'],
+    [data-screen='gallery'],
+    [data-screen='orin'],
+    [data-screen='mythics']
+  )
+  #stage {
+  margin: 0;
   width: var(--safe-width);
   height: var(--safe-height);
   top: var(--safe-top, 0px);
@@ -8,14 +17,30 @@ body:is([data-screen='reward'], [data-screen='catalog'], [data-screen='gallery']
   transform: none;
   overflow: visible;
 }
-body:is([data-screen='reward'], [data-screen='catalog'], [data-screen='gallery']) #stage #over {
+html
+  body:is(
+    [data-screen='reward'],
+    [data-screen='catalog'],
+    [data-screen='gallery'],
+    [data-screen='orin'],
+    [data-screen='mythics']
+  )
+  #stage
+  #over {
   inset: 0;
   transform: none;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   overflow: visible;
   background: transparent;
 }
-body:is([data-screen='reward'], [data-screen='catalog'], [data-screen='gallery'])
+html
+  body:is(
+    [data-screen='reward'],
+    [data-screen='catalog'],
+    [data-screen='gallery'],
+    [data-screen='orin'],
+    [data-screen='mythics']
+  )
   #stage
   #over::before {
   content: '';

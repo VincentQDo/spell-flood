@@ -111,3 +111,5 @@ Physical touch, speaker clarity, haptics, thermal stability and hardware GPU fra
 | Guaranteed Unique | [Level 10](milestone.png) | |
 
 The UI shots start at constructed legal checkpoints so the geometry and choices are repeatable. The scripted portable test separately plays a full opening wave in real time. The PWA upgrade test switches between real 2.7 and 2.8 builds using synthetic old saves on one local origin.
+
+The [Orin pact screen](orin320.png) and [Sandbox Mythic picker](mythics320.png) now use the same safe viewport as rewards. Run `node tests/orin-layout.mjs` with `PREVIEW` pointing to the local build. It checks 44 CSS pixel touch targets, card visibility, pact persistence and Mythic selection on 320 × 568, 390 × 844 and 844 × 390 screens.

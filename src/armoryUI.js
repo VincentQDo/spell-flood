@@ -21,7 +21,7 @@ function pactPane(ids) {
     )
     .join('')}</div>
     <div class="pact-total"><strong>+${pactBonus(ids)}% kill XP and points</strong>
-    <p>Each pact adds ${pactHealth}% enemy health and ${pactSpeed}% speed. Current runs keep their pacts.</p></div>`
+    <p>Per pact · Foes gain ${pactHealth}% health and ${pactSpeed}% speed.</p></div>`
 }
 
 export function orinPanel(ids, { btn, close }) {
@@ -29,9 +29,9 @@ export function orinPanel(ids, { btn, close }) {
     <div class="arm-copy live-weapon" style="--tone:#c59aff">
       <img class="weapon-icon" src="${heroPortrait('hero', 'astrolabe')}" alt="">
       <div><h3>Starfall · 10s</h3>
-      <p>Fire three rings of your spell. A perfect dash restores 2s of cooldown.</p>
-      <strong>Lv 3 Backdraft · Lv 7 Comet Well · Lv 10 Awakening</strong>
-      <p>Once awakened, every fourth cast drops a star.</p></div>
+      <p>Fire three rings. Perfect dodges cut cooldown by 2s.</p>
+      <strong>Lv 3 Backdraft · Lv 7 Comet Well</strong>
+      <p>Lv 10 Awakening · Every fourth cast drops a star.</p></div>
     </div>
     <div class="eyebrow">Optional pacts · Next campaign</div>
     ${pactPane(ids)}

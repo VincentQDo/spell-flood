@@ -62,6 +62,7 @@ import { equip, rod, emptyArmory, validateArmory, awakeningLevel } from './armor
 import { orinPanel, equipmentInfo } from './armoryUI.js'
 import { weaponFor } from './weapons.js'
 import { mythicPanel, mythicGallery } from './mythicUI.js'
+import './draftUI.css'
 import { sideSpells, slotLevels, isLinked } from './sideSpells.js'
 
 import { utilityIcon, bindPressArt } from './uiArt.js'
@@ -2119,8 +2120,8 @@ function saveFrame() {
 
 // Pact edits stay in a separate draft until the player confirms them.
 function showOrin() {
-  ui('orin', orinPanel(pactDraft, { btn, close }), 'wide arm-panel')
+  ui('orin', orinPanel(pactDraft, { btn, close }), 'wide arm-panel draft-panel')
 }
 function showMythics() {
-  ui('mythics', mythicPanel(draft.mythics, { btn, close }), 'wide mythic-panel')
+  ui('mythics', mythicPanel(draft.mythics, { btn, close }), 'wide mythic-panel draft-panel')
 }

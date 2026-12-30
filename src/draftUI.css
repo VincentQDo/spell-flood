@@ -1,0 +1,138 @@
+/* Orin and Sandbox Mythics share the safe viewport with wave rewards.
+   Keep the heading and actions visible if the card list needs to scroll. */
+body #stage #over .panel.draft-panel {
+  --line: 2px;
+  width: min(800px, 100% - 16px);
+  max-height: calc(var(--safe-height) - 16px);
+  padding: clamp(10px, 2.5vmin, 20px);
+  gap: clamp(5px, 1.5vmin, 12px);
+  font: 500 clamp(12px, 1.85vmin, 16px) / 1.2 var(--body);
+  transform: none;
+  animation: none;
+}
+#stage #over .draft-panel > * {
+  flex: none;
+}
+#stage #over .draft-panel h2 {
+  font: clamp(23px, 4.8vmin, 38px) / 1 var(--block);
+  padding: 0 37px;
+  display: grid;
+  align-items: center;
+  min-height: 38px;
+}
+#stage #over .draft-panel .close {
+  width: 44px;
+  height: 44px;
+  top: 7px;
+  right: 7px;
+  z-index: 1;
+}
+#stage #over .draft-panel .close .icon {
+  width: 19px;
+  height: 19px;
+}
+#stage #over .draft-panel .btn {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 14px 3px;
+  gap: 6px;
+  font: 23px/1 var(--block);
+}
+.draft-panel .btn .icon {
+  width: 18px;
+  height: 18px;
+}
+#stage #over .draft-panel p {
+  font: inherit;
+}
+#stage #over .draft-panel .eyebrow {
+  font: 20px/1 var(--block);
+  letter-spacing: 0;
+}
+#stage #over .draft-panel .arm-copy {
+  grid-template-columns: 52px 1fr;
+  gap: 6px;
+  padding: 5px;
+}
+#stage #over .draft-panel .weapon-icon {
+  width: 52px;
+  height: 52px;
+}
+#stage #over .draft-panel .arm-copy h3,
+#stage #over .draft-panel .mythic-choice b,
+#stage #over .draft-panel .pact-card strong {
+  font: clamp(18px, 3.2vmin, 27px) / 1 var(--block);
+  margin: 0 0 2px;
+  gap: 5px;
+}
+#stage #over .draft-panel .arm-copy strong,
+#stage #over .draft-panel .pact-total strong {
+  font: clamp(16px, 2.4vmin, 21px) / 1 var(--block);
+  margin: 0;
+}
+#stage #over .draft-panel .pact-card .icon {
+  width: 15px;
+  height: 15px;
+}
+#stage #over .draft-panel :is(.pact-list, .mythic-grid) {
+  flex: 0 1 auto;
+  min-height: 0;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: max-content;
+  gap: clamp(5px, 1.2vmin, 10px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+#stage #over .draft-panel :is(.pact-card, .mythic-choice) {
+  min-height: 44px;
+  font: inherit;
+  border-width: 2px;
+  padding: clamp(4px, 1.1vmin, 9px) 7px;
+  gap: 7px;
+  touch-action: pan-y;
+}
+#stage #over .draft-panel .mythic-choice svg {
+  width: 32px;
+  height: 32px;
+}
+@media (max-width: 560px) {
+  #stage #over .draft-panel :is(.pact-list, .mythic-grid) {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-height: 600px) {
+  #stage #over .draft-panel {
+    gap: 4px;
+    padding: 9px 11px;
+  }
+  #stage #over .draft-panel .eyebrow {
+    font-size: 17px;
+  }
+  #stage #over .draft-panel .pact-card {
+    padding-block: 2px;
+  }
+}
+@media (max-height: 420px) {
+  #stage #over .draft-panel .arm-copy h3 {
+    display: inline;
+    margin-right: 5px;
+  }
+  #stage #over .draft-panel .arm-copy p {
+    display: inline;
+  }
+  #stage #over .draft-panel .arm-copy strong {
+    display: block;
+  }
+  #stage #over .draft-panel .arm-copy {
+    padding-block: 2px;
+  }
+  #stage #over .draft-panel .pact-total strong {
+    display: inline;
+    margin-right: 5px;
+  }
+  #stage #over .draft-panel .pact-total p {
+    display: inline;
+  }
+}
