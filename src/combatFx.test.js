@@ -113,15 +113,20 @@ test('single draw rotates around the live head, shortens Horizon and calm tails 
     art: 'frost',
     runes: ['frost', 'pierce'],
   }
-  for (const [phase, calm, start] of [
+  for (const [phase, calm, start, trim] of [
     ['out', false, 0],
     ['back', false, 0],
     ['horizon', false, 33],
     ['out', true, 54],
+    ['out', false, 28, 28],
+    ['back', false, 46, 46],
+    ['horizon', false, 33, 28],
+    ['horizon', false, 46, 46],
+    ['out', true, 54, 46],
   ]) {
     shot.craft.phase = phase
     for (let i = 0; i < 8; i++) {
-      drawShot(c, shot, atlas, i / 20, calm, null, style, joined)
+      drawShot(c, shot, atlas, i / 20, calm, null, style, joined, trim)
       assert.equal(calls.length, 1)
       const [sheet, x, , w, , dx, dy, width, height] = calls.pop()
       assert.equal(sheet, joined)
