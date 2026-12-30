@@ -89,3 +89,37 @@ test('device decoder remains a fallback when no offline context exists', async (
   assert.equal(s.buffers.bank, buffer)
   assert.equal(s.preload, null)
 })
+
+test('failed bank downloads retry on demand and stale previews stay cancelled', async () => {
+  const sound = Object.create(Sound.prototype)
+  const played = []
+  Object.assign(sound, {
+    ctx: {},
+    active: new Set(),
+    previewId: 0,
+    buffers: {},
+    unavailable: true,
+    voice(key) {
+      played.push(key)
+    },
+  })
+  Object.defineProperty(sound, 'audible', { value: true })
+  let attempts = 0
+  sound.load = async () => {
+    attempts++
+    await Promise.resolve()
+    if (attempts === 1) sound.unavailable = true
+    else sound.buffers.bank = {}
+  }
+  let errors = 0
+  sound.preview('hero', () => errors++)
+  await sound.ready
+  assert.equal(errors, 1)
+  assert.deepEqual(played, [])
+  sound.preview('hero')
+  sound.preview('nova')
+  await sound.ready
+  assert.equal(attempts, 2)
+  assert.deepEqual(played, ['nova'])
+  assert.equal(errors, 1)
+})

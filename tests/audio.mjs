@@ -1,12 +1,21 @@
 // PREVIEW=http://127.0.0.1:3000/ node tests/audio.mjs
 // node tests/audio.mjs --portable
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { createReadStream } from 'node:fs'
+import { createServer } from 'node:http'
 import { chromium } from 'playwright'
 import { previewUrl } from './preview-url.mjs'
 
 const portable = process.argv.includes('--portable')
-const base = portable ? 'http://localhost/' : previewUrl
+// Serve just the standalone file, as in tests/browser.mjs. Streaming avoids
+// transferring 52 MiB over the automation protocol in one message.
+const documentServer = createServer((req, res) => {
+  if (req.url !== '/') return res.writeHead(404).end()
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
+  createReadStream(new URL('../release/Spell-Flood.html', import.meta.url)).pipe(res)
+})
+if (portable) await new Promise((ready) => documentServer.listen(0, '127.0.0.1', ready))
+const base = portable ? 'http://127.0.0.1:' + documentServer.address().port + '/' : previewUrl
 const errors = []
 
 function attachMeter() {
@@ -87,10 +96,9 @@ try {
     errors.push(r.failure()?.errorText + ' ' + r.url().slice(0, 160))
   })
   if (portable) {
-    const body = await readFile(new URL('../release/Spell-Flood.html', import.meta.url))
+    page.setDefaultNavigationTimeout(45000)
     await page.route('**/*', (route) => {
-      if (route.request().url() === base)
-        return route.fulfill({ contentType: 'text/html; charset=utf-8', body })
+      if (route.request().url() === base) return route.continue()
       errors.push('Unexpected portable dependency ' + route.request().url().slice(0, 160))
       return route.abort()
     })
@@ -199,6 +207,7 @@ try {
   assert.equal(decoded, 4)
   console.log(decoded, 'samples decoded without errors.')
 } finally {
+  if (portable) documentServer.close()
   await browser.close()
   if (errors.length) console.error(errors)
 }

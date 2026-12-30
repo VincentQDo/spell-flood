@@ -190,6 +190,21 @@ test('live changes preserve the expedition, sites activate once, and bosses use 
   assert.ok(run.nextBoss > 11 && run.nextBoss < 30)
 })
 
+test('boss finales survive a full death budget without consuming a regular slot', () => {
+  for (const type of ['knight', 'king']) {
+    const run = new Wildlands({ population: 100 })
+    const victims = run.enemies.slice(0, 40)
+    const boss = run.spawn(type, run.player.x + 300, run.player.y)
+    // One burst, with the boss either first or last in the damage order.
+    victims.splice(type === 'knight' ? 0 : victims.length, 0, boss)
+    for (const enemy of victims) run.damage(enemy, 1e6, '#ffffff')
+    const deaths = run.events.filter((e) => e.type === 'death')
+    assert.equal(deaths.length, 37)
+    assert.equal(deaths.filter((e) => e.id === boss.id).length, 1)
+    assert.equal(run.kills, 41)
+  }
+})
+
 test('a moving Wildlands battle stays populated and bounded independently of camera zoom', () => {
   const run = new Wildlands()
   run.view = { x: 0, y: 0, w: 1, h: 1, zoom: 0.75 }
@@ -294,4 +309,19 @@ test('a saved boss resumes wounded with no activation or warning replay', () => 
   assert.equal(restored.events.length, 0)
   assert.ok(inView(camera(restored), restored.boss.x, restored.boss.y))
   assert.equal(restored.boss.approaching, false)
+})
+
+test('a late parry survives a full presentation budget at the normal hit cap', () => {
+  const run = new Wildlands({ resuming: true })
+  const e = run.spawn('brute', run.player.x + 160, run.player.y)
+  e.hp = e.maxHp = 10000
+  run.levels.power = 0
+  for (let i = 0; i < 40; i++) run.damage(e, 2, '#fff')
+  run.damage(e, 9, '#fff', { art: 'frost', parry: true, vx: 1, vy: 0 })
+  run.damage(e, 75, '#fff', null, true)
+  const hits = run.events.filter((event) => event.type === 'hit')
+  assert.equal(hits.length, 22)
+  assert.equal(hits.at(-1).impactRune, 'frost')
+  assert.ok(hits.at(-1).reflected)
+  assert.equal(e.hp, 10000 - 80 - 9 - 75)
 })

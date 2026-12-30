@@ -418,6 +418,7 @@ let fromSettings = false,
   pendingImport
 function updateOffline() {
   const info = offlineInfo()
+  if (info.state === 'ready') sound.retryBank()
   const label = storage ? info.label : 'Saves blocked'
   $('offlineBadge').dataset.state = storage ? info.state : 'warning'
   $('offlineBadge').innerHTML =
@@ -1600,7 +1601,7 @@ function act(action) {
       saveSettings()
       // Replaying the same pad makes it easy to compare mixes without scrolling.
       const id = over.querySelector('.test-sample[aria-current]')?.dataset.sample
-      return updateSoundTest(settings, id, id && sound.preview(id))
+      return previewSound(id)
     }
     case 'haptics':
       if (screen !== 'soundtest' || !haptics.supported) return
@@ -1618,7 +1619,7 @@ function act(action) {
         unmountPreview = mountSpellPreview(run, settings.reduced, asset)
         return
       }
-      if (screen === 'soundtest') updateSoundTest(settings, k, sound.preview(k))
+      if (screen === 'soundtest') previewSound(k)
       return
     case 'bind':
       bindingAction(action, settings)
@@ -1987,15 +1988,25 @@ document.addEventListener(
   },
   { passive: true },
 )
+function previewSound(id) {
+  const played = id && sound.preview(id, () => {
+    if (screen === 'soundtest') updateSoundTest(settings, id, false)
+  })
+  updateSoundTest(settings, id, played)
+}
+
 function sleep() {
   haptics.cancel(performance.now())
   resetInput()
   if (screen === 'play') pause()
   else if (screen === 'photo') checkpointRun()
   else if (screen === 'ending') tick(1)
+  sound.silence()
 }
 window.addEventListener('blur', sleep)
 window.addEventListener('pagehide', sleep)
+window.addEventListener('focus', () => sound.refresh())
+window.addEventListener('pageshow', () => sound.refresh())
 document.addEventListener('freeze', sleep)
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) sleep()

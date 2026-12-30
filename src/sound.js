@@ -40,6 +40,7 @@ export class Sound {
     this.settings = settings
     this.track = 'moon'
     this.songs = {}
+    this.songGains = new WeakMap()
     this.buffers = {}
     this.active = new Set()
     this.last = Object.create(null)
@@ -53,6 +54,11 @@ export class Sound {
     const res = await fetch(window.offline?.[file] || './' + file)
     if (!res.ok) throw Error(String(res.status))
     return res.arrayBuffer()
+  }
+  retryBank() {
+    if (!this.ctx || !this.unavailable) return
+    this.unavailable = false
+    this.ready = this.load('bank', 'arsenal')
   }
   async load(key, name) {
     try {
@@ -72,7 +78,10 @@ export class Sound {
       if (key === 'bank') this.preload = null
       return true
     } catch (error) {
-      if (key === 'bank') this.unavailable = true
+      if (key === 'bank') {
+        this.unavailable = true
+        this.preload = null
+      }
       console.warn('Sound unavailable', name, error)
       return false
     }
@@ -132,7 +141,27 @@ export class Sound {
       )
       song.loop = true
     }
-    song.volume = (this.soft ? 0.12 : 0.4) * (music / 100)
+    const level = clamp((this.soft ? 0.12 : 0.4) * (music / 100), 0, 0.4)
+    let gain = this.songGains.get(song)
+    if (!gain) {
+      try {
+        song.volume = level
+      } catch {
+        // Some media elements expose only a read-only volume.
+      }
+      // Some iPhones expose volume but always return 1. Keep the music
+      // slider and menu ducking usable without decoding a whole song.
+      if (song.volume === 1 && this.ctx.createMediaElementSource) {
+        try {
+          gain = this.ctx.createGain()
+          gain.gain.value = level
+          this.ctx.createMediaElementSource(song).connect(gain).connect(this.ctx.destination)
+          this.songGains.set(song, gain)
+        } catch {
+          // A browser may disallow Web Audio access to local media.
+        }
+      }
+    } else gain.gain.setTargetAtTime(level, this.ctx.currentTime, 0.012)
     if (silent || !music) song.pause()
     else if (song.paused) song.play().catch(() => {})
   }
@@ -181,12 +210,14 @@ export class Sound {
     }
     this.mix.frame(run, this.ctx.currentTime)
   }
-  preview(key) {
-    if (!this.audible || !Object.hasOwn(bank, key) || this.unavailable) return false
+  preview(key, failed) {
+    if (!this.audible || !Object.hasOwn(bank, key)) return false
     this.stopPreview()
+    this.retryBank()
     const id = this.previewId
     const start = () => {
-      if (id !== this.previewId || !this.audible || !this.buffers.bank) return
+      if (id !== this.previewId || !this.audible) return
+      if (!this.buffers.bank) return failed?.()
       audition(key, (clip, gain, rate, delay = 0, pan = 0) =>
         this.voice(clip, gain, rate, pan, 3, delay, 'preview'),
       )

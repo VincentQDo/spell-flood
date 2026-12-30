@@ -214,6 +214,19 @@ try {
     s.settings.mute = true
     s.refresh()
     check(!s.active.size && s.songs.moon.paused)
+    // Some phone browsers ignore HTMLAudioElement.volume. Simulate one
+    // and verify both the gain fallback and a menu transition on that path.
+    const song = s.songs.moon
+    Object.defineProperty(song, 'volume', { get: () => 1, set: () => {} })
+    s.settings.mute = false
+    s.refresh()
+    const gain = s.songGains.get(song)
+    check(Math.abs(gain.gain.value - 0.4) < 0.001)
+    s.play('moon', true)
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    check(Math.abs(gain.gain.value - 0.12) < 0.01)
+    s.silence()
+    check(!s.active.size && song.paused)
     await s.ctx.close()
     return true
   })
