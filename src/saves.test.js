@@ -80,6 +80,8 @@ test('local backups include both modes and personal settings but no other site d
   a.write('hero', 'tempest')
   a.write('settings', {
     mute: true,
+    haptics: true,
+    soundProfile: 'cinematic',
     difficulty: 'relaxed',
     zoomIndex: 4,
     bindings: { dash: 'KeyJ', build: 'KeyB' },
@@ -101,6 +103,8 @@ test('local backups include both modes and personal settings but no other site d
   assert.equal(b.read('settings').bindings.dash, 'KeyJ')
   assert.equal(b.read('settings').bindings.build, 'KeyB')
   assert.equal(b.read('settings').zoomIndex, 4)
+  assert.equal(b.read('settings').haptics, true)
+  assert.equal(b.read('settings').soundProfile, 'cinematic')
   assert.equal(b.read('mastery').ranger.ascended, true)
   assert.equal(storage.getItem('unrelated'), 'private')
   const unsafe = a.backup()
@@ -163,7 +167,7 @@ test('2.0 fallback, backup migration and clearing preserve archived slots withou
     sandbox: null,
     wildlands: null,
     legion: data,
-    settings: { zoomIndex: 7, bindings: { swap: 'KeyT' } },
+    settings: { zoomIndex: 7, bindings: { swap: 'KeyT' }, haptics: 'yes', soundProfile: 'loud' },
   })
   const imported = decodeBackup(JSON.stringify(backup))
   assert.equal(imported.sandbox.version, 6)

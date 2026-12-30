@@ -150,12 +150,12 @@ export function specialWarning(c, view, w) {
 // H01's local hit rectangle is (12,75,168,42). Crop the flourish past
 // its ends before mapping to the locked trajectory, including edge clips.
 // Only the four preparation cells belong on the ground in live combat.
-export function paintCharge(c, length, r, progress, calm) {
+export function paintCharge(c, length, r, progress, calm, stacked) {
   const strip = getArt('hazards/strips/H01-charge-lane')
   if (!strip || length < 1) return
   const frame = calm ? 2 : Math.max(0, Math.min(3, Math.floor(progress * 4)))
   c.save()
-  c.globalAlpha = 0.7
+  c.globalAlpha = stacked ? 0.32 : 0.55
   c.drawImage(strip, frame * 192 + 12, 75, 168, 42, 0, -r, length, 2 * r)
   c.restore()
 }
@@ -173,7 +173,7 @@ function cleared(c, x, y, r, remaining) {
   c.restore()
 }
 
-export function releaseCues(c, specials, circles, calm) {
+export function releaseCues(c, specials, circles, calm, scale = 1) {
   for (const e of specials) {
     if (e.state !== 'charge') continue
     // Only the charging body can hurt the hero. No persistent lane after
@@ -182,12 +182,104 @@ export function releaseCues(c, specials, circles, calm) {
     c.beginPath()
     c.arc(e.x, e.y, e.r, 0, tau)
     c.strokeStyle = '#270c2e'
-    c.lineWidth = 7
+    c.lineWidth = 7 * scale
     c.stroke()
     c.strokeStyle = '#fff0a3'
-    c.lineWidth = 3
+    c.lineWidth = 3 * scale
     c.stroke()
     c.restore()
   }
   for (const f of circles) cleared(c, f.x, f.y, f.r, calm ? 0.8 : 1 - f.age / f.life)
+}
+
+// Trace the identical path twice. A dark edge separates the live hit
+// boundary from white spells without enlarging the hazard at wide zoom.
+function outline(c, color, width, scale) {
+  c.strokeStyle = '#210e2b'
+  c.lineWidth = (width + 3) * scale
+  c.stroke()
+  c.strokeStyle = color
+  c.lineWidth = width * scale
+  c.stroke()
+}
+
+function landing(c, w, color, tint, hot, scale, stacked) {
+  const { x, y, r, progress } = w
+  c.beginPath()
+  c.arc(x, y, r, 0, tau)
+  c.fillStyle = tint + (stacked ? '1f' : '32')
+  c.fill()
+  outline(c, color, hot ? 4 : 3, scale)
+
+  // The inner rim always advances on simulation time, even in calm mode.
+  // On commitment, four inward teeth also signal danger without color.
+  c.beginPath()
+  c.arc(x, y, progress * r, 0, tau)
+  c.lineWidth = 2 * scale
+  c.strokeStyle = tint + 'dc'
+  c.stroke()
+  c.translate(x, y)
+  c.scale(scale, scale)
+  if (hot) {
+    const edge = r / scale - 3
+    for (let i = 0; i < 4; i++) {
+      c.rotate(Math.PI / 2)
+      c.beginPath()
+      c.moveTo(-5, edge)
+      c.lineTo(0, edge - 7)
+      c.lineTo(5, edge)
+      outline(c, color, 3, 1)
+    }
+  }
+  c.beginPath()
+  c.moveTo(0, -11)
+  c.lineTo(0, 3)
+  c.moveTo(0, 7)
+  c.lineTo(0, 11)
+  outline(c, color, 5, 1)
+}
+
+export function telegraph(c, w, scale = 1, calm = false, stacked = false) {
+  const { x, y, tx, ty, r, progress: p, kind } = w
+  const hot = p > 0.72
+  const tint = w.source === 'burrower' ? '#dc82ff' : w.source === 'summoner' ? '#65ffd0' : '#ff6759'
+  const color = hot ? '#ffe9a8' : tint
+  c.save()
+  if (kind === 'circle') {
+    landing(c, w, color, tint, hot, scale, stacked)
+    c.restore()
+    return
+  }
+  c.translate(x, y)
+  c.rotate(Math.atan2(ty - y, tx - x))
+  const length = Math.hypot(tx - x, ty - y)
+  if (kind === 'charge') {
+    c.fillStyle = stacked ? '#ff21391a' : '#ff213932'
+    c.fillRect(0, -r, length, 2 * r)
+    c.fillStyle = stacked ? '#ff483d24' : '#ff483d3a'
+    c.fillRect(0, -r, p * length, 2 * r)
+    if (w.source === 'knight') paintCharge(c, length, r, p, calm, stacked)
+    c.beginPath()
+    c.moveTo(0, -r)
+    c.lineTo(length, -r)
+    c.moveTo(0, r)
+    c.lineTo(length, r)
+    outline(c, color, hot ? 4 : 3, scale)
+    const size = Math.min(10 * scale, r * 0.5)
+    const spacing = 55 * scale
+    c.beginPath()
+    for (let i = 15 + (calm ? 0 : ((p * 100) % 55) * scale); i < length - size; i += spacing) {
+      c.moveTo(i, -size)
+      c.lineTo(i + size, 0)
+      c.lineTo(i, size)
+    }
+    outline(c, hot ? '#fff0c0' : '#ff9483', hot ? 4 : 2.5, scale)
+  } else {
+    c.setLineDash([12 * scale, 7 * scale])
+    c.beginPath()
+    c.moveTo(0, 0)
+    c.lineTo(length, 0)
+    outline(c, color, hot ? 5 : 3, scale)
+  }
+  c.restore()
 }

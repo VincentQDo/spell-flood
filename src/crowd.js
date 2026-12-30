@@ -122,6 +122,13 @@ export class Crowd {
     const frames = Math.floor(t * 11)
     const tick = travelTick(run.time)
     const { pixels, marked, width: WIDTH, height: HEIGHT } = this
+    // A single accented contact gets the bright mask. Entire packs must
+    // not flash white when an area attack hits during the same frame.
+    const contact = scene.feedback.contact
+    const accent =
+      !scene.api.settings.reduced && contact.age < contact.life && contact.strong
+        ? contact.id
+        : null
     const prime = scene.specials
     prime.length = marked.length = this.flashes.length = 0
     const cache = (this.poses[v.zoom] ??= {})
@@ -166,7 +173,7 @@ export class Crowd {
         const length = spans[j++]
         if (length > 0) {
           const end = pos + length
-          if (flash && !scene.api.settings.reduced) {
+          if (flash && e.id === accent) {
             while (pos < end) pixels[pos++] = bright + ((spans[j++] >>> 2) & quarterChannels)
           } else if (flash) {
             while (pos < end) pixels[pos++] = rgbaLight + ((spans[j++] >>> 1) & halfChannels)

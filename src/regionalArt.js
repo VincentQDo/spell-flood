@@ -147,7 +147,8 @@ export function drawRegionalActor(scene, c, e) {
   if (!drawClip(c, key, frame, e.x, e.y, scale, flip)) return false
   if (e.flash) {
     c.save()
-    c.globalAlpha = (scene.api.settings.reduced ? 0.32 : 0.78) * (boss ? 0.55 : 1)
+    c.globalAlpha =
+      (scene.api.settings.reduced ? 0.32 : scene.dense ? 0.46 : 0.72) * (boss ? 0.55 : 1)
     drawClip(c, key, frame, e.x, e.y, scale, flip, flashMask)
     c.restore()
   }
@@ -161,11 +162,14 @@ const bossFinishDelay = 0.25
 export function queueDefeat(scene, e) {
   const boss = bosses[e.enemy]
   const skin = boss || regionalSkin(e.enemy, e.id, e.homeland)
-  if (!skin || !getArt(skin.defeat)) return false
+  if (!skin || (!boss && !getArt(skin.defeat))) return false
+  // Boss geometry is always available, even on a cold or failed decode.
+  if (boss && !scene.api.settings.reduced) getArt(skin.defeat)
   const limit = scene.fast || scene.dense ? 12 : 36
   if (scene.fallen.length >= limit) {
     if (!boss) return true
-    scene.fallen.shift()
+    const regular = scene.fallen.findIndex((f) => !f.boss)
+    scene.fallen.splice(Math.max(0, regular), 1)
   }
   const finish = boss
     ? skin.finish
@@ -174,7 +178,7 @@ export function queueDefeat(scene, e) {
       : !scene.fast && !scene.dense && e.id % 3 === 0
         ? skin.finish
         : null
-  if (finish) getArt(finish)
+  if (finish && !scene.api.settings.reduced) getArt(finish)
   const duration = seconds(skin.defeat)
   const delay = boss ? bossFinishDelay : 0
   const life = finish ? Math.max(duration, delay + seconds(finish)) : duration
@@ -187,12 +191,47 @@ export function queueDefeat(scene, e) {
     size: skin.size,
     key: skin.defeat,
     finish,
-    boss: !!boss,
+    boss: boss ? e.enemy : null,
   })
   return true
 }
 
-export function drawDefeat(c, f) {
+// The campaign can end before the final strip resolves. Start the two
+// silhouettes on the lethal frame, not on a timer after the result screen.
+// Each boss uses eight facets from a single death record and no FX slots.
+function finale(c, f, calm) {
+  if (f.age >= 0.52 || (f.boss !== 'king' && f.boss !== 'knight')) return
+  const king = f.boss === 'king'
+  const t = calm ? 0.26 : f.age / 0.52
+  const reach = king ? 28 + 94 * (1 - t) ** 2 : 33 + 92 * (2 - t) * t
+  c.save()
+  c.translate(f.x, f.y - 9 + (king ? -20 * t : 160 * t * t - 86 * t))
+  c.globalAlpha = calm ? 0.78 : Math.min(1, (1 - t) * 2.6)
+  for (let i = 0; i < 8; i++) {
+    // Oathbreaker's plates fly apart. Ash King's scarlet crown collapses
+    // into a vortex of embers. Keep the body visible through the center.
+    const a = (i * Math.PI) / 4 + (king ? t * 1.75 : 0.36)
+    const r = i % 2 ? reach : reach * 0.82
+    c.save()
+    c.translate(r * Math.cos(a), r * Math.sin(a))
+    c.rotate(king ? a - 0.9 : a + t * (i % 2 ? 3 : -4))
+    c.fillStyle = king ? '#ff5035' : '#799bc8'
+    c.beginPath()
+    c.moveTo(-9, -5)
+    c.lineTo(king ? 19 : 7, -6)
+    c.lineTo(king ? 2 : 13, 5)
+    c.lineTo(-4, 7)
+    c.fill()
+    c.fillStyle = king ? '#ffed79' : '#d2faff'
+    c.fillRect(-7, -5, king ? 16 : 12, 3)
+    c.restore()
+  }
+  c.restore()
+}
+
+export function drawDefeat(c, f, calm = false) {
+  if (f.boss) finale(c, f, calm)
+  if (calm) return
   const key = f.key
   if (f.age < seconds(key))
     drawClip(c, key, frameAt(key, f.age, false), f.x, f.y, f.size / clipMeta(key).h, f.flip)

@@ -1205,7 +1205,7 @@ export class Run {
         }
       }
     }
-    this.emit('warn', e, { kind })
+    this.emit('warn', e, { kind, source: e.type, caster: e.id })
   }
 
   release(e) {
@@ -1475,7 +1475,7 @@ export class Run {
     }
   }
 
-  damage(e, power, color, shot) {
+  damage(e, power, color, shot, critical = false) {
     if (e.hp <= 0 || e.approaching) return
     if (this.mods) power *= 1 + 0.15 * this.mods.power
     if (this.rewards) power *= rewardDamage(this)
@@ -1493,7 +1493,8 @@ export class Run {
     e.flash = 0.09
     // A single blast can hit a dense pack hundreds of times. Skip allocating
     // cosmetic event payloads once the Sandbox has filled this tick's quota.
-    if (!this.hitBudgetSpent) {
+    // Late priority contacts still compete for the last cosmetic slot.
+    if (!this.hitBudgetSpent || shot?.parry || critical || e.chill > 0) {
       const impactRune =
         shot && (shot.art || (shot.lit ? 'ember' : shot.kind === 'bolt' ? shot.runes[0] : shot.kind))
       this.emit('hit', e, {
@@ -1502,7 +1503,10 @@ export class Run {
         id: e.id,
         boosted: e.chill > 0,
         impactRune,
+        vx: shot?.vx,
+        vy: shot?.vy,
         reflected: !!shot?.parry,
+        critical,
         lethal: !e.hp,
       })
     }

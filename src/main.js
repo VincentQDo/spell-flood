@@ -32,7 +32,8 @@ import {
   moveLabel,
 } from './controls.js'
 import { Sound } from './sound.js'
-import { soundTest, updateSoundTest } from './soundTest.js'
+import { soundTest, updateSoundTest, selectSampleBank } from './soundTest.js'
+import { audioPreferences, HapticFeedback, validProfile } from './audioPreferences.js'
 import { startEngine } from './engine.js'
 import { HeroMotion } from './motion.js'
 import { HEROES } from './heroes.js'
@@ -53,7 +54,6 @@ import {
   xpCost,
   nextMilestone,
   surgePercent,
-  milestone,
   learn,
   reroll,
   setModifiers,
@@ -122,6 +122,9 @@ function write(key, value) {
   }
   return success
 }
+const touch = navigator.maxTouchPoints > 0
+const haptics = new HapticFeedback(navigator)
+const savedSettings = read('settings', {}) ?? {}
 const settings = {
   music: 50,
   sfx: 60,
@@ -133,7 +136,8 @@ const settings = {
   autoSkill: false,
   graphics: 'auto',
   showFPS: false,
-  ...read('settings', {}),
+  ...savedSettings,
+  ...audioPreferences(savedSettings, touch),
 }
 const graphicsModes = {
   auto: ['Auto', 'Uses hardware WebGL 2 or adapts Canvas to target 60 FPS.'],
@@ -166,7 +170,6 @@ const progress = read('mastery', {
 })
 for (const info of Object.values(progress)) if (info.campaign) info.ascended = true
 const sound = new Sound(settings)
-const touch = navigator.maxTouchPoints > 0
 let run = null,
   screen = 'home',
   checkpoint = read('save', null)
@@ -313,6 +316,8 @@ function ui(name, html = '', width = '') {
   }
   if (screen === 'controls' && name !== 'controls') resetCapture()
   if (screen === 'soundtest' && name !== 'soundtest') sound.stopPreview()
+  if (name !== screen && (screen === 'play' || screen === 'soundtest'))
+    haptics.cancel(performance.now())
   screen = name
   document.body.classList.toggle('sandbox', !!run?.sandbox)
   document.body.classList.toggle('exploring', !!run?.world)
@@ -413,6 +418,7 @@ let fromSettings = false,
   pendingImport
 function updateOffline() {
   const info = offlineInfo()
+  if (info.state === 'ready') sound.retryBank()
   const label = storage ? info.label : 'Saves blocked'
   $('offlineBadge').dataset.state = storage ? info.state : 'warning'
   $('offlineBadge').innerHTML =
@@ -554,7 +560,7 @@ function guide() {
 function credits() {
   ui(
     'credits',
-    `${close}<div class="eyebrow">Version 2.5.0</div><h2>Spell Flood</h2>
+    `${close}<div class="eyebrow">Version 2.6.0</div><h2>Spell Flood</h2>
  <p>Based on the Boomerang concept in the original Spell Engineer plan. Built in Phaser with custom pixel sprites, arena art and spell effects.</p>
  <p>Title and victory illustrations created with OpenAI image generation. Original score and combat recordings created with Sound.</p>
  <p>Additional interface sounds from Kenney.nl via OpenGameArt.org, released under CC0.</p>
@@ -825,8 +831,6 @@ function showOffer(fresh = false) {
     clearTimeout(introTimer)
     $('announcement').innerHTML = ''
     checkpointRun()
-    sound.cue('recruit')
-    if (kind === 'chest' || milestone(run.level)) sound.preview('nova')
   }
   ui(
     'levelup',
@@ -856,7 +860,7 @@ function takeOffer(id) {
     )
   else if (linked) toast(sideSpells[linked].name + ' · Link complete')
   sound.stopPreview()
-  sound.cue('recruit')
+  sound.cue(id === 'all' ? 'reward_unique' : 'reward_' + MODS[id].rarity)
   motion.reset(run.player)
   if (run.offer) return showOffer(true)
   checkpointRun()
@@ -881,15 +885,15 @@ function payVictory() {
 }
 function acceptReward(id, wave = run.wave) {
   if (screen !== 'reward') return
-  const victory = rewardOffer(run)?.kind === 'victory'
+  const kind = rewardOffer(run)?.kind
   if (!claimReward(run, id, wave)) return
+  if (kind === 'treasure' || kind === 'relic') sound.cue('reward_' + kind)
   if (run.status === 'won') return finish()
-  if (victory) payVictory()
+  if (kind === 'victory') payVictory()
   if (run.status === 'reward') {
     checkpointRun()
     return waveClear()
   }
-  sound.cue('recruit')
   prepare()
 }
 function waveClear() {
@@ -1288,7 +1292,11 @@ function tick(dt) {
         screen === 'photo',
       )
   }
-  if (screen === 'play') sound.combat(run)
+  if (screen === 'play') {
+    sound.combat(run)
+    if (settings.haptics && haptics.supported && run.events.length && !document.hidden)
+      haptics.combat(run.events, performance.now())
+  }
   for (const e of run.events) {
     engine.handle(e)
     if (e.parried && run.log) run.log.reflected++
@@ -1302,6 +1310,9 @@ function tick(dt) {
   hud()
   if (run.status === 'reward') settleCampaign()
   if (run.offer) {
+    // A fresh level can also offer a milestone choice or every Unique. Loading
+    // a saved draft and paging or rerolling its cards never enter this path.
+    if (screen === 'play' && run.offer.kind !== 'chest') sound.cue('reward_level')
     showOffer(true)
     return true
   }
@@ -1319,10 +1330,14 @@ function tick(dt) {
   return true
 }
 
+// Actions with their own sound should not layer a menu click over the cue.
+const quietActions = new Set([
+  'dash', 'skill', 'mute', 'step', 'nova', 'preview', 'mix', 'samplebank', 'haptics',
+  'learn', 'grantall',
+])
 function act(action) {
   const [a, k] = action.split('-')
-  if (!['dash', 'skill', 'mute', 'step', 'nova', 'preview'].includes(a))
-    sound.cue(['back', 'menu'].includes(a) ? 'back' : 'click')
+  if (!quietActions.has(a)) sound.cue(['back', 'menu'].includes(a) ? 'back' : 'click')
   if (['guide', 'tab', 'recruit'].includes(a)) sound.cue(a)
   switch (a) {
     case 'odds':
@@ -1571,7 +1586,30 @@ function act(action) {
     case 'controls':
       return ui('controls', bindingScreen(settings), 'medium')
     case 'soundtest':
-      return ui('soundtest', soundTest(settings, { asset, btn, bolt, close, touch }), 'medium')
+      return ui(
+        'soundtest',
+        soundTest(settings, { asset, btn, bolt, close, touch, vibrate: haptics.supported }),
+        'medium',
+      )
+    case 'samplebank':
+      if (screen !== 'soundtest') return
+      sound.stopPreview()
+      return selectSampleBank(settings, k)
+    case 'mix': {
+      if (screen !== 'soundtest' || !validProfile(k)) return
+      settings.soundProfile = k
+      saveSettings()
+      // Replaying the same pad makes it easy to compare mixes without scrolling.
+      const id = over.querySelector('.test-sample[aria-current]')?.dataset.sample
+      return previewSound(id)
+    }
+    case 'haptics':
+      if (screen !== 'soundtest' || !haptics.supported) return
+      settings.haptics = !settings.haptics
+      saveSettings()
+      if (settings.haptics && !document.hidden) haptics.pulse(15, performance.now())
+      else haptics.cancel(performance.now())
+      return updateSoundTest(settings)
     case 'catalog':
       return ui('catalog', rewardIndex(+k), 'prize-panel catalog-panel')
     case 'preview':
@@ -1581,7 +1619,7 @@ function act(action) {
         unmountPreview = mountSpellPreview(run, settings.reduced, asset)
         return
       }
-      if (screen === 'soundtest') updateSoundTest(settings, k, sound.preview(k))
+      if (screen === 'soundtest') previewSound(k)
       return
     case 'bind':
       bindingAction(action, settings)
@@ -1670,7 +1708,7 @@ document.addEventListener('input', (e) => {
 const directions = ['left', 'up', 'right', 'down']
 document.addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey) return
-  if (!sound.started) sound.unlock()
+  if (!sound.started || sound.interrupted) sound.unlock()
   const k = e.code
   if (screen === 'controls' && captureKey(e, settings)) {
     e.preventDefault()
@@ -1810,7 +1848,9 @@ document.addEventListener('keydown', (e) => {
     ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(k) &&
     e.target.tagName !== 'INPUT'
   ) {
-    const targets = [...(over.hidden ? home : over).querySelectorAll('button:not(:disabled),input')]
+    const targets = [
+      ...(over.hidden ? home : over).querySelectorAll('button:not(:disabled),input'),
+    ].filter((target) => !target.closest('[hidden]'))
     const i = targets.indexOf(document.activeElement),
       dir = k === 'ArrowDown' || k === 'ArrowRight' ? 1 : -1
     targets[i < 0 ? 0 : (i + dir + targets.length) % targets.length]?.focus()
@@ -1948,14 +1988,25 @@ document.addEventListener(
   },
   { passive: true },
 )
+function previewSound(id) {
+  const played = id && sound.preview(id, () => {
+    if (screen === 'soundtest') updateSoundTest(settings, id, false)
+  })
+  updateSoundTest(settings, id, played)
+}
+
 function sleep() {
+  haptics.cancel(performance.now())
   resetInput()
   if (screen === 'play') pause()
   else if (screen === 'photo') checkpointRun()
   else if (screen === 'ending') tick(1)
+  sound.silence()
 }
 window.addEventListener('blur', sleep)
 window.addEventListener('pagehide', sleep)
+window.addEventListener('focus', () => sound.refresh())
+window.addEventListener('pageshow', () => sound.refresh())
 document.addEventListener('freeze', sleep)
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) sleep()

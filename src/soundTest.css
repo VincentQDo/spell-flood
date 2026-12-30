@@ -22,9 +22,10 @@
 }
 
 body[data-screen='soundtest'] #over .panel {
-  width: 850px;
-  padding: 28px 32px 32px;
-  gap: 14px;
+  width: 1180px;
+  padding: 24px 30px 30px;
+  max-height: none;
+  gap: 12px;
 }
 .test-heading {
   gap: 24px;
@@ -54,35 +55,110 @@ body[data-screen='soundtest'] #over .panel {
     transform: scaleY(1.15);
   }
 }
+
 #test-feedback {
+  font-size: 25px;
+  line-height: 1.08;
   color: #c8daff;
-  margin-top: -5px;
 }
-.test-bank .eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 8px;
-}
-.test-bank .eyebrow::after {
-  content: '';
-  height: 2px;
-  background: #3b457b;
-  flex: 1;
-}
-.test-spells,
-.test-skills {
+
+.test-mixes,
+.test-groups {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
-.test-skills {
+.test-groups {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.test-mixes button,
+.test-groups button,
+#test-haptics {
+  background: #141d44;
+  color: #ccdaff;
+  border: 2px solid #465484;
+  font-size: 29px;
+  line-height: 0.96;
+}
+.test-mixes button {
+  min-height: 70px;
+  padding-bottom: 3px;
+}
+.test-mixes small {
+  display: block;
+  margin-top: 4px;
+  color: #adbce6;
+  font-size: 22px;
+}
+.test-mixes [aria-pressed='true'] {
+  background: linear-gradient(#654332, #3d2633);
+  border-color: #ffc465;
+  color: #ffde82;
+  box-shadow: inset 0 -4px #ad5534;
+}
+.test-mixes [aria-pressed='true'] small {
+  color: #ffefc2;
+}
+.test-groups button {
+  min-height: 51px;
+  border-width: 0 0 4px;
+}
+.test-groups [aria-pressed='true'],
+#test-haptics[aria-pressed='true'] {
+  background: linear-gradient(#18465e, #10304e);
+  border-color: #5bebe1;
+  color: #8affea;
+}
+.test-groups button:hover,
+.test-mixes button:hover,
+#test-haptics:hover {
+  color: #fff;
+}
+.test-bank {
+  height: 274px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.test-bank[hidden] {
+  display: none;
+}
+#test-weapons {
+  grid-auto-flow: column;
+}
+#test-spells {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#test-skills,
+#test-warnings {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+#test-warnings {
+  grid-template-rows: 1fr;
+}
+#test-warnings .test-sample {
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+  font-size: 36px;
+}
+#test-warnings svg:first-child {
+  width: 120px;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--tone) 45%, transparent));
+}
+#test-warnings small {
+  font-size: 25px;
+}
+#test-warnings .test-play {
+  margin: 0;
 }
 .test-sample {
   display: flex;
   align-items: center;
-  min-height: 62px;
+  min-width: 0;
   padding: 4px 12px 5px 7px;
   gap: 8px;
   background:
@@ -96,7 +172,7 @@ body[data-screen='soundtest'] #over .panel {
   border: 2px solid #414976;
   box-shadow: inset 0 -3px #080f2a;
   text-align: left;
-  white-space: nowrap;
+  line-height: 0.92;
   font-size: 28px;
 }
 .test-sample .mini-shot {
@@ -112,12 +188,12 @@ body[data-screen='soundtest'] #over .panel {
   width: 15px;
   height: 15px;
 }
-.test-skills button {
+#test-skills button {
   min-height: 73px;
   padding-left: 13px;
   gap: 12px;
 }
-.test-skills small {
+.test-caption small {
   display: block;
   font-size: 21px;
   color: #c4cce8;
@@ -190,10 +266,50 @@ body[data-screen='soundtest'] #over .panel {
   width: 21px;
   height: 21px;
 }
+body[data-screen='soundtest'] #over {
+  grid-template-rows: minmax(0, 1fr);
+}
+body[data-screen='soundtest'] #over .close {
+  width: 55px;
+  height: 55px;
+}
+body[data-screen='soundtest'] #over button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 1px;
+}
+#test-haptics {
+  height: 52px;
+  width: 179px;
+  font-size: 26px;
+}
+#test-haptics span {
+  color: #fff;
+}
+.test-controls .btn {
+  padding-inline: 18px;
+}
+.test-sample .weapon-icon {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+#test-weapons .test-sample {
+  font-size: 26px;
+  padding: 4px 8px;
+  gap: 5px;
+}
+#test-weapons .test-play {
+  display: none;
+}
 @media (max-aspect-ratio: 1/1) {
   body[data-screen='soundtest'] #over .panel {
-    width: 648px;
-    padding-inline: 24px;
+    width: 650px;
+    padding: 30px 24px 34px;
+    gap: 16px;
+  }
+  body[data-screen='soundtest'] #over .close {
+    width: 64px;
+    height: 64px;
   }
   .test-heading {
     gap: 15px;
@@ -204,58 +320,170 @@ body[data-screen='soundtest'] #over .panel {
   .test-wave i {
     width: 4px;
   }
-  .test-controls .btn {
-    padding-inline: 18px;
+  .test-mixes button {
+    min-height: 92px;
+    font-size: 34px;
   }
-  .test-controls label,
-  #test-mute {
-    height: 60px;
+  .test-mixes small {
+    font-size: 24px;
   }
-  #test-mute {
-    width: 127px;
+  .test-groups button {
+    min-height: 74px;
+    font-size: 30px;
+  }
+  .test-bank {
+    height: 560px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+  }
+  #test-weapons {
+    grid-auto-flow: row;
+  }
+  #test-weapons .test-sample {
+    font-size: 29px;
+  }
+  #test-weapons .test-caption small {
+    display: none;
+  }
+  #test-spells {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+  }
+  #test-spells .test-sample {
+    flex-direction: column;
+    justify-content: center;
+    font-size: 32px;
+  }
+  #test-spells .test-play {
+    display: none;
+  }
+  #test-skills,
+  #test-warnings {
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #test-skills .test-sample {
+    font-size: 35px;
+  }
+  #test-skills small,
+  #test-warnings small {
+    font-size: 27px;
+  }
+  #test-warnings {
+    grid-template-columns: 1fr;
+  }
+  #test-warnings .test-sample {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+    padding-inline: 36px;
+    gap: 32px;
+  }
+  #test-warnings .test-play {
+    margin-left: auto;
+  }
+  .test-controls {
+    flex-wrap: wrap;
+  }
+  .test-controls label {
+    flex-basis: 100%;
+    font-size: 32px;
+    height: 76px;
+  }
+  .test-controls .btn,
+  #test-mute,
+  #test-haptics {
+    height: 80px;
+    flex: 1;
+    padding: 0;
+    width: auto;
+    font-size: 30px;
+  }
+  #test-haptics {
+    flex-grow: 1.3;
+  }
+  #test-feedback {
+    font-size: 28px;
   }
 }
 @media (3/5 < aspect-ratio <= 1/1) {
-  .test-sample .test-play {
-    display: none;
+  body[data-screen='soundtest'] #over .panel {
+    gap: 10px;
   }
-  .test-sample {
-    padding-inline: 4px;
-    gap: 5px;
-    font-size: 25px;
+  .test-bank {
+    height: 411px;
   }
-  .test-sample .mini-shot {
-    width: 40px;
-    height: 40px;
+  .test-mixes button,
+  .test-controls label {
+    min-height: 68px;
+    height: 68px;
   }
-  .test-skills button {
-    padding-left: 8px;
-    gap: 8px;
+  .test-groups button,
+  .test-controls .btn,
+  #test-mute,
+  #test-haptics {
+    min-height: 56px;
+    height: 56px;
+  }
+  #test-spells .test-sample {
+    gap: 3px;
+    font-size: 27px;
   }
 }
 @media (max-aspect-ratio: 3/5) {
-  body.game[data-screen='soundtest'] #over {
-    transform: translateY(calc(9dvh / var(--scale)));
-    grid-template-rows: minmax(0, 1fr);
-  }
   body[data-screen='soundtest'] #over .panel {
-    max-height: none;
-    gap: 18px;
+    padding-top: 39px;
   }
-  .test-spells {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  body[data-screen='soundtest'] #over .close {
+    width: 78px;
+    height: 78px;
   }
-  .test-skills {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .test-bank {
+    height: 595px;
   }
-  .test-sample {
-    min-height: 82px;
+  #test-weapons .test-sample {
+    justify-content: center;
+    flex-direction: column;
+    padding: 4px;
+    gap: 7px;
+    font-size: 30px;
+    text-align: center;
   }
-  .test-skills button {
-    min-height: 88px;
+  #test-weapons .weapon-icon {
+    width: 56px;
+    height: 56px;
+  }
+  .test-groups button {
+    min-height: 85px;
+  }
+  .test-controls .btn,
+  #test-haptics,
+  #test-mute {
+    height: 92px;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) {
+  body[data-screen='soundtest'] #over .panel {
+    padding: 21px 26px 26px;
+    gap: 9px;
+  }
+  body[data-screen='soundtest'] #over .close {
+    height: 62px;
+    width: 62px;
+    top: 11px;
+  }
+  .test-groups button {
+    min-height: 72px;
     font-size: 32px;
   }
-  .test-skills small {
-    font-size: 24px;
+  #test-haptics,
+  #test-mute,
+  .test-controls label,
+  .test-controls .btn {
+    height: 72px;
+    font-size: 30px;
+  }
+  .test-controls {
+    margin-top: 0;
   }
 }

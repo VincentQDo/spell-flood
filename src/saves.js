@@ -1,4 +1,5 @@
 import { validateArmory } from './armory.js'
+import { validProfile } from './audioPreferences.js'
 import { scales } from './viewport.js'
 import { RUNES } from './sim.js'
 import { Campaign } from './campaign.js'
@@ -148,7 +149,8 @@ const object = (v) => !!v && typeof v === 'object' && !Array.isArray(v)
 function cleanSettings(data) {
   check(object(data))
   const result = {}
-  for (const key of ['reduced', 'mute', 'autoSkill', 'showFPS', 'numbers', 'target']) {
+  if (validProfile(data.soundProfile)) result.soundProfile = data.soundProfile
+  for (const key of ['reduced', 'mute', 'autoSkill', 'showFPS', 'numbers', 'target', 'haptics']) {
     if (typeof data[key] === 'boolean') result[key] = data[key]
   }
   for (const key of ['sfx', 'music']) {

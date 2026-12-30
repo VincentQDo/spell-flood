@@ -91,6 +91,9 @@ try {
         new Promise((resolve, reject) => {
           const run = new Wildlands({
             resuming: true,
+            // Use the requested preset's renderer selection. The fixture
+            // replaces spawning below, including the automatic director.
+            population: count,
             immortal: true,
             threat: 'cataclysm',
             power: 'chaos',

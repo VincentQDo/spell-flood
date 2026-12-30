@@ -88,11 +88,19 @@ export function spellWake(style) {
   return image
 }
 
+function trailLife(hostile, school, calm, dense) {
+  if (calm) return 0.085
+  if (hostile) return 0.16
+  if (dense) return 0.13
+  return school === 'recall' ? 0.25 : 0.19
+}
+
 export function addTrails(live, shots, dt, calm, dense = false, style, mods) {
   const wake = spellWake(style)
   const straight = mods && !mods.homing && !mods.ricochet && !mods.recall && !mods.horizon
   for (const [key, trail] of live) {
     const pts = trail.points
+    trail.life = trailLife(trail.hostile, trail.school, calm, dense)
     for (const p of pts) p.age += dt
     while (pts.length && pts[0].age > trail.life) pts.shift()
     if (!pts.length) live.delete(key)
@@ -114,7 +122,7 @@ export function addTrails(live, shots, dt, calm, dense = false, style, mods) {
         r: s.r,
         id: s.id,
         hostile: s.hostile,
-        life: calm ? 0.085 : s.hostile ? 0.16 : school === 'recall' ? 0.25 : 0.19,
+        life: trailLife(s.hostile, school, calm, dense),
       }
       live.set(s.id, trail)
     }
@@ -178,7 +186,7 @@ export function drawTrails(c, live, calm, dense = false, fast = false) {
     if (trail.hasWake || (fast && !hostile)) {
       const a = pts[0],
         b = pts[n - 1]
-      c.globalAlpha = (trail.hasWake ? 0.48 : 0.85) * (1 - b.age / life)
+      c.globalAlpha = (trail.hasWake ? (dense ? 0.32 : 0.48) : 0.85) * (1 - b.age / life)
       c.strokeStyle = color
       c.lineWidth = Math.min(9, r)
       c.beginPath()
@@ -248,7 +256,7 @@ export function drawTrails(c, live, calm, dense = false, fast = false) {
   c.restore()
 }
 
-export function drawShot(c, s, sheet, t, calm, glow, style, wake) {
+export function drawShot(c, s, sheet, t, calm, glow, style, wake, trim = 0) {
   const fusion = style && fullBolt(s) ? style : null
   const school = fusion ? 'fusion' : nameOf(s)
   const index = fusion?.sheet ? 0 : rows.indexOf(fusion?.weapon.art ?? school)
@@ -281,7 +289,7 @@ export function drawShot(c, s, sheet, t, calm, glow, style, wake) {
   if (strip) {
     // Trim from the left only. The (96,24) pivot never changes, even when
     // the orb turns onto its tangent or the user toggles reduced motion.
-    const start = calm ? 54 : s.craft.phase === 'horizon' ? 33 : 0
+    const start = calm ? 54 : Math.max(trim, s.craft.phase === 'horizon' ? 33 : 0)
     const unit = size / 32
     c.drawImage(
       strip,

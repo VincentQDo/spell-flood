@@ -1,6 +1,14 @@
-# Spell Flood 2.5.0 · Afterglow
+# Spell Flood 2.6.0 · Resonance
 
 Choose a hero and explore the Moonwell in **Campaign** or **Sandbox**. Both use the same 8192 × 6144 map. The camera follows your hero. The game runs locally in a web browser using Phaser 3.90, WebGL 2 and Canvas.
+
+## New in 2.6.0
+
+- **Hear your build grow.** Each of the 15 weapons keeps its own attack as you add modifiers. Power deepens the shot, Fork spreads it out and Recall sweeps back toward the center. Try the same Moonwell Rod at zero and ten Power in Sandbox.
+- **Read danger through the crowd.** Charge lanes, arrow fans and meteor circles have different sounds and outlines. Watch the bright edges as the attack approaches. Two little wings on the cyan ring at your feet mean you can dash.
+- **Tune it on your phone.** Open **Settings → Sound test**. Try a warning and tap another mix to play it again. Mobile emphasizes the attack on small speakers. Balanced suits headphones. Cinematic leaves more space for bass and big hits. Vibration is optional and off by default.
+
+[Hear a 16-second sample](tests/resonance/soundcheck.mp3) · [Combat captures and test results](tests/resonance.md) · [Sound sources and editing guide](art/resonance/README.md)
 
 ## New in 2.5.0
 
@@ -295,7 +303,7 @@ Visit all four outer shrines, then return to the Moonwell. Each outer shrine hea
 
 Use **Auto** for adaptive quality on phones. The renderer tries hardware WebGL 2 and falls back to Canvas. On mobile it fits the screen and targets 60 FPS with a variable pixel budget. **GPU** requests WebGL 2 with a 1080p pixel budget. **Full** uses full-detail Canvas and **Fast** favors lower power consumption. **Show FPS** displays the active renderer and frame rate. Performance varies by device and extreme builds can drop frames.
 
-**Settings → Sound test** previews projectile launches, impact sounds, skills and Nova. Music and effects have separate levels.
+**Settings → Sound test** has 36 pads across Weapons, Spells, Skills and Warnings. Touch devices start on Mobile, other devices on Balanced. Music and effects have separate levels. Your mix and vibration choice are stored locally and included in save exports. The vibration switch only appears on touch devices with a vibration API. Device settings can block it. All cues remain playable without vibration.
 
 ## Checkpoints and migration
 
@@ -323,6 +331,9 @@ Use `npm run dev` for live code changes. Vite uses its own port for development 
 
 ### Testing
 
+- `npm run test:mix` decodes and checks every combat cue, compares the three profiles in Chromium and tests interruption and resume. Set `REEL=demo.wav` to save the Mobile pass.
+- `npm run test:audio` checks the production site, portable build, touch and keyboard navigation and reward cues. Run `npm run bundle` first and start the server. Use `PREVIEW` for a custom address.
+
 - `npm run test:armory` drives hero selection, linked spells, pacts, equipment and Sandbox showcases with emulated touch. Start the play server first.
 - `npm run test:arsenal` simulates all 15 weapons with every pact on. The [test report](tests/arsenal.md) includes options for other seeds, difficulties and stationary play.
 - `npm run guide:armory` renders the illustrated weapon guide in `release/` using local Chromium and the game data.
@@ -338,7 +349,7 @@ Use `npm run dev` for live code changes. Vite uses its own port for development 
 - `npm run test:browser` plays the standalone HTML in desktop and touch layouts with external requests blocked.
 - `node scripts/moonwell.mjs --report` validates runtime grids, generates the art packs and writes an inventory to `release/moonwell-selection.json`. Vite prepares the packs automatically on startup.
 - `PHONE=1 PRESET=8 npm run test:motion` runs a reproducible Phantom Tide workload. Omit `PRESET` for the full build. See [test conditions and results](tests/moonwell.md).
-- `node tests/upgrade-pwa.mjs /path/to/2.3.0/dist` verifies a real same-origin update and rollback with a pending chest. Build both versions first.
+- `node tests/upgrade-pwa.mjs /path/to/2.5.0/dist` verifies a real same-origin update and rollback with a pending chest. Build both versions first.
 - `npm run test:mobile` exercises the production PWA in Chromium. Device emulation cannot measure performance on a physical phone.
 - `node tests/movement.mjs` plays a steady touch drag against the built preview with uneven frame times. It checks camera stability, hero speed and skipped frames. Set `PREVIEW` to override the configured game server URL.
 - `node tests/layout.mjs` checks menu tap targets across five phone and tablet sizes. `node tests/mobile-render.mjs` covers orientation and quality changes on both rendering paths.
@@ -392,7 +403,9 @@ The portable HTML includes the artwork, audio, fonts and third-party notices. Se
 | `src/main.js` | Input, menus, Grimoire, progression, saves and fixed 60 Hz simulation loop |
 | `src/logo.js`, `src/icons.js`, `src/style.css` | Custom pixel lettering, icons and responsive interface |
 | `src/sound.js`, `src/combatMix.js` | Music playback, priority mixing, stereo placement and combat feedback |
-| `src/soundBank.js`, `public/sfx/arsenal.mp3` | Cue offsets, take lengths and the 48 kHz stereo bank |
+| `src/soundBank.js`, `public/sfx/arsenal.mp3` | Cue offsets, take lengths and the mono effects bank |
+| `src/encounterMix.js`, `src/hitFeedback.js`, `src/combatFeel.js` | Attack timing, contact ranking and directional feedback |
+| `src/audioPreferences.js`, `src/mixProfiles.js` | Listening profiles, defaults and optional haptic cues |
 | `src/soundTest.js`, `src/soundTest.css` | Sound test and volume controls |
 | `public/` | All runtime assets and third-party notices |
 | `art/` | Editable generators for characters, six fixed arenas, the Wildlands map, spell art, skill emblems and perk icons |
@@ -425,6 +438,6 @@ The game develops the Boomerang concept from the supplied Spell Engineer proposa
 
 **Music** — Sound created four original instrumental tracks for the title (`moon.mp3`), campaign (`fight.mp3`), Sandbox (`eclipse.mp3`) and post-victory waves (`rift.mp3`).
 
-**Effects** — Combat audio was designed from two original Sound recordings with custom layering, filtering, resonances, fades and stereo processing. The packaged bank contains 91 clips. The book and recruitment sounds use three samples from Kenney.nl’s [50 RPG Sound Effects](https://opengameart.org/content/50-rpg-sound-effects) under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+**Effects** — The [Resonance bank](art/resonance/README.md) layers three new original Sound recordings with material from the earlier two Sound recordings. Its 297 playable variations use custom edits, filtering, mixing and in-game stereo placement. The book and recruitment sounds use three samples from Kenney.nl’s [50 RPG Sound Effects](https://opengameart.org/content/50-rpg-sound-effects) under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 Phaser and EventEmitter3 use the MIT license. Jersey 10, Silkscreen and Space Grotesk use the SIL Open Font License 1.1. See [third-party notices](public/NOTICES.txt) for the complete license texts and individual sample names.

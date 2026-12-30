@@ -1,0 +1,434 @@
+{
+  "mix": {
+    "bytes": 19045460,
+    "cells": 297,
+    "profiles": {
+      "mobile": {
+        "peak": 0.6246902942657471,
+        "monoEnergy": 0.979099674579582,
+        "chargedDB": 4.499415207400961,
+        "rms": 0.07781298300457543
+      },
+      "balanced": {
+        "peak": 0.4830905795097351,
+        "monoEnergy": 0.98043872818123,
+        "chargedDB": 5.484774738992362,
+        "rms": 0.05702924357165717
+      },
+      "cinematic": {
+        "peak": 0.4227331280708313,
+        "monoEnergy": 0.9814783577745267,
+        "chargedDB": 5.811486802468515,
+        "rms": 0.05498148410511661
+      }
+    }
+  },
+  "art": {
+    "foxfire": {
+      "time": 1.1333333333333342,
+      "hero": "heroes/Yuzu/Skill-NE",
+      "launch": 0.11666666666666665,
+      "counts": {
+        "parries": 0,
+        "reflected": 2,
+        "deaths": 17,
+        "primary": 5
+      },
+      "boss": "king",
+      "bossState": "aim",
+      "shots": 37,
+      "visible": 24,
+      "zoom": 1,
+      "art": {
+        "bytes": 31265280,
+        "budget": 33554432,
+        "evictions": 0,
+        "ready": 90,
+        "pending": 0,
+        "failed": []
+      },
+      "mobile": true,
+      "dense": true,
+      "fast": false,
+      "renderer": "canvas",
+      "ok": true
+    },
+    "meteor": {
+      "time": 1.3666666666666667,
+      "hero": "heroes/Yuzu/Skill-NE",
+      "launch": 0.09999999999999999,
+      "counts": {
+        "parries": 0,
+        "reflected": 2,
+        "deaths": 17,
+        "primary": 6
+      },
+      "boss": "king",
+      "bossState": "aim",
+      "shots": 55,
+      "visible": 24,
+      "zoom": 1,
+      "art": {
+        "bytes": 32200992,
+        "budget": 33554432,
+        "evictions": 0,
+        "ready": 94,
+        "pending": 0,
+        "failed": []
+      },
+      "mobile": true,
+      "dense": true,
+      "fast": false,
+      "renderer": "canvas",
+      "ok": true
+    },
+    "crown": {
+      "time": 1.5166666666666662,
+      "hero": "heroes/Yuzu/Skill-NE",
+      "launch": 0,
+      "counts": {
+        "parries": 0,
+        "reflected": 3,
+        "deaths": 22,
+        "primary": 7
+      },
+      "boss": "king",
+      "bossState": "aim",
+      "shots": 50,
+      "visible": 19,
+      "zoom": 1,
+      "art": {
+        "bytes": 32288976,
+        "budget": 33554432,
+        "evictions": 0,
+        "ready": 97,
+        "pending": 0,
+        "failed": []
+      },
+      "mobile": true,
+      "dense": true,
+      "fast": false,
+      "renderer": "canvas",
+      "ok": true
+    },
+    "launch": {
+      "time": 0.05,
+      "hero": "loadouts/astrolabe/N",
+      "launch": 0.03333333333333333,
+      "counts": {
+        "parries": 0,
+        "reflected": 0,
+        "deaths": 0,
+        "primary": 1
+      },
+      "boss": "knight",
+      "bossState": "move",
+      "shots": 3,
+      "visible": 41,
+      "zoom": 0.875,
+      "art": {
+        "bytes": 25462592,
+        "budget": 33554432,
+        "evictions": 0,
+        "ready": 63,
+        "pending": 0,
+        "failed": []
+      },
+      "mobile": true,
+      "dense": false,
+      "fast": false,
+      "renderer": "webgl2",
+      "ok": true
+    },
+    "moving": {
+      "time": 0.3833333333333333,
+      "hero": "loadouts/astrolabe/SE",
+      "launch": 0.016666666666666666,
+      "counts": {
+        "parries": 0,
+        "reflected": 0,
+        "deaths": 2,
+        "primary": 2
+      },
+      "boss": "knight",
+      "bossState": "move",
+      "shots": 6,
+      "visible": 39,
+      "zoom": 0.875,
+      "art": {
+        "bytes": 27961280,
+        "budget": 33554432,
+        "evictions": 0,
+        "ready": 79,
+        "pending": 0,
+        "failed": []
+      },
+      "mobile": true,
+      "dense": false,
+      "fast": false,
+      "renderer": "webgl2",
+      "ok": true
+    },
+    "starfall": {
+      "time": 1.0666666666666678,
+      "hero": "heroes/Orin/Skill-S",
+      "launch": 0,
+      "counts": {
+        "parries": 0,
+        "reflected": 2,
+        "deaths": 16,
+        "primary": 4
+      },
+      "boss": "knight",
+      "bossState": "aim",
+      "shots": 42,
+      "visible": 25,
+      "zoom": 0.875,
+      "art": {
+        "bytes": 33323744,
+        "budget": 33554432,
+        "evictions": 1,
+        "ready": 101,
+        "pending": 0,
+        "failed": []
+      },
+      "mobile": true,
+      "dense": true,
+      "fast": false,
+      "renderer": "webgl2",
+      "ok": true
+    },
+    "oath": {
+      "time": 1.266666666666667,
+      "hero": "heroes/Orin/Skill-S",
+      "launch": 0.19999999999999998,
+      "counts": {
+        "parries": 0,
+        "reflected": 3,
+        "deaths": 17,
+        "primary": 4
+      },
+      "boss": "knight",
+      "bossState": "aim",
+      "shots": 33,
+      "visible": 24,
+      "zoom": 0.875,
+      "art": {
+        "bytes": 33323744,
+        "budget": 33554432,
+        "evictions": 1,
+        "ready": 101,
+        "pending": 0,
+        "failed": []
+      },
+      "mobile": true,
+      "dense": true,
+      "fast": false,
+      "renderer": "webgl2",
+      "ok": true
+    },
+    "calm": {
+      "time": 1.0666666666666678,
+      "hero": "heroes/Orin/Skill-SE",
+      "launch": 0,
+      "counts": {
+        "parries": 0,
+        "reflected": 2,
+        "deaths": 16,
+        "primary": 4
+      },
+      "boss": "knight",
+      "bossState": "aim",
+      "shots": 34,
+      "visible": 146,
+      "zoom": 0.375,
+      "art": {
+        "bytes": 30177312,
+        "budget": 33554432,
+        "evictions": 0,
+        "ready": 65,
+        "pending": 0,
+        "failed": []
+      },
+      "mobile": true,
+      "dense": true,
+      "fast": true,
+      "renderer": "canvas",
+      "ok": true
+    },
+    "portrait": {
+      "time": 1.3333333333333335,
+      "hero": "heroes/Yuzu/Skill-SW",
+      "launch": 0.15,
+      "counts": {
+        "parries": 0,
+        "reflected": 4,
+        "deaths": 84,
+        "primary": 6
+      },
+      "boss": "king",
+      "bossState": "aim",
+      "shots": 35,
+      "visible": 78,
+      "zoom": 0.75,
+      "art": {
+        "bytes": 30124936,
+        "budget": 33554432,
+        "evictions": 0,
+        "ready": 89,
+        "pending": 0,
+        "failed": []
+      },
+      "mobile": true,
+      "dense": true,
+      "fast": false,
+      "renderer": "canvas",
+      "ok": true
+    },
+    "silkstep": {
+      "time": 1.9999999999999978,
+      "hero": "heroes/Yuzu/Dash-SW",
+      "launch": 0.15,
+      "counts": {
+        "parries": 1,
+        "reflected": 4,
+        "deaths": 130,
+        "primary": 10
+      },
+      "boss": "king",
+      "bossState": "rest",
+      "shots": 69,
+      "visible": 32,
+      "zoom": 0.75,
+      "art": {
+        "bytes": 30631904,
+        "budget": 33554432,
+        "evictions": 0,
+        "ready": 96,
+        "pending": 0,
+        "failed": []
+      },
+      "mobile": true,
+      "dense": true,
+      "fast": false,
+      "renderer": "canvas",
+      "ok": true
+    },
+    "parry": {
+      "time": 2.0999999999999974,
+      "hero": "heroes/Yuzu/Dash-SW",
+      "launch": 0.08333333333333333,
+      "counts": {
+        "parries": 1,
+        "reflected": 5,
+        "deaths": 139,
+        "primary": 11
+      },
+      "boss": "king",
+      "bossState": "move",
+      "shots": 73,
+      "visible": 23,
+      "zoom": 0.75,
+      "art": {
+        "bytes": 30631904,
+        "budget": 33554432,
+        "evictions": 0,
+        "ready": 96,
+        "pending": 0,
+        "failed": []
+      },
+      "mobile": true,
+      "dense": true,
+      "fast": false,
+      "renderer": "canvas",
+      "ok": true
+    },
+    "cooldown": {
+      "time": 2.4833333333333294,
+      "hero": "heroes/Yuzu/Skill-SW",
+      "launch": 0.13333333333333333,
+      "counts": {
+        "parries": 1,
+        "reflected": 8,
+        "deaths": 146,
+        "primary": 13
+      },
+      "boss": "king",
+      "bossState": "move",
+      "shots": 52,
+      "visible": 15,
+      "zoom": 0.75,
+      "art": {
+        "bytes": 30657896,
+        "budget": 33554432,
+        "evictions": 0,
+        "ready": 97,
+        "pending": 0,
+        "failed": []
+      },
+      "mobile": true,
+      "dense": true,
+      "fast": false,
+      "renderer": "canvas",
+      "ok": true
+    },
+    "cascade": {
+      "time": 0.5333333333333333,
+      "hero": "heroes/Briar/Idle-SE",
+      "launch": 0.18333333333333332,
+      "counts": {
+        "parries": 0,
+        "reflected": 0,
+        "deaths": 149,
+        "primary": 3
+      },
+      "boss": "king",
+      "bossState": "aim",
+      "shots": 130,
+      "visible": 1,
+      "zoom": 0.625,
+      "art": {
+        "bytes": 33491616,
+        "budget": 33554432,
+        "evictions": 3,
+        "ready": 65,
+        "pending": 0,
+        "failed": []
+      },
+      "mobile": true,
+      "dense": true,
+      "fast": true,
+      "renderer": "canvas",
+      "ok": true
+    },
+    "horde": {
+      "time": 1.0666666666666678,
+      "hero": "heroes/Briar/Skill-SE",
+      "launch": 0.7166666666666672,
+      "counts": {
+        "parries": 0,
+        "reflected": 8,
+        "deaths": 149,
+        "primary": 3
+      },
+      "boss": "king",
+      "bossState": "aim",
+      "shots": 173,
+      "visible": 1,
+      "zoom": 0.625,
+      "art": {
+        "bytes": 32716624,
+        "budget": 33554432,
+        "evictions": 6,
+        "ready": 64,
+        "pending": 0,
+        "failed": []
+      },
+      "mobile": true,
+      "dense": true,
+      "fast": true,
+      "renderer": "canvas",
+      "ok": true
+    }
+  }
+}

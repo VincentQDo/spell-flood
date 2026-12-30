@@ -1,6 +1,15 @@
 import { resetArt } from './moonwell.js'
 import Phaser from 'phaser'
-import { approachCues, specialWarning, paintCharge, releaseCues } from './arrivalArt.js'
+import { approachCues, specialWarning, telegraph, releaseCues } from './arrivalArt.js'
+import {
+  BattleFeedback,
+  dashMeter,
+  denseBattle,
+  hitMaterial,
+  paintContact,
+  paintLaunch,
+  recoilPose,
+} from './combatFeel.js'
 import { drawRegionalActor, warmRegions, warmBoss, queueDefeat, drawDefeat } from './regionalArt.js'
 import { standardFrame, phoneFrame } from './viewport.js'
 import { probeGL } from './glBatch.js'
@@ -62,7 +71,7 @@ const focus = {
   tempest: [26, 6],
 }
 const glowCache = new Map()
-function glow(c, x, y, r, color, alpha = 0.5) {
+function glowTexture(color) {
   if (!glowCache.has(color)) {
     const s = document.createElement('canvas')
     s.width = s.height = 96
@@ -74,9 +83,12 @@ function glow(c, x, y, r, color, alpha = 0.5) {
     g.fillRect(0, 0, 96, 96)
     glowCache.set(color, s)
   }
+  return glowCache.get(color)
+}
+function glow(c, x, y, r, color, alpha = 0.5) {
   c.globalCompositeOperation = 'lighter'
   c.globalAlpha = alpha
-  c.drawImage(glowCache.get(color), x - r, y - r, r * 2, r * 2)
+  c.drawImage(glowTexture(color), x - r, y - r, r * 2, r * 2)
   c.globalAlpha = 1
   c.globalCompositeOperation = 'source-over'
 }
@@ -143,56 +155,6 @@ function blit(c, img, x, y, frame, flip) {
   if (flip) c.scale(-1, 1)
   c.drawImage(img, frame * s, 0, s, s, (flip ? -x : x) - s, y - s, s * 2, s * 2)
   if (flip) c.scale(-1, 1)
-}
-function telegraph(c, w, scale = 1, calm = false) {
-  const { x, y, tx, ty, r, progress: p, kind } = w
-  const hot = p > 0.72,
-    tint = w.source === 'burrower' ? '#dc82ff' : w.source === 'summoner' ? '#65ffd0' : '#ff6759',
-    color = hot ? '#ffe9a8' : tint
-  if (kind === 'circle') {
-    ellipse(c, x, y, r, r, tint + '46')
-    ellipse(c, x, y, r, r, color, 3)
-    ellipse(c, x, y, p * r, p * r, tint + 'cc', 4)
-    label(c, x, y + 9, '!', color, 33)
-    return
-  }
-  c.save()
-  c.translate(x, y)
-  c.rotate(Math.atan2(ty - y, tx - x))
-  const length = Math.hypot(tx - x, ty - y)
-  if (kind === 'charge') {
-    c.fillStyle = '#ff213949'
-    c.fillRect(0, -r, length, 2 * r)
-    c.fillStyle = '#ff483d61'
-    c.fillRect(0, -r, p * length, 2 * r)
-    if (w.source === 'knight') paintCharge(c, length, r, p, calm)
-    c.fillStyle = color
-    c.fillRect(0, -r, length, 2)
-    c.fillRect(0, r - 2, length, 2)
-    c.lineWidth = 5
-    c.strokeStyle = hot ? '#fff0c0' : '#ff8274'
-    for (let i = 15 + ((p * 100) % 55); i < length - 10; i += 55) {
-      c.beginPath()
-      c.moveTo(i, -10)
-      c.lineTo(i + 10, 0)
-      c.lineTo(i, 10)
-      c.stroke()
-    }
-  } else {
-    // Keep a dark edge against bright spells and a readable minimum dash
-    // length on a zoomed-out phone. The enemy locks its aim before firing.
-    c.setLineDash([12 * scale, 7 * scale])
-    c.beginPath()
-    c.moveTo(0, 0)
-    c.lineTo(length, 0)
-    c.strokeStyle = '#260e27ce'
-    c.lineWidth = (hot ? 8 : 6) * scale
-    c.stroke()
-    c.strokeStyle = color
-    c.lineWidth = (hot ? 5 : 3) * scale
-    c.stroke()
-  }
-  c.restore()
 }
 // The same nearest-enemy query drives aim and the next primary bolt.
 // Leave the center open so a warning, sprite or health bar is still visible.
@@ -432,6 +394,7 @@ class Arena extends Phaser.Scene {
     this.reactionAt = -10
     this.starAt = -1
     this.lastCast = -1
+    this.feedback = new BattleFeedback()
     this.dense = false
     this.fast = false
     this.pacing = new FramePacing(this.mobile)
@@ -459,7 +422,12 @@ class Arena extends Phaser.Scene {
     this.selectRenderer()
     if (this.api.settings.graphics === 'fast') this.fast = true
     camera(run, 0, false, this.frame)
-    if (!this.gpuActive && this.api.settings.graphics !== 'full') {
+    // A 2048 × 1536 pixel readback and a full software terrain copy
+    // every frame cost more than native drawing for the smaller phone
+    // presets. Decide once at entry so a spawn cannot cause a readback.
+    this.useCrowdBatch = !this.mobile || run.legion || run.stock?.population >= 350
+    if (!this.useCrowdBatch) this.batch = null
+    if (this.useCrowdBatch && !this.gpuActive && this.api.settings.graphics !== 'full') {
       // Warm the starting zoom and the two widest views before play.
       // Switching down during a burst must never decode the terrain then.
       this.batch ??= new Crowd(this.mapImage)
@@ -672,28 +640,33 @@ class Arena extends Phaser.Scene {
             r: 68,
           })
         }
-        if (this.fx.length > (this.fast ? 48 : 230) && e.id % 3 !== 0) break
-        this.sparks(x, y, color, 1)
         const player = this.run.player
-        if (!this.api.settings.reduced || (e.boosted && this.fx.length < 32))
-          this.addEffect(
-            'impact',
-            {
-              x,
-              y,
-              color,
-              accent: e.boosted ? 'freeze' : 'hit',
-              angle: Math.atan2(y - player.y, x - player.x),
-            },
-            0.135,
-          )
+        this.feedback.hit(e, this.run.view, player)
+        // Reserve the winner before budgeting lesser contacts. Saturating
+        // the FX queue cannot hide a reflected bolt or a critical finish.
+        const room = this.fx.length < (this.fast ? 48 : this.dense ? 135 : 230)
+        if (room && !this.api.settings.reduced) {
+          this.sparks(x, y, color, 1)
+          if (this.feedback.best !== e)
+            this.addEffect(
+              'impact',
+              {
+                x,
+                y,
+                color,
+                accent: e.boosted ? 'freeze' : 'hit',
+                angle: Math.atan2(y - player.y, x - player.x),
+              },
+              0.135,
+            )
+        }
         if (this.api.settings.numbers) {
           // Coalesce simultaneous hits on a target so damage remains legible.
           const label = this.labels.get(e.id)
           if (label && label.age < 0.12) {
             label.v += e.damage
             label.color = '#ffcd61'
-          } else {
+          } else if (room) {
             this.addEffect(
               'text',
               {
@@ -712,12 +685,13 @@ class Arena extends Phaser.Scene {
       case 'boss':
         warmBoss(enemy)
         break
-      case 'death':
-        if (!big && this.fx.length > (this.fast ? 36 : 200)) {
-          this.sparks(x, y, '#ff879e', 2)
-          break
-        }
-        if (!this.api.settings.reduced && !queueDefeat(this, e)) {
+      case 'death': {
+        // Lethal hit and death share an ID. Missing/trimmed hit events
+        // must not inherit the last foe's element.
+        const hit = this.feedback.lethal
+        const tint = big ? '#ffd753' : hit?.id === e.id ? hitMaterial(hit).color : '#ff879e'
+        if (!big && this.fx.length > (this.fast ? 36 : this.dense ? 125 : 200)) break
+        if ((big || !this.api.settings.reduced) && !queueDefeat(this, e)) {
           const moving =
             enemy === 'moth' || enemy === 'dragon'
               ? e.state === 'aim' || e.state === 'charge'
@@ -729,14 +703,14 @@ class Arena extends Phaser.Scene {
             this.addEffect('shard', f, f.life)
           }
         }
-        this.sparks(x, y, big ? '#ffd753' : '#ff7899', big ? 32 : 5, big ? 260 : 137)
-        this.addEffect(
-          'ring',
-          { x, y, color: big ? '#ffc369' : '#ff8f98', r: big ? 160 : 28 },
-          0.26,
-        )
+        if (!this.api.settings.reduced) {
+          this.sparks(x, y, tint, big ? 20 : 5, big ? 260 : 137)
+          if (big || !this.dense || e.elite)
+            this.addEffect('ring', { x, y, color: tint, r: big ? 160 : 28 }, 0.26)
+        }
         if (big) this.shake = 0.22
         break
+      }
       case 'dash':
         this.spell('portal', { ...e, hero: this.run.hero }, 0.3)
         this.sparks(x, y, '#84fffd', 14)
@@ -813,6 +787,7 @@ class Arena extends Phaser.Scene {
         break
       case 'cast': {
         this.heroPose.event(e)
+        this.feedback.cast(e)
         if (e.charged || this.clock - this.lastCast >= 0.13) {
           this.lastCast = this.clock
           const style = this.run.mods && this.spellCache.resolve(this.run)
@@ -830,7 +805,8 @@ class Arena extends Phaser.Scene {
         }
         // Cast origins can be remote, and strafing can face away from the shot.
         const angle = e.angle ?? (this.face ? Math.PI : 0)
-        this.sparks(x + 24 * Math.cos(angle), y - 9 + 16 * Math.sin(angle), '#fff8c5', 4, 95)
+        if (!this.dense && !this.api.settings.reduced)
+          this.sparks(x + 24 * Math.cos(angle), y - 9 + 16 * Math.sin(angle), '#fff8c5', 3, 95)
         break
       }
     }
@@ -911,7 +887,9 @@ class Arena extends Phaser.Scene {
     // Apply a short, continuous recoil to the entire scene so the hero
     // stays planted on the ground even during a hit or heavy cast.
     const calm = this.api.settings.reduced
-    const recoil = this.run.photo || calm ? 0 : this.shake * 12
+    const still = this.run.photo || calm
+    this.feedback.advance(dt, p, still)
+    const recoil = still ? 0 : this.shake * 12
     if (dt > 0)
       camera(
         this.run,
@@ -919,13 +897,13 @@ class Arena extends Phaser.Scene {
         calm,
         this.frame,
         hero,
-        recoil * Math.sin(this.clock * 67),
-        recoil * Math.sin(this.clock * 83),
+        recoil ? recoil * Math.sin(this.clock * 67) : this.feedback.kickX,
+        recoil ? recoil * Math.sin(this.clock * 83) : this.feedback.kickY,
       )
     this.expire(this.cleaves, dt)
     this.expire(this.fallen, dt)
     this.expire(this.clearedCircles, dt)
-    this.dense = true
+    this.dense = denseBattle(this.run, this.fast, this.fx.length, this.dense)
     addTrails(
       this.trails,
       this.run.shots,
@@ -996,7 +974,7 @@ class Arena extends Phaser.Scene {
       )
       if (e.haste) mark(c, x + 20, y - 33, 6, '#ffdb60')
     } else if (e.flash && !regional) {
-      c.globalAlpha = this.api.settings.reduced ? 0.32 : 0.78
+      c.globalAlpha = this.api.settings.reduced ? 0.32 : this.dense ? 0.46 : 0.72
       blit(c, this.art[k + 'flash'], x, y, frame, flip)
       c.globalAlpha = 1
     }
@@ -1034,7 +1012,7 @@ class Arena extends Phaser.Scene {
       p = run.player,
       hero = this.api.motion ?? p,
       calm = this.api.settings.reduced
-    const fast = this.fast && !this.gpuActive && !run.photo
+    const fast = this.fast && this.useCrowdBatch && !this.gpuActive && !run.photo
     const style = this.spellCache.resolve(run)
     const wake = spellWake(style)
     const { width, height } = this.frame
@@ -1062,7 +1040,9 @@ class Arena extends Phaser.Scene {
       this.batch.draw(this, c, run, t, feet)
       terrain(c, run, null, t, calm, glow)
     }
-    for (const f of this.fallen) if (!calm && inView(run.view, f.x, f.y, f.size)) drawDefeat(c, f)
+    if (!calm)
+      for (const f of this.fallen)
+        if (!f.boss && inView(run.view, f.x, f.y, f.size)) drawDefeat(c, f)
     paintFields(c, run, t, calm)
     for (const f of this.spells) {
       if (
@@ -1079,17 +1059,8 @@ class Arena extends Phaser.Scene {
     const activeSkill = paintActiveSkill(c, run, hero, calm)
     for (const f of this.heroFx) paintSkill(c, f, calm, activeSkill)
     if (run.shots.some((s) => s.orbitTime > 0)) corona(c, hero.x, hero.y, t, 1, calm)
-    drawTrails(c, this.trails, calm, this.dense, fast)
+    drawTrails(c, this.trails, calm, this.dense, this.fast)
     ellipse(c, hero.x, hero.y + 28, 19, 7, '#08092199')
-    ellipse(c, hero.x, hero.y + 27, 23, 8, p.cooldown ? '#282345' : '#70f4ffb8', 2)
-    // A charge arc at the player's feet keeps dash timing in peripheral view.
-    if (p.cooldown > 0) {
-      c.strokeStyle = '#76f8ff'
-      c.lineWidth = 3
-      c.beginPath()
-      c.ellipse(hero.x, hero.y + 27, 23, 8, 0, 0, TAU * (1 - p.cooldown / p.dashCD))
-      c.stroke()
-    }
     const warnings = run.photo ? null : run.warnings
     if (fast) this.batch.foreground(this, c, run, t, feet)
     else paintCrowd(this, c, run, t, feet)
@@ -1115,13 +1086,12 @@ class Arena extends Phaser.Scene {
     c.globalAlpha = 1
     // Dense volleys share an additive layer. Paint every projectile over
     // the combined glow to keep individual sprite silhouettes visible.
-    if (this.dense && !fast) {
+    if (this.dense && !this.fast && !calm) {
       c.globalCompositeOperation = 'lighter'
-      c.globalAlpha = 0.5
+      c.globalAlpha = 0.28
       for (const s of run.shots)
         if (!s.hostile && inView(run.view, s.x, s.y, 64)) {
-          const light = glowCache.get(fullBolt(s) ? style.color : s.color)
-          if (!light) continue
+          const light = glowTexture(fullBolt(s) ? style.color : s.color)
           const size = Math.min(56, Math.round(15 + s.r * 2))
           c.drawImage(light, Math.round(s.x) - size, Math.round(s.y) - size, size * 2, size * 2)
         }
@@ -1136,17 +1106,22 @@ class Arena extends Phaser.Scene {
           this.bolts,
           t,
           calm,
-          fast || (this.dense && glowCache.has(fullBolt(s) ? style.color : s.color)) ? null : glow,
+          this.fast || this.dense || calm ? null : glow,
           style,
           wake,
+          this.fast ? 46 : this.dense ? 28 : 0,
         )
     // Leave telegraphs and the player above all friendly impact fragments.
     for (const f of this.fx) {
-      if (f.kind === 'ghost' || f.kind === 'text' || !inView(run.view, f.x, f.y, f.r || 160))
-        continue
+      if (f.kind === 'ghost' || !inView(run.view, f.x, f.y, f.r || 160)) continue
       const q = 1 - f.age / f.life
       c.globalAlpha = Math.min(1, q * 1.5)
-      if (f.kind === 'shard') drawShard(c, f)
+      // Damage totals stay behind hazards and the hero. Pickup and
+      // reflection messages still appear in the foreground.
+      if (f.kind === 'text') {
+        if (!run.photo && typeof f.v === 'number')
+          damageText(c, Math.round(f.x), Math.round(f.y - 59 * f.age), f.v, f.color)
+      } else if (f.kind === 'shard') drawShard(c, f)
       else if (f.kind === 'impact') {
         if (!paintImpact(c, f.accent, f, calm, 33) && !calm) impact(c, f)
       } else if (f.kind === 'spark') paintSpark(c, f, calm, this.fast)
@@ -1157,22 +1132,30 @@ class Arena extends Phaser.Scene {
       }
     }
     c.globalAlpha = 1
+    paintLaunch(c, this.feedback.launch, calm, run.view.zoom)
+    paintContact(c, this.feedback.contact, calm)
+    for (const f of this.fallen)
+      if (f.boss && inView(run.view, f.x, f.y, f.size)) drawDefeat(c, f, calm)
     for (const boss of this.frontBosses) this.actor(c, boss, false, t)
     worldFX(c, this, run, t, calm)
     // Keep incoming attacks visible through the player's own volleys.
     if (run.world && !run.photo) approachCues(c, run)
-    if (!run.photo) releaseCues(c, this.specials, this.clearedCircles, calm)
+    const scale = Math.max(1, 0.9 / run.view.zoom)
+    if (!run.photo) releaseCues(c, this.specials, this.clearedCircles, calm, scale)
     if (warnings?.length) {
-      const scale = Math.max(1, 0.9 / run.view.zoom)
       for (const w of warnings) {
         if (w.source === 'fissure') faultWarning(c, w, calm)
-        else if (!run.world || !specialWarning(c, run.view, w)) telegraph(c, w, scale, calm)
+        else if (!run.world || !specialWarning(c, run.view, w))
+          telegraph(c, w, scale, calm, warnings.length > 1)
       }
     }
     glow(c, hero.x, hero.y, 95, '#60e4ff', 0.35)
     companions(c, run, t, calm, glow, hero)
+    if (!run.photo) dashMeter(c, hero, p, run.view.zoom)
     c.save()
     c.translate(hero.x, hero.y)
+    if (!calm && this.heroPose.action === 'Technique' && !this.heroPose.preparing)
+      recoilPose(c, this.feedback.launch)
     const focusScale = Math.max(1, 0.72 / run.view.zoom)
     c.scale(focusScale, focusScale)
     c.translate(-hero.x, -hero.y)
@@ -1180,11 +1163,10 @@ class Arena extends Phaser.Scene {
     c.restore()
     if (!run.photo)
       for (const f of this.fx) {
-        if (f.kind !== 'text' || !inView(run.view, f.x, f.y, 160)) continue
+        if (f.kind !== 'text' || typeof f.v === 'number' || !inView(run.view, f.x, f.y, 160))
+          continue
         c.globalAlpha = Math.min(1, (1 - f.age / f.life) * 1.5)
-        if (typeof f.v === 'number')
-          damageText(c, Math.round(f.x), Math.round(f.y - 59 * f.age), f.v, f.color)
-        else label(c, Math.round(f.x), Math.round(f.y - 59 * f.age), f.v, f.color, 23)
+        label(c, Math.round(f.x), Math.round(f.y - 59 * f.age), f.v, f.color, 23)
       }
     c.globalAlpha = 1
     // Hostile ammunition stays readable, even under an entire Nova.

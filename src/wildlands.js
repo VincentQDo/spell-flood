@@ -1,5 +1,6 @@
 import { worldSize, defaultZoom } from './viewport.js'
 import { encounterView, strips, outside as offscreen, margin } from './arrivals.js'
+import { hitPriority } from './hitFeedback.js'
 import { Sandbox } from './sandbox.js'
 import { skillHit } from './spellcraft.js'
 import { initSites, tickSites } from './sites.js'
@@ -110,11 +111,26 @@ export class Wildlands extends Sandbox {
   emit(type, from, extra) {
     // Dense blasts can strike hundreds at once. Thin only cosmetic events,
     // never damage, score, sound cues for incoming attacks, or site progress.
-    if (this.fxCount && fxBudget[type]) {
+    // The renderer reserves a boss finale even when ordinary deaths are capped.
+    if (this.fxCount && fxBudget[type] && !(type === 'death' && isBoss(from))) {
       const count = this.fxCount[type] || 0
-      if (count >= fxBudget[type]) return
+      if (count >= fxBudget[type]) {
+        if (type === 'hit' && (extra?.reflected || extra?.critical || extra?.boosted)) {
+          const candidate = { type, x: from.x, y: from.y, ...extra }
+          const last = this.events[this.lastHitIndex]
+          if (
+            last?.type === 'hit' &&
+            hitPriority(candidate, this.view, this.player) > hitPriority(last, this.view, this.player)
+          )
+            this.events[this.lastHitIndex] = candidate
+        }
+        return
+      }
       this.fxCount[type] = count + 1
-      if (type === 'hit' && count + 1 === fxBudget.hit) this.hitBudgetSpent = true
+      if (type === 'hit' && count + 1 === fxBudget.hit) {
+        this.hitBudgetSpent = true
+        this.lastHitIndex = this.events.length
+      }
     }
     super.emit(type, from, extra)
   }
@@ -184,9 +200,9 @@ export class Wildlands extends Sandbox {
     super.pursue(e, dt)
   }
 
-  damage(e, power, color, shot) {
+  damage(e, power, color, shot, critical) {
     const alive = e.hp > 0
-    super.damage(e, power, color, shot)
+    super.damage(e, power, color, shot, critical)
     if (alive && !e.hp && isBoss(e)) this.nextBoss = this.time + 15 - this.pressure
   }
 

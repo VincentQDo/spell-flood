@@ -1,12 +1,21 @@
 // PREVIEW=http://127.0.0.1:3000/ node tests/audio.mjs
 // node tests/audio.mjs --portable
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { createReadStream } from 'node:fs'
+import { createServer } from 'node:http'
 import { chromium } from 'playwright'
 import { previewUrl } from './preview-url.mjs'
 
 const portable = process.argv.includes('--portable')
-const base = portable ? 'http://localhost/' : previewUrl
+// Serve just the standalone file, as in tests/browser.mjs. Streaming avoids
+// transferring 52 MiB over the automation protocol in one message.
+const documentServer = createServer((req, res) => {
+  if (req.url !== '/') return res.writeHead(404).end()
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
+  createReadStream(new URL('../release/Spell-Flood.html', import.meta.url)).pipe(res)
+})
+if (portable) await new Promise((ready) => documentServer.listen(0, '127.0.0.1', ready))
+const base = portable ? 'http://127.0.0.1:' + documentServer.address().port + '/' : previewUrl
 const errors = []
 
 function attachMeter() {
@@ -43,8 +52,9 @@ function attachMeter() {
     return decoding
   }
 
-  async function measure(ms) {
-    const samples = new Float32Array(4096)
+  async function measure(ms, size = 4096) {
+    const samples = new Float32Array(size)
+    for (const meter of meters.values()) meter.fftSize = size
     let peak = 0,
       power = 0,
       count = 0,
@@ -64,7 +74,8 @@ function attachMeter() {
         count++
       }
       await new Promise((resolve) => setTimeout(resolve, 16))
-    } while (performance.now() < end)
+      // Keep the minimum reading count even if a frame stalls.
+    } while (performance.now() < end || (count < 4 && performance.now() < end + 6000))
     return { peak, rms: Math.sqrt(power / count), count, audible }
   }
   window.audioTest = { measure, files }
@@ -87,10 +98,9 @@ try {
     errors.push(r.failure()?.errorText + ' ' + r.url().slice(0, 160))
   })
   if (portable) {
-    const body = await readFile(new URL('../release/Spell-Flood.html', import.meta.url))
+    page.setDefaultNavigationTimeout(45000)
     await page.route('**/*', (route) => {
-      if (route.request().url() === base)
-        return route.fulfill({ contentType: 'text/html; charset=utf-8', body })
+      if (route.request().url() === base) return route.continue()
       errors.push('Unexpected portable dependency ' + route.request().url().slice(0, 160))
       return route.abort()
     })
@@ -104,12 +114,12 @@ try {
       .click()
   const key = (name) => page.keyboard.press(name)
   const effects = page.locator('input[data-set=sfx]')
-  async function listen(label, duration, silent = false, settle = 450) {
+  async function listen(label, duration, silent = false, settle = 450, size = 4096) {
     // Discard button tones, audio ramps and samples left over in the FFT window.
     if (settle) await page.waitForTimeout(settle)
     const { peak, rms, count, audible } = await page.evaluate(
-      (ms) => window.audioTest.measure(ms),
-      duration,
+      ([ms, size]) => window.audioTest.measure(ms, size),
+      [duration, size],
     )
     console.log(
       label,
@@ -140,13 +150,18 @@ try {
   assert.ok(loud > quiet * 1.5, 'Effects slider did not increase the preview level')
   await click('soundtest')
   await effects.fill('100')
-  const pads = await page.locator('.test-sample').evaluateAll((all) => all.map((b) => b.dataset.do))
-  assert.equal(pads.length, 18)
-  for (const id of pads) {
-    await click(id)
-    const meter = await page.evaluate(() => window.audioTest.measure(235))
-    assert.ok(meter.peak > 0.025 && meter.peak < 0.72, id + ' peak ' + meter.peak)
-    assert.equal(await page.locator('.test-sample[aria-current]').getAttribute('data-do'), id)
+  for (const [group, count] of Object.entries({ weapons: 15, spells: 12, warnings: 3, skills: 6 })) {
+    await click('samplebank-' + group)
+    const pads = await page
+      .locator('.test-sample:visible')
+      .evaluateAll((all) => all.map((b) => b.dataset.do))
+    assert.equal(pads.length, count)
+    for (const id of pads) {
+      await click(id)
+      const meter = await page.evaluate(() => window.audioTest.measure(235))
+      assert.ok(meter.peak > 0.025 && meter.peak < 0.72, id + ' peak ' + meter.peak)
+      assert.equal(await page.locator('.test-sample[aria-current]').getAttribute('data-do'), id)
+    }
   }
   await key('m')
   await listen('Muted preview', 320, true)
@@ -182,11 +197,14 @@ try {
     () =>
       parseInt(document.querySelector('#visibleFoes')?.textContent.replaceAll(',', ''), 10) > 1000,
   )
-  await listen('Sandbox crowd combat', 1300)
+  // The 1,000+ enemy fixture can leave hundreds of milliseconds between
+  // analyser polls on software Canvas. Look back ~340 ms per poll and
+  // leave room to drain that history before measuring silence.
+  await listen('Sandbox crowd combat', 4000, false, 800, 16384)
   await key('m')
-  await listen('Sandbox crowd muted', 1000, true)
+  await listen('Sandbox crowd muted', 2000, true, 800, 16384)
   await key('m')
-  await listen('Sandbox crowd unmuted', 1300)
+  await listen('Sandbox crowd unmuted', 4000, false, 800, 16384)
   await page.waitForFunction(() => !window.audioTest.files.pending)
   const { decoded, failed } = await page.evaluate(() => window.audioTest.files)
   assert.deepEqual(errors, [])
@@ -194,6 +212,7 @@ try {
   assert.equal(decoded, 4)
   console.log(decoded, 'samples decoded without errors.')
 } finally {
+  if (portable) documentServer.close()
   await browser.close()
   if (errors.length) console.error(errors)
 }
