@@ -21,6 +21,8 @@ The hot loops in `worldArt.js` and `crowd.js` choose the same four 120 ms travel
 
 ## Existing boss timings
 
+Afterglow uses 28 poses for each action. Charge progress uses distance to the locked endpoint. The Ash King lowers his hands as Meteor Rain ends. Transformation crests share the phase clock and are suppressed by reduced motion. The last sparks of a defeat can outlive the body. All damage, warnings and XP still follow the simulation.
+
 | Actor | Live clips | Studies |
 |---|---|---|
 | Oathbreaker | Arrival, movement, shield windup, Sundering Arc during charge, phase change, recovery and defeat | Shield Flare |

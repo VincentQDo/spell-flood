@@ -1,6 +1,14 @@
-# Spell Flood 2.4.0 · Wings over the Moonwell
+# Spell Flood 2.5.0 · Afterglow
 
 Choose a hero and explore the Moonwell in **Campaign** or **Sandbox**. Both use the same 8192 × 6144 map. The camera follows your hero. The game runs locally in a web browser using Phaser 3.90, WebGL 2 and Canvas.
+
+## New in 2.5.0
+
+- **Move and cast.** Each hero and weapon has twice as many poses, with smoother turns, more continuous strides and a glow that follows the casting hand. Each hero has a distinct dash trail and skill aura.
+- **Watch the bosses.** Oathbreaker and Ash King use 28 poses per action. Watch the shield and crown at half health. Existing warning windows, hit rules and save data are unchanged.
+- **Inspect the art.** The [Afterglow viewer](art/motion/README.md) compares both revisions in slow motion, exports transparent strips and includes 207 printable sheets. The two additional bosses are available in rehearsal. The game download excludes this reference collection.
+
+[Afterglow playtest and performance notes](tests/afterglow.md)
 
 ## New in 2.4.0
 
@@ -95,7 +103,7 @@ Open the hosted game over HTTPS. On the title screen, **Offline ready** means th
 - **Android** — In Chrome, use **Install app** or **Add to Home screen**. The game also offers **Settings → Saves → Install game** when the browser supplies an installation prompt.
 - **Fullscreen** — The battlefield adapts to the available phone viewport in portrait and landscape. The mobile camera follows your hero, and controls account for cutouts and the home indicator. Use the fullscreen button where supported. Launching the installed app from the home screen also removes the browser toolbar. The operating system controls any remaining system bars.
 - **Touch** — Drag anywhere away from buttons with one thumb. Use the other to dash or cast your skill. Switching apps pauses combat.
-- **Offline repairs and updates** — If a download is incomplete, tap the status below the title menu and choose **Retry download** while connected. To upgrade, stay online until the badge says **Update ready**. Close every Spell Flood tab and the installed copy. Reopen the game and check for **v2.3.0** and **Offline ready**. If the old version still appears, let the download finish before closing and reopening again.
+- **Offline repairs and updates** — If a download is incomplete, tap the status below the title menu and choose **Retry download** while connected. To upgrade, stay online until the badge says **Update ready**. Close every Spell Flood tab and the installed copy. Reopen the game and check for **v2.5.0** and **Offline ready**. If the old version still appears, let the download finish before closing and reopening again.
 
 The service worker caches the code, art, fonts, music and sound effects in Cache Storage. Saves use localStorage. Some phones give the installed app a separate storage area. Before installing, export a backup in **Settings → Saves**, then import it from the installed game's title screen if needed.
 

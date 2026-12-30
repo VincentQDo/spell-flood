@@ -10,7 +10,7 @@ Each 120 × 48 bolt cell has a fixed-power head at x=80..111. On first decode, t
 
 ## Event strips
 
-All positions below are center anchors. Each active effect samples eight frames by normalized lifetime. The original effect, label or world object remains available during decode. Reduced motion holds a single pose for animated contacts and hides afterimages. Particle banks contain eight variants each and sample six frames per pooled spark. Fast mode trims decorative sparks and draws the remaining ones as small squares.
+All positions below are center anchors. Each active effect samples its full strip by normalized lifetime. The five hero dash wakes rotate with the dash angle and start at the departure point. A separate aura follows the caster during the skill. The [Afterglow viewer](../art/motion/README.md) lists every pose and duration. The original effect, label or world object remains available during decode. Reduced motion holds a single pose for animated contacts and hides afterimages. Particle banks contain eight variants each and sample six frames per pooled spark. Fast mode trims decorative sparks and draws the remaining ones as small squares.
 
 | ID | Trigger and anchor | Lifetime in seconds | Layer and fallback |
 | --- | --- | --- | --- |
