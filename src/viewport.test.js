@@ -26,7 +26,7 @@ test('phone frames follow the display and keep adaptive buffers integral', () =>
   }
 })
 
-test('World camera tracks the full screen and clips within terrain at every zoom', () => {
+test('World camera tracks the full screen and clips within terrain and ignores every historical zoom preference', () => {
   const world = { width: 8192, height: 6144 }
   const run = { world, player: {} }
   for (const [w, h] of [...devices, [280, 1600]]) {
@@ -40,6 +40,7 @@ test('World camera tracks the full screen and clips within terrain at every zoom
           assert.ok(inView(v, x, y))
           assert.ok(v.x >= 0 && v.x + v.w <= world.width)
           assert.ok(v.y >= 0 && v.y + v.h <= world.height)
+          assert.equal(v.zoom, 0.75)
           assert.equal(v.w * v.zoom, frame.width)
           assert.equal(v.h * v.zoom, frame.height)
         }

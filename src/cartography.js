@@ -1,10 +1,8 @@
 import { destination } from './sites.js'
-import { scales } from './worldArt.js'
 import { icon } from './icons.js'
 
 export const expeditionTools = () => `<aside id="survey">
 <button data-do="atlas" title="World map and shrines" aria-label="World map and shrines"><canvas id="tracker" width="144" height="108"></canvas><span id="quest"></span></button>
-<div class="row"><button aria-label="Zoom out" data-do="zoom-out">−</button><span id="zoomLevel"></span><button aria-label="Zoom in" data-do="zoom-in">+</button></div>
 </aside>`
 function marker(c, x, y, size, fill, stroke) {
   c.beginPath()
@@ -37,9 +35,6 @@ function createPanel(root, img) {
     hud: document.getElementById('hud'),
     foes: document.getElementById('visibleFoes'),
     quest: root.querySelector('#quest'),
-    zoom: root.querySelector('#zoomLevel'),
-    plus: root.querySelector('[data-do=zoom-in]'),
-    minus: root.querySelector('[data-do=zoom-out]'),
   }
   panels.set(root, panel)
   return panel
@@ -93,11 +88,10 @@ function tracker(run, panel, v, changed) {
 // centers inside the current viewport, not the number simulated or assigned to a wave.
 export function survey(run, img) {
   const v = run.view
-  if (!v || (run.lastSurvey + 0.125 > run.time && run.lastZoom === run.zoomIndex)) return
+  if (!v || run.lastSurvey + 0.125 > run.time) return
   const root = document.getElementById('survey')
   if (!root) return
   const panel = panels.get(root) ?? createPanel(root, img)
-  run.lastZoom = run.zoomIndex
   run.lastSurvey = run.time
   const playerX = (run.player.x - v.x) / v.w
   const playerY = (run.player.y - v.y) / v.h
@@ -110,8 +104,7 @@ export function survey(run, img) {
     panel.foes.firstChild.data = count.format(run.visible)
   }
   const progress = run.homecoming ? 5 : run.litSites
-  const changed =
-    panel.progress !== progress || panel.zoomIndex !== run.zoomIndex || panel.beacon !== run.beacon
+  const changed = panel.progress !== progress || panel.beacon !== run.beacon
   if (panel.progress !== progress) {
     panel.progress = progress
     panel.quest.textContent = run.homecoming
@@ -119,12 +112,6 @@ export function survey(run, img) {
       : run.litSites === 4
         ? 'Return home'
         : 'Shrines  ' + run.litSites + '/4'
-  }
-  if (panel.zoomIndex !== run.zoomIndex) {
-    panel.zoomIndex = run.zoomIndex
-    panel.zoom.textContent = Math.round(v.zoom * 100) + '%'
-    panel.plus.disabled = run.zoomIndex === scales.length - 1
-    panel.minus.disabled = run.zoomIndex === 0
   }
   panel.beacon = run.beacon
   tracker(run, panel, v, changed)

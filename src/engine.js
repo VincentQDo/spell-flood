@@ -1,6 +1,7 @@
+import { bodyHalf, eliteScale, fallback } from './bodyScale.js'
 import { resetArt } from './moonwell.js'
 import Phaser from 'phaser'
-import { approachCues, specialWarning, telegraph, releaseCues } from './arrivalArt.js'
+import { approachCues, crownGuide, specialWarning, telegraph, releaseCues } from './arrivalArt.js'
 import {
   BattleFeedback,
   dashMeter,
@@ -30,7 +31,6 @@ import { HEROES } from './heroes.js'
 import { paintActiveSkill, paintSkill, warmSkills, companions } from './heroArt.js'
 import { HeroPose, drawPose } from './heroPose.js'
 import { paintImpact, paintSpark, paintSpellAccent, sparkFamily, warmImpacts } from './combatFx.js'
-import { WeaponFx } from './weaponFx.js'
 import { MODS, allIds } from './modifiers.js'
 import { RUNES } from './sim.js'
 import {
@@ -52,10 +52,6 @@ import { shatter, drawShard, impact } from './impact.js'
 const TAU = Math.PI * 2
 const feet = {
   hero: 15,
-  ranger: 15,
-  knightess: 15,
-  kitsune: 15,
-  tempest: 15,
   dragon: 36,
   burrower: 13,
   warder: 15,
@@ -76,10 +72,6 @@ const feet = {
 }
 const focus = {
   hero: [24, -10],
-  ranger: [32, 6],
-  knightess: [26, -14],
-  kitsune: [30, -10],
-  tempest: [26, 6],
 }
 const glowCache = new Map()
 function glowTexture(color) {
@@ -161,10 +153,14 @@ function label(c, x, y, v, color, size = 26) {
   c.fillStyle = color
   c.fillText(v, x, y)
 }
-function blit(c, img, x, y, frame, flip) {
+function blit(c, img, x, y, frame, flip, key, elite) {
   const s = img.height
+  const body = fallback[key]
+  const factor = elite ? eliteScale : 1
+  const size = body ? body.size * factor : 2 * s
+  y += (body?.shift ?? 0) * factor
   if (flip) c.scale(-1, 1)
-  c.drawImage(img, frame * s, 0, s, s, (flip ? -x : x) - s, y - s, s * 2, s * 2)
+  c.drawImage(img, frame * s, 0, s, s, (flip ? -x : x) - size / 2, y - size / 2, size, size)
   if (flip) c.scale(-1, 1)
 }
 // The same nearest-enemy query drives aim and the next primary bolt.
@@ -399,7 +395,6 @@ class Arena extends Phaser.Scene {
     this.heroPose = null
     this.elementFx = []
     this.cleaves = []
-    this.weaponFx = new WeaponFx()
     this.fallen = []
     this.clearedCircles = []
     this.bossTracks = new WeakMap()
@@ -440,24 +435,25 @@ class Arena extends Phaser.Scene {
     this.useCrowdBatch = !this.mobile || run.legion || run.stock?.population >= 350
     if (!this.useCrowdBatch) this.batch = null
     if (this.useCrowdBatch && !this.gpuActive && this.api.settings.graphics !== 'full') {
-      // Warm the starting zoom and the two widest views before play.
+      // Prepare both backing resolutions at the fixed world scale.
       // Switching down during a burst must never decode the terrain then.
       this.batch ??= new Crowd(this.mapImage)
       for (const scale of [reducedScale, 1]) {
         this.batch.resize(scale, this.frame)
         this.batch.prepare(this.art, feet, run.view.zoom)
-        this.batch.prepare(this.art, feet, 0.5)
-        this.batch.prepare(this.art, feet, 0.375)
       }
     }
     this.face = false
     this.lastCD = 0
   }
   syncFrame() {
-    if (this.mobile && !this.run.photo) {
+    if (this.mobile) {
       if (this.frameDirty || this.frame === standardFrame) {
         this.frameDirty = false
-        this.frame = phoneFrame(innerWidth, innerHeight)
+        this.frame = phoneFrame(
+          document.documentElement.clientWidth,
+          document.documentElement.clientHeight,
+        )
         return true
       }
     } else if (this.frame !== standardFrame) {
@@ -624,7 +620,7 @@ class Arena extends Phaser.Scene {
                 ? e.duration
                 : type === 'skill'
                   ? 0.72
-                  : e.hero === 'tempest' || type === 'lightning' || type === 'deflect'
+                  : type === 'lightning' || type === 'deflect'
                     ? 0.32
                     : 0.52,
           })
@@ -797,13 +793,9 @@ class Arena extends Phaser.Scene {
         this.sparks(x, y, '#ffe08c', 30, 340)
         this.shake = 0.18
         break
-      case 'melee':
-        this.weaponFx.strike(e, this.spellCache.resolve(this.run))
-        break
       case 'cast': {
         this.heroPose.event(e)
         this.feedback.cast(e)
-        if (e.melee) break
         if (e.charged || this.clock - this.lastCast >= 0.13) {
           this.lastCast = this.clock
           const style = this.run.mods && this.spellCache.resolve(this.run)
@@ -916,7 +908,6 @@ class Arena extends Phaser.Scene {
         recoil ? recoil * Math.sin(this.clock * 67) : this.feedback.kickX,
         recoil ? recoil * Math.sin(this.clock * 83) : this.feedback.kickY,
       )
-    this.weaponFx.advance(dt)
     this.expire(this.cleaves, dt)
     this.expire(this.fallen, dt)
     this.expire(this.clearedCircles, dt)
@@ -955,6 +946,7 @@ class Arena extends Phaser.Scene {
         : e.state === 'move' || e.state === 'charge'
     const frame = (walking ? 4 : 0) + (Math.floor(t * (walking ? 11 : 6) + (e.id || 0)) % 4)
     const { x, y } = position
+    const half = isHero ? 0 : bodyHalf(e)
     const flip = isHero ? this.face : e.dx < 0
     if (isHero) {
       glow(c, x, y, 55, e.haste ? '#ffda34' : HEROES[k].color, 0.32)
@@ -968,17 +960,27 @@ class Arena extends Phaser.Scene {
       }
     } else {
       if (e.age < 0.38) c.globalAlpha = 0.5 + e.age
-      if (e.slow) ellipse(c, x, y + feet[k] * 2, e.r + 6, 10, '#7eeaff', 2)
+      ellipse(c, x, y + half - 4, half * 0.73, Math.min(13, half * 0.2), '#03062188')
+      if (e.slow) ellipse(c, x, y + half, e.r + 6, 10, '#7eeaff', 2)
     }
     if (k === 'dragon') glow(c, x, y, 118, e.enraged ? '#ff962b' : '#45dcff', 0.52)
     if (k === 'moth') {
       glow(c, x, y, 105, e.enraged ? '#ed58cc' : '#8464e5', 0.45)
     }
     const regional = !isHero && drawRegionalActor(this, c, e)
-    if (!regional) blit(c, this.art[k], x, y, frame, flip)
+    if (!regional) blit(c, this.art[k], x, y, frame, flip, k, e.elite)
     if (k === 'dragon' && walking) glow(c, x + (flip ? -16 : 16), y, 49, '#70eeff', 0.72)
     if (k === 'moth') glow(c, x, y + 8, 27, walking ? '#ff4cd9' : '#40e7ff', 0.56)
     c.globalAlpha = 1
+    if (
+      !this.run.photo &&
+      (k === 'knight' || k === 'king' || k === 'brute') &&
+      e.state !== 'charge'
+    ) {
+      // The thin ring is the contact radius, independent of blade and cape.
+      ellipse(c, x, y, e.r, e.r, '#150c23b0', 4)
+      ellipse(c, x, y, e.r, e.r, e.enraged ? '#ff9974cc' : '#ffedac9c', 2)
+    }
     if (isHero) {
       const [offset, dy] = focus[k]
       glow(
@@ -992,7 +994,7 @@ class Arena extends Phaser.Scene {
       if (e.haste) mark(c, x + 20, y - 33, 6, '#ffdb60')
     } else if (e.flash && !regional) {
       c.globalAlpha = this.api.settings.reduced ? 0.32 : this.dense ? 0.46 : 0.72
-      blit(c, this.art[k + 'flash'], x, y, frame, flip)
+      blit(c, this.art[k + 'flash'], x, y, frame, flip, k, e.elite)
       c.globalAlpha = 1
     }
     if (
@@ -1006,20 +1008,20 @@ class Arena extends Phaser.Scene {
     ) {
       const r = e.r - 1
       c.fillStyle = '#110d21'
-      c.fillRect(x - r - 2, y - feet[k] * 2 - 9, r * 2 + 4, 7)
+      c.fillRect(x - r - 2, y - half - 9, r * 2 + 4, 7)
       c.fillStyle = e.slow ? '#87e7ff' : '#ff6581'
-      c.fillRect(x - r, y - feet[k] * 2 - 7, (2 * r * e.hp) / e.maxHp, 3)
+      c.fillRect(x - r, y - half - 7, (2 * r * e.hp) / e.maxHp, 3)
     }
     if (!this.run.photo && !isHero && (e.elite || e.venom || e.marked || e.burn))
-      badges(c, e, y - feet[k] * 2 - (e.state === 'aim' ? 29 : 0))
-    if (!this.run.photo && e.state === 'aim') label(c, x, y - feet[k] * 2 - 11, '!', '#ff7a52', 31)
+      badges(c, e, y - half - (e.state === 'aim' ? 29 : 0))
+    if (!this.run.photo && e.state === 'aim') label(c, x, y - half - 11, '!', '#ff7a52', 31)
   }
   setOutput(scale) {
     const canvas = this.game.canvas
     const { width, height } = this.frame
     if (canvas.width === width * scale && canvas.height === height * scale) return
     this.scale.resize(width * scale, height * scale)
-    // Desktop and 16:9 photo previews still use the original stage sizing.
+    // Desktop uses the original stage sizing.
     canvas.style.width = '1280px'
     canvas.style.height = '720px'
   }
@@ -1082,7 +1084,7 @@ class Arena extends Phaser.Scene {
     if (fast) this.batch.foreground(this, c, run, t, feet)
     else paintCrowd(this, c, run, t, feet)
     // The benchmark samples every painted frame. HUD text refreshes at 8 Hz.
-    if (run.legion) globalThis.spellFloodFrameProbe?.(run.visible, run.time)
+    globalThis.spellFloodFrameProbe?.(run.visible, run.time, run, this)
     beaconLabel(c, run, t, calm)
     if (run.gems) {
       const view = run.view
@@ -1097,7 +1099,7 @@ class Arena extends Phaser.Scene {
     for (const f of this.fx)
       if (f.kind === 'ghost' && !calm) {
         c.globalAlpha = (1 - f.age / f.life) * 0.45
-        const scale = 1.18 * Math.max(1, 0.72 / run.view.zoom)
+        const scale = 1.18
         drawPose(c, f.key, f.frame, f.x, f.y, 1, scale, this.heroPose.weapon)
       }
     c.globalAlpha = 1
@@ -1153,7 +1155,6 @@ class Arena extends Phaser.Scene {
       }
     }
     c.globalAlpha = 1
-    this.weaponFx.draw(c, run.view, calm, this.fast || this.dense)
     paintLaunch(c, this.feedback.launch, calm, run.view.zoom)
     paintContact(c, this.feedback.contact, calm)
     for (const f of this.fallen)
@@ -1163,7 +1164,11 @@ class Arena extends Phaser.Scene {
     // Keep incoming attacks visible through the player's own volleys.
     if (run.world && !run.photo) approachCues(c, run)
     const scale = Math.max(1, 0.9 / run.view.zoom)
-    if (!run.photo) releaseCues(c, this.specials, this.clearedCircles, calm, scale)
+    if (!run.photo) {
+      releaseCues(c, this.specials, this.clearedCircles, calm, scale)
+      // A locked field can remain visible after its caster leaves the view.
+      for (const e of run.enemies) if (e.type === 'king' && e.hp > 0) crownGuide(c, e)
+    }
     if (warnings?.length) {
       for (const w of warnings) {
         if (w.source === 'fissure') faultWarning(c, w, calm)
@@ -1178,8 +1183,6 @@ class Arena extends Phaser.Scene {
     c.translate(hero.x, hero.y)
     if (!calm && this.heroPose.action === 'Technique' && !this.heroPose.preparing)
       recoilPose(c, this.feedback.launch)
-    const focusScale = Math.max(1, 0.72 / run.view.zoom)
-    c.scale(focusScale, focusScale)
     c.translate(-hero.x, -hero.y)
     this.actor(c, p, true, t, hero)
     c.restore()

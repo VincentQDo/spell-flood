@@ -2,14 +2,21 @@
 // A runtime key is relative to art/moonwell/atlas, without the PNG extension.
 const landmarks = /\/(verdant-oath|prism-spring|caldera-altar|petal-throne|vesper-well)(-aura)?$/
 export function selection(key) {
+  if (/^icons\/(hud|menu)\/weapons\/(?!astrolabe$)/.test(key)) return 'reference'
+  if (/^ui\/sigils\/(?!(starfall|dash|nova)$)/.test(key)) return 'reference'
+  if (/^ui\/cooldown\/(forest|rose)\//.test(key)) return 'reference'
+  if (key.startsWith('bolts/') && !key.startsWith('bolts/astrolabe/')) return 'reference'
+  if (key.startsWith('effects/strips/skill-') && !key.startsWith('effects/strips/skill-orin-'))
+    return 'reference'
+  if (/^effects\/motion\/(dash|aura)-(?!orin$)/.test(key)) return 'reference'
+  if (/^effects\/sheets\/1[0-3]-/.test(key)) return 'reference'
   if (/^effects\/motion\/crest-(eclipse|wyrm)$/.test(key)) return 'rehearsal'
   if (key.startsWith('world/')) return landmarks.test(key) ? 'game' : 'reference'
   if (/^effects\/strips\/fx-(52|53|55)-/.test(key)) return 'rehearsal'
   if (/^mobs\/strips\/M(04|08|12|16)-/.test(key)) return 'rehearsal'
-  if (/^bosses\/.*-05-(shield-flare|crown-orbit)$/.test(key)) return 'rehearsal'
   if (key.startsWith('bosses/') && !/^bosses\/strips\/B0[14]-/.test(key)) return 'rehearsal'
   if (key.startsWith('hazards/') && !key.startsWith('hazards/strips/H01-')) return 'rehearsal'
-  if (key.endsWith('/skill-yuzu-foxfire') || key.endsWith('/fx-32-silkstep')) return 'reference'
+  if (key.endsWith('/fx-32-silkstep')) return 'reference'
   if (/^(ui|icons)\//.test(key)) return 'interface'
   // HeroRig paints equipped poses from local pieces. Old strip timings remain available.
   return /^(bolts|effects|mobs|bosses|hazards)\//.test(key) ? 'game' : 'reference'

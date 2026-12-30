@@ -10,7 +10,7 @@ const bars = [6, 14, 24, 10, 34, 22, 42, 14, 26, 10, 6]
   .map((height, i) => `<i style="height:${height}px;animation-delay:${i * 25}ms"></i>`)
   .join('')
 const wave = `<span class="test-wave" aria-hidden="true">${bars}</span>`
-const banks = { weapons: 'Weapons', spells: 'Spells', skills: 'Skills', warnings: 'Warnings' }
+const banks = { weapons: 'Rod', spells: 'Spells', skills: 'Skills', warnings: 'Warnings' }
 const outputs = { mobile: 'Phone speakers', balanced: 'Headphones', cinematic: 'Big speakers' }
 
 function hint(settings) {
@@ -79,7 +79,7 @@ export function soundTest(settings, { asset, btn, bolt, close, touch, vibrate })
         `<button data-do="samplebank-${id}" aria-pressed="${id === 'weapons'}" aria-controls="test-${id}">${name}</button>`,
     )
     .join('')
-  const weapons = Object.values(WEAPONS)
+  const weapons = [WEAPONS.astrolabe]
     .map((w) =>
       previewButton('weapon_' + w.id, w.color, weaponIcon(w.id), w.name, HEROES[w.hero].name),
     )
@@ -88,7 +88,7 @@ export function soundTest(settings, { asset, btn, bolt, close, touch, vibrate })
     .map(([id, r]) => previewButton(id, r.color, bolt(id), r.name))
     .join('')
   const skills =
-    Object.entries(HEROES)
+    [['hero', HEROES.hero]]
       .map(([id, h]) => {
         const img = `<img src="${asset('skills/' + id + '.png')}" width="48" height="48" alt="">`
         return previewButton(id, h.color, img, h.skill, h.name)

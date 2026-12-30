@@ -31,15 +31,15 @@ test('camera follows smoothly, clamps all four corners at every zoom and keeps t
 test('portrait and landscape phones have the same world framing across both modes and crowd sizes', () => {
   const games = [new Campaign(), new Wildlands(), new Wildlands({ legion: true })]
   for (const frame of [phoneFrame(393, 852), phoneFrame(852, 393)]) {
-    for (const [zoomIndex, scale] of scales.entries()) {
+    for (const zoomIndex of scales.keys()) {
       const views = games.map((game) => {
         game.zoomIndex = zoomIndex
         return camera(game, 0, true, frame)
       })
       assert.deepEqual(views[0], views[1])
       assert.deepEqual(views[0], views[2])
-      assert.equal(views[0].w, frame.width / scale)
-      assert.equal(views[0].h, frame.height / scale)
+      assert.equal(views[0].w, frame.width / 0.75)
+      assert.equal(views[0].h, frame.height / 0.75)
     }
   }
 })

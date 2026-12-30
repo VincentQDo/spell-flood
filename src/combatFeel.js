@@ -118,7 +118,7 @@ export function recoilPose(c, f) {
 export function paintLaunch(c, f, calm, zoom) {
   if (f.melee || f.age >= f.life) return
   const t = calm ? 0.35 : f.age / f.life
-  const size = (f.charged ? 1.3 : 1) * Math.max(1, 0.6 / zoom)
+  const size = f.charged ? 1.3 : 1
   c.save()
   c.translate(f.x, f.y)
   c.rotate(f.angle)
@@ -164,7 +164,7 @@ export function paintContact(c, f, calm) {
 export function dashMeter(c, hero, p, zoom) {
   const ready = p.cooldown <= 0
   const progress = ready ? 1 : Math.max(0, 1 - p.cooldown / p.dashCD)
-  const scale = Math.max(1, 0.72 / zoom)
+  const scale = 1
   c.save()
   c.translate(hero.x, hero.y + 27)
   c.scale(scale, scale)

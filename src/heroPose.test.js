@@ -1,26 +1,25 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { HEROES, TIMING } from './heroes.js'
+import { TIMING } from './heroes.js'
 import { HeroPose, facing } from './heroPose.js'
 import { HeroMotion } from './motion.js'
 import { Campaign } from './campaign.js'
 import { Run } from './sim.js'
 import { snapshot } from './saves.js'
 import { clipMeta } from './moonwell.js'
-import { scales } from './viewport.js'
+import { worldScale } from './viewport.js'
 import { WEAPONS } from './weapons.js'
 import { enableProgress } from './progression.js'
 import { castCraft, tickCraft } from './spellcraft.js'
 import legacy from '../art/moonwell/runtime.json' with { type: 'json' }
-import { paintHero, stride } from './heroRig.js'
+import { paintHero } from './heroRig.js'
 import { cropPose } from './heroFrames.js'
 import { FOOT_X, FOOT_Y } from './heroPixels.js'
-import { isMelee } from './melee.js'
 
 const dt = 1 / 60
 const elapsed = (clip, end = clip.n) => clip.ms.slice(0, end).reduce((sum, ms) => sum + ms, 0)
 
-test('all 360 hero clips and 120 technique strips share a foot anchor at 48,75', () => {
+test('all 72 Orin clips and eight Moonwell Rod technique strips share a foot anchor at 48,75', () => {
   const bodies = new Set()
   const techniques = new Set()
   for (const { hero, id } of Object.values(WEAPONS)) {
@@ -69,25 +68,17 @@ test('all 360 hero clips and 120 technique strips share a foot anchor at 48,75',
       }
     }
   }
-  assert.equal(bodies.size, 360)
-  assert.equal(techniques.size, 120)
+  assert.equal(bodies.size, 72)
+  assert.equal(techniques.size, 8)
 })
 
-test('the boot plants, pushes off and returns without skipping at either contact', () => {
-  for (const run of [true, false]) {
-    const contact = run ? 0.34 : 0.54
-    const reach = run ? 9.5 : 5.5
-    assert.equal(stride(0, run).reach, reach)
-    assert.equal(stride(contact, run).reach, -reach)
-    assert.equal(stride(contact / 2, run).lift, 0)
-    assert.ok(stride((1 + contact) / 2, run).lift > 5)
-    for (const t of [0, contact]) {
-      const dt = 1e-6
-      const before = stride(t - dt, run)
-      const after = stride(t + dt, run)
-      const velocity = (after.reach - before.reach) / (2 * dt)
-      assert.ok(Math.abs(velocity + (2 * reach) / contact) < 0.001)
-      for (const p of ['lift', 'toe', 'heel']) assert.ok(Math.abs(before[p] - after[p]) < 0.001)
+test('Orin loops both glide speeds without a jump in the rod or robes', () => {
+  for (const action of ['Walk', 'Run']) {
+    for (let face = 0; face < 8; face++) {
+      const from = paintHero('hero', 'astrolabe', action, face, 0)
+      const to = paintHero('hero', 'astrolabe', action, face, 1)
+      assert.deepEqual(to.grip, from.grip)
+      assert.deepEqual(to.rgba, from.rgba)
     }
   }
 })
@@ -115,7 +106,7 @@ test('thumb pressure controls stride cadence and running uses all the in-between
   assert.equal(frames.size, clipMeta(pose.key).n)
 })
 
-test('at every zoom the glow stays on the grip and a cold turn draws the requested frame offline', (t) => {
+test('at the fixed scale the glow stays on the grip and a cold turn draws the requested frame offline', (t) => {
   const pose = new HeroPose(new Campaign())
   const fetch = t.mock.method(globalThis, 'fetch', () => {
     throw Error('offline')
@@ -151,22 +142,19 @@ test('at every zoom the glow stays on the grip and a cold turn draws the request
     const { rgba, grip } = paintHero(pose.hero, pose.weapon, action, face, frame / n)
     const { left, top, w, h } = cropPose(rgba)
     const unit = 1.18 * 2
-    for (const zoom of scales) {
-      const focus = Math.max(1, 0.72 / zoom)
-      assert.ok(pose.draw(c, 180, 220, zoom, 1.18, glow))
-      const [img, x, y, width, height] = sprite
-      assert.deepEqual([img.width, img.height, width, height], [w, h, w * unit, h * unit])
-      assert.ok(img.pixels[(grip[1] - top) * w + grip[0] - left])
-      near((x + (FOOT_X - left) * unit - 180) * focus, 0)
-      near((y + (FOOT_Y - top) * unit - 220) * focus, 27)
-      near(light[0], x + (grip[0] - left) * unit)
-      near(light[1], y + (grip[1] - top) * unit)
-    }
+    assert.ok(pose.draw(c, 180, 220, worldScale, 1.18, glow))
+    const [img, x, y, width, height] = sprite
+    assert.deepEqual([img.width, img.height, width, height], [w, h, w * unit, h * unit])
+    assert.ok(img.pixels[(grip[1] - top) * w + grip[0] - left])
+    near(x + (FOOT_X - left) * unit, 180)
+    near(y + (FOOT_Y - top) * unit, 247)
+    near(light[0], x + (grip[0] - left) * unit)
+    near(light[1], y + (grip[1] - top) * unit)
   }
   assert.equal(fetch.mock.callCount(), 0)
 })
 
-test('thumb hysteresis, stride continuity, diagonal turns, wall clamps and foot planting', () => {
+test('thumb hysteresis, stride continuity, diagonal turns, wall clamps and stopping', () => {
   assert.equal(facing((25 * Math.PI) / 180, 0), 0)
   assert.equal(facing((32 * Math.PI) / 180, 0), 1)
   assert.equal(facing(-(25 * Math.PI) / 180, 0), 0)
@@ -238,8 +226,8 @@ test('30, 60, 90 and 120 Hz playback advances no simulation ticks and changes no
       if (i === hz) {
         const { phase, frame } = pose
         // A paused render may repaint more than once without advancing.
-        pose.draw({}, 0, 0, 1)
-        pose.draw({}, 0, 0, 0.5)
+        pose.draw({}, 0, 0, worldScale)
+        pose.draw({}, 0, 0, worldScale)
         assert.equal(pose.phase, phase)
         assert.equal(pose.frame, frame)
       }
@@ -255,8 +243,7 @@ test('only successful primary volleys release the correct technique, even when t
       enableProgress(run, { echo: 1, fork: 1, haste: 8 })
       Object.assign(run, { weapon: id, awakened })
       const pose = new HeroPose(run)
-      const melee = isMelee(id)
-      const d = melee ? 60 : 140
+      const d = 140
       const target = run.spawn('brute', run.player.x + d, run.player.y + d)
       target.hp = 100000
       run.cast = 0.025
@@ -264,7 +251,6 @@ test('only successful primary volleys release the correct technique, even when t
       assert.equal(pose.action, 'Technique')
       const meta = clipMeta(pose.key)
       assert.ok(pose.frame < meta.releaseFrame)
-      if (melee) target.x += 400
       run.hasRoom = () => false
       assert.equal(run.castSpell(run.runes), false)
       run.cast = 0
@@ -274,10 +260,9 @@ test('only successful primary volleys release the correct technique, even when t
         run.events.some((e) => e.primary),
         false,
       )
-      if (melee) target.x -= 400
-      run.hasRoom = () => !melee
+      run.hasRoom = () => true
       assert.ok(run.castSpell(run.runes), id)
-      const first = melee ? run.player : run.shots[0]
+      const first = run.shots[0]
       tickCraft(run, 0.3)
       castCraft(run, 0, run.player, 1, true)
       run.useSkill()
@@ -297,33 +282,15 @@ test('only successful primary volleys release the correct technique, even when t
   }
 })
 
-test('sustained skills follow the simulation clock, and Sunward samples only cleared shots', () => {
-  for (const hero of Object.keys(HEROES)) {
-    const run = new Run(14, 'normal', hero)
-    const pose = new HeroPose(run)
-    run.skillActive = TIMING[hero].duration
+test('the three Starfall pulses follow the simulation clock', () => {
+  const run = new Run(14)
+  const pose = new HeroPose(run)
+  const { at, duration } = TIMING.hero
+  const frames = at.map((cue) => {
+    run.skillActive = duration - cue
     pose.advance(run, dt)
-    assert.equal(pose.frame, 0)
-    const frames = {
-      hero: [0, 10, 20],
-      ranger: [22],
-      knightess: [0, 0, 0],
-      kitsune: [0, 0, 0, 0],
-      tempest: [0, 14, 28],
-    }
-    for (const [i, cue] of TIMING[hero].at.entries()) {
-      run.skillActive = TIMING[hero].duration - cue
-      pose.advance(run, dt)
-      assert.equal(pose.action, 'Skill')
-      assert.equal(pose.frame, frames[hero][i], hero)
-    }
-  }
-  const run = new Run(44, 'normal', 'knightess')
-  const shot = { x: run.player.x, y: run.player.y, r: 1, hostile: true }
-  const ally = { ...shot, hostile: false }
-  const far = { ...shot, x: shot.x + 500 }
-  run.shots = [ally, far, ...Array(10).fill(shot)]
-  run.useSkill()
-  assert.deepEqual(run.shots, [ally, far])
-  assert.equal(run.events.filter((e) => e.type === 'deflect').length, 4)
+    assert.equal(pose.action, 'Skill')
+    return pose.frame
+  })
+  assert.deepEqual(frames, [0, 10, 20])
 })

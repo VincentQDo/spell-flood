@@ -1,6 +1,7 @@
 // Positions are in arena or scrolling-world units. Times are seconds. The renderer
 // owns its particles and consumes events without affecting the simulation.
 import { regionAt } from './sites.js'
+import { advanceSweep, changePhase, nextBossAttack, rematch, startSweep } from './bossPatterns.js'
 import { approach, encounterView } from './arrivals.js'
 import { HEROES, activateSkill, tickSkill, resetSkill } from './heroes.js'
 import { weaponFor, weaponInterval } from './weapons.js'
@@ -12,10 +13,7 @@ import {
   craftDamage,
   moveCraftShot,
   tickCraft,
-  primeMelee,
-  triggerCounter,
 } from './spellcraft.js'
-import { isMelee, meleeShape } from './melee.js'
 import { SpatialHash, PLAYER_EDGE, ENEMY_EDGE } from './spatial.js'
 import { captureBattle, restoreBattle, captureSandbox, restoreSandbox } from './battleSave.js'
 
@@ -33,7 +31,8 @@ import {
 import { MOB_STATS, pursueMob, releaseMob, mobDamage } from './mobs.js'
 import { readProgress, saveProgress, surgePercent } from './progression.js'
 import { relicWave, rewardDamage } from './rewards.js'
-import { relicKill, thunderStrike } from './relicCombat.js'
+import { secondLight, thunderStrike } from './relicCombat.js'
+import { HASTE_PER_RANK, POWER_PER_RANK } from './modifiers.js'
 
 export const RUNES = {
   fork: { name: 'Fork', color: '#ffd263', desc: 'Split into a fan of three shards.' },
@@ -323,7 +322,7 @@ export class Run {
     this.seed = seed
     this.difficulty = difficulty
     this.mode = MODES[difficulty] ?? MODES.normal
-    this.hero = typeof hero === 'string' && Object.hasOwn(HEROES, hero) ? hero : 'hero'
+    this.hero = 'hero'
     this.weapon = weaponFor(this.hero).id
     this.weaponCasts = 0
     this.awakened = false
@@ -448,7 +447,7 @@ export class Run {
     if (this.world) {
       if (!this.campaign || !['playing', 'reward'].includes(this.status)) return null
       const { runes, unlocked, choices, ...header } = this.#progress()
-      return { ...header, version: 6, battle: captureBattle(this) }
+      return { ...header, version: 7, battle: captureBattle(this) }
     }
     if (this.status === 'reward' || (this.status === 'playing' && !this.time && !this.skill))
       return this.snapshot()
@@ -494,7 +493,7 @@ export class Run {
     }
     const finite = (value, lo, hi) => Number.isFinite(value) && value >= lo && value <= hi
     const list = (array, size) => Array.isArray(array) && array.length === size
-    const scrolling = data?.version === 6 && Campaign !== Run
+    const scrolling = [6, 7].includes(data?.version) && Campaign !== Run
     check(live ? scrolling || data?.version === 5 : [1, 2, 3, 4].includes(data?.version))
     check(Number.isSafeInteger(data.seed))
     check(Challenge ? ['trial', 'rift'].includes(data.challenge) : data.challenge === undefined)
@@ -632,7 +631,7 @@ export class Run {
       return
     }
     this.status = 'reward'
-    if (!this.rewards || this.rewards.legacy || relicWave(this.wave)) this.heal(1)
+    if (!this.rewards || relicWave(this.wave)) this.heal(1)
     this.unlocked = earnedRunes(this.unlockOrder, this.wave)
     if (this.mods) {
       this.emit(this.wave === 9 ? 'won' : 'clear', this.player)
@@ -648,17 +647,16 @@ export class Run {
 
   updateStats() {
     this.castCD = 1 / (1 + 0.25 * this.levels.haste)
-    this.player.dashCD = 1.65 * 0.75 ** this.levels.dash * (this.hero === 'kitsune' ? 0.8 : 1)
-    this.player.maxHp = this.mode.hp + this.levels.heart + (this.hero === 'knightess' ? 1 : 0)
+    this.player.dashCD = 1.65 * 0.75 ** this.levels.dash
+    this.player.maxHp = this.mode.hp + this.levels.heart
     if (this.mods) {
       if (this.world && this.power)
         this.castCD = { run: 0.35, max: 0.235, chaos: 1 / 6 }[this.power]
       else if (this.power === 'chaos') this.castCD = 1 / 6
-      this.castCD /= 1 + 0.1 * this.mods.haste
+      this.castCD /= 1 + HASTE_PER_RANK * this.mods.haste
       this.player.dashCD *= 1 - 0.1 * this.mods.quickstep
       this.player.maxHp += this.mods.vitality
       if (this.rewards?.treasure === 'thunder') this.castCD /= 1.2
-      if (this.rewards?.relics.includes('crown')) this.player.maxHp -= 2
     }
   }
 
@@ -681,7 +679,7 @@ export class Run {
     const depth = campaign ? Math.min(7, Math.max(0, this.wave - 2)) : 0
     const extra = campaign ? Math.max(0, this.wave - 9) : 0
     const growth = this.difficulty === 'relaxed' ? 0.013 : this.difficulty === 'hard' ? 0.07 : 0.037
-    const threat = 1 + depth * depth * growth + extra * (0.45 + 0.045 * extra)
+    const threat = 1 + depth * depth * growth + extra * (0.29 + 0.028 * extra)
     const hp = Math.min(
       95000,
       Math.round(
@@ -798,28 +796,25 @@ export class Run {
     if (p.buffered && p.cooldown <= EPSILON) {
       p.buffered = false
       p.dash = 0.16
-      if (this.rewards?.relics.includes('boots')) this.rewards.dash = { x: p.x, y: p.y }
+      if (this.rewards?.ranks?.path) this.rewards.dash = { x: p.x, y: p.y }
       p.dodged = false
       p.invuln = Math.max(p.invuln, 0.3 + this.levels.dash * 0.07)
       p.cooldown = p.dashCD
       this.emit('dash', p, { angle: Math.atan2(p.dy, p.dx) })
-      if (this.mods && isMelee(this.weapon)) primeMelee(this)
       if (this.levels.surge) {
         if (this.mods) castCraft(this, Math.atan2(p.dy, p.dx), p)
         else this.castSpell(this.runes)
       }
     }
     p.moving = !!(length || p.dash)
-    const speed =
-      p.dash > 0
-        ? this.grid
-          ? 1140
-          : 870
-        : this.walkSpeed * Math.min(1, length) * (this.hero === 'tempest' ? 1.15 : 1)
+    const speed = p.dash > 0 ? (this.grid ? 1140 : 870) : this.walkSpeed * Math.min(1, length)
     const b = this.bounds
     p.x = clamp(p.x + p.dx * dt * speed, b.px, b.px2)
     p.y = clamp(p.y + p.dy * dt * speed, b.py, b.py2)
 
+    // Carry fractional frame time through an accepted release. Waiting for
+    // a target or for projectile capacity never banks a burst of casts.
+    const carry = this.cast > 0 && this.mods ? Math.max(0, dt - this.cast) : 0
     this.cast = Math.max(0, this.cast - dt)
     if (this.cast <= EPSILON && this.castSpell(this.runes)) {
       this.casts++
@@ -829,7 +824,8 @@ export class Run {
           this.castSpell(this.mods ? this.runes : [...this.runes].reverse(), true)
       }
       const interval = this.mods ? weaponInterval(this) : 1
-      this.cast = this.castInterval = this.castCD * interval * (p.haste ? 0.68 : 1)
+      this.castInterval = this.castCD * interval * (p.haste ? 0.68 : 1)
+      this.cast = Math.max(0, this.castInterval - carry)
     }
   }
 
@@ -848,23 +844,8 @@ export class Run {
     return best
   }
 
-  // Target the nearest reachable body. A small foe just outside the arc must
-  // never hide a boss whose larger hit area already extends into the swing.
   weaponTarget() {
-    const p = this.player
-    if (!this.mods || !isMelee(this.weapon)) return this.nearest(p.x, p.y)
-    const { r } = meleeShape(this, this.weapon, 1 + (this.weaponCasts % 6))
-    const nearby = this.targets(p.x, p.y, r, (this.meleeAim ??= []))
-    let best,
-      distance = Infinity
-    for (const e of nearby) {
-      if (e.hp <= 0 || e.approaching) continue
-      const d = (p.x - e.x) ** 2 + (p.y - e.y) ** 2
-      if (d > (r + e.r) ** 2 || d > distance || (d === distance && e.id < best.id)) continue
-      distance = d
-      best = e
-    }
-    return best
+    return this.nearest(this.player.x, this.player.y)
   }
 
   castSpell(runes, secondary = false) {
@@ -928,6 +909,7 @@ export class Run {
       const p = this.player
       s.life -= dt
       if (s.hostile) {
+        if (s.life <= 0) continue // Owner was defeated earlier this tick.
         s.x += s.vx * dt
         s.y += s.vy * dt
         if (inRange(s.x, s.y, p, s.r)) {
@@ -1155,10 +1137,11 @@ export class Run {
   get warnings() {
     const warnings = []
     for (const e of this.enemies) {
-      if (e.state !== 'aim' || e.hp <= 0) continue
+      if (e.state !== 'aim' || e.hp <= 0 || e.pattern === 'orbit') continue
       const progress = clamp(1 - e.timer / e.windup, 0, 1)
       for (const a of e.aim) {
         const marker = { ...a, progress }
+        if (e.pattern === 'flare') marker.flare = true
         if (this.world) {
           marker.originX = e.x
           marker.originY = e.y
@@ -1233,6 +1216,9 @@ export class Run {
 
   release(e) {
     if (releaseMob(this, e)) return
+    if (e.pattern === 'orbit') return startSweep(e)
+    const flare = e.pattern === 'flare'
+    if (flare) delete e.pattern
     const [first] = e.aim
     const kind = first.kind
     if (kind === 'charge') {
@@ -1242,7 +1228,7 @@ export class Run {
       this.emit('charge', e)
     } else {
       e.state = 'rest'
-      e.timer = 0.5
+      e.timer = flare ? 1.1 : 0.5
       if (kind === 'arrow') {
         const speed = (boss(e) ? 255 : 315) * this.mode.speed * (this.grid ? 1.42 : 1)
         for (const a of e.aim) {
@@ -1251,6 +1237,7 @@ export class Run {
             kind: 'enemy',
             hostile: true,
             source: e.type,
+            caster: e.id,
             x: e.x,
             y: e.y,
             r: a.r,
@@ -1268,6 +1255,10 @@ export class Run {
       }
     }
     e.aim = []
+    if (e.type === 'knight' && (kind === 'charge' || flare)) {
+      e.attackCD = 0
+      return
+    }
     e.attackCD =
       e.type === 'king'
         ? e.hp < e.maxHp / 2
@@ -1340,14 +1331,18 @@ export class Run {
     if (e.attackCD > 0 || (!world && (e.x < 66 || e.x > 1214 || e.y < 92 || e.y > 642))) return
     if (ranged && distance < 560 * scale) this.telegraph(e, type === 'mage' ? 'circle' : 'arrow')
     else if (type === 'brute' && distance < 450 * scale) this.telegraph(e, 'charge')
-    else if (type === 'knight' && distance < 540 * scale) {
-      this.telegraph(e, ['charge', 'arrow', 'charge'][e.phase++ % 3])
-    } else if (type === 'king') {
-      const attacks =
-        e.hp < e.maxHp / 2
-          ? ['circle', 'charge', 'arrow', 'charge', 'arrow']
-          : ['arrow', 'charge', 'circle', 'charge']
-      this.telegraph(e, attacks[e.phase++ % attacks.length])
+    else if ((type === 'knight' && distance < 540 * scale) || type === 'king') {
+      if (this.world) nextBossAttack(this, e)
+      else {
+        // Maintain old arena encounters when importing a historical run.
+        const attacks =
+          type === 'knight'
+            ? ['charge', 'arrow', 'charge']
+            : e.hp < e.maxHp / 2
+              ? ['circle', 'charge', 'arrow', 'charge', 'arrow']
+              : ['arrow', 'charge', 'circle', 'charge']
+        this.telegraph(e, attacks[e.phase++ % attacks.length])
+      }
     }
   }
 
@@ -1380,13 +1375,19 @@ export class Run {
           e.x = e.endX
           e.y = e.endY
           e.state = 'rest'
-          e.timer = 0.68
+          e.timer = this.world && e.type === 'knight' ? (rematch(this) ? 0.38 : 1.1) : 0.68
         } else {
           e.x += e.dx * step
           e.y += e.dy * step
         }
       } else if (e.state === 'rest') {
-        if (e.timer <= 0) e.state = 'move'
+        if (e.pattern === 'sweep') advanceSweep(this, e, dt)
+        else if (e.timer <= 0) {
+          if (e.pattern) delete e.pattern
+          e.state = 'move'
+        }
+      } else if (view && (e.type === 'king' || e.type === 'knight') && changePhase(e)) {
+        // Both the simulation and presentation wait for the same reset.
       } else {
         e.attackCD -= dt
         this.pursue(e, dt)
@@ -1459,20 +1460,12 @@ export class Run {
         p.dodged = true
         this.perfects++
         this.score += 50
-        if (this.hero === 'hero') this.skill = Math.max(0, this.skill - 2)
+        this.skill = Math.max(0, this.skill - 2)
         this.emit('perfect', p, { parried })
-        if (this.mods?.counter) triggerCounter(this)
+        if (this.rewards?.ranks?.light) secondLight(this)
       }
       return
     }
-    if (this.hero === 'knightess' && this.skillActive > 0) return
-    if (
-      attack === 'contact' &&
-      this.mods?.unstoppable &&
-      this.craftState?.wave === this.wave &&
-      this.craftState.guard > 0
-    )
-      return
     p.invuln = 1.1
     if (this.rewards?.shield) {
       this.rewards.shield = false
@@ -1488,13 +1481,6 @@ export class Run {
     this.waveHits++
     this.lastHit = { source, attack }
     this.emit('hurt', p)
-    if (!p.hp && this.rewards?.relics.includes('feather') && !this.rewards.spent) {
-      this.rewards.spent = true
-      p.hp = Math.min(2, p.maxHp)
-      p.invuln = 1.5
-      this.emit('heal', p, { amount: p.hp })
-      this.emit('burst', p, { r: 89, color: '#ffab56' })
-    }
   }
 
   heal(amount) {
@@ -1508,12 +1494,11 @@ export class Run {
 
   damage(e, power, color, shot, critical = false) {
     if (e.hp <= 0 || e.approaching) return
-    if (this.mods) power *= 1 + 0.15 * this.mods.power
+    if (this.mods) power *= 1 + POWER_PER_RANK * this.mods.power
     if (this.rewards) power *= rewardDamage(this)
     if (this.surgeWave) power *= 1 + surgePercent(this) / 100
     power = mobDamage(this, e, power)
     if (this.grid && this.sitePower) power *= 1.2
-    if (this.hero === 'ranger' && dist2(e.x, e.y, this.player) > 240 ** 2) power *= 1.25
     const level = this.sandbox && this.mods ? 0 : this.levels.power
     const damage = Math.round(
       power * (1 + level * 0.3) * (e.chill ? (this.campaign ? 1.2 : 1.5) : 1),
@@ -1545,6 +1530,10 @@ export class Run {
     }
     if (this.mods) craftDamage(this, e, before - e.hp)
     if (e.hp > 0) return
+    if (e.type === 'king' || e.type === 'knight') {
+      // Do not splice while a projectile iteration is in progress.
+      for (const s of this.shots) if (s.hostile && s.caster === e.id) s.life = 0
+    }
     this.emit('death', e, {
       enemy: e.type,
       flip: e.dx < 0,
@@ -1554,7 +1543,6 @@ export class Run {
       elite: e.elite,
     })
     this.kills++
-    if (this.rewards?.relics.length) relicKill(this, e)
     this.onDefeat?.(e)
     spread(this, e)
     this.score += e.points

@@ -77,7 +77,7 @@ test('production packs match the source PNGs and exclude rehearsal and reference
   assert.equal(selection('heroes/Orin/Idle-S'), 'reference')
   assert.equal(selection('loadouts/astrolabe/E'), 'reference')
   assert.equal(selection('world/thornveil/verdant-oath'), 'game')
-  assert.equal(selection('bosses/strips/B04-ash-king-05-crown-orbit'), 'rehearsal')
+  assert.equal(selection('bosses/strips/B04-ash-king-05-crown-orbit'), 'game')
 })
 
 test('WebGL uses aligned source pages once, including the final frame of a long strip', () => {

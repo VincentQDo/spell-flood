@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { Campaign } from '../src/campaign.js'
-import { HEROES } from '../src/heroes.js'
 import { collectXP, learn } from '../src/progression.js'
 import { choose, input, settle } from './campaign-policy.mjs'
 const dt = 1 / 60
@@ -26,7 +25,8 @@ function play(hero, mode, seed) {
       hits += run.waveHits
       if (run.wave === 9) {
         settle(run)
-        assert.equal(relics, 2)
+        relics = run.rewards.relics.length
+        assert.equal(relics, 3)
         return [9, run.level, hits, relics]
       }
       settle(run)
@@ -36,7 +36,8 @@ function play(hero, mode, seed) {
   throw Error('Timeout for ' + hero + ' on ' + mode + ' seed ' + seed)
 }
 for (const mode of ['normal', 'relaxed', 'hard'])
-  for (const hero of Object.keys(HEROES)) {
+  {
+    const hero = 'hero'
     const results = [777, 45, 5923].map((seed) => play(hero, mode, seed))
-    console.log(mode, hero, '[waves cleared, level, hits, boss relics]', JSON.stringify(results))
+    console.log(mode, hero, '[waves cleared, level, hits, Mythics]', JSON.stringify(results))
   }

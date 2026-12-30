@@ -1,3 +1,4 @@
+import { crown, gapAngle, sweepDirection } from './bossPatterns.js'
 import { getArt } from './moonwell.js'
 
 // Gameplay warnings use simulation time. These shapes also work without
@@ -243,7 +244,7 @@ export function telegraph(c, w, scale = 1, calm = false, stacked = false) {
   const { x, y, tx, ty, r, progress: p, kind } = w
   const hot = p > 0.72
   const tint = w.source === 'burrower' ? '#dc82ff' : w.source === 'summoner' ? '#65ffd0' : '#ff6759'
-  const color = hot ? '#ffe9a8' : tint
+  const color = hot ? '#ffe9a8' : w.flare ? '#ffac4d' : tint
   c.save()
   if (kind === 'circle') {
     landing(c, w, color, tint, hot, scale, stacked)
@@ -275,11 +276,68 @@ export function telegraph(c, w, scale = 1, calm = false, stacked = false) {
     }
     outline(c, hot ? '#fff0c0' : '#ff9483', hot ? 4 : 2.5, scale)
   } else {
+    if (w.flare) {
+      c.fillStyle = '#ff883d45'
+      c.fillRect(0, -r, length * p, r * 2)
+    }
     c.setLineDash([12 * scale, 7 * scale])
     c.beginPath()
     c.moveTo(0, 0)
     c.lineTo(length, 0)
     outline(c, color, hot ? 5 : 3, scale)
+  }
+  c.restore()
+}
+
+// Draw from the same fixed center, timer and angles as inCrown. The guide
+// sits above friendly effects, but below Orin and hostile ammunition.
+export function crownGuide(c, e) {
+  if (e.pattern !== 'orbit' && e.pattern !== 'sweep') return
+  const active = e.pattern === 'sweep'
+  const gap = gapAngle(e)
+  const dir = sweepDirection(e)
+  const mid = (crown.inner + crown.outer) / 2
+  const a = gap + crown.halfGap,
+    b = gap + tau - crown.halfGap
+  const light = active ? '#ffdf8b' : '#ff896f'
+  c.save()
+  c.translate(e.crownX, e.crownY)
+  function band(r, from, to, width, color) {
+    c.beginPath()
+    c.arc(0, 0, r, from, to)
+    c.strokeStyle = color
+    c.lineWidth = width
+    c.stroke()
+  }
+  band(mid, a, b, crown.outer - crown.inner, active ? '#f8384878' : '#ee254538')
+  for (const r of [crown.inner, crown.outer]) {
+    band(r, a, b, 8, '#1f0c2e')
+    band(r, a, b, 4, light)
+  }
+  if (!active)
+    band(crown.inner + (crown.outer - crown.inner) * (1 - e.timer / e.windup), a, b, 3, '#ffbd7c')
+  for (const angle of [a, b]) {
+    c.save()
+    c.rotate(angle)
+    c.beginPath()
+    c.moveTo(crown.inner, 0)
+    c.lineTo(crown.outer, 0)
+    outline(c, light, 4, 1)
+    c.restore()
+  }
+  // A contrasting path and three chevrons mark the opening and
+  // direction without relying on color, particles, camera shake or sound.
+  band(mid, gap - 0.8, gap + 0.8, 6, '#0a1433')
+  band(mid, gap - 0.8, gap + 0.8, 3, '#80ffe2')
+  for (let i = -1; i <= 1; i++) {
+    c.save()
+    c.rotate(gap + i * 0.47)
+    c.beginPath()
+    c.moveTo(mid - 14, -dir * 7)
+    c.lineTo(mid, dir * 9)
+    c.lineTo(mid + 14, -dir * 7)
+    outline(c, '#abffea', 6, 1)
+    c.restore()
   }
   c.restore()
 }

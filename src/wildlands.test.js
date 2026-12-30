@@ -48,12 +48,13 @@ test('Legion opens with 2,440 real, separated combatants on every threat', () =>
     const view = camera(run)
     assert.equal(run.legion, true)
     assert.equal(run.immortal, false)
-    assert.equal(view.zoom, 0.375)
+    assert.equal(view.zoom, 0.75)
+    assert.ok(run.enemies.filter((e) => inView(view, e.x, e.y)).length >= 500)
     assert.equal(run.enemies.length, 2440)
     assert.equal(new Set(run.enemies.map((e) => e.id)).size, run.enemies.length)
     assert.ok(visible(run).length >= 2100)
     for (const e of run.enemies) {
-      assert.ok(inView(view, e.x, e.y) && e.hp > 0 && e.speed > 0)
+      assert.ok(e.hp > 0 && e.speed > 0)
       assert.ok(Math.hypot(e.x - run.player.x, e.y - run.player.y) >= 315)
       for (const other of run.nearby(e.x, e.y, 52))
         if (other !== e) assert.ok(Math.hypot(e.x - other.x, e.y - other.y) >= e.r + other.r)
@@ -63,10 +64,10 @@ test('Legion opens with 2,440 real, separated combatants on every threat', () =>
   }
 })
 
-test('Legion recovers 2,000 visible enemies after Nova and the Moonwell pulse', () => {
+test('Legion recovers 500 visible enemies at fixed scale after Nova and the Moonwell pulse', () => {
   for (const [threat, pair, hero] of [
     ['training', ['toxin', 'blast'], 'hero'],
-    ['onslaught', ['prism', 'orbit'], 'tempest'],
+    ['onslaught', ['prism', 'orbit'], 'hero'],
     ['cataclysm', ['ricochet', 'ember'], 'hero'],
   ]) {
     const run = new Wildlands({ legion: true, threat, hero, pair, immortal: true, seed: 619 })
@@ -88,11 +89,11 @@ test('Legion recovers 2,000 visible enemies after Nova and the Moonwell pulse', 
       let count = 0
       for (const e of run.enemies) if (e.hp > 0 && inView(view, e.x, e.y)) count++
       low = Math.min(low, count)
-      dip = count >= 2000 ? 0 : dip + 1
+      dip = count >= 500 ? 0 : dip + 1
       longest = Math.max(longest, dip)
       assert.ok(run.enemies.length <= run.enemyLimit)
     }
-    assert.ok(longest <= 120, `${threat} spent ${longest} ticks below 2K, low of ${low}`)
+    assert.ok(longest <= 120, `${threat} spent ${longest} ticks below 500, low of ${low}`)
     assert.ok(run.kills > 100)
     assert.ok(run.player.x > 4850)
     if (threat === 'training') assert.ok(run.homecoming)
@@ -257,7 +258,7 @@ test('a tall view keeps visible pursuers and offscreen aim paths alive', () => {
   run.zoomIndex = 0
   const v = camera(run, 0, true, phoneFrame(390, 844))
   const { x, y } = run.player
-  const visible = run.spawn('wisp', x, y + 1500)
+  const visible = run.spawn('wisp', x, y + 850)
   assert.ok(inView(v, visible.x, visible.y))
   const locked = run.spawn('brute', x + 2000, y)
   run.telegraph(locked, 'charge')

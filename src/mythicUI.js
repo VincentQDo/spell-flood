@@ -1,0 +1,29 @@
+import { MYTHICS } from './mythics.js'
+import { treasureIcon } from './treasureArt.js'
+import { heroPortrait } from './heroFrames.js'
+import './mythicUI.css'
+
+export function mythicPanel(ids, { btn, close }) {
+  const rows = Object.values(MYTHICS).map((item) => {
+    const picked = ids.includes(item.id)
+    return `<button class="mythic-choice" style="--jewel:${item.color}" data-do="mythic-${item.id}" aria-pressed="${picked}">
+      ${treasureIcon(item)}<span><b>${item.name} ${picked ? '✓' : ''}</b>${item.desc}</span></button>`
+  })
+  return `${close}<h2>Mythics · ${ids.length}/3</h2><p>Try up to three boss powers in Sandbox.</p>
+    <div class="mythic-grid">${rows.join('')}</div>${btn('back', 'Back to presets', 'check', 'gold')}`
+}
+
+// This miniature is presentation-only. A stopped frame is also the reduced-motion preview.
+export function mythicPreview(id) {
+  const item = MYTHICS[id]
+  if (!item) return ''
+  const fan = id === 'gate' || id === 'light'
+  const radial = id === 'halo' || id === 'crown'
+  const rays = Array.from({ length: radial ? 12 : fan ? 3 : 1 }, (_, i) => {
+    const angle = radial ? i * 30 : fan ? (i - 1) * 18 : id === 'comet' ? 112 : 0
+    return `<i style="--angle:${angle}deg"></i>`
+  }).join('')
+  return `<div class="mythic-demo demo-${id}" style="--jewel:${item.color}" role="img" aria-label="${item.name} · ${item.desc}">
+    <img alt="" src="${heroPortrait('hero', 'astrolabe')}"><span>${rays}</span>
+    <strong>${item.name}</strong></div>`
+}

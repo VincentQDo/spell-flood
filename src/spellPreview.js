@@ -3,10 +3,9 @@ import { HEROES } from './heroes.js'
 import { enableProgress } from './progression.js'
 import { tickElements } from './elements.js'
 import { weaponFor } from './weapons.js'
-import { modRanks, meleeHero, attackSummary } from './modifiers.js'
+import { modRanks } from './modifiers.js'
 import { drawSorcery } from './sorcery.js'
 import { worldFX } from './worldArt.js'
-import { WeaponFx } from './weaponFx.js'
 import { BattleFeedback, paintLaunch, paintContact } from './combatFeel.js'
 import { addTrails, HorizonArt, horizonBolt, drawShot, drawTrails, spellWake } from './spellArt.js'
 import { HeroPose } from './heroPose.js'
@@ -25,15 +24,7 @@ const distant = [
   [804, lane - 135],
 ]
 
-// Put the front dummy within the shortest possible first strike, and leave
-// room for a mirrored attack behind the hero. Far targets test cleave.
-const closeBy = [
-  [width / 2 + 144, lane],
-  [width / 2 + 101, lane - 136],
-  [width / 2 + 202, lane + 106],
-  [width / 2 - 153, lane + 5],
-]
-const targets = (run) => meleeHero(run.hero) ? closeBy : distant
+const targets = (run) => distant
 
 // Only copy gameplay primitives. No shared cooldowns, random streams,
 // side spells, campaign callbacks, rewards, snapshots or input handlers.
@@ -44,7 +35,7 @@ export function createSpellDemo(source) {
   run.awakened = !!source.awakened
   enableProgress(run, modRanks(source.mods, run.hero))
   const points = targets(run)
-  run.player.x = meleeHero(run.hero) ? width / 2 : 340
+  run.player.x = 340
   run.player.y = lane
   run.cast = 0
   for (const [x, y] of points) {
@@ -74,38 +65,31 @@ export function createSpellDemo(source) {
       tickElements(run, dt)
       run.moveShots(dt)
       const done = run.casts === 5 && !run.craftState.echoes.length && !run.shots.some(fullBolt)
-      this.ended = (done && ++settling >= (meleeHero(run.hero) ? 35 : 18)) || frame >= 720
+      this.ended = (done && ++settling >= 18) || frame >= 720
     },
   }
 }
 
 export function spellPreviewPanel(run, { close, btn }) {
   const m = modRanks(run.mods, run.hero)
-  const melee = meleeHero(run.hero)
   const count = m.fork ? m.fork + 2 : 1
   const weapon = weaponFor(run.hero, run.weapon)
   const name = spellName(run)
-  const fans = melee
-    ? [attackSummary(m)]
-    : [count + (count === 1 ? ' bolt' : ' bolts') + ' per fan']
-  if (m.mirror) fans.push(melee ? 'Mirror behind' : count + ' more behind')
+  const fans = [count + (count === 1 ? ' bolt' : ' bolts') + ' per fan']
+  if (m.mirror) fans.push(count + ' more behind')
   if (m.echo) fans.push('Repeat after 0.3s')
   const traits = [
     m.homing && 'Seek foes',
-    m.pierce && (melee ? 'Cleave more foes' : 'Pierce targets'),
+    m.pierce && 'Pierce targets',
     m.blast && 'Blast on hit',
     m.chain && 'Chain lightning',
     m.ember && 'Burn',
     m.frost && 'Chill',
     m.toxin && 'Poison',
-    m.ricochet && (melee ? 'Follow-up hits' : 'Bounce off walls'),
-    m.recall && (melee ? 'Reverse strike' : 'Return to you'),
-    m.horizon && (melee ? 'Orbiting follow-up' : m.recall ? 'Orbit on catch' : 'May return and orbit'),
-    m.reach && 'Extended reach',
-    m.fissure && 'Aftershock',
-    m.arms && 'Spectral arms',
-    m.storm && 'Storm on strike five',
-    m.overcharge && (melee ? 'Triple damage on swing five' : 'Triple damage on cast five'),
+    m.ricochet && 'Bounce off walls',
+    m.recall && 'Return to you',
+    m.horizon && (m.recall ? 'Orbit on catch' : 'May return and orbit'),
+    m.overcharge && 'Triple damage on cast five',
   ].filter(Boolean)
   return `${close}
     <div class="demo-title"><span>${name === weapon.name ? 'Test spell' : weapon.name}${run.awakened ? ' · Awakened' : ''}</span>
@@ -153,7 +137,7 @@ function drawTarget(c, e, x, y) {
   })
 }
 
-function drawRange(c, run, trails, effects, style, bolts, reduced, pose, strikes, feedback, accents) {
+function drawRange(c, run, trails, effects, style, bolts, reduced, pose, feedback, accents) {
   c.imageSmoothingEnabled = false
   c.clearRect(0, 0, width, height)
   c.fillStyle = '#778eb1'
@@ -162,7 +146,6 @@ function drawRange(c, run, trails, effects, style, bolts, reduced, pose, strikes
   for (const [i, e] of run.enemies.entries()) drawTarget(c, e, ...points[i])
   const p = run.player
   const wake = spellWake(style)
-  strikes.draw(c, null, reduced, false)
   worldFX(c, accents, run, run.time, reduced)
   paintLaunch(c, feedback.launch, reduced, 1)
   paintContact(c, feedback.contact, reduced)
@@ -193,7 +176,7 @@ function drawRange(c, run, trails, effects, style, bolts, reduced, pose, strikes
     }
   }
   accents.horizon.draw(c, p, style, reduced)
-  pose.draw(c, p.x, p.y + 28, 1, meleeHero(run.hero) ? 1.78 : 2.1)
+  pose.draw(c, p.x, p.y + 28, 1, 2.1)
 }
 
 export function mountSpellPreview(source, reduced = false, asset = (file) => file) {
@@ -214,20 +197,18 @@ export function mountSpellPreview(source, reduced = false, asset = (file) => fil
     awakened: source.awakened,
     mods: modRanks(source.mods, source.hero),
   }
-  let demo, style, playing, last, clock, request, effects, pose, strikes, feedback
+  let demo, style, playing, last, clock, request, effects, pose, feedback
   function paint() {
-    drawRange(c, demo.run, trails, effects, style, bolts, reduced, pose, strikes, feedback, accents)
-    const text = (meleeHero(demo.run.hero) ? 'Strike ' : 'Cast ') + demo.run.casts + ' / 5'
+    drawRange(c, demo.run, trails, effects, style, bolts, reduced, pose, feedback, accents)
+    const text = 'Cast ' + demo.run.casts + ' / 5'
     if (count.textContent !== text) count.textContent = text
   }
   function advance() {
     demo.step()
     const run = demo.run
-    strikes.advance(dt)
     for (const f of accents.cleaves) f.age += dt
     while (accents.cleaves[0]?.age >= 0.36) accents.cleaves.shift()
     for (const e of run.events) {
-      if (e.type === 'melee') strikes.strike(e, style)
       if (e.type === 'cleave') accents.cleaves.push({ ...e, life: 0.36, age: 0 })
       if (e.type === 'cast') {
         pose.event(e)
@@ -241,11 +222,17 @@ export function mountSpellPreview(source, reduced = false, asset = (file) => fil
     effects = effects.filter((e) => run.time - e.time < e.life)
     for (const e of run.events) {
       if (effects.length === 40) break
-      const kind = e.type === 'burst' && e.rune === 'blast'
-        ? 'blast'
-        : e.type === 'arc' || e.type === 'vortex' ? e.type : null
-      if (kind || (e.type === 'element' && e.r) ||
-          ['burst', 'gate', 'reaction', 'skillPulse', 'lightning'].includes(e.type)) {
+      const kind =
+        e.type === 'burst' && e.rune === 'blast'
+          ? 'blast'
+          : e.type === 'arc' || e.type === 'vortex'
+            ? e.type
+            : null
+      if (
+        kind ||
+        (e.type === 'element' && e.r) ||
+        ['burst', 'gate', 'reaction', 'skillPulse', 'lightning'].includes(e.type)
+      ) {
         const life = kind === 'blast' ? 0.49 : kind === 'vortex' ? 0.56 : 0.28
         effects.push({ ...e, kind, life, time: run.time, seed: effects.length })
       }
@@ -272,7 +259,6 @@ export function mountSpellPreview(source, reduced = false, asset = (file) => fil
   function start(active) {
     demo = createSpellDemo(snapshot)
     pose = new HeroPose(demo.run)
-    strikes = new WeaponFx()
     feedback = new BattleFeedback()
     style = cache.resolve(demo.run)
     clock = 0

@@ -9,8 +9,12 @@ import { creditVictory } from './victory.js'
 for (const [name, { slot, save, expected }] of Object.entries(fixtures)) {
   test('2.2.1 migration · ' + name, () => {
     const live = restore(slot, structuredClone(save))
-    for (const [field, value] of Object.entries(expected))
-      assert.deepEqual(field === 'hp' ? live.player.hp : live[field], value, field)
+    for (const [field, value] of Object.entries(expected)) {
+      // With no crit source, the Precision slot must be replaced in-place.
+      if (name === 'chest' && field === 'offer')
+        assert.deepEqual(live.offer, { kind: 'chest', choices: ['homing', 'power', 'vitality'] })
+      else assert.deepEqual(field === 'hp' ? live.player.hp : live[field], value, field)
+    }
     const resumed = restore(slot, JSON.parse(JSON.stringify(snapshot(live))))
     if (slot === 'sandbox') {
       assert.ok(resumed.enemies.length >= 2000)
@@ -28,13 +32,24 @@ for (const [name, { slot, save, expected }] of Object.entries(fixtures)) {
     }
     if (resumed.status === 'reward') {
       const won = resumed.wave === 9
-      assert.equal(rewardOffer(resumed).kind, won ? 'victory' : 'legacy')
+      const boss = resumed.wave % 3 === 0
+      const hand = rewardOffer(resumed)
+      assert.equal(hand.kind, boss ? 'mythic' : 'upgrade')
       const hp = resumed.player.hp
-      assert.ok(claimReward(resumed, won ? 'continue' : 'next'))
+      assert.ok(
+        claimReward(
+          resumed,
+          hand.choices.find((id) => id !== 'vitality'),
+        ),
+      )
+      if (won) {
+        assert.equal(rewardOffer(resumed).kind, 'victory')
+        assert.ok(claimReward(resumed, 'continue'))
+      }
       assert.equal(resumed.player.hp, hp)
       assert.equal(resumed.wave, expected.wave + 1)
       assert.equal(resumed.rewards.legacy, false)
-      assert.equal(resumed.rewards.relics.length, 0)
+      assert.equal(resumed.rewards.relics.length, Number(boss))
     }
   })
 }

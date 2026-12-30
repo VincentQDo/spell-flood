@@ -1,10 +1,10 @@
-import { defaultZoom, scales } from './viewport.js'
+import { migrateSandbox } from './legacySave.js'
+import { setSandboxMythics } from './rewards.js'
 import { enableProgress, readProgress, saveProgress } from './progression.js'
 import { Wildlands, crowdSizes } from './wildlands.js'
 import { Sandbox } from './sandbox.js'
 import { saveSites, restoreSites } from './worldState.js'
 import { RUNES, generator } from './sim.js'
-import { HEROES } from './heroes.js'
 import { REACTIONS } from './elements.js'
 import { captureLog, restoreLog } from './battleSave.js'
 
@@ -19,7 +19,9 @@ export function saveExpedition(run) {
   if (!run.sandbox || !run.world || run.status !== 'playing') return null
   const boss = run.nextBoss === Infinity ? run.boss : null
   return {
-    ...(run.mods ? { version: 6, kind: 'sandbox' } : { version: 1, runes: [...run.runes] }),
+    ...(run.mods
+      ? { version: 7, kind: 'sandbox', mythics: [...(run.rewards?.relics ?? [])] }
+      : { version: 1, runes: [...run.runes], zoomIndex: 3 }),
     ...saveProgress(run),
     ...pick(run, [...config, 'legion', ...counts, ...timers]),
     ...(run.population ? { population: run.population } : {}),
@@ -27,13 +29,12 @@ export function saveExpedition(run) {
     skin: run.skin ?? 0,
     loot: run.loot.state(),
     roll: run.roll.state(),
-    zoomIndex: run.zoomIndex ?? defaultZoom,
     player: pick(run.player, stats),
     reactionCounts: { ...run.reactionCounts },
     ...saveSites(run),
     nextBoss: boss ? run.time : Number.isFinite(run.nextBoss) ? run.nextBoss : run.time,
     bossHP: boss ? [boss.hp, boss.maxHp] : null,
-    bossEntry: boss ? pick(boss, ['x', 'y', 'age', 'approaching']) : null,
+    bossEntry: boss ? pick(boss, ['x', 'y', 'age', 'approaching', 'phase', 'enraged']) : null,
     log: captureLog(run.log),
   }
 }
@@ -45,11 +46,21 @@ const finite = (v, min = 0, max = 1e9) => Number.isFinite(v) && v >= min && v <=
 const count = (v) => Number.isSafeInteger(v) && v >= 0
 
 export function loadExpedition(data, legion = data?.legion) {
+  data = migrateSandbox(data)
   if (data?.version === 5) return upgradeSandbox(Sandbox.loadSandbox(data))
   const legacy = data?.version === 1
-  check(legacy || (data?.version === 6 && data.kind === 'sandbox' && data.spellbook))
+  check(legacy || ([6, 7].includes(data?.version) && data.kind === 'sandbox' && data.spellbook))
   check(typeof legion === 'boolean' && data.legion === legion && Number.isSafeInteger(data.seed))
-  check(typeof data.hero === 'string' && Object.hasOwn(HEROES, data.hero))
+  check(data.hero === 'hero' && data.zoomIndex === undefined)
+  if (data.version === 7) {
+    const gear = data.spellbook.gear
+    check(
+      gear?.weapon === 'astrolabe' &&
+        gear.temper === 0 &&
+        gear.spells?.[0] === 'gate' &&
+        gear.spells?.[1] === 'comet',
+    )
+  }
   check(
     ['run', 'max', 'chaos'].includes(data.power) &&
       ['training', 'onslaught', 'cataclysm'].includes(data.threat),
@@ -84,8 +95,7 @@ export function loadExpedition(data, legion = data?.legion) {
   Object.assign(run, pick(data, [...counts, ...timers]))
   run.elapsed = run.time
   run.slowMotion = data.slowMotion
-  check(count(data.zoomIndex) && data.zoomIndex < scales.length)
-  run.zoomIndex = data.zoomIndex
+  if (data.version === 7) check(setSandboxMythics(run, data.mythics))
   const p = data.player,
     b = run.bounds
   check(
@@ -112,13 +122,24 @@ export function loadExpedition(data, legion = data?.legion) {
     check(data.bossHP && run.nextBoss === run.time && typeof saved.approaching === 'boolean')
     check(finite(saved.x, b.ex, b.ex2) && finite(saved.y, b.ey, b.ey2))
     check(finite(saved.age, 0, saved.approaching ? 1 : run.time + 1))
+    if (saved.phase !== undefined) check(count(saved.phase))
+    if (saved.enraged !== undefined) check(typeof saved.enraged === 'boolean')
   }
+  // Refilling the transient crowd must not spend future rolls on every
+  // backup preview, import, or load. Keep the next saved roll intact.
   run.direct(true, saved)
+  run.elites = data.elites
+  run.roll = generator(data.roll)
+  run.loot = generator(data.loot)
   if (data.bossHP) {
     const [hp, max] = data.bossHP
     check(finite(max, 1, 100000) && finite(hp, 1, max))
     const boss = run.boss
-    if (boss) Object.assign(boss, { hp, maxHp: max })
+    if (boss) {
+      Object.assign(boss, { hp, maxHp: max })
+      if (saved?.phase !== undefined) boss.phase = saved.phase
+      if (saved?.enraged !== undefined) boss.enraged = saved.enraged
+    }
   }
   run.events.length = 0
   run.log = restoreLog(data.log)
@@ -150,7 +171,12 @@ function upgradeSandbox(old) {
   run.player.y += run.world.height / 2 - 366
   run.player.invuln = 1.5
   run.nextBoss = old.boss ? run.time : Number.isFinite(old.nextBoss) ? old.nextBoss : run.time + 5
+  const roll = run.roll.state()
+  const loot = run.loot.state()
   run.direct(true)
+  run.roll = generator(roll)
+  run.loot = generator(loot)
+  run.elites = old.elites
   if (old.boss && run.boss) run.boss.hp = Math.ceil((run.boss.maxHp * old.boss.hp) / old.boss.maxHp)
   run.events.length = 0
   return run

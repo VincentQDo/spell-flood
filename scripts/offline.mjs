@@ -4,6 +4,12 @@ import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 
+// The art archive stays in source control. Only Orin ships in game builds.
+for (const folder of ['skills', 'sprites']) {
+  for (const hero of ['knightess', 'kitsune', 'tempest', 'ranger'])
+    fs.rmSync(path.join('dist', folder, hero + '.png'), { force: true })
+}
+
 const worker = fs.readFileSync('scripts/worker.js', 'utf8')
 const digest = createHash('sha256').update(worker)
 const files = fs

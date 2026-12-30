@@ -17,17 +17,11 @@ export function choose({ kind, choices }, rarity = false) {
   )
 }
 
-const defense =
-  'chalice shield thunder hourglass crystal lens compass blood feather boots winter lantern dice glass grimoire crown'.split(
-    ' ',
-  )
-const offense =
-  'blood thunder hourglass lens crystal shield chalice compass crown grimoire dice glass boots winter feather lantern'.split(
-    ' ',
-  )
+// The defense and offense policies choose from the same hand. Give each of
+// the six boss items an explicit priority and always accept a legal fallback.
+const defense = 'vitality quickstep agility path halo light gate crown comet haste power magnify velocity'.split(' ')
+const offense = 'haste power crit precision comet gate crown light path halo magnify velocity'.split(' ')
 
-// Use the production claim path even on the final wave. Include Continue
-// and the third Relic when testing Endless.
 export function settle(run, policy = 'defense', endless = false) {
   const decisions = []
   const previous = run.wave
@@ -39,7 +33,7 @@ export function settle(run, policy = 'defense', endless = false) {
     assert.equal(wave, previous)
     const list = policy === 'defense' ? defense : offense
     const id =
-      kind === 'victory' ? (endless ? 'continue' : 'finish') : list.find((k) => choices.includes(k))
+      kind === 'victory' ? (endless ? 'continue' : 'finish') : list.find((k) => choices.includes(k)) ?? choices[0]
     assert.ok(id && claimReward(run, id, wave), 'Rejected reward ' + JSON.stringify(offer))
     decisions.push({ kind, choices: [...choices], id })
   }

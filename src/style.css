@@ -38,6 +38,12 @@
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
+/* Oversized art and the logical stage must never enlarge the mobile viewport. */
+html {
+  overflow: hidden;
+  position: fixed;
+  inset: 0;
+}
 /* Portrait touches can begin outside the scaled stage, on the root itself. */
 html,
 body {

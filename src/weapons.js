@@ -1,385 +1,55 @@
-// Ranged volleys and melee attacks share the modifier machinery.
-// Only the primary trigger advances the weapon's rhythm. Reflected
-// spells, extra rays and echoes never advance it.
-import { layField, poison } from './elements.js'
-import { isMelee, meleeInterval } from './melee.js'
-
-// Power is damage per bolt or contact. Size, flight speed, fan spread and the time
-// between attacks are multipliers on the player's current modifier ranks.
-const catalog = [
-  {
-    id: 'astrolabe',
-    hero: 'hero',
-    name: 'Moonwell Rod',
-    color: '#c59aff',
-    art: 'recall',
-    description: 'Send a balanced volley straight at the nearest foe.',
-    surge: 'Every fourth cast drops a star on the target.',
-  },
-  {
-    id: 'sundial',
-    hero: 'hero',
-    name: 'Noon Dial',
-    color: '#ffd06b',
-    art: 'orbit',
-    description: 'Wide sun disks. Every third cast burns a ring around you.',
-    surge: 'The ring also erupts around your target.',
-    power: 18,
-    size: 1.35,
-    speed: 0.9,
-    spread: 1.3,
-  },
-  {
-    id: 'rift',
-    hero: 'hero',
-    name: 'Rift Quill',
-    color: '#fc79d6',
-    art: 'vortex',
-    description: 'Write a gate behind nearby enemies and shoot back through them.',
-    surge: 'Every third gate drags nearby foes into its path.',
-    power: 21,
-    spread: 1.15,
-  },
-  {
-    id: 'longbow',
-    hero: 'ranger',
-    name: 'Thistle Bow',
-    color: '#68eeaa',
-    art: 'pierce',
-    description: 'Rapid arrows in a narrow fan. Best at long range.',
-    surge: 'Every third cast cuts a line through the whole pack.',
-    power: 16,
-    interval: 0.8,
-    speed: 1.45,
-    spread: 0.46,
-  },
-  {
-    id: 'briartrap',
-    hero: 'ranger',
-    name: 'Bramble Snare',
-    color: '#b6ef76',
-    art: 'toxin',
-    description: 'Every third cast tangles the target and its neighbors in slowing vines.',
-    surge: 'The vines also inflict spreading poison.',
-    power: 19,
-    size: 1.25,
-    speed: 0.94,
-    spread: 1.12,
-  },
-  {
-    id: 'hawk',
-    hero: 'ranger',
-    name: 'Hawk Talon',
-    color: '#ffe48a',
-    art: 'fork',
-    description: 'Alternate between left and right flanks to cross enemy lines.',
-    surge: 'Every second cast sends a diving strike from the opposite flank.',
-    speed: 1.22,
-    spread: 0.85,
-  },
-  {
-    id: 'maul',
-    hero: 'knightess',
-    name: 'Dawn Maul',
-    color: '#ffbe4b',
-    art: 'blast',
-    description: 'Crush a pack ahead. Every second swing lands a heavy slam.',
-    surge: 'Slams grow wider and knock enemies back.',
-    power: 36,
-    interval: 0.76,
-    size: 1.7,
-    speed: 0.82,
-  },
-  {
-    id: 'bulwark',
-    hero: 'knightess',
-    name: 'Citadel',
-    color: '#ff8760',
-    art: 'ricochet',
-    description: 'Bash foes in front. Every third bash breaks nearby enemy shots.',
-    surge: 'Each shot absorbed adds power to the heavy bash.',
-    power: 27,
-    interval: 0.59,
-    size: 1.55,
-    speed: 1.05,
-    spread: 0.76,
-  },
-  {
-    id: 'glaive',
-    hero: 'knightess',
-    name: 'Sun Glaive',
-    color: '#ffe56e',
-    art: 'ember',
-    description: 'Cut a half circle in front. Sweep farther every second swing.',
-    surge: 'The second sweep also cuts behind you.',
-    power: 23,
-    interval: 0.51,
-    speed: 1.08,
-    spread: 1.15,
-  },
-  {
-    id: 'fan',
-    hero: 'kitsune',
-    name: 'Blossom Fan',
-    color: '#ff94c2',
-    art: 'fork',
-    description: 'Flick quick petals. Fork opens to alternating sides of your target.',
-    surge: 'Every third flick chills the enemies in front of you.',
-    power: 15,
-    interval: 0.7,
-    spread: 1.18,
-  },
-  {
-    id: 'lantern',
-    hero: 'kitsune',
-    name: 'Night Lantern',
-    color: '#86ceff',
-    art: 'frost',
-    description: 'Fire from a spirit light that circles you in six steps.',
-    surge: 'Every fourth shot lights a fire pool beneath the target.',
-    power: 20,
-    speed: 1.19,
-    size: 1.12,
-  },
-  {
-    id: 'bell',
-    hero: 'kitsune',
-    name: 'Dream Chime',
-    color: '#ffabe7',
-    art: 'prism',
-    description: 'Every third note slows enemies in a circle around you.',
-    surge: 'The chime briefly freezes ordinary enemies in place.',
-    power: 17,
-    interval: 0.86,
-    size: 1.25,
-    spread: 1.35,
-  },
-  {
-    id: 'tonfa',
-    hero: 'tempest',
-    name: 'Storm Tonfa',
-    color: '#64eaff',
-    art: 'chain',
-    description: 'Alternate fists. Every third punch releases a wider lightning strike.',
-    surge: 'Finishers deal extra damage while dash recharges.',
-    power: 18,
-    interval: 0.34,
-    speed: 1.13,
-    spread: 0.89,
-  },
-  {
-    id: 'drum',
-    hero: 'tempest',
-    name: 'Thunder Drum',
-    color: '#88acff',
-    art: 'blast',
-    description: 'Pulse around yourself twice, then unleash a wider thunderclap.',
-    surge: 'Thunderclaps shave half a second off dash cooldown.',
-    speed: 0.96,
-    power: 19,
-    interval: 0.45,
-    size: 1.32,
-  },
-  {
-    id: 'needle',
-    hero: 'tempest',
-    name: 'Sky Needle',
-    color: '#b3fcff',
-    art: 'pierce',
-    description: 'Thrust through a line. Every third thrust arcs lightning to a nearby foe.',
-    surge: 'Lightning reaches farther and jumps to four neighbors.',
-    power: 25,
-    interval: 0.5,
-    speed: 1.5,
-    spread: 0.63,
-  },
-]
-
-const defaults = { power: 20, size: 1, speed: 1, interval: 1, spread: 1 }
-export const WEAPONS = Object.fromEntries(
-  catalog.map((w) => [w.id, Object.freeze({ ...defaults, ...w })]),
-)
-const racks = new Map()
-for (const weapon of Object.values(WEAPONS)) {
-  if (!racks.has(weapon.hero)) racks.set(weapon.hero, [])
-  racks.get(weapon.hero).push(weapon)
-}
-export const weaponsFor = (hero) => racks.get(hero) ?? racks.get('hero')
-export function weaponFor(hero, id) {
-  const list = weaponsFor(hero)
-  return list.find((w) => w.id === id) ?? list[0]
-}
-
-// This interval follows a successful cast. The drum rests on its downbeat.
-export function weaponInterval(run) {
-  const weapon = weaponFor(run.hero, run.weapon)
-  if (!isMelee(weapon.id)) return weapon.interval
-  const rest = weapon.id === 'drum' && run.weaponCasts > 0 && run.weaponCasts % 3 === 0
-  return meleeInterval(run, rest ? 0.74 : weapon.interval)
-}
-
-const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi))
-function offset(run, center, angle, distance) {
-  const b = run.bounds
-  const r = distance * run.spellReach
-  return {
-    x: clamp(center.x + Math.cos(angle) * r, b.ex, b.ex2),
-    y: clamp(center.y + Math.sin(angle) * r, b.ey, b.ey2),
-  }
-}
+// Preserve the stable save and art identifiers. The importer alone knows
+// about retired weapons. No request for an old loadout can switch the rod.
+const rod = Object.freeze({
+  id: 'astrolabe',
+  hero: 'hero',
+  name: 'Moonwell Rod',
+  color: '#c59aff',
+  art: 'recall',
+  description: 'Send a balanced volley straight at the nearest foe.',
+  surge: 'Every fourth rod cast drops a star on the target.',
+  power: 20,
+  interval: 1,
+  size: 1,
+  speed: 1,
+  spread: 1,
+})
+const rack = Object.freeze([rod])
+export const WEAPONS = Object.freeze({ astrolabe: rod })
+export const weaponsFor = () => rack
+export const weaponFor = () => rod
+export const weaponInterval = () => rod.interval
 
 // Calculate aim before trying to reserve a fan. Until the cast succeeds,
-// this plan must have no side effects, including advancing surge counters.
-export function planWeapon(run, target, boltSpeed) {
-  const weapon = weaponFor(run.hero, run.weapon)
-  const cast = (run.weaponCasts ?? 0) + 1
-  const p = run.player
-  const facing = Math.atan2(target.y - p.y, target.x - p.x)
-  let origin
-  if (weapon.id === 'rift') {
-    const distance = Math.hypot(target.x - p.x, target.y - p.y) / run.spellReach
-    origin = offset(run, p, facing, Math.min(520, distance + 108))
-  } else if (weapon.id === 'hawk') {
-    // With an enemy at the player's feet, a full-width crossbow shot
-    // arrived too late to defend the caster. Fold the wing inward.
-    const gap = Math.hypot(target.x - p.x, target.y - p.y)
-    const flank = run.campaign ? clamp((gap * 0.7) / run.spellReach, 35, 124) : 124
-    origin = offset(run, p, facing + Math.PI / 2, cast % 2 ? -flank : flank)
-  } else if (weapon.id === 'lantern') {
-    origin = offset(run, p, ((cast % 6) * Math.PI) / 3, 86)
-  }
-  const x = target.x - (origin ?? p).x
-  const y = target.y - (origin ?? p).y
-  const travel = Math.min(0.48, Math.sqrt(x * x + y * y) / (boltSpeed * weapon.speed))
-  let angle = Math.atan2(y + target.vy * travel, x + target.vx * travel)
-  if (weapon.id === 'fan' && run.mods.fork) {
-    const count = run.mods.fork + 2
-    const half = ((count - 1) / 2) * fanSpacing(weapon, count)
-    angle += cast % 2 ? -half : half
-  }
-  return { weapon, cast, target, origin, angle, facing }
+// this plan has no side effects, including advancing the four-cast counter.
+export function planWeapon(run, target, speed) {
+  const x = target.x - run.player.x
+  const y = target.y - run.player.y
+  const distance2 = x * x + y * y
+  // Solve |offset + velocity*t| = speed*t. A distance/speed estimate
+  // misses crossing targets, especially when Orin aims along a diagonal.
+  const delta = speed ** 2 - target.vx ** 2 - target.vy ** 2
+  const dot = x * target.vx + y * target.vy
+  const travel =
+    delta > 0
+      ? Math.min(
+          (970 * run.spellReach) / speed,
+          (dot + Math.sqrt(dot * dot + delta * distance2)) / delta,
+        )
+      : Math.min(0.48, Math.sqrt(distance2) / speed)
+  const angle = Math.atan2(y + target.vy * travel, x + target.vx * travel)
+  return { cast: run.weaponCasts + 1, target, angle, facing: Math.atan2(y, x) }
 }
 
-export const fanSpacing = (weapon, count) => Math.min(0.24, 1.65 / count) * (weapon?.spread ?? 1)
-
-// Area pulses use a private broad-phase result. Damage may trigger secondary
-// explosions that query the grid again. Never recurse back into a weapon.
-function area(run, center, r, affect) {
-  for (const e of run.targets(center.x, center.y, r, (run.weaponTargets ??= []))) {
-    if (e.hp <= 0 || (e.x - center.x) ** 2 + (e.y - center.y) ** 2 > (r + e.r) ** 2) continue
-    affect(e)
-  }
-}
-const isBoss = (e) => ['knight', 'king', 'moth', 'dragon'].includes(e.type)
-
-function sweep(run, angle, span, damage, color, chill = false) {
-  const p = run.player
-  const r = span * run.spellReach
-  const dx = Math.cos(angle),
-    dy = Math.sin(angle)
-  run.emit('cleave', p, { r, angle, color })
-  area(run, p, r, (e) => {
-    if (dx * (e.x - p.x) + dy * (e.y - p.y) < 0) return
-    if (chill) e.chill = e.slow = Math.max(1.3, e.slow, e.chill)
-    run.damage(e, damage, color)
-  })
-}
-function strike(run, from, to, color, power) {
-  run.emit('arc', from, { tx: to.x, ty: to.y, color })
-  run.damage(to, power, color)
-}
-function arrowLine(run, angle, color) {
-  const p = run.player
-  const length = 540 * run.spellReach
-  const dx = Math.cos(angle),
-    dy = Math.sin(angle)
-  const end = offset(run, p, angle, 540)
-  run.emit('arc', p, { tx: end.x, ty: end.y, color })
-  const middle = offset(run, p, angle, 270)
-  for (const e of run.targets(middle.x, middle.y, length / 2 + 10)) {
-    if (e.hp <= 0) continue
-    const x = e.x - p.x,
-      y = e.y - p.y
-    const along = x * dx + y * dy
-    if (along >= 0 && along <= length && Math.abs(x * dy - y * dx) <= e.r + 10)
-      run.damage(e, 24, color)
-  }
-}
-
-// Use the same collision-safe push as regular knockback and Singularity.
-export function finishWeapon(run, attack, push) {
-  const { weapon, cast, origin, target, facing } = attack
-  run.weaponCasts = cast
-  const { color, id } = weapon
-  const { player: p, awakened } = run
-  const reach = run.spellReach
-  const third = cast % 3 === 0
-  const fourth = cast % 4 === 0
-  switch (id) {
-    case 'astrolabe':
-      if (awakened && fourth) {
-        const r = 87 * reach
-        run.emit('lightning', target, { color, r })
-        area(run, target, r, (e) => run.damage(e, 29, color))
-      }
-      break
-    case 'sundial':
-      if (third) {
-        const r = 124 * reach
-        for (const center of awakened ? [p, target] : [p]) {
-          run.emit('skillPulse', center, { hero: 'knightess', color, angle: facing, r })
-          area(run, center, r, (e) => run.damage(e, 18, color))
-        }
-      }
-      break
-    case 'rift':
-      run.emit('gate', origin, { rune: 'vortex', color, angle: attack.angle })
-      if (awakened && third) {
-        const r = 151 * reach
-        run.emit('vortex', origin, { color, r })
-        area(run, origin, r, (e) => {
-          push(run, e, (origin.x - e.x) * 0.48, (origin.y - e.y) * 0.48)
-          run.damage(e, 14, color)
-        })
-      }
-      break
-    case 'longbow':
-      if (awakened && third) arrowLine(run, facing, color)
-      break
-    case 'briartrap':
-      if (third) {
-        const r = 93 * reach
-        run.emit('skillPulse', target, { hero: 'ranger', color, angle: facing, r })
-        area(run, target, r, (e) => {
-          e.slow = Math.max(e.slow, 2.2)
-          if (awakened) poison(e)
-          run.damage(e, 11, color)
-        })
-      }
-      break
-    case 'hawk':
-      run.emit('burst', origin, { rune: 'fork', angle: attack.angle, r: 39, color })
-      if (awakened && cast % 2 === 0)
-        strike(run, offset(run, p, facing - Math.PI / 2, 124), target, color, 23)
-      break
-    case 'fan':
-      run.emit('burst', p, { rune: 'fork', r: 56, color, angle: attack.angle })
-      if (awakened && third) sweep(run, facing, 193, 10, color, true)
-      break
-    case 'lantern':
-      run.emit('skillPulse', origin, { hero: 'kitsune', color, r: 46, angle: attack.angle })
-      if (awakened && fourth) layField(run, 'ember', target.x, target.y, 0.82)
-      break
-    case 'bell':
-      if (third) {
-        const r = 184 * reach
-        run.emit('burst', p, { color, r })
-        area(run, p, r, (e) => {
-          e.slow = Math.max(e.slow, 1.8)
-          if (awakened && !isBoss(e)) e.frozen = Math.max(e.frozen ?? 0, 0.42)
-          run.damage(e, 9, color)
-        })
-      }
-      break
+export function awakenedStar(run, attack) {
+  const { cast, target } = attack
+  if (!run.awakened || cast % 4) return
+  const r = 87 * run.spellReach
+  run.emit('lightning', target, { color: rod.color, r })
+  // Secondary explosions can query the grid again. Keep the star's
+  // broad-phase results separate from those nested hit buffers.
+  for (const e of run.targets(target.x, target.y, r, (run.weaponTargets ??= []))) {
+    if (e.hp > 0 && (e.x - target.x) ** 2 + (e.y - target.y) ** 2 <= (r + e.r) ** 2)
+      run.damage(e, 29, rod.color)
   }
 }

@@ -1,3 +1,4 @@
+import { migrateCampaign } from './legacySave.js'
 import { worldSize as world, defaultZoom } from './viewport.js'
 import { Run, RUNES, wavePlan } from './sim.js'
 import { campaignRanks } from './modifiers.js'
@@ -23,7 +24,7 @@ const clamp = (n, a, b) => Math.max(a, Math.min(n, b))
 
 // Rebase a 1.x or 2.0 battle without replaying the first half of the wave.
 // All geometry moves by the same amount, including locked warning endpoints.
-function migrateArena(run) {
+function migrateArena(run, ranks) {
   const ox = world.width / 2 - 640
   const oy = world.height / 2 - 366
   function move(item) {
@@ -57,7 +58,7 @@ function migrateArena(run) {
     run.craftState?.echoes,
   ])
     if (list) for (const item of list) move(item)
-  enableProgress(run)
+  enableProgress(run, ranks)
   // Old wave-end perks become a free upgrade and no longer open a slot editor.
   if (run.choices.length) {
     run.choices = []
@@ -69,7 +70,7 @@ function migrateArena(run) {
 
 export class Campaign extends Run {
   constructor(seed = 777, difficulty = 'normal', hero = 'hero', restoring = false) {
-    super(seed, difficulty, hero)
+    super(seed, difficulty, 'hero')
     this.campaign = true
     if (!restoring) this.rewards = newRewards()
     this.formation = formationFor(this.seed, this.wave)
@@ -82,17 +83,17 @@ export class Campaign extends Run {
     this.player.y = world.height / 2
     this.log = new CombatLog()
     initSites(this)
-    if (!restoring) enableProgress(this, campaignRanks(hero))
+    if (!restoring) enableProgress(this, campaignRanks(this.hero))
   }
 
   get boss() {
     return this.enemies.find((e) => e.hp > 0 && boss(e))
   }
 
-  startWave(treasure = null) {
+  startWave() {
     // Run's constructor starts wave one before the map is attached.
     if (!this.world) return super.startWave()
-    if (this.rewards) resetRewards(this, treasure)
+    if (this.rewards) resetRewards(this)
     const { x, y, dx, dy } = this.player
     this.nextBloom = Math.max(0, this.nextBloom - this.time)
     this.nextPulse = Math.max(0, this.nextPulse - this.time)
@@ -142,18 +143,21 @@ export class Campaign extends Run {
     // remain good fuel for blasts and other on-kill effects.
     const depth = this.difficulty === 'relaxed' ? 0 : clamp(this.wave - 2, 0, 7)
     const pack = type === 'bat' || type === 'wisp'
-    const multiplier = boss(e) ? 1.3 + 0.04 * depth : 1 + (pack ? 0.025 : 0.075) * depth
+    // A full fan and the new locked patterns create more pressure per
+    // cycle. Keep the first lesson short and give the King room for both
+    // phases without stacking a second depth curve on the bosses.
+    const bossHealth = type === 'king' ? 1.09 : this.wave < 6 ? 1.19 : 1.08
+    const multiplier = boss(e) ? bossHealth : 1 + (pack ? 0.025 : 0.075) * depth
     e.maxHp = e.hp = Math.min(95000, Math.round(e.maxHp * multiplier))
     if (pack) e.speed *= 1 + depth * 0.026
     if (this.pacts.length) strengthenEnemy(this.pacts, e)
-    if (this.rewards?.relics.includes('grimoire')) e.speed = Math.min(1000, e.speed * 1.1)
     return e
   }
 
   clearWave() {
     if (this.status !== 'playing' || this.player.hp <= 0) return
     const r = this.rewards
-    r.treasure = r.dash = null
+    r.treasure = r.dash = r.strike = null
     r.shield = false
     this.updateStats()
     super.clearWave()
@@ -185,7 +189,13 @@ export class Campaign extends Run {
       y = this.player.y - e.y
     const d2 = x * x + y * y
     const near =
-      this.time >= this.duration ? 225 : e.type === 'wisp' || e.type === 'bat' ? 295 : 525
+      this.time >= this.duration
+        ? 225
+        : boss(e)
+          ? 230
+          : e.type === 'wisp' || e.type === 'bat'
+            ? 295
+            : 525
     // A ready caster running behind a moving player can already be in
     // range. Let it attack before the catch-up movement takes over.
     if (
@@ -228,8 +238,20 @@ export class Campaign extends Run {
   }
 
   static loadCampaign(data) {
+    data = migrateCampaign(data)
+    if (data?.version === 7) {
+      const gear = data.spellbook?.gear
+      if (
+        data.hero !== 'hero' ||
+        gear?.weapon !== 'astrolabe' ||
+        gear.temper !== 0 ||
+        gear.spells?.[0] !== 'gate' ||
+        gear.spells?.[1] !== 'comet'
+      )
+        throw Error('Invalid Orin loadout')
+    }
     const run = super.loadCampaign(data)
-    if (data.version < 6) migrateArena(run)
+    if (data.version < 6) migrateArena(run, data.arenaRanks)
     else {
       restorePacts(run, data)
       restoreSites(run, data)
@@ -254,7 +276,7 @@ export class Campaign extends Run {
         delete e.pulsed
       }
     }
-    restoreRewards(run, data.rewards)
+    restoreRewards(run, data.rewards, data.version, data.rodOverflow)
     // Older builds could snapshot the instant after the last kill, before
     // turning gems and a newly dropped chest into their first pending offer.
     if (data.rewards === undefined && run.status === 'reward') collectXP(run, 0)

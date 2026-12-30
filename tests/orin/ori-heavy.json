@@ -1,0 +1,50 @@
+[
+  {
+    "repeat": 1,
+    "preset": "heavy",
+    "browser": "156.0.8078.79",
+    "count": 200,
+    "seed": 777,
+    "hero": "hero",
+    "weapon": "astrolabe",
+    "mythics": [
+      "comet",
+      "gate",
+      "crown"
+    ],
+    "casts": 1,
+    "kills": 1226,
+    "viewport": [
+      844,
+      390
+    ],
+    "dpr": 2,
+    "surfaces": {
+      "489×1059": 9,
+      "1059×489": 27
+    },
+    "renderer": "Canvas",
+    "fixed": true,
+    "seconds": 6.09,
+    "frames": 36,
+    "steps": 197,
+    "maxBacklogMs": 16.63,
+    "avgAlive": 200.94,
+    "avgVisible": 61.5,
+    "peakVisible": 99,
+    "avgFriendly": 240.92,
+    "avgHostile": 2.58,
+    "avgEffects": 75.92,
+    "p50": 124.8,
+    "p95": 619.7,
+    "p99": 627.6,
+    "worst": 627.6,
+    "misses": 36,
+    "fps": 5.91,
+    "simultaneousPct": 0,
+    "onTarget": false,
+    "writes": 1,
+    "cues": 49,
+    "audio": "running"
+  }
+]

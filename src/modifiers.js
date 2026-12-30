@@ -1,9 +1,8 @@
 // The same catalogue powers the campaign, editor, save validation and Grimoire.
 const tiers = {
   normal: [
-    ['fork', 'Fork', 10, 'Fire three bolts in a fan. Each extra rank adds one bolt.'],
-    ['power', 'Power', 10, 'Deal 15% more damage per rank.'],
-    ['haste', 'Haste', 8, 'Cast 10% faster per rank.'],
+    ['power', 'Power', 10, 'Deal 12% more damage per rank.'],
+    ['haste', 'Haste', 8, 'Cast 12% faster per rank.'],
     ['velocity', 'Velocity', 5, 'Bolts travel 15% faster per rank.'],
     ['magnify', 'Magnify', 5, 'Increase projectile size by 15% per rank.'],
     ['crit', 'Critical Strike', 10, 'Add 5% critical chance per rank.'],
@@ -13,6 +12,7 @@ const tiers = {
     ['quickstep', 'Quickstep', 5, 'Reduce dash cooldown by 10% per rank.'],
   ],
   rare: [
+    ['fork', 'Fork', 5, 'Fire three bolts in a fan. Each extra rank adds one bolt, up to seven.'],
     [
       'recall',
       'Recall',
@@ -46,7 +46,12 @@ const tiers = {
       'Heal 1 heart per 600 damage. Cooldown 8s in Campaign, 3s in Sandbox.',
     ],
     ['phantom', 'Phantom Trail', 1, 'Leave damaging afterimages behind your bolts.'],
-    ['celestial', 'Celestial Rain', 1, 'Critical strikes call down falling stars.'],
+    [
+      'celestial',
+      'Celestial Rain',
+      1,
+      'Add 5% critical chance. Critical strikes call down falling stars.',
+    ],
     ['reaction', 'Chain Reaction', 1, 'Blast kills cause a second explosion. Adds a small blast.'],
     [
       'horizon',
@@ -62,36 +67,23 @@ export const MODS = Object.fromEntries(
   ),
 )
 export const modIds = Object.keys(MODS)
+export const POWER_PER_RANK = 0.12
+export const HASTE_PER_RANK = 0.12
+// Celestial Rain adds 5% critical chance. Precision itself does not.
+export function eligible(ranks, id) {
+  return (
+    Object.hasOwn(ranks, id) &&
+    ranks[id] < MODS[id].max &&
+    (id !== 'precision' || !!(ranks.crit || ranks.celestial))
+  )
+}
 export const maxRanks = Object.fromEntries(modIds.map((id) => [id, MODS[id].max]))
-// Keep the shared catalogue stable for old presets and ranged reward seeds.
-// Extra keys identify a melee draft even outside a live run.
-const techniques = [
-  ['reach', 'Long Reach', 'normal', 3, 'Extend melee reach by 12% per rank.'],
-  ['heavy', 'Heavy Hands', 'normal', 3, 'Drive ordinary foes farther back on each strike.'],
-  ['execute', 'Executioner', 'rare', 1, 'Finish non-boss foes below 15% health on contact.'],
-  ['counter', 'Counterstrike', 'rare', 1, 'A perfect dodge triggers an immediate close strike.'],
-  ['bloodlust', 'Bloodlust', 'rare', 1, 'A melee kill speeds up attacks by 18% for 2 seconds.'],
-  ['fissure', 'Earthsplitter', 'unique', 1, 'Fracture the ground for a delayed aftershock.'],
-  ['arms', 'Thousand Arms', 'unique', 1, 'Two spectral arms join each attack.'],
-  [
-    'unstoppable',
-    'Unstoppable',
-    'unique',
-    1,
-    'Heavy beats briefly guard against body contact. Charges still hurt.',
-  ],
-  ['storm', 'Blade Storm', 'unique', 1, 'Every fifth swing whips a storm around you.'],
-]
-for (const [id, name, rarity, max, desc] of techniques) MODS[id] = { id, name, rarity, max, desc }
-export const allIds = Object.keys(MODS)
-export const meleeHero = (hero) => hero === 'knightess' || hero === 'tempest'
-export const hasTechniques = (ranks) => ranks?.reach !== undefined
-export const rankIds = (ranks) => (hasTechniques(ranks) ? allIds : modIds)
-export const maxMelee = Object.fromEntries(allIds.map((id) => [id, MODS[id].max]))
-export const maxFor = (hero) => (meleeHero(hero) ? maxMelee : maxRanks)
+export const allIds = modIds
+export const rankIds = () => modIds
+export const maxFor = () => maxRanks
 
 export function modRanks(source = {}, hero) {
-  const ids = hero ? (meleeHero(hero) ? allIds : modIds) : rankIds(source)
+  const ids = modIds
   return Object.fromEntries(
     ids.map((id) => [
       id,
@@ -118,16 +110,8 @@ export function validateRanks(source, hero) {
   return modRanks(source, hero)
 }
 
-// Campaign starts give each hero a pair of Normal ranks. Legacy saves and
-// Sandbox presets still use their original, explicit modifier combinations.
-const startingBuilds = {
-  hero: { fork: 1, velocity: 1 },
-  ranger: { fork: 1, crit: 1 },
-  knightess: { power: 1, magnify: 1 },
-  kitsune: { fork: 1, haste: 1 },
-  tempest: { power: 1, haste: 1 },
-}
-export const campaignRanks = (hero) => modRanks(startingBuilds[hero], hero)
+// These two ranks belong to the rod. They do not consume a draft.
+export const campaignRanks = () => modRanks({ fork: 1, velocity: 1 })
 
 // Two older rune names now describe combinations of stackable effects.
 export function starterRanks(pair) {
@@ -149,36 +133,11 @@ export function loadoutName(ranks) {
         .slice(0, 3)
         .map((id) => MODS[id].name + (ranks[id] > 1 ? ' ' + ranks[id] : ''))
         .join(' + ') + (ids.length > 3 ? ' + ' + (ids.length - 3) + ' more' : '')
-    : hasTechniques(ranks)
-      ? 'Basic strike'
-      : 'Basic bolt'
+    : 'Basic bolt'
 }
 
 // A mirrored fan counts twice. Returns and delayed copies are separate beats.
-export const strikes = (ranks) =>
-  (ranks.fork ? ranks.fork + 2 : 1) * (ranks.mirror ? 2 : 1) + (ranks.arms ? 2 : 0)
 export function attackSummary(ranks) {
-  const close = hasTechniques(ranks)
-  const n = close ? strikes(ranks) : volleySize(ranks)
-  return n + (close ? ' strike' : ' bolt') + (n === 1 ? '' : 's') + (close ? ' / swing' : ' / cast')
-}
-const translations = {
-  velocity: 'Recover sooner after a strike. Spells also travel faster.',
-  magnify: 'Increase the size of each strike and spell.',
-  haste: 'Attack and cast 10% faster per rank.',
-  recall: 'Sweep back after each attack. Returning strikes can hit the same foe again.',
-  pierce: 'Cut through deeper ranks of the crowd, including on the return.',
-  ricochet: 'Redirect hits to nearby foes. Extra ranks add more rebounds.',
-  homing: 'Track nearby foes. Chain splits when it hits a marked target.',
-  fragmentation: 'Release shards at the point of contact.',
-  mirror: 'Repeat each strike behind you.',
-  echo: 'Repeat the attack after 0.3s at 60% damage.',
-  overcharge: 'Every fifth attack deals triple damage.',
-  phantom: 'Leave a damaging afterimage along your strike.',
-  horizon: 'Returning strikes leave an orbiting star. Recall guarantees a return.',
-}
-export function meleeText(id, rank) {
-  if (id === 'fork')
-    return `Fan out into ${Math.max(1, rank) + 2} strikes. Each extra rank adds one strike.`
-  return translations[id]
+  const n = volleySize(ranks)
+  return n + (n === 1 ? ' bolt' : ' bolts') + ' / cast'
 }

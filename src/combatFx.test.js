@@ -17,7 +17,7 @@ import { describeSpell } from './spellFusion.js'
 import { composeWake, drawShot, wakeBytes } from './spellArt.js'
 import { WEAPONS } from './weapons.js'
 
-test('all 240 recipes retain one wake key regardless of build order and visual bands', () => {
+test('all recipes keep their wake keys, only the 16 Rod fusions enter the offline pack', () => {
   const paths = new Set()
   for (const { hero, id: weapon } of Object.values(WEAPONS)) {
     for (let mask = 0; mask < 16; mask++) {
@@ -45,7 +45,7 @@ test('all 240 recipes retain one wake key regardless of build order and visual b
       paths.add(normal.wakeKey)
     }
   }
-  assert.equal(paths.size, 240)
+  assert.equal(paths.size, 16)
 })
 
 test('composition never reads a pixel of the baked head and fits alongside 96 head sheets', (t) => {
@@ -180,9 +180,9 @@ test('sparks and impact sprites fill the event lifetime and calm contacts hold a
   }
 })
 
-test('five dash wakes pivot at departure and skill auras cover exactly one or more full cycles', () => {
+test('Orin’s dash wake pivots at departure and the Starfall aura covers the skill duration', () => {
   assert.deepEqual(Object.keys(heroMotions).sort(), Object.keys(HEROES).sort())
-  assert.equal(new Set(Object.values(heroMotions).flatMap(Object.values)).size, 10)
+  assert.equal(new Set(Object.values(heroMotions).flatMap(Object.values)).size, 2)
   for (const [id, { dash, aura }] of Object.entries(heroMotions)) {
     assert.equal(selection(dash), 'game')
     assert.equal(selection(aura), 'game')
@@ -200,23 +200,13 @@ test('five dash wakes pivot at departure and skill auras cover exactly one or mo
   }
 })
 
-test('the new cast cells align with the actual volley and strike times', () => {
-  for (const [hero, clip, frames] of [
-    ['hero', 'orin-starfall', [0, 10, 20]],
-    ['ranger', 'briar-thorn-rain', [22]],
-    ['knightess', 'valka-sunward', [0, 0, 0]],
-    ['kitsune', 'yuzu-frost-familiar', [0, 0, 0, 0]],
-    ['kitsune', 'yuzu-rose-familiar', [0, 0, 0, 0]],
-    ['tempest', 'raik-tempest', [0, 10, 20]],
-    ['tempest', 'raik-storm-contact', [0, 10, 20]],
-  ]) {
-    const key = 'effects/strips/skill-' + clip
-    assert.deepEqual(
-      TIMING[hero].at.map((t) => frameAt(key, t)),
-      frames,
-      key,
-    )
-  }
+test('Starfall art tracks the three actual volley times', () => {
+  const key = 'effects/strips/skill-orin-starfall'
+  assert.equal(selection(key), 'game')
+  assert.deepEqual(
+    TIMING.hero.at.map((t) => frameAt(key, t)),
+    [0, 10, 20],
+  )
 })
 
 test('a cold dash restores its transform and fast or reduced sparks keep the cheap ballistic fallback', () => {

@@ -2,12 +2,12 @@
 // current leg, the enemies hit on that leg, and its remaining wall bounces.
 // Only the cast creates a fan, an echo or a mirrored volley. Fragments never
 // cast another spell, and secondary explosions cannot trigger another detonation.
+import { mythicPower } from './mythics.js'
+import { rodMythics, tickComet } from './relicCombat.js'
 import { RUNES } from './sim.js'
-import { fanSpacing, finishWeapon, planWeapon, weaponFor } from './weapons.js'
+import { awakenedStar, planWeapon, weaponFor } from './weapons.js'
 import { tickSideSpells } from './sideSpells.js'
 import { applyElement, igniteShot, poison } from './elements.js'
-import { isMelee, tickMelee } from './melee.js'
-import { strike } from './meleeStrike.js'
 
 const TAU = Math.PI * 2
 const LAP = 1.08
@@ -103,7 +103,6 @@ function launch(
   slot = 0,
   origin = run.player,
   parry = false,
-  weapon,
 ) {
   const m = run.mods
   const s = scratch(run).pool.pop() ?? newBolt()
@@ -116,7 +115,7 @@ function launch(
   s.target = undefined
   const c = s.craft
   // The pool also recycles bolts from previously eligible weapon volleys.
-  c.diceGroup = c.diceAim = c.primary = undefined
+  c.primary = c.mythic = undefined
   c.phase = phase
   c.slot = slot
   c.angle = angle
@@ -124,16 +123,14 @@ function launch(
   c.trail = 0.08
   c.seek = c.separating = 0
   s.art = art
-  const trail = weapon && weapon.id !== 'astrolabe' ? weapon.color : RUNES[art].color
-  s.color = parry ? '#ffe987' : trail
+  s.color = parry ? '#ffe987' : RUNES[art].color
   s.r =
     (parry ? 10 : 8) *
     run.spellReach *
     (run.sandbox ? 1 : 1 + 0.25 * run.levels.reach) *
-    (1 + 0.15 * m.magnify) *
-    (weapon?.size ?? 1)
+    (1 + 0.15 * m.magnify)
   s.power = power
-  s.speed = boltSpeed(run) * (parry ? 920 / 650 : (weapon?.speed ?? 1))
+  s.speed = boltSpeed(run) * (parry ? 920 / 650 : 1)
   s.vx = s.speed * Math.cos(angle)
   s.vy = s.speed * Math.sin(angle)
   s.life = phase === 'star' || phase === 'horizon' ? LAP : (970 * run.spellReach) / s.speed
@@ -141,46 +138,63 @@ function launch(
   return s
 }
 
+// Keep the center at zero and add each pair from the inside out. Only
+// the unmatched lane switches sides, once per accepted primary release.
+export function fanOffset(index, count, hand) {
+  if (!index) return 0
+  const side = count % 2 === 0 && index === count - 1 ? hand : index % 2 ? -1 : 1
+  return side * Math.ceil(index / 2)
+}
+
 // A skill ring is one cast. Distribute all its fans around the circle so
 // mirrored rays cannot stack on top of the opposite spoke. At extreme
 // density merge adjacent rays and carry their damage on the retained lanes.
 // Regular volleys, dash casts and parries always keep their exact fan size.
-function volley(run, angle, power, from, spokes, parry, echo = false, weapon, technique) {
+function volley(run, angle, power, from, spokes, parry, echo, attack, hand, mythic) {
   const m = run.mods
-  const count = m.fork ? m.fork + 2 : 1
-  const sides = m.mirror + 1
+  const count = echo?.fan ?? (m.fork ? m.fork + 2 : 1)
+  const sides = echo?.sides ?? m.mirror + 1
   const total = count * sides * spokes
   const origin = from ?? run.player
   const colors = palette(run)
   const start = state(run).casts
-  const charged = power >= (parry ? 120 : (weapon?.power ?? 20) * 3)
-  const art = charged ? 'prism' : colors[start % colors.length]
-  if ((!from || weapon) && !echo) {
-    let reserve = m.echo
-    // Skill and parry echoes have priority and do not need a reserved
-    // auto-cast slot. Reserve only the rest of the player's active salvos.
-    for (const queued of state(run).echoes) if (queued.spokes === undefined && !queued.melee) reserve++
-    const wanted = total * (1 + reserve)
+  const charged = power >= (parry ? 120 : weaponFor().power * 3)
+  const art = charged ? 'prism' : colors[0]
+  if ((!from || mythic) && !echo) {
+    // Reserve complete primary echoes, including a pending release from
+    // before a rank change. The main fan takes priority over extra casts.
+    let reserved = count * sides * m.echo
+    for (const queued of state(run).echoes) {
+      if (queued.spokes === undefined || queued.mythic)
+        reserved += (queued.fan ?? count) * (queued.sides ?? sides)
+    }
+    const wanted = (spokes > 1 ? Math.min(total, 18) : total) + reserved
     if (run.hasRoom ? !run.hasRoom(wanted) : run.shots.length + wanted > 256) return false
   }
   if (spokes > 1) {
     const budget = run.shots.length < 72 ? 72 : run.shots.length < 144 ? 24 : 18
-    const lanes = Math.min(total, budget)
+    let lanes = Math.min(total, budget)
+    if (
+      mythic &&
+      !echo &&
+      lanes > 18 &&
+      (run.hasRoom ? !run.hasRoom(lanes) : run.shots.length + lanes > 256)
+    )
+      lanes = 18
     const damage = (power * total) / lanes
     for (let i = 0; i < lanes; i++) {
       const direction = angle + (i * TAU) / lanes
-      launch(run, direction, damage, colors[(start + i) % colors.length], 'out', 0, origin, parry)
+      const bolt = launch(run, direction, damage, art, 'out', 0, origin, parry)
+      bolt.craft.mythic = mythic
     }
   } else {
-    const spacing = fanSpacing(weapon, count)
-    const signature = weapon && weapon.id !== 'astrolabe' && !charged
+    const spacing = count <= 7 ? 0.24 : 1.65 / count
     for (let side = 0; side < sides; side++) {
       for (let i = 0; i < count; i++) {
-        const direction = angle + Math.PI * side + (i - (count - 1) / 2) * spacing
-        // Keep existing school tags for combat audio and checkpoint compatibility.
-        const sprite = signature && i % 2 ? weapon.art : art
-        const bolt = launch(run, direction, power, sprite, 'out', 0, origin, parry, weapon)
-        if (technique) bolt.craft.primary = weapon.id
+        const direction = angle + Math.PI * side + fanOffset(i, count, hand) * spacing
+        const bolt = launch(run, direction, power, art, 'out', 0, origin, parry)
+        if (attack) bolt.craft.primary = run.weapon
+        bolt.craft.mythic = mythic
       }
     }
   }
@@ -189,67 +203,54 @@ function volley(run, angle, power, from, spokes, parry, echo = false, weapon, te
     second: colors[(start + 1) % colors.length],
     angle,
     charged,
+    ...(mythic && { mythic }),
     // Keep animation information on an accepted release, never in a save.
-    // Echoes and Lucky Dice may use the same weapon without a primary pose.
-    ...(technique && { primary: weapon.id, facing: technique.facing }),
+    ...(attack && { primary: run.weapon, facing: attack.facing }),
   })
   return true
 }
 
-const meleeHooks = { hit: impact, push, shatter: splinters, orbit: launch, chance: roll, fx }
-
-export function primeMelee(run) {
-  if (!run.mods || run.hero !== 'tempest' || !isMelee(run.weapon)) return
-  state(run).dashCharge = 0.85
-  run.cast = Math.min(run.cast, 0.065)
-}
-
-export function triggerCounter(run) {
-  if (!run.mods?.counter || !isMelee(run.weapon)) return false
-  const target = run.weaponTarget()
-  if (!target) return false
-  state(run)
-  return strike(run, weaponFor(run.hero, run.weapon), { target, counter: true }, meleeHooks)
-}
-
-// Only the primary attack can advance a weapon's beat. Hero skills, reflected
-// bolts and extra casts continue to use their own origins, damage and angles.
+// Only accepted primary attacks advance the rod. Hero skills, reflections
+// and Mythics use castCraft directly and never schedule a new primary.
 export function castWeapon(run, target) {
   if (!target) return false
-  if (isMelee(run.weapon)) {
-    state(run)
-    return strike(run, weaponFor(run.hero, run.weapon), { target }, meleeHooks)
-  }
   const attack = planWeapon(run, target, boltSpeed(run))
-  const first = run.shots.length
-  if (!castCraft(run, attack.angle, attack.origin, 1, false, attack.weapon, attack)) return false
-  if (run.rewards?.relics.includes('dice')) {
-    for (let i = first; i < run.shots.length; i++) {
-      const c = run.shots[i].craft
-      c.diceGroup = run.shots[first].id
-      c.diceAim = attack.angle
-    }
-  }
-  finishWeapon(run, attack, push)
+  if (!castCraft(run, attack.angle, undefined, 1, false, attack)) return false
+  run.weaponCasts = attack.cast
+  rodMythics(run, attack)
+  awakenedStar(run, attack)
   return true
 }
 
-export function castCraft(run, angle, from, spokes = 1, parry = false, weapon, technique) {
+export function castCraft(run, angle, from, spokes = 1, parry = false, attack, mythic) {
   const flow = state(run)
   const charged = run.mods.overcharge && (flow.casts + 1) % 5 === 0
-  const power = (parry ? 40 : (weapon?.power ?? 20)) * (charged ? 3 : 1)
-  if (!volley(run, angle, power, from, spokes, parry, false, weapon, technique)) return false
+  const hand = (attack?.cast ?? flow.casts + 1) % 2 ? -1 : 1
+  const mastery = attack ? (run.rewards?.mastery || 0) * 0.01 : 0
+  const base = mythic
+    ? mythicPower(mythic, run.rewards.ranks[mythic])
+    : parry
+      ? 40
+      : weaponFor().power * (1 + mastery)
+  const power = base * (charged ? 3 : 1)
+  if (run.mods.echo && flow.echoes.length >= 32) return false
+  if (!volley(run, angle, power, from, spokes, parry, null, attack, hand, mythic)) return false
   flow.casts++
   if (charged) run.emit('burst', from ?? run.player, { r: 61, color: RUNES.chain.color })
   if (run.mods.echo) {
-    const echo = { angle, power: power * 0.6, delay: 0.3 }
+    const echo = {
+      angle,
+      power: power * 0.6,
+      delay: 0.3,
+      hand,
+      fan: run.mods.fork ? run.mods.fork + 2 : 1,
+      sides: 1 + run.mods.mirror,
+      ...(mythic && { mythic }),
+    }
+    // A detached gate, reflection or skill keeps the exact release point.
     if (from) {
       echo.x = from.x
       echo.y = from.y
-    }
-    // Skill and parry echoes carry explicit spokes. An automatic echo can
-    // either follow the player or remember a detached gate/spirit position.
-    if (from && !weapon) {
       echo.spokes = spokes
       echo.parry = parry
     }
@@ -398,29 +399,14 @@ function chain(run, first, power) {
   }
 }
 
-// Consume eligibility on the FIRST direct critical, even on a failed roll.
-// Repeat through volley so the copy has all modifiers, without advancing the
-// weapon beat, charging Overcharge, queuing echoes or triggering more Dice.
-function rollDice(run, s) {
-  const { diceGroup, diceAim } = s.craft
-  for (const shot of run.shots)
-    if (shot.craft?.diceGroup === diceGroup) shot.craft.diceGroup = shot.craft.diceAim = undefined
-  if (run.time < run.rewards.diceUntil || roll(run, s, diceGroup, 0xd1ce) >= 0.15) return
-  const weapon = weaponFor(run.hero, run.weapon)
-  if (volley(run, diceAim, s.power * 0.4, undefined, 1, false, false, weapon))
-    run.rewards.diceUntil = run.time + 1
-}
-
 function impact(run, s, e) {
   const m = run.mods
   const pass = s.craft.phase === 'back' ? 100 : s.craft.phase === 'out' ? 0 : run.casts + 200
-  const chance = m.crit ? m.crit * 0.05 : m.precision || m.celestial ? 0.05 : 0
+  const chance = (m.crit + m.celestial) * 0.05
   const crit = chance && roll(run, s, e.id, pass) < chance
   const power = s.power * (crit ? 2 + 0.25 * m.precision : 1)
   status(run, s, e, pass)
-  const dice = crit && s.craft.diceGroup && e.hp > 0
   run.damage(e, power, crit ? '#fff18c' : s.color, s, !!crit)
-  if (dice) rollDice(run, s)
   if (m.blast || m.singularity || m.reaction) {
     const r = (m.blast ? 61 + 15 * m.blast : 48) * size(run)
     blast(run, s, r, power * (m.blast ? 0.72 : 0.32))
@@ -437,12 +423,13 @@ function impact(run, s, e) {
 // Instant skills keep their original area and damage, and run through the
 // same critical, status, explosive, chaining and knockback path as a bolt.
 // Their accompanying projectiles are emitted once per pulse, not per victim.
-export function skillHit(run, e, power, color, origin) {
+export function skillHit(run, e, power, color, origin, mythic) {
   if (!run.mods) return run.damage(e, power, color)
   if (e.hp <= 0) return
   const dx = e.x - origin.x,
     dy = e.y - origin.y
   const hit = (scratch(run).skillHit ??= { craft: { phase: 'out' } })
+  hit.craft.mythic = mythic
   hit.id = run.uid + run.skillIndex
   hit.x = e.x
   hit.y = e.y
@@ -460,19 +447,12 @@ export function tickCraft(run, dt) {
   const flow = state(run)
   scratch(run).fx = 0
   flow.cooldown = Math.max(0, flow.cooldown - dt)
-  tickMelee(flow, dt)
-  // A delayed melee Echo may schedule its own return. Leave that new
-  // timer intact until the next tick, even on a slow frame.
-  const before = flow.echoes.length
+  if (run.rewards?.strike) tickComet(run, dt)
   let pending = 0
-  for (let i = 0; i < before; i++) {
-    const echo = flow.echoes[i]
+  for (const echo of flow.echoes) {
     echo.delay = Math.max(0, echo.delay - dt)
     if (echo.delay > 1e-8) flow.echoes[pending++] = echo
-    else if (echo.melee) {
-      if (run.weapon === echo.melee && isMelee(echo.melee))
-        strike(run, weaponFor(run.hero, run.weapon), echo, meleeHooks)
-    } else
+    else
       volley(
         run,
         echo.angle,
@@ -480,11 +460,12 @@ export function tickCraft(run, dt) {
         echo.x === undefined ? undefined : echo,
         echo.spokes ?? 1,
         echo.parry,
-        true,
-        echo.spokes === undefined ? weaponFor(run.hero, run.weapon) : undefined,
+        echo,
+        undefined,
+        echo.hand ?? -1,
+        echo.mythic,
       )
   }
-  for (let i = before; i < flow.echoes.length; i++) flow.echoes[pending++] = flow.echoes[i]
   flow.echoes.length = pending
   const trails = flow.trails
   let kept = 0

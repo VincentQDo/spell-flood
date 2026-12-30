@@ -1,6 +1,6 @@
 {
   "name": "spell-flood",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -20,17 +20,16 @@
     "test:motion": "node tests/moonwell-performance.mjs",
     "test:audio": "node tests/audio.mjs && node tests/audio.mjs --portable && node tests/audio-controls.mjs && node tests/reward-audio.mjs",
     "test:mix": "node tests/resonance-mix.mjs",
-    "test:balance": "node tests/balance.mjs",
+    "test:balance": "node tests/pressure-campaign.mjs",
     "test:mobile": "node tests/mobile.mjs",
     "test:treasures": "node tests/treasures.mjs",
     "test:campaign": "node tests/campaign.mjs",
     "test:pressure": "node tests/pressure-campaign.mjs",
-    "test:steel": "node tests/steel-mobile.mjs",
-    "test:steel:balance": "node tests/steel-balance.mjs",
-    "test:arsenal": "node tests/arsenal.mjs",
-    "test:armory": "node tests/armory.mjs",
-    "guide:armory": "node scripts/armory-guide.mjs",
-    "test:progression": "node tests/progression.mjs"
+    "test:progression": "node tests/progression.mjs",
+    "test:rod": "node tests/orin-fork.mjs",
+    "test:bosses": "node --test src/bossPatterns.test.js",
+    "test:upgrade": "node tests/upgrade-pwa.mjs",
+    "test:crowd": "node tests/steel-crowd.mjs"
   },
   "dependencies": {
     "@fontsource/jersey-10": "^6.0.0",

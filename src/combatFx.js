@@ -38,19 +38,9 @@ export const effectKeys = Object.fromEntries(
   Object.entries(clips).map(([id, name]) => [id, 'effects/strips/fx-' + name]),
 )
 
-const casters = {
-  hero: 'orin',
-  ranger: 'briar',
-  knightess: 'valka',
-  kitsune: 'yuzu',
-  tempest: 'raik',
+export const heroMotions = {
+  hero: { dash: 'effects/motion/dash-orin', aura: 'effects/motion/aura-orin' },
 }
-export const heroMotions = Object.fromEntries(
-  Object.entries(casters).map(([id, name]) => [
-    id,
-    { dash: 'effects/motion/dash-' + name, aura: 'effects/motion/aura-' + name },
-  ]),
-)
 
 const particles = [
   'coal-chip',
