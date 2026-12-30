@@ -6,12 +6,16 @@ import { HeroMotion } from './motion.js'
 import { Campaign } from './campaign.js'
 import { Run } from './sim.js'
 import { snapshot } from './saves.js'
-import { clipMeta } from './moonwell.js'
+import { artStats, clipMeta, getArt, resetArt } from './moonwell.js'
+import { scales } from './viewport.js'
 import { WEAPONS } from './weapons.js'
 import { enableProgress } from './progression.js'
 import { castCraft, tickCraft } from './spellcraft.js'
+import legacy from '../art/moonwell/runtime.json' with { type: 'json' }
+import { stride } from '../art/motion/sources/heroes.mjs'
 
 const dt = 1 / 60
+const elapsed = (clip, end = clip.n) => clip.ms.slice(0, end).reduce((sum, ms) => sum + ms, 0)
 
 test('all 360 hero clips and 120 technique strips share a foot anchor at 48,75', () => {
   const bodies = new Set()
@@ -39,9 +43,24 @@ test('all 360 hero clips and 120 technique strips share a foot anchor at 48,75',
         assert.deepEqual(meta.origin, [48 / 96, 75 / 96])
         assert.equal(meta.w, 96)
         assert.equal(meta.h, 96)
+        const original = legacy[key]
+        assert.equal(meta.n, original.n * 2, key)
+        assert.equal(meta.ms.length, meta.n, key)
+        assert.equal(meta.loop, original.loop, key)
+        assert.ok(Math.abs(elapsed(original) - elapsed(meta)) < 1e-6, key)
+        assert.equal(meta.grip.length, 2 * meta.n, key)
+        assert.ok(
+          meta.grip.every((x) => Number.isInteger(x) && x > 0 && x < 96),
+          key,
+        )
         if (action === 'Technique') {
-          assert.equal(meta.n, 16)
+          assert.equal(meta.n, 32)
           assert.ok(meta.releaseFrame >= 0 && meta.releaseFrame < meta.n)
+          assert.ok(
+            Math.abs(elapsed(meta, meta.releaseFrame) - elapsed(original, original.releaseFrame)) <
+              1e-6,
+            key,
+          )
           techniques.add(key)
         } else bodies.add(key)
       }
@@ -49,6 +68,98 @@ test('all 360 hero clips and 120 technique strips share a foot anchor at 48,75',
   }
   assert.equal(bodies.size, 360)
   assert.equal(techniques.size, 120)
+})
+
+test('the boot plants, pushes off and returns without skipping at either contact', () => {
+  for (const run of [true, false]) {
+    const contact = run ? 0.34 : 0.54
+    const reach = run ? 9.5 : 5.5
+    assert.equal(stride(0, run).reach, reach)
+    assert.equal(stride(contact, run).reach, -reach)
+    assert.equal(stride(contact / 2, run).lift, 0)
+    assert.ok(stride((1 + contact) / 2, run).lift > 5)
+    for (const t of [0, contact]) {
+      const dt = 1e-6
+      const before = stride(t - dt, run)
+      const after = stride(t + dt, run)
+      const velocity = (after.reach - before.reach) / (2 * dt)
+      assert.ok(Math.abs(velocity + (2 * reach) / contact) < 0.001)
+      for (const p of ['lift', 'toe', 'heel']) assert.ok(Math.abs(before[p] - after[p]) < 0.001)
+    }
+  }
+})
+
+test('thumb pressure controls stride cadence and running uses all the in-between poses', () => {
+  const run = new Campaign()
+  const pose = new HeroPose(run)
+  const move = (x) => {
+    run.moveHero(dt, { x })
+    run.time += dt
+    pose.advance(run, dt)
+    return pose.strideRate
+  }
+  const creep = move(0.1)
+  const walk = move(0.52)
+  const jog = move(0.72)
+  const sprint = move(1)
+  assert.ok(creep < walk && walk < jog && jog < sprint)
+  const frames = new Set()
+  for (let i = 0; i < 40; i++) {
+    move(1)
+    frames.add(pose.frame)
+  }
+  assert.equal(pose.action, 'Run')
+  assert.equal(frames.size, clipMeta(pose.key).n)
+})
+
+test('at every zoom the weapon glow stays on the wrist and a cold turn continues the stride', async (t) => {
+  const pose = new HeroPose(new Campaign())
+  pose.clip('Run', 2, 17)
+  const { n, grip } = pose.meta
+  // Decode just one facing. Its neighbor will not be resident at turn time.
+  const index = Buffer.from(JSON.stringify({ [pose.key]: [0, 1] }))
+  const header = Buffer.alloc(4)
+  header.writeUInt32LE(index.length)
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async () => new Response(Buffer.concat([header, index, Buffer.alloc(1)])),
+  )
+  const { Image, createImageBitmap } = globalThis
+  globalThis.Image = class {}
+  globalThis.createImageBitmap = async () => ({ width: 96 * n, height: 96 })
+  t.after(() => {
+    resetArt()
+    if (Image === undefined) delete globalThis.Image
+    else globalThis.Image = Image
+    if (createImageBitmap === undefined) delete globalThis.createImageBitmap
+    else globalThis.createImageBitmap = createImageBitmap
+  })
+  getArt(pose.key)
+  for (let i = 0; i < 50 && artStats().pending; i++) await new Promise((done) => setImmediate(done))
+  assert.ok(getArt(pose.key))
+  let sprite, light
+  const c = { drawImage: (...args) => (sprite = args) }
+  const glow = (_, x, y) => (light = [x, y])
+  const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-6)
+  for (const zoom of scales) {
+    const focus = Math.max(1, 0.72 / zoom)
+    assert.ok(pose.draw(c, 180, 220, zoom, 1.18, glow))
+    const [, , , , , x, y] = sprite
+    near((x + 48 * 1.18 - 180) * focus, 0)
+    near((y + 75 * 1.18 - 220) * focus, 27)
+    near(light[0], x + grip[2 * pose.frame] * 1.18)
+    near(light[1], y + grip[2 * pose.frame + 1] * 1.18)
+  }
+  // Temporarily disable new decodes as if the next direction was in flight.
+  delete globalThis.Image
+  pose.clip('Run', 3, 18)
+  pose.clock += dt
+  assert.ok(pose.draw(c, 180, 220, 0.375))
+  assert.equal(sprite[1], 18 * 96)
+  pose.clip('Dash', 3, 1)
+  assert.ok(pose.draw(c, 180, 220, 0.375))
+  assert.equal(sprite[1], 18 * 96)
 })
 
 test('thumb hysteresis, stride continuity, diagonal turns, wall clamps and foot planting', () => {
@@ -95,11 +206,11 @@ test('thumb hysteresis, stride continuity, diagonal turns, wall clamps and foot 
   move({})
   assert.equal(pose.action, 'Kneel')
   for (let i = 0; i < 20; i++) pose.advance(run, dt)
-  assert.equal(pose.frame, 11)
+  assert.equal(pose.frame, 23)
   run.status = 'won'
   pose.advance(run, dt, true)
   assert.equal(pose.action, 'Victory')
-  assert.equal(pose.frame, 15)
+  assert.equal(pose.frame, 31)
 })
 
 test('30, 60, 90 and 120 Hz playback advances no simulation ticks and changes no save fields', () => {
@@ -185,10 +296,19 @@ test('sustained skills follow the simulation clock, and Sunward samples only cle
     run.skillActive = TIMING[hero].duration
     pose.advance(run, dt)
     assert.equal(pose.frame, 0)
-    run.skillActive -= TIMING[hero].at[1] ?? TIMING[hero].at[0]
-    pose.advance(run, dt)
-    assert.equal(pose.action, 'Skill')
-    assert.equal(pose.frame, { hero: 5, ranger: 11, knightess: 0, kitsune: 0, tempest: 7 }[hero])
+    const frames = {
+      hero: [0, 10, 20],
+      ranger: [22],
+      knightess: [0, 0, 0],
+      kitsune: [0, 0, 0, 0],
+      tempest: [0, 14, 28],
+    }
+    for (const [i, cue] of TIMING[hero].at.entries()) {
+      run.skillActive = TIMING[hero].duration - cue
+      pose.advance(run, dt)
+      assert.equal(pose.action, 'Skill')
+      assert.equal(pose.frame, frames[hero][i], hero)
+    }
   }
   const run = new Run(44, 'normal', 'knightess')
   const shot = { x: run.player.x, y: run.player.y, r: 1, hostile: true }

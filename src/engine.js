@@ -294,6 +294,7 @@ class Arena extends Phaser.Scene {
   create() {
     this.mapImage = this.textures.get('wildlands').getSourceImage()
     this.specials = []
+    this.frontBosses = []
     this.crowd = {}
     this.bolts = this.textures.get('bolts').getSourceImage()
     this.art = {}
@@ -737,7 +738,7 @@ class Arena extends Phaser.Scene {
         if (big) this.shake = 0.22
         break
       case 'dash':
-        this.spell('portal', e, 0.3)
+        this.spell('portal', { ...e, hero: this.run.hero }, 0.3)
         this.sparks(x, y, '#84fffd', 14)
         break
       case 'hurt':
@@ -810,7 +811,7 @@ class Arena extends Phaser.Scene {
         this.sparks(x, y, '#ffe08c', 30, 340)
         this.shake = 0.18
         break
-      case 'cast':
+      case 'cast': {
         this.heroPose.event(e)
         if (e.charged || this.clock - this.lastCast >= 0.13) {
           this.lastCast = this.clock
@@ -827,8 +828,11 @@ class Arena extends Phaser.Scene {
             0.32,
           )
         }
-        this.sparks(x + (this.face ? -24 : 24), y - 9, '#fff8c5', 4, 95)
+        // Cast origins can be remote, and strafing can face away from the shot.
+        const angle = e.angle ?? (this.face ? Math.PI : 0)
+        this.sparks(x + 24 * Math.cos(angle), y - 9 + 16 * Math.sin(angle), '#fff8c5', 4, 95)
         break
+      }
     }
   }
   update(time, delta) {
@@ -899,7 +903,6 @@ class Arena extends Phaser.Scene {
         {
           x: hero.x,
           y: hero.y,
-          face: this.face,
           key: this.heroPose.key,
           frame: this.heroPose.frame,
         },
@@ -1106,8 +1109,8 @@ class Arena extends Phaser.Scene {
     for (const f of this.fx)
       if (f.kind === 'ghost' && !calm) {
         c.globalAlpha = (1 - f.age / f.life) * 0.45
-        if (!drawPose(c, f.key, f.frame, f.x, f.y, 1, 1.18 * Math.max(1, 0.72 / run.view.zoom)))
-          blit(c, this.art[run.hero], f.x, f.y, 4, f.face)
+        // Leave a gap while decoding instead of mixing in a different walk sprite.
+        drawPose(c, f.key, f.frame, f.x, f.y, 1, 1.18 * Math.max(1, 0.72 / run.view.zoom))
       }
     c.globalAlpha = 1
     // Dense volleys share an additive layer. Paint every projectile over
@@ -1154,6 +1157,7 @@ class Arena extends Phaser.Scene {
       }
     }
     c.globalAlpha = 1
+    for (const boss of this.frontBosses) this.actor(c, boss, false, t)
     worldFX(c, this, run, t, calm)
     // Keep incoming attacks visible through the player's own volleys.
     if (run.world && !run.photo) approachCues(c, run)

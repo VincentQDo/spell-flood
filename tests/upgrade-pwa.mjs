@@ -1,4 +1,4 @@
-// Build both revisions, then run node tests/upgrade-pwa.mjs /path/to/2.3.0/dist.
+// Build both revisions, then run node tests/upgrade-pwa.mjs /path/to/2.4.0/dist.
 // Use an isolated browser profile. The two servers share one origin in turn.
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
@@ -11,7 +11,7 @@ import { createGameServer } from '../server/static-site.mjs'
 import chest from './fixtures/chest-2.3.0.json' with { type: 'json' }
 import fixtures from './legacy-saves.json' with { type: 'json' }
 
-assert.ok(process.argv[2], 'Provide the path to the 2.3.0 dist directory')
+assert.ok(process.argv[2], 'Provide the path to the 2.4.0 dist directory')
 const previous = createGameServer(process.argv[2])
 const candidate = createGameServer(fileURLToPath(new URL('../dist/', import.meta.url)))
 let active = previous
@@ -79,7 +79,7 @@ try {
     assert.equal(names.length, 1)
   }
 
-  await open('v2.3.0')
+  await open('v2.4.0')
   const { expected } = fixtures.chest
   await page.evaluate((s) => localStorage.setItem('speng1.save', JSON.stringify(s)), chest)
   await page.reload()
@@ -91,7 +91,7 @@ try {
   await tap('back')
   await tap('start')
   await screen('levelup')
-  await switchBuild(candidate, 'v2.4.0')
+  await switchBuild(candidate, 'v2.5.0')
   await context.setOffline(true)
   await tap('start')
   await screen('levelup')
@@ -106,10 +106,10 @@ try {
   assert.equal((await save()).wave, 4)
   await tap('pause')
   await tap('menu')
-  console.log('2.3.0 → 2.4.0 retained the boss chest, paid it offline and entered wave four.')
+  console.log('2.4.0 → 2.5.0 retained the boss chest, paid it offline and entered wave four.')
 
   await context.setOffline(false)
-  await switchBuild(previous, 'v2.3.0')
+  await switchBuild(previous, 'v2.4.0')
   await tap('device')
   const upload = page.waitForEvent('filechooser')
   await tap('import')
@@ -122,7 +122,7 @@ try {
   await screen('levelup')
   await page.waitForSelector(`[data-do="learn-${expected.offer.choices[0]}"]`)
   assert.deepEqual(errors, [])
-  console.log('Rolled back to 2.3.0 and restored the exact original checkpoint from its export.')
+  console.log('Rolled back to 2.4.0 and restored the exact original checkpoint from its export.')
 } finally {
   await browser.close()
   server.close()

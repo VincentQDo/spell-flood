@@ -14,6 +14,7 @@ const actors = {
 }
 const octant = Math.PI / 4
 const dashDuration = 0.16
+const hurtDuration = 1 / 3
 const poseScale = 1.18
 const sector = (angle) => Math.round(angle / octant) & 7
 
@@ -35,6 +36,7 @@ export class HeroPose {
     this.actor = actors[run.hero]
     this.direction = 2
     this.travel = 'Idle'
+    this.strideRate = 0
     this.phase = this.clock = 0
     this.x = run.player.x
     this.y = run.player.y
@@ -43,26 +45,29 @@ export class HeroPose {
     this.weapon = weaponFor(run.hero, run.weapon).id
     this.clip('Idle', this.direction, 0)
     // Warm a few likely first poses. Other facings decode when first needed.
-    prewarm([
-      this.key,
-      this.path('Run', 0),
-      this.path('Run', 2),
-      this.path('Skill', 2),
-      this.path('Victory', 2),
-      this.path('Kneel', 2),
-      this.path('Technique', 0),
-    ])
+    prewarm([this.key, this.path('Run', 2), this.path('Skill', 2), this.path('Technique', 0)])
   }
   path(action, direction) {
     return action === 'Technique'
       ? 'loadouts/' + this.weapon + '/' + compass[direction]
       : 'heroes/' + this.actor + '/' + action + '-' + compass[direction]
   }
-  clip(action, direction, frame) {
-    this.key = this.path(action, direction)
+  clip(action, direction, frame = 0) {
+    const key = this.path(action, direction)
+    if (this.key !== key) {
+      this.key = key
+      this.meta = clipMeta(key)
+    }
     this.action = action
     this.face = direction
     this.frame = frame
+  }
+  // Sample the whole strip even if the game shortens the action. Phase is a
+  // fraction, so replacing a strip never changes the duration of the movement.
+  sample(action, direction, phase) {
+    this.clip(action, direction)
+    const n = this.meta.n
+    this.frame = Math.max(0, Math.min(n - 1, Math.floor(phase * n + 1e-8)))
   }
   event(e) {
     if (e.type === 'hurt') this.hurt = this.clock
@@ -89,6 +94,9 @@ export class HeroPose {
       if (p.moving && distance > 0.001 && ticks > 0) {
         const stride = distance / ticks / run.walkSpeed
         this.travel = stride >= (this.travel === 'Run' ? 0.54 : 0.68) ? 'Run' : 'Walk'
+        // The stick can command a creep, a brisk walk or full speed. Keep
+        // cadence continuous across the gait threshold in either direction.
+        this.strideRate = Math.min(1.72, 0.44 + 1.06 * Math.sqrt(stride))
         this.direction = facing(Math.atan2(dy, dx), this.direction)
       } else {
         this.travel = 'Idle'
@@ -96,8 +104,7 @@ export class HeroPose {
     }
     // Each walk/run cycle has two contacts. Preserve stride phase through
     // direction and speed changes as well as short overriding actions.
-    if (this.travel !== 'Idle')
-      this.phase = (this.phase + dt * (this.travel === 'Walk' ? 14 / 12 : 24 / 16)) % 1
+    if (this.travel !== 'Idle' && !p.dash) this.phase = (this.phase + dt * this.strideRate) % 1
   }
   advance(run, dt, calm = false) {
     this.move(run, dt)
@@ -110,27 +117,28 @@ export class HeroPose {
       const action = run.status === 'dead' ? 'Kneel' : 'Victory'
       // The results screen may arrive after 320 ms. Hold without delaying it.
       const progress = calm ? 1 : Math.min(1, (this.clock - this.finished) / 0.28)
-      this.clip(action, 2, Math.round(progress * (action === 'Kneel' ? 11 : 15)))
+      this.sample(action, 2, progress)
       return
     }
     this.finished = -Infinity
     if (p.dash > 0) {
-      this.clip(
+      this.sample(
         'Dash',
         facing(Math.atan2(p.dy, p.dx), this.direction),
-        calm ? 4 : Math.max(0, Math.min(9, Math.floor(10 * (1 - p.dash / dashDuration)))),
+        calm ? 0.4 : 1 - p.dash / dashDuration,
       )
       return
     }
-    if (recoil < 8 / 24 && !calm) {
-      this.clip('Hurt', this.direction, Math.floor(recoil * 24))
+    if (recoil < hurtDuration && !calm) {
+      this.sample('Hurt', this.direction, recoil / hurtDuration)
       return
     }
     const moving = this.travel !== 'Idle'
     const skillTime = TIMING[run.hero].duration - run.skillActive
     if (run.skillActive > 0 && (!moving || skillTime < 0.28)) {
-      const key = this.path('Skill', this.direction)
-      this.clip('Skill', this.direction, calm ? 1 : frameAt(key, skillTime, true))
+      this.clip('Skill', this.direction)
+      // Keep exact beat boundaries stable when a countdown was subtracted.
+      this.frame = calm ? 2 : frameAt(this.key, skillTime + 1e-8)
       return
     }
     const period = run.castInterval || 1
@@ -139,10 +147,11 @@ export class HeroPose {
     const recovery = Math.min(moving ? 0.1 : 0.2, period * 0.38)
     if (age < recovery && (!moving || period >= 0.32)) {
       if (!moving) this.direction = this.aim
-      const meta = clipMeta(this.path('Technique', this.aim))
-      const release = meta?.releaseFrame ?? 7
-      const frame = calm ? release : release + Math.floor((age / recovery) * (16 - release))
-      this.clip('Technique', this.aim, frame)
+      this.clip('Technique', this.aim)
+      const { releaseFrame, n } = this.meta
+      this.frame = calm
+        ? releaseFrame
+        : Math.min(n - 1, releaseFrame + Math.floor((age / recovery) * (n - releaseFrame)))
       return
     }
     const windup = Math.min(0.22, period * 0.44)
@@ -156,46 +165,54 @@ export class HeroPose {
       }
       if (this.preparing?.target.hp > 0) {
         const dir = this.preparing.face
-        const release = clipMeta(this.path('Technique', dir))?.releaseFrame ?? 7
-        this.clip('Technique', dir, Math.floor((1 - run.cast / windup) * release))
+        this.clip('Technique', dir)
+        this.frame = Math.floor((1 - run.cast / windup) * this.meta.releaseFrame)
         return
       }
     }
     this.preparing = null
-    const frame = moving
-      ? Math.floor(this.phase * (this.travel === 'Walk' ? 12 : 16))
-      : calm
-        ? 0
-        : Math.floor(this.clock * 10) % 12
-    this.clip(this.travel, this.direction, frame)
+    if (moving) this.sample(this.travel, this.direction, this.phase)
+    else {
+      this.clip('Idle', this.direction)
+      if (!calm) this.frame = frameAt(this.key, this.clock)
+    }
   }
   draw(c, x, y, zoom, scale = poseScale, glow, tint) {
     if (drawPose(c, this.key, this.frame, x, y, zoom, scale)) {
+      this.lastKey = this.key
+      this.lastFrame = this.frame
+      this.lastAction = this.action
+      this.lastSeen = this.clock
       if (glow && this.action !== 'Kneel' && this.action !== 'Hurt') {
-        // Follow the leading wrist in the source's (48,75) foot space.
-        const angle = this.face * octant
-        const reach =
-          this.action === 'Technique'
-            ? 10 + 14 * Math.max(0, 1 - Math.abs(this.frame - clipMeta(this.key).releaseFrame) / 5)
-            : 10 + (this.action === 'Run' ? 4 - Math.sin(this.phase * Math.PI * 2) * 6 : 0)
-        const dx = Math.sin(angle) * 14 + Math.cos(angle) * reach
-        const dy =
-          -16 -
-          Math.cos(angle) * 3 +
-          Math.sin(angle) * 2 -
-          (this.action === 'Victory' || this.action === 'Skill' ? 12 : 0)
+        // The painter records the exact wrist in the strip's pixel space.
+        const { grip, origin, w, h } = this.meta
+        const dx = grip[2 * this.frame] - origin[0] * w
+        const dy = grip[2 * this.frame + 1] - origin[1] * h
         glow(c, x + dx * scale, y + 27 / Math.max(1, 0.72 / zoom) + dy * scale, 16, tint, 0.48)
       }
       return true
     }
+    // Continue the same stride on an available facing while the new one
+    // decodes. For an action change, hold its predecessor just briefly.
+    const previous = this.lastKey && this.lastKey !== this.key
+    const sameAction = this.action === this.lastAction
+    const heldFrame = sameAction ? this.frame : this.lastFrame
+    if (previous && this.clock - this.lastSeen < (sameAction ? 0.16 : 0.08)) {
+      if (drawPose(c, this.lastKey, heldFrame, x, y, zoom, scale)) {
+        this.lastFrame = heldFrame
+        return true
+      }
+    }
     if (this.action === 'Technique') {
       const action = this.path('Attack', this.face)
-      if (drawPose(c, action, Math.floor((this.frame * 12) / 16), x, y, zoom, scale)) return true
+      const frame = Math.floor((this.frame * clipMeta(action).n) / this.meta.n)
+      if (drawPose(c, action, frame, x, y, zoom, scale)) return true
     }
     // A decoding image should never make the player disappear.
     return (
       drawPose(c, this.path('Idle', this.face), 0, x, y, zoom, scale) ||
-      drawPose(c, this.path('Idle', 2), 0, x, y, zoom, scale)
+      drawPose(c, this.path('Idle', 2), 0, x, y, zoom, scale) ||
+      !!(previous && drawPose(c, this.lastKey, heldFrame, x, y, zoom, scale))
     )
   }
 }

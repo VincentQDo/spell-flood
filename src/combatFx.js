@@ -1,7 +1,7 @@
-// Event names are presentation-only. Every strip has eight centered poses.
+// Event names are presentation-only. Every effect follows the event's clock.
 // The engine owns the lifetime so a missed frame never delays contact, and
 // the fallback can pick up in the middle if an image is still decoding.
-import { drawClip, prewarm } from './moonwell.js'
+import { clipMeta, drawClip, prewarm } from './moonwell.js'
 
 const clips = {
   steam: '11-thermal-shock',
@@ -36,6 +36,20 @@ const clips = {
 }
 export const effectKeys = Object.fromEntries(
   Object.entries(clips).map(([id, name]) => [id, 'effects/strips/fx-' + name]),
+)
+
+const casters = {
+  hero: 'orin',
+  ranger: 'briar',
+  knightess: 'valka',
+  kitsune: 'yuzu',
+  tempest: 'raik',
+}
+export const heroMotions = Object.fromEntries(
+  Object.entries(casters).map(([id, name]) => [
+    id,
+    { dash: 'effects/motion/dash-' + name, aura: 'effects/motion/aura-' + name },
+  ]),
 )
 
 const particles = [
@@ -110,13 +124,22 @@ export function sparkFamily(color) {
   return g < 178 ? 0 : 40
 }
 
+// Bursts of the same material can have different lifetimes. Fit all their
+// frames to the event. A static contact at 3/8 retains the original calm cue.
+export function effectFrame(key, progress, calm = false) {
+  const n = clipMeta(key)?.n ?? 1
+  return Math.max(0, Math.min(n - 1, Math.floor(n * (calm ? 0.375 : progress))))
+}
+
 export function paintSpark(c, f, calm, fast) {
   const a = f.age
   const q = 1 - a / f.life
   const x = Math.round(f.x + f.dx * a)
   const y = Math.round(f.y + f.dy * a + 125 * a * a)
-  if (!fast && !calm && drawClip(c, particleKeys[f.particle], Math.floor((1 - q) * 6), x, y, 0.77))
-    return
+  if (!fast && !calm) {
+    const key = particleKeys[f.particle]
+    if (drawClip(c, key, effectFrame(key, a / f.life), x, y, 0.77)) return
+  }
   c.fillStyle = f.color
   const size = Math.ceil(q * 5)
   c.fillRect(x, y, size, size)
@@ -125,13 +148,19 @@ export function paintSpark(c, f, calm, fast) {
 export function paintImpact(c, kind, f, calm, radius = f.r || 48) {
   const key = effectKeys[kind]
   if (!key) return false
-  const frame = calm ? 3 : Math.min(7, Math.floor((8 * f.age) / f.life))
+  const progress = f.age / f.life
+  const frame = effectFrame(key, progress, calm)
   const size = Math.min(300, radius) / 54
-  if (kind === 'portal' && f.angle) {
+  if (kind === 'portal') {
+    const dash = !calm && heroMotions[f.hero]?.dash
     c.save()
     c.translate(f.x, f.y)
-    c.rotate(f.angle)
-    const drawn = drawClip(c, key, frame, 0, 0, size)
+    c.rotate(f.angle || 0)
+    // The departure point is 24px into a 160px cell. A 117px wake tracks
+    // the 182-unit impulse. Retain Quickstep if the hero pack is still cold.
+    const drawn =
+      (dash && drawClip(c, dash, effectFrame(dash, progress), 0, 0, 182 / 117)) ||
+      drawClip(c, key, frame, 0, 0, size)
     c.restore()
     return drawn
   }

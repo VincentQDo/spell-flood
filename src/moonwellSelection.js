@@ -2,6 +2,7 @@
 // A runtime key is relative to art/moonwell/atlas, without the PNG extension.
 const landmarks = /\/(verdant-oath|prism-spring|caldera-altar|petal-throne|vesper-well)(-aura)?$/
 export function selection(key) {
+  if (/^effects\/motion\/crest-(eclipse|wyrm)$/.test(key)) return 'rehearsal'
   if (key.startsWith('world/')) return landmarks.test(key) ? 'game' : 'reference'
   if (/^effects\/strips\/fx-(52|53|55)-/.test(key)) return 'rehearsal'
   if (/^mobs\/strips\/M(04|08|12|16)-/.test(key)) return 'rehearsal'
@@ -16,6 +17,7 @@ export function selection(key) {
 // UI strips need independent, synchronous URLs for CSS. Group the remaining
 // PNGs by play context so the PWA can cache compressed bytes in a few requests.
 export function packFor(key) {
+  if (key.startsWith('effects/motion/')) return 'accents'
   const end = key.indexOf('/')
   const group = key.slice(0, end)
   if (group === 'heroes' || group === 'bolts' || group === 'loadouts') {

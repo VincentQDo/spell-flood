@@ -85,7 +85,7 @@ export function windupProgress(e) {
   return Math.max(0, Math.min(1, 1 - e.timer / e.windup))
 }
 
-function boss(name, primary, secondary, finish, size) {
+function boss(name, primary, secondary, finish, crest, size) {
   const prefix = 'bosses/strips/' + name + '-'
   return {
     arrival: prefix + '01-arrival',
@@ -97,48 +97,104 @@ function boss(name, primary, secondary, finish, size) {
     recovery: prefix + '07-recovery',
     defeat: prefix + '08-defeat',
     finish: 'effects/strips/fx-' + finish,
+    crest: 'effects/motion/crest-' + crest,
     size,
   }
 }
 export const bosses = {
-  knight: boss('B01-oathbreaker', 'sundering-arc', 'shield-flare', '51-broken-oath', 138),
-  moth: boss('B02-eclipse-moth', 'starfall-silk', 'eclipse-wheel', '52-lost-eclipse', 174),
-  dragon: boss('B03-thunder-wyrm', 'storm-breath', 'split-current', '53-wyrm-discharge', 180),
-  king: boss('B04-ash-king', 'meteor-rain', 'crown-orbit', '54-crown-of-ash', 174),
+  knight: boss('B01-oathbreaker', 'sundering-arc', 'shield-flare', '51-broken-oath', 'oath', 138),
+  moth: boss(
+    'B02-eclipse-moth',
+    'starfall-silk',
+    'eclipse-wheel',
+    '52-lost-eclipse',
+    'eclipse',
+    174,
+  ),
+  dragon: boss(
+    'B03-thunder-wyrm',
+    'storm-breath',
+    'split-current',
+    '53-wyrm-discharge',
+    'wyrm',
+    180,
+  ),
+  king: boss('B04-ash-king', 'meteor-rain', 'crown-orbit', '54-crown-of-ash', 'ash', 174),
 }
 
-// One tracker per visible boss, kept outside simulation/checkpoint state.
-// Half health queues a single phase cue. Locked aim and release have priority.
+// The first and last poses of adjoining actions meet at the same joints.
+// Keep this clock outside gameplay and checkpoint state. The simulation's
+// telegraph, actual distance travelled and rest timers own attack timing.
+const arrivalSeconds = 0.72
+const phaseSeconds = 0.735
+const kingSettleSeconds = 0.42
+
 export function bossPose(e, track) {
   const low = e.hp < e.maxHp / 2
   if (low && track.low === false) track.pending = true
   track.low = low
   if (track.state !== e.state) {
+    track.settle = e.state === 'move' && track.state === 'rest' && track.attack === 'circle'
+    if (e.state === 'move') {
+      track.walk = track.state ? e.age : arrivalSeconds
+    } else {
+      track.phase = undefined
+    }
     track.state = e.state
     track.start = e.age
   }
+
   const elapsed = Math.max(0, e.age - track.start)
   if (e.state === 'aim') {
-    track.attack = e.aim[0]?.kind
+    const target = e.aim[0]
+    track.attack = target?.kind
+    if (track.attack === 'charge') {
+      track.distance = Math.hypot(target.tx - target.x, target.ty - target.y)
+    }
     return { clip: 'windup', progress: windupProgress(e) }
   }
   if (e.state === 'charge') {
-    return {
-      clip: e.type === 'knight' ? 'primary' : 'windup',
-      seconds: e.type === 'knight' ? elapsed : 1,
+    track.attack = 'charge'
+    if (e.type === 'knight') {
+      // A wall can shorten a dash. Keep the sword stroke in step with the
+      // actual rush, even if the boss freezes partway through it.
+      const remaining = Math.hypot(e.endX - e.x, e.endY - e.y)
+      const progress = track.distance ? 1 - remaining / track.distance : elapsed / 0.605
+      return { clip: 'primary', progress: Math.max(0, Math.min(1, progress)) }
     }
+    // The king holds his charged orbs. Meteor Rain belongs to circles only.
+    track.guard = 1 - 0.14 * Math.sin(elapsed * 6) ** 2
+    return { clip: 'windup', progress: track.guard }
   }
   if (e.state === 'rest') {
     if (e.type === 'king' && track.attack === 'circle')
-      return { clip: 'primary', progress: Math.min(1, (0.5 - e.timer) / 0.5) }
-    return { clip: 'recovery', seconds: elapsed }
+      return { clip: 'primary', progress: 1 - Math.min(1, e.timer / 0.5) }
+    // No sweep followed an arrow volley or the king's dash. Lower the
+    // raised weapon directly to neutral instead of snapping to a swung pose.
+    if (track.attack === 'arrow' || e.type === 'king') {
+      const charge = track.attack === 'charge'
+      const raised = charge ? (track.guard ?? 1) : 1
+      return { clip: 'windup', progress: raised * Math.min(1, e.timer / (charge ? 0.68 : 0.5)) }
+    }
+    return { clip: 'recovery', progress: 1 - Math.min(1, e.timer / 0.68) }
   }
+
+  // Crossing the approach threshold resets age. Finish the entry before
+  // spending a pending half-health cue. Locked aim and release always win.
+  if (e.approaching || e.age < arrivalSeconds)
+    return { clip: 'arrival', seconds: e.approaching ? 0 : e.age }
   if (track.pending) {
     track.phase = e.age
-    track.pending = false
+    track.pending = track.settle = false
+    track.walk = e.age + phaseSeconds
   }
-  if (e.age - track.phase < 0.735) return { clip: 'change', seconds: e.age - track.phase }
-  // Approach resets age as the actor crosses the arrival threshold.
-  if (e.approaching || e.age < 0.72) return { clip: 'arrival', seconds: e.approaching ? 0 : e.age }
-  return { clip: 'movement', seconds: e.age }
+  if (track.phase !== undefined && e.age - track.phase < phaseSeconds)
+    return { clip: 'change', seconds: e.age - track.phase }
+  if (track.settle) {
+    if (elapsed < kingSettleSeconds)
+      return { clip: 'recovery', progress: elapsed / kingSettleSeconds }
+    track.walk = track.start + kingSettleSeconds
+    track.settle = false
+  }
+  return { clip: 'movement', seconds: Math.max(0, e.age - track.walk) }
 }

@@ -1,5 +1,5 @@
 import { walker } from './regionalArt.js'
-import { inView, worldSkin } from './worldArt.js'
+import { inView, paintSpecials, worldSkin } from './worldArt.js'
 import { badges } from './elementArt.js'
 import { bosses, travelPose, travelTick } from './encounterPoses.js'
 import { getArt } from './moonwell.js'
@@ -195,6 +195,6 @@ export class Crowd {
       c.fillRect(e.x - e.r + 1, e.y - feet[e.type] * 2 - 7, (2 * (e.r - 1) * e.hp) / e.maxHp, 3)
     }
     for (const e of this.marked) badges(c, e, e.y - feet[e.type] * 2)
-    for (const e of scene.specials) scene.actor(c, e, false, t)
+    paintSpecials(scene, c, t)
   }
 }

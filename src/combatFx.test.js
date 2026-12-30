@@ -1,8 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { effectKeys, particleKeys, sparkFamily } from './combatFx.js'
+import {
+  effectFrame,
+  effectKeys,
+  heroMotions,
+  paintImpact,
+  paintSpark,
+  particleKeys,
+  sparkFamily,
+} from './combatFx.js'
 import { REACTIONS } from './elements.js'
-import { clipMeta } from './moonwell.js'
+import { HEROES, TIMING } from './heroes.js'
+import { clipMeta, frameAt } from './moonwell.js'
 import { selection } from './moonwellSelection.js'
 import { describeSpell } from './spellFusion.js'
 import { composeWake, drawShot, wakeBytes } from './spellArt.js'
@@ -137,17 +146,92 @@ test('five reaction contacts, 29 active event strips and six banks of particles 
   for (const id of Object.keys(REACTIONS)) assert.ok(effectKeys[id], id)
   for (const key of Object.values(effectKeys)) {
     const clip = clipMeta(key)
-    assert.deepEqual([clip.w, clip.h, clip.n], [128, 128, 8])
+    assert.deepEqual([clip.w, clip.h, clip.n], [128, 128, 24])
     assert.equal(selection(key), 'game')
   }
   assert.equal(new Set(particleKeys).size, 48)
   for (const key of particleKeys) {
     const clip = clipMeta(key)
     assert.ok(clip, key)
-    assert.deepEqual([clip.w, clip.h, clip.n], [24, 24, 6])
+    assert.deepEqual([clip.w, clip.h, clip.n], [24, 24, 18])
   }
   assert.deepEqual(
     ['#ff8230', '#91edff', '#38f984', '#ff92c6', '#c59aff', '#ffe08c'].map(sparkFamily),
     [0, 8, 16, 24, 32, 40],
   )
+})
+
+test('sparks and impact sprites fill the event lifetime and calm contacts hold a single frame', () => {
+  for (const key of [...particleKeys, ...Object.values(effectKeys)]) {
+    const { n } = clipMeta(key)
+    assert.equal(effectFrame(key, -1), 0)
+    assert.equal(effectFrame(key, 1), n - 1)
+    assert.equal(effectFrame(key, 2), n - 1)
+    for (let i = 0; i < n; i++) {
+      const age = (i + 0.5) / n
+      assert.equal(effectFrame(key, age), i)
+      assert.equal(effectFrame(key, age, true), Math.floor(n * 0.375))
+    }
+  }
+})
+
+test('five dash wakes pivot at departure and skill auras cover exactly one or more full cycles', () => {
+  assert.deepEqual(Object.keys(heroMotions).sort(), Object.keys(HEROES).sort())
+  assert.equal(new Set(Object.values(heroMotions).flatMap(Object.values)).size, 10)
+  for (const [id, { dash, aura }] of Object.entries(heroMotions)) {
+    assert.equal(selection(dash), 'game')
+    assert.equal(selection(aura), 'game')
+    const wake = clipMeta(dash)
+    assert.deepEqual(wake.origin, [24 / 160, 0.5])
+    assert.equal(wake.n, 18)
+    assert.equal(Math.round(wake.ms.reduce((a, b) => a + b)), 300)
+    const halo = clipMeta(aura)
+    const duration = halo.ms.reduce((a, b) => a + b)
+    assert.ok(halo.n >= 30)
+    const active = TIMING[id].duration * 1000
+    assert.equal(active % duration, 0)
+    assert.equal(halo.loop, active > duration)
+    assert.equal(frameAt(aura, TIMING[id].duration), halo.loop ? 0 : halo.n - 1)
+  }
+})
+
+test('the new cast cells align with the actual volley and strike times', () => {
+  for (const [hero, clip, frames] of [
+    ['hero', 'orin-starfall', [0, 10, 20]],
+    ['ranger', 'briar-thorn-rain', [22]],
+    ['knightess', 'valka-sunward', [0, 0, 0]],
+    ['kitsune', 'yuzu-frost-familiar', [0, 0, 0, 0]],
+    ['kitsune', 'yuzu-rose-familiar', [0, 0, 0, 0]],
+    ['tempest', 'raik-tempest', [0, 10, 20]],
+    ['tempest', 'raik-storm-contact', [0, 10, 20]],
+  ]) {
+    const key = 'effects/strips/skill-' + clip
+    assert.deepEqual(
+      TIMING[hero].at.map((t) => frameAt(key, t)),
+      frames,
+      key,
+    )
+  }
+})
+
+test('a cold dash restores its transform and fast or reduced sparks keep the cheap ballistic fallback', () => {
+  const calls = []
+  const c = {
+    save: () => calls.push('save'),
+    restore: () => calls.push('restore'),
+    translate: (x, y) => calls.push([x, y]),
+    rotate: (a) => calls.push(a),
+    fillRect: (...args) => calls.push(args),
+  }
+  const f = { x: 4, y: 8, dx: -5, dy: 10, angle: 0, hero: 'hero', age: 0.2, life: 0.4, particle: 0 }
+  assert.equal(paintImpact(c, 'portal', f, false), false)
+  assert.deepEqual(calls, ['save', [4, 8], 0, 'restore'])
+  for (const [calm, fast] of [
+    [true, false],
+    [false, true],
+    [false, false],
+  ]) {
+    paintSpark(c, f, calm, fast)
+    assert.deepEqual(calls.pop(), [3, 15, 3, 3])
+  }
 })

@@ -1,6 +1,7 @@
 // Spell Flood pose studies. Draws each pose from a small joint model in world space.
 // One horizontal strip per action and direction. No sprite deformation or image inputs.
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs'
+import {pathToFileURL} from 'node:url'
 import {tile,ramp,ink,light,sin,cos,PI,tau,abs,round,pow,clamp,min,max,saveStrip} from '../pixels.mjs'
 const home=new URL('../../atlas/heroes/',import.meta.url)
 const gold=ramp('592137 af492a ef8326 ffb531 ffe979 ffffd9')
@@ -20,7 +21,9 @@ const notes=['Quiet breath, blink and secondary cloth motion.','Deliberate stepp
 const actions=[['Idle',12,10],['Walk',12,14],['Run',16,24],['Dash',10,30],['Attack',12,24],['Skill',0,0],['Hurt',8,24],['Victory',16,16],['Kneel',12,16]]
 const smooth=v=>clamp(v)**2*(3-2*clamp(v))
 const arc=(t,a,b,c)=>smooth((t-a)/(b-a))*(1-smooth((t-b)/(c-b)))
-function pose(h,dir,act,index,n,loadout=null){
+// The motion study supplies an optional articulated rig. Omitting it keeps
+// the original pose sheets byte-identical for the Moonwell source library.
+function pose(h,dir,act,index,n,loadout=null,motion=null){
  const d=tile(96,96)
  const {oval,line,path,poly,diamond,dot,shine}=d
  const [who,skill,,,colors,accent]=roster[h]
@@ -38,7 +41,7 @@ function pose(h,dir,act,index,n,loadout=null){
  const cheer=act===7?smooth((end-.10)*2.3):0
  const fallen=act===8?smooth((end-.02)*1.4):0
  const inhale=act===0?cos(beat):0
- const wave=travel?sin(beat):0
+ const wave=motion?.wave??(travel?sin(beat):0)
  const acceleration=run?1:walk?.42:leap*1.5
  const plant=travel?cos(beat):0
  const step=travel?(walk?6:10):0
@@ -66,11 +69,12 @@ function pose(h,dir,act,index,n,loadout=null){
    blast=Math.max(blast,arc(end,.22,.29,.42))
   }
  }
- const wobble=(travel?1.5*wave:act===6?jolt*-3:0)
- const lift=(run?3.6:walk?1.6:0)*abs(wave)+2.2*leap-5*crouch+hover-8*fallen
- const lean=acceleration*4-5*jolt+4*swing-2*prep+2*fallen
+ if(motion) ({raise,swing,blast,prep,hover}=motion)
+ const wobble=motion?.wobble??(travel?1.5*wave:act===6?jolt*-3:0)
+ const lift=motion?.lift??((run?3.6:walk?1.6:0)*abs(wave)+2.2*leap-5*crouch+hover-8*fallen)
+ const lean=motion?.lean??(acceleration*4-5*jolt+4*swing-2*prep+2*fallen)
  const cx=round(48+F*lean+R*wobble), cy=round(53-lift+.38*D*lean+inhale*1.25+2*prep)
- const hx=round(cx+F*(.44*lean+fallen*4)+R*wave),hy=round(cy-13+3*crouch+4*fallen+2*leap-1.2*cheer)
+ const hx=round(cx+F*(.44*lean+fallen*4)+R*wave+(motion?.headX??0)),hy=round(cy-13+3*crouch+4*fallen+2*leap-1.2*cheer+(motion?.headY??0))
  const alt=abs(F)>.1?F:flip*.35
  const footY=75
  const armOrder=F<-.1?[1,-1]:[-1,1]
@@ -81,12 +85,12 @@ function pose(h,dir,act,index,n,loadout=null){
  }
  function cape(){
   const x=cx-4*F,y=cy-1-4*D
-  const stretch=10+12*acceleration+4*swing, tail=x-alt*stretch, endY=y+13+sin(beat)*1.6-7*acceleration
+  const stretch=10+12*acceleration+4*swing, tail=x-alt*stretch+(motion?.furl??0), endY=y+13+sin(beat)*1.6-7*acceleration+(motion?.hem??0)
   const color=h===2?red:pal
   if(h===3){
    // Tails fan apart and tuck behind the shoulders in profile.
    for(const i of [-1,1,0]){
-    const angle=i*(.87-.27*acceleration)+.13*sin(beat+i)
+    const angle=i*(.87-.27*acceleration)+.13*sin(beat+i)+(motion?.tail(i)??0)
     const off=round(sin(angle)*17-12*F-4*alt*acceleration)
     const x2=x+off,y2=y+7-i*i*3-5*leap-2*raise
     const x3=clamp(x+off*1.22-2*F,9,86),y3=y2-12+sin(beat+i)*3
@@ -100,6 +104,7 @@ function pose(h,dir,act,index,n,loadout=null){
    return
   }
   if(h===4)return
+  if(motion)return motion.cloak(d,x,y,tail,endY,color,gold,back)
   poly([x-7,y-1,x+7,y-1,tail+11,endY,tail+1,endY+4,tail-11,endY],color[0])
   poly([x-6,y-1,x+6,y-1,tail+9,endY-2,tail,endY+2,tail-9,endY-2],color[2])
   for(const i of [-1,0,1])line(x+i*3,y,tail+i*7,endY-(i?3:1),color[i===-1?4:1],1)
@@ -107,6 +112,7 @@ function pose(h,dir,act,index,n,loadout=null){
   if(back)diamond(x,y+5,2,3,gold[4])
  }
  function leg(i){
+  if(motion&&travel)return motion.leg(d,i,cx,cy,F,D,R,pal,h===2?pal:leather,gold)
   const base=48+i*5*R,flight=max(0,-i*plant)
   const f=step*i*wave+leap*(i>0?8:-13)+fallen*(i>0?4:-4)
   const x=round(base+f*F + i*R*1.7*prep)
@@ -130,7 +136,7 @@ function pose(h,dir,act,index,n,loadout=null){
   for(let k=0;k<2;k++){
    const len=round(19+acceleration*6+2*raise-k*6)
    for(let i=len;i>=0;i--){
-    const u=i/len,z=cos(beat-u*5+k)*2.4*u
+    const u=i/len,z=cos(beat-u*5+k)*2.4*u+(motion?.cloth(u,k)??0)
     const x=cx-(F*.74+flip*.35)*i+sin(u*4+beat)*u*2
     const y=cy-1-D*u*8+z+u*(5-11*acceleration)+k*4*u
     const thick=1.5+u
@@ -168,7 +174,7 @@ function pose(h,dir,act,index,n,loadout=null){
   const glint=h===0?ice[4]:h===1?pal[5]:h===2?gold[4]:h===3?pal[4]:ice[4]
   if(h===2){
    // A riveted helm with a loose, weight-bearing horsehair plume.
-   const a=x-16*alt,z=y-17+sin(beat)*2-2*acceleration
+   const a=x-16*alt+(motion?.crest??0),z=y-17+sin(beat)*2-2*acceleration+(motion?.crestY??0)
    path([x,y-10,x-6*alt,y-20,a,z,a-alt*6,z+5],red[0],4)
    path([x,y-10,x-6*alt,y-21,a,z-1,a-alt*7,z+4],red[2],3)
    path([x,y-12,x-6*alt,y-23,a,z-3,a-alt*6,z+1],red[4],1)
@@ -183,7 +189,7 @@ function pose(h,dir,act,index,n,loadout=null){
    for(const i of [-1,1]){
     if(side&&i===sg)continue
     const xx=eyeX+(side?2*sg:i*4)
-    const high=(act===0&&index===9)||jolt>.65||fallen>.82
+    const high=(act===0&&(motion?.blink??(index===9)))||jolt>.65||fallen>.82
     if(high)line(xx-1,ey,xx+1,ey,glint)
     else{
      line(xx,ey-2,xx,ey+2,base[1],2)
@@ -198,8 +204,8 @@ function pose(h,dir,act,index,n,loadout=null){
   }
   if(h===0){
    // Creased, top-heavy hat. The fold and charm lag the change of stride.
-   const z=y-4+round(2*fallen), tip=x-sg*(19+2*acceleration)
-   const top=z-18+round(sin(beat-.45)*1.6)
+   const z=y-4+round(2*fallen), tip=x-sg*(19+2*acceleration)+(motion?.crest??0)
+   const top=z-18+round(sin(beat-.45)*1.6)+(motion?.crestY??0)
    const brim=(c,dy,r)=>poly([x-20,z+dy+1-tilt,x-9,z+dy-4,x+12,z+dy-4,x+20,z+dy+1+tilt,x+8,z+dy+r,x-6,z+dy+r],c)
    brim(ink,1,5);brim(pal[2],0,4)
    path([x-19,z+1-tilt,x-6,z+3,x+7,z+3,x+19,z+1+tilt],pal[4])
@@ -227,7 +233,7 @@ function pose(h,dir,act,index,n,loadout=null){
    path([x-12,y-2,eyeX,y+1,x+12,y-2],gold[4])
    path([x-11,y-6,x-4,y-12,v-5,y-13],pal[4])
    for(const k of [0,1,2]){
-    const sx=x-sg*9,sy=y-5-k*2,tx=sx-sg*(11-k*3),ty=sy-5-k*3+round(sin(beat+k))
+    const sx=x-sg*9,sy=y-5-k*2,tx=sx-sg*(11-k*3),ty=sy-5-k*3+round(sin(beat+k))+(motion?.crestY??0)
     poly([sx,sy,tx,ty,tx+sg*6,ty+1,sx+sg*4,sy],pal[1])
     poly([sx,sy-2,tx,ty,tx+sg*6,ty,sx+sg*4,sy-3],k===2?gold[3]:pal[4])
     line(sx,sy-2,tx,ty,k===2?gold[5]:pal[5])
@@ -257,7 +263,7 @@ function pose(h,dir,act,index,n,loadout=null){
   }
   if(h===3){
    for(const i of [-1,1]){
-    const ex=x+9*i,ey=y-7,u=round(sin(beat+i)*1.5)+round(acceleration*3)
+    const ex=x+9*i,ey=y-7,u=round(sin(beat+i)*1.5)+round(acceleration*3)+(motion?.ear(i)??0)
     poly([ex-7*i,ey,ex+i*6-u*sg,ey-14+u,ex+5*i,ey+7],hair[0])
     poly([ex-6*i,ey,ex+i*5-u*sg,ey-13+u,ex+4*i,ey+5],hair[4])
     poly([ex-3*i,ey,ex+i*4-u*sg,ey-9+u,ex+3*i,ey+3],pal[3])
@@ -274,7 +280,7 @@ function pose(h,dir,act,index,n,loadout=null){
   if(h===4){
    for(let k=-3;k<=3;k++){
     const z=x+sg*k*4,v=y-6+abs(k)*2,dx=z-sg*(9-k*2+3*acceleration)
-    const dy=v-14+abs(k)*2+round(sin(beat+k)*1.8)
+    const dy=v-14+abs(k)*2+round(sin(beat+k)*1.8)+(motion?.crestY??0)
     poly([z-sg*6,v+3,dx,dy,z+sg*4,v-7,z+sg*4,v],pal[1])
     poly([z-sg*5,v,dx,dy,z+sg*3,v-6,z+sg*3,v],pal[3])
     path([dx,dy,z+sg,v-7,z-sg,v-4],pal[4],1)
@@ -291,9 +297,9 @@ function pose(h,dir,act,index,n,loadout=null){
  function arm(i){
   const main=i===1,sign=Math.sign(R)*i, outward=side?flip:sign
   const left=h===4||h===3||h===1,up=main||left?raise:.1*raise
-  const reach=(main?10:3)+swing*(main?11:3)-i*wave*step*.68-leap*4-prep*6
+  const reach=(main?10:3)+swing*(main?11:3)-i*wave*step*.68-leap*4-prep*6+(motion?.reach(i)??0)
   const x=round(clamp(cx+R*i*(14+up*4)+F*reach+(side?2*flip:0),21,74))
-  const y=round(clamp(cy+6-F*i*3+D*(2+4*swing)-up*14-swing*5-wave*i*2+5*fallen+3*jolt,29,71))
+  const y=round(clamp(cy+6-F*i*3+D*(2+4*swing)-up*14-swing*5-wave*i*2+5*fallen+3*jolt+(motion?.wrist(i)??0),29,71))
   const sx=cx+R*i*8,sy=cy-F*i*3
   const ex=(x+sx)/2+R*i*3-F*2,ey=(y+sy)/2+5-up*2
   path([sx,sy,ex,ey,x,y],ink,4);path([sx,sy,ex,ey,x,y],pal[2],3)
@@ -301,6 +307,7 @@ function pose(h,dir,act,index,n,loadout=null){
   if(h===2)trimmed(sx,sy,6,5,pal)
   line(ex,ey,x,y,gold[1],2);line(ex-1,ey-1,x-1,y-1,gold[4])
   const grip=()=>{oval(x,y,4,4,ink);oval(x,y,3,3,leather[2]);line(x-2,y-1,x+2,y-1,gold[4],1);dot(x-1,y-2,light)}
+  if(main&&motion)motion.hand=[x,y]
   if(!main&&h===2){
    const u=x+R*i*3
    trimmed(u,y,10,12,gold)
@@ -311,14 +318,14 @@ function pose(h,dir,act,index,n,loadout=null){
   if(!main&&h!==4){grip();if(blast>.2)shine(x+outward*4,y-4,round(4*blast),spark);return}
   // The weapon moves around the hand, keeping the handle fixed to the grip.
   const k=outward, thrust=swing+.3*leap
-  const angle=.11+.13*wave+.24*acceleration+1.08*thrust-.5*prep+1.17*fallen
+  const angle=.11+.13*wave+.24*acceleration+1.08*thrust-.5*prep+1.17*fallen+(motion?.sweep??0)
   const dx=k*sin(angle),dy=-cos(angle)
   const inset=loadout?.id==="maul"?9:4
   const pt=(l,w=0)=>[clamp(x+dx*l+dy*w,inset,95-inset),clamp(y+dy*l-dx*w,inset,95-inset)]
   const stroke=(a,b,c,r=0)=>line(...a,...b,c,r)
   if(loadout){
    const {id,color}=loadout, tint=parseInt(color.slice(1),16), k=outward
-   const X=clamp(x+k*(5+3*swing),15,80),Y=clamp(y-12+3*sin(beat),15,80)
+   const X=clamp(x+k*(5+3*swing),15,80),Y=clamp(y-12+3*sin(beat)+(motion?.sweep??0)*4,15,80)
    const highlight=0xfff8c4
    const circle=(u,v,a,b,p,q)=>{oval(u,v,a+1,b+1,ink);oval(u,v,a,b,p);oval(u,v,a-2,b-2,q)}
    const spoke=(a,b,t,r=0)=>line(...a,...b,t,r)
@@ -414,7 +421,7 @@ function pose(h,dir,act,index,n,loadout=null){
   function baseArm(){
 
   if(h===0){
-   const X=clamp(x+k*(4+8*thrust-5*prep+wave*2),12,83),Y=clamp(y-22+thrust*7+fallen*9,11,78)
+   const X=clamp(x+k*(4+8*thrust-5*prep+wave*2),12,83),Y=clamp(y-22+thrust*7+fallen*9+(motion?.sweep??0)*5,11,78)
    const ax=x-(X-x)*.58,ay=y+(y-Y)*.63
    line(ax,ay,X,Y,ink,2);line(ax,ay,X,Y,leather[3],1);line(ax-1,ay,X-1,Y,gold[4])
    diamond(ax,ay,2,3,gold[3])
@@ -424,7 +431,7 @@ function pose(h,dir,act,index,n,loadout=null){
     line(X+z*5,Y+1,X+z*7,Y-4,gold[5])
    }
    diamond(X,Y-2,5,7,pal[0]);diamond(X,Y-2,4,6,ice[2]);diamond(X,Y-2,3,5,ice[4]);shine(X,Y-3,3,light)
-   if((index%4)===0||blast>.2)shine(X+k*4,Y-7,3,spark)
+   if((motion?.twinkle??((index%4)===0))||blast>.2)shine(X+k*4,Y-7,3,spark)
   }
   if(h===1){
    const z=side?flip:sign
@@ -488,7 +495,7 @@ function pose(h,dir,act,index,n,loadout=null){
  head()
  arm(-far)
  d.edge()
- if(loadout&&blast>0){
+ if(!motion&&loadout&&blast>0){
   const tint=parseInt(loadout.color.slice(1),16)
   for(let k=0;k<7;k++){
    const a=k*tau/7+beat,amp=12+blast*7
@@ -498,7 +505,7 @@ function pose(h,dir,act,index,n,loadout=null){
    else line(u,v,u-cos(a)*4,v-sin(a)*4,tint,1,round(blast*200))
   }
  }
- if(leap>.1){
+ if(!motion&&leap>.1){
   for(let i=0;i<5;i++){
    const x=48-F*(21+7*cos(beat+i))+R*13*sin(i*4.2), y=55-D*16+i*3
    line(x,y,x-F*leap*13,y-D*leap*9,spark,i%2,140)
@@ -512,13 +519,29 @@ function pose(h,dir,act,index,n,loadout=null){
    if(strength>.14)shine(xx,yy,round(1+strength*3),spark,round(210*strength))
   }
  }
- if(act===6&&index<4)for(let k=0;k<4;k++){
+ if(!motion&&act===6&&index<4)for(let k=0;k<4;k++){
   const a=PI*(.1+.26*k),l=12+index*4
   line(hx+cos(a)*l,hy-sin(a)*l,hx+cos(a)*(l+4),hy-sin(a)*(l+4),red[4],1)
  }
+ if(motion)motion.accents(d,cx,cy,hx,hy,F,D,R,spark,gold,pal)
  return d
 }
 
+const {weapons}=JSON.parse(readFileSync(new URL('../bolts/looks.json',import.meta.url)))
+// Each entry defines the zero-based release frame, motion family and pose cue.
+const beats=[
+ [8,1,'Lift the rod and cast a star.'],[10,2,'Wind the disk back, then release a ring.'],[7,0,'Write a gate in the air with a quick flick.'],
+ [7,0,'Draw and loose a straight shot.'],[9,2,'Place a slowing snare.'],[6,0,'Slash across the opposite flank.'],
+ [10,0,'Hold the maul overhead and drive down.'],[9,2,'Brace behind twin shields, then shove.'],[7,0,'Sweep the glaive across the lane.'],
+ [6,0,'Open the fan on a petal flick.'],[9,1,'Lift the spirit light and let it swing.'],[8,2,'Sound the chime in a rising arc.'],
+ [9,0,'Two punches with the first on frame 5.'],[10,2,'Tap the drum twice, with the first beat on frame 5.'],[6,0,'Drive the needle straight ahead.']
+]
+export {pose,roster,actions,directions,weapons,beats}
+
+if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
+ publishHeroes()
+}
+function publishHeroes(){
 const catalog=[]
 if(!process.argv.includes("--loadouts-only")){
 for(const [h,[actor,skill,n,rate]] of roster.entries()){
@@ -542,15 +565,6 @@ console.log(catalog.length+' strips, '+catalog.reduce((s,c)=>s+c.frames,0)+' fra
 }
 const specials=[]
 const folder=new URL('../../atlas/loadouts/',import.meta.url)
-const {weapons}=JSON.parse(readFileSync(new URL('../bolts/looks.json',import.meta.url)))
-// Each entry defines the zero-based release frame, motion family and pose cue.
-const beats=[
- [8,1,'Lift the rod and cast a star.'],[10,2,'Wind the disk back, then release a ring.'],[7,0,'Write a gate in the air with a quick flick.'],
- [7,0,'Draw and loose a straight shot.'],[9,2,'Place a slowing snare.'],[6,0,'Slash across the opposite flank.'],
- [10,0,'Hold the maul overhead and drive down.'],[9,2,'Brace behind twin shields, then shove.'],[7,0,'Sweep the glaive across the lane.'],
- [6,0,'Open the fan on a petal flick.'],[9,1,'Lift the spirit light and let it swing.'],[8,2,'Sound the chime in a rising arc.'],
- [9,0,'Two punches with the first on frame 5.'],[10,2,'Tap the drum twice, with the first beat on frame 5.'],[6,0,'Drive the needle straight ahead.']
-]
 for(const [i,w] of weapons.entries()){
  const actor=w.hero, h=roster.findIndex(r=>r[0]===actor)
  const [release,mode,note]=beats[i]
@@ -566,3 +580,4 @@ for(const [i,w] of weapons.entries()){
 }
 writeFileSync(new URL('catalog.json',folder),JSON.stringify(specials,null,2))
 console.log(specials.length+' techniques')
+}

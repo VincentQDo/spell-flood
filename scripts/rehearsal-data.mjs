@@ -2,6 +2,7 @@
 // without a web server, game bundle, network request or access to saves.
 import { readFile, writeFile } from 'node:fs/promises'
 import { bosses, creatures } from '../src/encounterPoses.js'
+import { motionClips } from '../src/motionLibrary.js'
 import { clipMeta } from '../src/moonwell.js'
 
 const root = new URL('../art/moonwell/', import.meta.url)
@@ -12,7 +13,7 @@ const encounters = []
 const strips = {}
 const add = key => {
   const { w, h, ms } = clipMeta(key)
-  strips[key] = { w, h, ms }
+  strips[key] = { w, h, ms, ...(motionClips[key] ? { motion: true } : {}) }
   return key
 }
 
