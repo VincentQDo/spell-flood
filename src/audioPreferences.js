@@ -28,16 +28,25 @@ export class HapticFeedback {
     this.device = device
     this.supported = device.maxTouchPoints > 0 && typeof device.vibrate === 'function'
     this.next = 0
-    this.end = 0
+    this.end = this.nextImpact = 0
   }
 
   combat(events, now) {
     if (now < this.next) return
     let duration = 0
     for (const event of events) {
-      const ms = pulses[event.type]
+      // One firm tick for a connected finisher, never one per victim.
+      const impact =
+        event.type === 'melee' &&
+        !event.echo &&
+        !event.returning &&
+        event.targets > 0 &&
+        (event.heavy || event.charged) &&
+        now >= this.nextImpact
+      const ms = impact ? 8 : pulses[event.type]
       if (ms > duration) duration = ms
     }
+    if (duration === 8) this.nextImpact = now + 420
     if (duration) this.pulse(duration, now)
   }
 

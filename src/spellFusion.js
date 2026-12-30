@@ -1,11 +1,11 @@
 // Presentation only. Gameplay and old checkpoints still use school IDs for
 // audio and impacts. A school, cast count or lane can never change this key.
-import { MODS, modIds } from './modifiers.js'
+import { MODS, allIds } from './modifiers.js'
 import { surgePercent } from './progression.js'
-import { weaponFor } from './weapons.js'
+import { WEAPONS, weaponFor } from './weapons.js'
 import { drawFusionStrip } from './spellPixels.js'
 
-const uniques = modIds.filter((id) => MODS[id].rarity === 'unique')
+const uniques = allIds.filter((id) => MODS[id].rarity === 'unique')
 
 // Index bits are Ember, Frost, Chain and Poison. Each row has a core,
 // bevel and wake. No random hue selection, including for three-way blends.
@@ -85,6 +85,52 @@ export function createSpellCache(compose = drawFusionStrip) {
   const entries = new Map()
   let current, ranks, weapon, hero, awake, surge, wave
   const stats = { hits: 0, compositions: 0, failures: 0, evictions: 0, bytes: 0 }
+  // A gear change can leave the previous weapon's bolts in flight.
+  // Resolve the same rank palette with that weapon's own head. Share the
+  // bounded cache rather than retaining canvases on simulation objects.
+  function forWeapon(id) {
+    const w = WEAPONS[id]
+    if (w?.hero !== this.weapon.hero) return this
+    const key = id + this.key.slice(this.weapon.id.length)
+    const cached = entries.get(key)
+    if (cached) return cached
+    return resolveSheet({
+      ...this,
+      key,
+      weapon: w,
+      sheet: undefined,
+      wakeKey: this.wakeKey.replace('/' + this.weapon.id + '/', '/' + id + '/'),
+      color: this.mask ? this.color : w.color,
+      rim: this.mask ? this.rim : w.color,
+    })
+  }
+
+  function resolveSheet(style) {
+    let result = entries.get(style.key)
+    if (result) {
+      entries.delete(style.key)
+      stats.hits++
+    } else {
+      result = style
+      result.forWeapon = forWeapon
+      try {
+        result.sheet = compose(style)
+        stats.compositions++
+      } catch {
+        // Context creation can fail under memory pressure. drawShot can
+        // still use the preloaded atlas row for the equipped weapon.
+        stats.failures++
+      }
+      if (entries.size >= limit) {
+        entries.delete(entries.keys().next().value)
+        stats.evictions++
+      }
+    }
+    entries.set(style.key, result)
+    stats.bytes = entries.size * stripBytes
+    return result
+  }
+
   return {
     stats,
     resolve(run) {
@@ -109,27 +155,7 @@ export function createSpellCache(compose = drawFusionStrip) {
       surge = run.surgeWave
       wave = run.wave
       const style = describeSpell(run)
-      current = entries.get(style.key)
-      if (current) {
-        entries.delete(style.key)
-        stats.hits++
-      } else {
-        current = style
-        try {
-          current.sheet = compose(style)
-          stats.compositions++
-        } catch {
-          // Context creation can fail under memory pressure. drawShot can
-          // still use the preloaded atlas row for the equipped weapon.
-          stats.failures++
-        }
-        if (entries.size >= limit) {
-          entries.delete(entries.keys().next().value)
-          stats.evictions++
-        }
-      }
-      entries.set(style.key, current)
-      stats.bytes = entries.size * stripBytes
+      current = resolveSheet(style)
       return current
     },
     clear() {

@@ -3,22 +3,37 @@ import { HEROES } from './heroes.js'
 import { enableProgress } from './progression.js'
 import { tickElements } from './elements.js'
 import { weaponFor } from './weapons.js'
-import { modRanks } from './modifiers.js'
-import { addTrails, drawShot, drawTrails, spellWake } from './spellArt.js'
+import { modRanks, meleeHero, attackSummary } from './modifiers.js'
+import { drawSorcery } from './sorcery.js'
+import { worldFX } from './worldArt.js'
+import { WeaponFx } from './weaponFx.js'
+import { BattleFeedback, paintLaunch, paintContact } from './combatFeel.js'
+import { addTrails, HorizonArt, horizonBolt, drawShot, drawTrails, spellWake } from './spellArt.js'
 import { HeroPose } from './heroPose.js'
 import { createSpellCache, fullBolt, spellName } from './spellFusion.js'
 export { spellName }
 
 const width = 1440
 const height = 516
+const fullView = { x: 0, y: 0, w: width, h: height }
 const lane = height / 2
 const dt = 1 / 60
-const points = [
+const distant = [
   [683, lane],
   [927, lane - 14],
   [1178, lane + 19],
   [804, lane - 135],
 ]
+
+// Put the front dummy within the shortest possible first strike, and leave
+// room for a mirrored attack behind the hero. Far targets test cleave.
+const closeBy = [
+  [width / 2 + 144, lane],
+  [width / 2 + 101, lane - 136],
+  [width / 2 + 202, lane + 106],
+  [width / 2 - 153, lane + 5],
+]
+const targets = (run) => meleeHero(run.hero) ? closeBy : distant
 
 // Only copy gameplay primitives. No shared cooldowns, random streams,
 // side spells, campaign callbacks, rewards, snapshots or input handlers.
@@ -27,8 +42,9 @@ export function createSpellDemo(source) {
   run.world = { width, height }
   run.weapon = weaponFor(run.hero, source.weapon).id
   run.awakened = !!source.awakened
-  enableProgress(run, source.mods ?? {})
-  run.player.x = 340
+  enableProgress(run, modRanks(source.mods, run.hero))
+  const points = targets(run)
+  run.player.x = meleeHero(run.hero) ? width / 2 : 340
   run.player.y = lane
   run.cast = 0
   for (const [x, y] of points) {
@@ -58,38 +74,45 @@ export function createSpellDemo(source) {
       tickElements(run, dt)
       run.moveShots(dt)
       const done = run.casts === 5 && !run.craftState.echoes.length && !run.shots.some(fullBolt)
-      this.ended = (done && ++settling >= 18) || frame >= 720
+      this.ended = (done && ++settling >= (meleeHero(run.hero) ? 35 : 18)) || frame >= 720
     },
   }
 }
 
 export function spellPreviewPanel(run, { close, btn }) {
-  const m = modRanks(run.mods)
+  const m = modRanks(run.mods, run.hero)
+  const melee = meleeHero(run.hero)
   const count = m.fork ? m.fork + 2 : 1
   const weapon = weaponFor(run.hero, run.weapon)
   const name = spellName(run)
-  const fans = [count + (count === 1 ? ' bolt' : ' bolts') + ' per fan']
-  if (m.mirror) fans.push(count + ' more behind')
+  const fans = melee
+    ? [attackSummary(m)]
+    : [count + (count === 1 ? ' bolt' : ' bolts') + ' per fan']
+  if (m.mirror) fans.push(melee ? 'Mirror behind' : count + ' more behind')
   if (m.echo) fans.push('Repeat after 0.3s')
   const traits = [
     m.homing && 'Seek foes',
-    m.pierce && 'Pierce targets',
+    m.pierce && (melee ? 'Cleave more foes' : 'Pierce targets'),
     m.blast && 'Blast on hit',
     m.chain && 'Chain lightning',
     m.ember && 'Burn',
     m.frost && 'Chill',
     m.toxin && 'Poison',
-    m.ricochet && 'Bounce off walls',
-    m.recall && 'Return to you',
-    m.horizon && (m.recall ? 'Orbit on catch' : 'May return and orbit'),
-    m.overcharge && 'Triple damage on cast five',
+    m.ricochet && (melee ? 'Follow-up hits' : 'Bounce off walls'),
+    m.recall && (melee ? 'Reverse strike' : 'Return to you'),
+    m.horizon && (melee ? 'Orbiting follow-up' : m.recall ? 'Orbit on catch' : 'May return and orbit'),
+    m.reach && 'Extended reach',
+    m.fissure && 'Aftershock',
+    m.arms && 'Spectral arms',
+    m.storm && 'Storm on strike five',
+    m.overcharge && (melee ? 'Triple damage on swing five' : 'Triple damage on cast five'),
   ].filter(Boolean)
   return `${close}
     <div class="demo-title"><span>${name === weapon.name ? 'Test spell' : weapon.name}${run.awakened ? ' · Awakened' : ''}</span>
       <h2>${name}</h2>
     </div>
     <div class="demo-stage">
-      <canvas width="${width}" height="${height}" data-preview-canvas role="img" aria-label="${HEROES[run.hero].name} firing five casts at four training targets"></canvas>
+      <canvas width="${width}" height="${height}" data-preview-canvas role="img" aria-label="${HEROES[run.hero].name} using their weapon five times at four training targets"></canvas>
       <span data-preview-count></span>
     </div>
     <div class="demo-readout">
@@ -130,46 +153,47 @@ function drawTarget(c, e, x, y) {
   })
 }
 
-function drawRange(c, run, trails, effects, style, hero, bolts, reduced, pose) {
+function drawRange(c, run, trails, effects, style, bolts, reduced, pose, strikes, feedback, accents) {
   c.imageSmoothingEnabled = false
   c.clearRect(0, 0, width, height)
   c.fillStyle = '#778eb1'
   for (let x = 14; x < width; x += 57) c.fillRect(x, lane - 3, 26, 6)
+  const points = targets(run)
   for (const [i, e] of run.enemies.entries()) drawTarget(c, e, ...points[i])
   const p = run.player
   const wake = spellWake(style)
-  if (!pose.draw(c, p.x, p.y + 28, 1, 2.1)) {
-    if (hero.naturalWidth) {
-      const beat = reduced ? 0 : Math.floor(run.time * 5) % 4
-      c.drawImage(hero, beat * 48, 0, 48, 48, p.x - 102, p.y - 99, 204, 204)
-    } else {
-      c.fillStyle = style.color
-      c.fillRect(p.x - 25, p.y - 36, 50, 72)
-    }
-  }
+  strikes.draw(c, null, reduced, false)
+  worldFX(c, accents, run, run.time, reduced)
+  paintLaunch(c, feedback.launch, reduced, 1)
+  paintContact(c, feedback.contact, reduced)
   for (const e of effects) {
+    if (e.kind) {
+      c.globalAlpha = 1
+      e.age = run.time - e.time
+      drawSorcery(c, e, reduced)
+      continue
+    }
     c.globalAlpha = Math.max(0, 1 - (run.time - e.time) / 0.28)
     c.strokeStyle = e.color || style.color
     c.lineWidth = 7
     c.beginPath()
-    if (e.type === 'arc') {
-      c.moveTo(e.x, e.y)
-      c.lineTo((e.x + e.tx) / 2 + 18, (e.y + e.ty) / 2 - 27)
-      c.lineTo((e.x + e.tx) / 2 - 11, (e.y + e.ty) / 2 + 13)
-      c.lineTo(e.tx, e.ty)
-    } else c.arc(e.x, e.y, (e.r || 68) * (0.2 + 0.8 * (1 - c.globalAlpha)), 0, Math.PI * 2)
+    const progress = reduced ? 0.7 : 1 - c.globalAlpha
+    c.arc(e.x, e.y, (e.r || 68) * (0.2 + 0.8 * progress), 0, Math.PI * 2)
     c.stroke()
   }
   c.globalAlpha = 1
   drawTrails(c, trails, reduced, true, run.shots.length > 60)
   for (const s of run.shots) {
-    if ((fullBolt(s) && style.sheet) || bolts.naturalWidth)
+    if (horizonBolt(s)) accents.horizon.collect(s)
+    else if ((fullBolt(s) && style.sheet) || bolts.naturalWidth)
       drawShot(c, s, bolts, run.time, reduced, null, style, wake)
     else {
       c.fillStyle = s.color
       c.fillRect(s.x - s.r, s.y - s.r, s.r * 2, s.r * 2)
     }
   }
+  accents.horizon.draw(c, p, style, reduced)
+  pose.draw(c, p.x, p.y + 28, 1, meleeHero(run.hero) ? 1.78 : 2.1)
 }
 
 export function mountSpellPreview(source, reduced = false, asset = (file) => file) {
@@ -180,33 +204,51 @@ export function mountSpellPreview(source, reduced = false, asset = (file) => fil
   const toggle = document.querySelector('[data-preview="toggle"]')
   const replay = document.querySelector('[data-preview="replay"]')
   const count = document.querySelector('[data-preview-count]')
-  const hero = new Image(),
-    bolts = new Image()
+  const bolts = new Image()
+  const accents = { cleaves: [], horizon: new HorizonArt() }
   const cache = createSpellCache()
   const trails = new Map()
   const snapshot = {
     hero: source.hero,
     weapon: source.weapon,
     awakened: source.awakened,
-    mods: modRanks(source.mods),
+    mods: modRanks(source.mods, source.hero),
   }
-  let demo, style, playing, last, clock, request, effects, pose
+  let demo, style, playing, last, clock, request, effects, pose, strikes, feedback
   function paint() {
-    drawRange(c, demo.run, trails, effects, style, hero, bolts, reduced, pose)
-    const text = 'Cast ' + demo.run.casts + ' / 5'
+    drawRange(c, demo.run, trails, effects, style, bolts, reduced, pose, strikes, feedback, accents)
+    const text = (meleeHero(demo.run.hero) ? 'Strike ' : 'Cast ') + demo.run.casts + ' / 5'
     if (count.textContent !== text) count.textContent = text
   }
   function advance() {
     demo.step()
     const run = demo.run
-    for (const e of run.events) if (e.type === 'cast') pose.event(e)
+    strikes.advance(dt)
+    for (const f of accents.cleaves) f.age += dt
+    while (accents.cleaves[0]?.age >= 0.36) accents.cleaves.shift()
+    for (const e of run.events) {
+      if (e.type === 'melee') strikes.strike(e, style)
+      if (e.type === 'cleave') accents.cleaves.push({ ...e, life: 0.36, age: 0 })
+      if (e.type === 'cast') {
+        pose.event(e)
+        feedback.cast(e)
+      }
+      if (e.type === 'hit') feedback.hit(e, fullView, run.player)
+    }
+    feedback.advance(dt, run.player, reduced)
     pose.advance(run, dt, reduced)
     addTrails(trails, run.shots, dt, reduced, true, style, run.mods)
-    effects = effects.filter((e) => run.time - e.time < 0.28)
+    effects = effects.filter((e) => run.time - e.time < e.life)
     for (const e of run.events) {
       if (effects.length === 40) break
-      if (['arc', 'burst', 'gate', 'reaction', 'skillPulse', 'lightning'].includes(e.type))
-        effects.push({ ...e, time: run.time })
+      const kind = e.type === 'burst' && e.rune === 'blast'
+        ? 'blast'
+        : e.type === 'arc' || e.type === 'vortex' ? e.type : null
+      if (kind || (e.type === 'element' && e.r) ||
+          ['burst', 'gate', 'reaction', 'skillPulse', 'lightning'].includes(e.type)) {
+        const life = kind === 'blast' ? 0.49 : kind === 'vortex' ? 0.56 : 0.28
+        effects.push({ ...e, kind, life, time: run.time, seed: effects.length })
+      }
     }
   }
   function tick(now) {
@@ -230,11 +272,14 @@ export function mountSpellPreview(source, reduced = false, asset = (file) => fil
   function start(active) {
     demo = createSpellDemo(snapshot)
     pose = new HeroPose(demo.run)
+    strikes = new WeaponFx()
+    feedback = new BattleFeedback()
     style = cache.resolve(demo.run)
     clock = 0
     effects = []
+    accents.cleaves.length = 0
     trails.clear()
-    // A representative outbound shot even before reduced-motion users press Play.
+    // Show the first weapon contact even before reduced-motion users press Play.
     for (let i = 0; i < 8; i++) advance()
     paint()
     play(active)
@@ -245,14 +290,13 @@ export function mountSpellPreview(source, reduced = false, asset = (file) => fil
   toggle.onclick = () => (demo.ended ? start(true) : play(!playing))
   replay.onclick = () => start(true)
   document.addEventListener('visibilitychange', visibility)
-  hero.onload = bolts.onload = paint
-  hero.src = asset('sprites/' + source.hero + '.png')
+  bolts.onload = paint
   bolts.src = asset('bolts.png')
   start(!reduced)
   toggle.focus({ preventScroll: true })
   return () => {
     cancelAnimationFrame(request)
-    hero.onload = bolts.onload = toggle.onclick = replay.onclick = null
+    bolts.onload = toggle.onclick = replay.onclick = null
     document.removeEventListener('visibilitychange', visibility)
     trails.clear()
     cache.clear()

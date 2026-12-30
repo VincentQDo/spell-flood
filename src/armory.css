@@ -211,6 +211,7 @@ body #stage #over .panel.arm-panel {
 }
 .arm-art .weapon-icon,
 .live-weapon .weapon-icon {
+  image-rendering: pixelated;
   width: 138px;
   height: 138px;
   filter: drop-shadow(0 6px 0 #0509248c);

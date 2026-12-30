@@ -12,7 +12,10 @@ import {
   craftDamage,
   moveCraftShot,
   tickCraft,
+  primeMelee,
+  triggerCounter,
 } from './spellcraft.js'
+import { isMelee, meleeShape } from './melee.js'
 import { SpatialHash, PLAYER_EDGE, ENEMY_EDGE } from './spatial.js'
 import { captureBattle, restoreBattle, captureSandbox, restoreSandbox } from './battleSave.js'
 
@@ -800,6 +803,7 @@ export class Run {
       p.invuln = Math.max(p.invuln, 0.3 + this.levels.dash * 0.07)
       p.cooldown = p.dashCD
       this.emit('dash', p, { angle: Math.atan2(p.dy, p.dx) })
+      if (this.mods && isMelee(this.weapon)) primeMelee(this)
       if (this.levels.surge) {
         if (this.mods) castCraft(this, Math.atan2(p.dy, p.dx), p)
         else this.castSpell(this.runes)
@@ -844,9 +848,28 @@ export class Run {
     return best
   }
 
+  // Target the nearest reachable body. A small foe just outside the arc must
+  // never hide a boss whose larger hit area already extends into the swing.
+  weaponTarget() {
+    const p = this.player
+    if (!this.mods || !isMelee(this.weapon)) return this.nearest(p.x, p.y)
+    const { r } = meleeShape(this, this.weapon, 1 + (this.weaponCasts % 6))
+    const nearby = this.targets(p.x, p.y, r, (this.meleeAim ??= []))
+    let best,
+      distance = Infinity
+    for (const e of nearby) {
+      if (e.hp <= 0 || e.approaching) continue
+      const d = (p.x - e.x) ** 2 + (p.y - e.y) ** 2
+      if (d > (r + e.r) ** 2 || d > distance || (d === distance && e.id < best.id)) continue
+      distance = d
+      best = e
+    }
+    return best
+  }
+
   castSpell(runes, secondary = false) {
     const p = this.player
-    let target = this.nearest(p.x, p.y)
+    let target = secondary ? this.nearest(p.x, p.y) : this.weaponTarget()
     if (!target) return false
     if (this.mods && !secondary) return castWeapon(this, target)
     if (secondary) target = this.nearest(p.x, p.y, new Set([target.id])) || target
@@ -1438,10 +1461,18 @@ export class Run {
         this.score += 50
         if (this.hero === 'hero') this.skill = Math.max(0, this.skill - 2)
         this.emit('perfect', p, { parried })
+        if (this.mods?.counter) triggerCounter(this)
       }
       return
     }
     if (this.hero === 'knightess' && this.skillActive > 0) return
+    if (
+      attack === 'contact' &&
+      this.mods?.unstoppable &&
+      this.craftState?.wave === this.wave &&
+      this.craftState.guard > 0
+    )
+      return
     p.invuln = 1.1
     if (this.rewards?.shield) {
       this.rewards.shield = false
@@ -1496,13 +1527,15 @@ export class Run {
     // Late priority contacts still compete for the last cosmetic slot.
     if (!this.hitBudgetSpent || shot?.parry || critical || e.chill > 0) {
       const impactRune =
-        shot && (shot.art || (shot.lit ? 'ember' : shot.kind === 'bolt' ? shot.runes[0] : shot.kind))
+        shot &&
+        (shot.art || (shot.lit ? 'ember' : shot.kind === 'bolt' ? shot.runes[0] : shot.kind))
       this.emit('hit', e, {
         damage,
         color,
         id: e.id,
         boosted: e.chill > 0,
         impactRune,
+        weapon: shot?.craft?.primary,
         vx: shot?.vx,
         vy: shot?.vy,
         reflected: !!shot?.parry,
@@ -1513,8 +1546,12 @@ export class Run {
     if (this.mods) craftDamage(this, e, before - e.hp)
     if (e.hp > 0) return
     this.emit('death', e, {
-      enemy: e.type, flip: e.dx < 0, id: e.id, state: e.state,
-      homeland: e.homeland, elite: e.elite,
+      enemy: e.type,
+      flip: e.dx < 0,
+      id: e.id,
+      state: e.state,
+      homeland: e.homeland,
+      elite: e.elite,
     })
     this.kills++
     if (this.rewards?.relics.length) relicKill(this, e)

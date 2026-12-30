@@ -1,14 +1,27 @@
 import { weaponInterval } from './weapons.js'
 import { applyLens, settleRewards } from './rewards.js'
 import { equip, awakeningLevels, gearSnapshot, loadGear } from './armory.js'
-import { MODS, modIds, modRanks, starterRanks, validateRanks } from './modifiers.js'
+import {
+  MODS,
+  modIds,
+  allIds,
+  rankIds,
+  modRanks,
+  starterRanks,
+  validateRanks,
+} from './modifiers.js'
 
-const pools = Object.fromEntries(
-  ['normal', 'rare', 'unique'].map((tier) => [
-    tier,
-    modIds.filter((id) => MODS[id].rarity === tier),
-  ]),
-)
+const byTier = (ids) =>
+  Object.fromEntries(
+    ['normal', 'rare', 'unique'].map((tier) => [
+      tier,
+      ids.filter((id) => MODS[id].rarity === tier),
+    ]),
+  )
+const shared = byTier(modIds)
+const melee = byTier(allIds)
+const poolFor = (ranks) => (rankIds(ranks) === allIds ? melee : shared)
+const complete = (ranks) => rankIds(ranks).every((id) => ranks[id] === MODS[id].max)
 export const xpCost = (level) => 14 + 4 * Math.min(20, level)
 
 // Only the first card can roll above Normal while enough Normal choices remain.
@@ -29,7 +42,7 @@ export function milestone(level) {
 export function nextMilestone(level, ranks) {
   const next = level + 5 - (level % 5)
   const bonus = milestone(next)
-  const available = (tier) => pools[tier].some((id) => ranks[id] < MODS[id].max)
+  const available = (tier) => poolFor(ranks)[tier].some((id) => ranks[id] < MODS[id].max)
   let label = bonus.label
   if (!available(bonus.tier ?? 'unique'))
     label = available('rare') ? 'Rare' : available('normal') ? 'Normal' : 'Unique'
@@ -57,7 +70,7 @@ function randomStream(seed) {
 // Opening or rerolling cards never consumes the wave or drop random streams.
 export function deal(ranks, level, random = Math.random, chest = false, previous = []) {
   const pool = {}
-  for (const [tier, list] of Object.entries(pools))
+  for (const [tier, list] of Object.entries(poolFor(ranks)))
     pool[tier] = list.filter((id) => ranks[id] < MODS[id].max)
   const bonus = chest ? { tier: 'rare' } : milestone(level)
   if (bonus?.kind && pool.unique.length) return { kind: bonus.kind, choices: pool.unique }
@@ -86,7 +99,7 @@ function draw(run, chest, previous) {
 }
 export function canReroll(ranks, kind, choices) {
   if (!['level', 'chest'].includes(kind)) return false
-  return modIds.some(
+  return rankIds(ranks).some(
     (id) =>
       !choices.includes(id) &&
       ranks[id] < MODS[id].max &&
@@ -131,14 +144,19 @@ export function learn(run, id) {
   }
   setModifiers(run, ranks)
   run.offer = null
-  run.complete = modIds.every((key) => run.mods[key] === MODS[key].max)
+  run.complete = complete(run.mods)
   advance(run)
   return true
 }
 
 export function setModifiers(run, ranks) {
   const max = run.player.maxHp
-  run.mods = modRanks(ranks)
+  run.mods = modRanks(ranks, run.hero)
+  // Removing a technique via Sandbox must also end its temporary advantage.
+  if (run.craftState && run.mods.reach !== undefined) {
+    if (!run.mods.bloodlust) delete run.craftState.rush
+    if (!run.mods.unstoppable) delete run.craftState.guard
+  }
   run.updateStats()
   const p = run.player
   p.hp = Math.min(p.maxHp, p.hp + Math.max(0, p.maxHp - max))
@@ -194,7 +212,11 @@ export function saveProgress(run) {
       chests,
       deals,
       mods: { ...run.mods },
-      offer: offer && { kind: offer.kind, choices: [...offer.choices] },
+      offer: offer && {
+        kind: offer.kind,
+        choices: [...offer.choices],
+        ...(offer.legacyPool && { legacyPool: true }),
+      },
       gems: run.gems.map((g) => ({ ...g })),
     },
   }
@@ -215,13 +237,13 @@ export function readProgress(run, book, wave = run.wave, reward = false) {
       int(book.deals, 1e9),
   )
   const { level, xp, rerolls, chests, deals, offer, gems } = book
-  const ranks = validateRanks(book.mods)
+  const ranks = validateRanks(book.mods, run.hero)
   if (book.surgeWave !== undefined) {
     check(
       run.campaign &&
         int(book.surgeWave, wave + Number(reward)) &&
         book.surgeWave > 0 &&
-        pools.unique.some((id) => ranks[id]),
+        poolFor(ranks).unique.some((id) => ranks[id]),
     )
     run.surgeWave = book.surgeWave
   }
@@ -230,7 +252,7 @@ export function readProgress(run, book, wave = run.wave, reward = false) {
   enableProgress(run, ranks)
   Object.assign(run, { level, xp, rerolls, chests, deals })
   loadGear(run, book.gear)
-  run.complete = modIds.every((key) => ranks[key] === MODS[key].max)
+  run.complete = complete(ranks)
   run.gems = gems.map(({ x, y, value, age }) => {
     check(
       [x, y, age].every(Number.isFinite) &&
@@ -243,17 +265,22 @@ export function readProgress(run, book, wave = run.wave, reward = false) {
     return { x, y, value, age }
   })
   if (offer !== null) {
-    const expected = deal(ranks, level, () => 0, offer?.kind === 'chest')
+    // A pending 2.6 offer can be smaller than the new melee pool.
+    const original =
+      poolFor(ranks) === melee && (offer?.legacyPool === true || book.mods.reach === undefined)
+    const catalog = original ? modRanks(book.mods, 'hero') : ranks
+    const expected = deal(catalog, level, () => 0, offer?.kind === 'chest')
     check(expected && offer?.kind === expected.kind && Array.isArray(offer.choices))
     const { kind, choices } = offer
     check(choices.length === expected.choices.length && new Set(choices).size === choices.length)
     check(
       choices.every(
-        (id) => typeof id === 'string' && Object.hasOwn(MODS, id) && ranks[id] < MODS[id].max,
+        (id) => typeof id === 'string' && Object.hasOwn(catalog, id) && catalog[id] < MODS[id].max,
       ),
     )
     if (kind === 'choose' || kind === 'all')
       check(choices.every((id) => MODS[id].rarity === 'unique'))
     run.offer = { kind, choices: [...choices] }
+    if (original) run.offer.legacyPool = true
   }
 }

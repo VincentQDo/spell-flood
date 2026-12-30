@@ -3,6 +3,7 @@
 // and input state are rebuilt locally and never taken from an imported file.
 import { defaultZoom, scales, standardFrame } from './viewport.js'
 import { REACTIONS } from './elements.js'
+import { isMelee } from './melee.js'
 import { CombatLog } from './report.js'
 
 const clocks = [
@@ -16,6 +17,9 @@ const clocks = [
   'reactions',
   'spawnIndex',
 ]
+// An absent clock is the 2.6 default. Save only the active weapon's state,
+// never its cached geometry, spatial query buffers or presentation events.
+const closeClocks = { momentum: 5, guard: 0.17, rush: 2, dashCharge: 0.85 }
 const meters = ['dash', 'cooldown', 'invuln', 'haste', 'ward']
 const flags = ['moving', 'buffered', 'dodged']
 const copy = (obj) => ({ ...obj })
@@ -73,6 +77,8 @@ export function captureBattle(run) {
   if (run.craftState?.wave === run.wave) {
     const { casts, drain, cooldown, echoes, trails } = run.craftState
     battle.craft = { casts, drain, cooldown, echoes: echoes.map(copy), trails: trails.map(copy) }
+    for (const key of Object.keys(closeClocks))
+      if (run.craftState[key] !== undefined) battle.craft[key] = run.craftState[key]
   }
   for (const key of clocks) battle[key] = run[key]
   for (const key of [...meters, ...flags]) battle.player[key] = run.player[key]
@@ -244,6 +250,10 @@ function shot(s, id, types, targets, run) {
       seek: number(c.seek, 0, 0.1),
       separating: integer(c.separating, run.uid),
     }
+    if (c.primary !== undefined) {
+      check(run.weapon && c.primary === run.weapon)
+      out.craft.primary = c.primary
+    }
     if (c.diceGroup !== undefined || c.diceAim !== undefined) {
       check(run.campaign && integer(c.diceGroup, s.id) > 0)
       out.craft.diceGroup = c.diceGroup
@@ -273,6 +283,23 @@ function shot(s, id, types, targets, run) {
   if (s.kind === 'ricochet') out.bounces = oneOf(s.bounces, [1, 2, 3])
   if (s.kind === 'prism') out.delay = number(s.delay)
   return out
+}
+
+function meleeEcho(run, item) {
+  check(isMelee(run.weapon) && item.melee === run.weapon)
+  const returning = bool(item.returning)
+  const echo = bool(item.echo)
+  check(returning || echo)
+  return {
+    melee: run.weapon,
+    beat: number(integer(item.beat, 6), 1),
+    angle: number(item.angle, -8, 8),
+    power: number(item.power, 1, 600),
+    charged: bool(item.charged),
+    echo,
+    returning,
+    delay: number(item.delay, 0, returning ? 0.16 : 0.3),
+  }
 }
 
 export function restoreBattle(run, battle, monsters, generator) {
@@ -349,20 +376,29 @@ export function restoreBattle(run, battle, monsters, generator) {
       casts: integer(flow.casts),
       drain: number(flow.drain, 0, 600),
       cooldown: number(flow.cooldown, 0, run.campaign ? 8 : 3),
-      echoes: list(flow.echoes, 32, (echo) => ({
-        angle: number(echo.angle),
-        power: number(echo.power, 1, 72),
-        ...(echo.x === undefined ? {} : numbers(echo, ['x', 'y'])),
-        ...(echo.spokes === undefined ? {} : { spokes: number(integer(echo.spokes, 12), 1) }),
-        ...(echo.parry === undefined ? {} : { parry: bool(echo.parry) }),
-        delay: number(echo.delay, 0, 0.3),
-      })),
+      echoes: list(flow.echoes, 32, (echo) =>
+        echo.melee !== undefined
+          ? meleeEcho(run, echo)
+          : {
+              angle: number(echo.angle),
+              power: number(echo.power, 1, 72),
+              ...(echo.x === undefined ? {} : numbers(echo, ['x', 'y'])),
+              ...(echo.spokes === undefined ? {} : { spokes: number(integer(echo.spokes, 12), 1) }),
+              ...(echo.parry === undefined ? {} : { parry: bool(echo.parry) }),
+              delay: number(echo.delay, 0, 0.3),
+            },
+      ),
       trails: list(flow.trails, 256, (point) => ({
         ...numbers(point, ['x', 'y']),
         power: number(point.power, 0, 300),
         r: number(point.r, 1, 160),
         delay: number(point.delay, 0, 0.14),
       })),
+    }
+    for (const [key, limit] of Object.entries(closeClocks)) {
+      if (flow[key] === undefined) continue
+      check(isMelee(run.weapon))
+      run.craftState[key] = number(flow[key], 0, limit)
     }
   }
   // Constructors can emit new-boss events. Never replay those effects.

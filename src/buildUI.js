@@ -2,21 +2,30 @@ import { activeRewards, rewardDamage } from './rewards.js'
 import { treasureIcon } from './treasureArt.js'
 import { HEROES } from './heroes.js'
 import { icon } from './icons.js'
-import { MODS, modRanks, activeMods, volleySize } from './modifiers.js'
+import {
+  MODS,
+  modRanks,
+  activeMods,
+  volleySize,
+  hasTechniques,
+  meleeText,
+  strikes,
+} from './modifiers.js'
 import { modIcon, rankBar } from './modUI.js'
 import { surgePercent } from './progression.js'
 import './buildUI.css'
 import { weaponIcon } from './uiArt.js'
-import { weaponFor } from './weapons.js'
+import { meleeShape } from './melee.js'
+import { weaponFor, weaponInterval } from './weapons.js'
 
 const tiers = [
   ['normal', 'Normal', 'Stack ranks to strengthen your build.'],
-  ['rare', 'Rare', 'Change how your bolts travel or hit.'],
+  ['rare', 'Rare', 'Change the way your attacks hit.'],
   ['unique', 'Unique', 'Each of these powers has one rank.'],
 ]
 
 // Prioritize the defining behaviors of a spell on the small HUD. Full ranks
-// are available with one tap, even with all 34 modifiers equipped.
+// are available with one tap, even with every modifier equipped.
 const featured = ['fork', 'recall', 'blast', 'pierce', 'chain', 'mirror', 'echo', 'orbit']
 export function buildButton(run, touch, keyLabel) {
   const ranks = modRanks(run.mods)
@@ -35,7 +44,7 @@ export function buildButton(run, touch, keyLabel) {
     )
     .join('')
   return `<button id="buildButton" class="plate row" data-do="build" title="${label}" aria-label="${label}${summary ? ', ' + summary : ''}">
-    <span>Build</span><span class="build-chips" aria-hidden="true">${badges || icon('fork')}${count ? '<span>+' + count + '</span>' : ''}</span>
+    ${run.hero === 'tempest' ? '<span class="momentum">Build<i aria-hidden="true"></i></span>' : '<span>Build</span>'}<span class="build-chips" aria-hidden="true">${badges || icon('fork')}${count ? '<span>+' + count + '</span>' : ''}</span>
     ${!touch && keyLabel ? '<kbd>' + keyLabel + '</kbd>' : ''}<i class="castbar"></i>
   </button>`
 }
@@ -72,12 +81,28 @@ const combos = [
 function synergy(id, ranks) {
   const combo = combos.find(([a, b]) => (id === a && ranks[b]) || (id === b && ranks[a]))
   if (!combo) return ''
-  const [a, b, text] = combo
+  let [a, b, text] = combo
+  if (hasTechniques(ranks))
+    text =
+      {
+        piercerecall: 'Cleave through the pack again on the return.',
+        forkrecall: 'The entire fan sweeps back a second time.',
+        mirrorecho: 'Delayed attacks cover your back, too.',
+        recallhorizon: 'Each return leaves an orbiting star.',
+        mirrorfork: 'Your rear sweep matches your forward fan.',
+        echofork: 'The delayed swing repeats the full fan.',
+        homingfork: 'Extend the reach of every strike in your fan.',
+        hasteovercharge: 'Attack faster to reach the charged beat sooner.',
+        agilityrecall: 'Step sideways before the second sweep to catch more foes.',
+        quicksteprecall: 'Dash before the return to move the second sweep.',
+        magnifypierce: 'Wider strikes can cleave through a larger group.',
+      }[a + b] || text
   const other = id === a ? b : a
   return `<p class="build-synergy">${modIcon(other)}<b>${MODS[other].name}</b> · ${text}</p>`
 }
 
 function description(id, m) {
+  if (hasTechniques(m) && meleeText(id, m[id])) return meleeText(id, m[id])
   switch (id) {
     case 'fork':
       return `Fire ${m.fork + 2} bolts in a fan with each volley.`
@@ -136,16 +161,19 @@ function stats(run, m, number, surge) {
   const bonus = (run.sandbox ? 1 : 1 + 0.3 * (run.levels?.power || 0)) * (run.sitePower ? 1.2 : 1)
   const crit = m.crit ? m.crit * 5 : m.precision || m.celestial ? 5 : 0
   const weapon = weaponFor(run.hero, run.weapon)
-  const interval = weapon.id === 'drum' ? (2 * weapon.interval + 1) / 3 : weapon.interval
+  const melee = hasTechniques(m)
+  const interval = weaponInterval(run)
   const rate = 1 / (run.castCD * interval * (run.player.haste ? 0.68 : 1))
   const damage = (1 + 0.15 * m.power) * bonus * (1 + surge / 100) * rewardDamage(run)
   const dps = Math.round((run.log?.damage || 0) / Math.max(run.elapsed, 1 / 60))
   return [
-    [volleySize(m), 'Bolts / cast'],
+    melee ? [strikes(m), 'Strikes / swing'] : [volleySize(m), 'Bolts / cast'],
     ['×' + damage.toFixed(2), 'Damage'],
     [crit + '%', 'Crit chance'],
-    [rate.toFixed(2), 'Casts / sec'],
-    ['×' + (weapon.speed * (1 + m.velocity * 0.15)).toFixed(2), 'Bolt speed'],
+    [rate.toFixed(2), melee ? 'Swings / sec' : 'Casts / sec'],
+    melee
+      ? [Math.round(meleeShape(run, weapon.id, (run.weaponCasts || 0) + 1).r), 'Reach']
+      : ['×' + (weapon.speed * (1 + m.velocity * 0.15)).toFixed(2), 'Bolt speed'],
     [number(dps), 'Avg. DPS'],
   ]
     .map(([value, name]) => `<div><strong>${value}</strong><span>${name}</span></div>`)
@@ -193,7 +221,7 @@ export function buildSheet(run, { close, btn, number, asset }) {
         </div>
         ${ids.map((id) => details(id, ranks, selected)).join('')}
       </div>
-      <div class="build-actions">${btn('preview-spell', 'Test spell', 'play')}${btn('mods', run.sandbox ? 'Edit modifiers' : 'All modifiers', run.sandbox ? 'tools' : 'book', 'gold')}</div>
+      <div class="build-actions">${btn('preview-spell', hasTechniques(ranks) ? 'Test strike' : 'Test spell', 'play')}${btn('mods', run.sandbox ? 'Edit modifiers' : 'All modifiers', run.sandbox ? 'tools' : 'book', 'gold')}</div>
     </footer>`
 }
 

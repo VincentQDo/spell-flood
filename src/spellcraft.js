@@ -6,6 +6,8 @@ import { RUNES } from './sim.js'
 import { fanSpacing, finishWeapon, planWeapon, weaponFor } from './weapons.js'
 import { tickSideSpells } from './sideSpells.js'
 import { applyElement, igniteShot, poison } from './elements.js'
+import { isMelee, tickMelee } from './melee.js'
+import { strike } from './meleeStrike.js'
 
 const TAU = Math.PI * 2
 const LAP = 1.08
@@ -114,7 +116,7 @@ function launch(
   s.target = undefined
   const c = s.craft
   // The pool also recycles bolts from previously eligible weapon volleys.
-  c.diceGroup = c.diceAim = undefined
+  c.diceGroup = c.diceAim = c.primary = undefined
   c.phase = phase
   c.slot = slot
   c.angle = angle
@@ -134,7 +136,7 @@ function launch(
   s.speed = boltSpeed(run) * (parry ? 920 / 650 : (weapon?.speed ?? 1))
   s.vx = s.speed * Math.cos(angle)
   s.vy = s.speed * Math.sin(angle)
-  s.life = phase === 'star' ? LAP : (970 * run.spellReach) / s.speed
+  s.life = phase === 'star' || phase === 'horizon' ? LAP : (970 * run.spellReach) / s.speed
   run.shots.push(s)
   return s
 }
@@ -157,7 +159,7 @@ function volley(run, angle, power, from, spokes, parry, echo = false, weapon, te
     let reserve = m.echo
     // Skill and parry echoes have priority and do not need a reserved
     // auto-cast slot. Reserve only the rest of the player's active salvos.
-    for (const queued of state(run).echoes) if (queued.spokes === undefined) reserve++
+    for (const queued of state(run).echoes) if (queued.spokes === undefined && !queued.melee) reserve++
     const wanted = total * (1 + reserve)
     if (run.hasRoom ? !run.hasRoom(wanted) : run.shots.length + wanted > 256) return false
   }
@@ -177,7 +179,8 @@ function volley(run, angle, power, from, spokes, parry, echo = false, weapon, te
         const direction = angle + Math.PI * side + (i - (count - 1) / 2) * spacing
         // Keep existing school tags for combat audio and checkpoint compatibility.
         const sprite = signature && i % 2 ? weapon.art : art
-        launch(run, direction, power, sprite, 'out', 0, origin, parry, weapon)
+        const bolt = launch(run, direction, power, sprite, 'out', 0, origin, parry, weapon)
+        if (technique) bolt.craft.primary = weapon.id
       }
     }
   }
@@ -193,9 +196,30 @@ function volley(run, angle, power, from, spokes, parry, echo = false, weapon, te
   return true
 }
 
+const meleeHooks = { hit: impact, push, shatter: splinters, orbit: launch, chance: roll, fx }
+
+export function primeMelee(run) {
+  if (!run.mods || run.hero !== 'tempest' || !isMelee(run.weapon)) return
+  state(run).dashCharge = 0.85
+  run.cast = Math.min(run.cast, 0.065)
+}
+
+export function triggerCounter(run) {
+  if (!run.mods?.counter || !isMelee(run.weapon)) return false
+  const target = run.weaponTarget()
+  if (!target) return false
+  state(run)
+  return strike(run, weaponFor(run.hero, run.weapon), { target, counter: true }, meleeHooks)
+}
+
 // Only the primary attack can advance a weapon's beat. Hero skills, reflected
 // bolts and extra casts continue to use their own origins, damage and angles.
 export function castWeapon(run, target) {
+  if (!target) return false
+  if (isMelee(run.weapon)) {
+    state(run)
+    return strike(run, weaponFor(run.hero, run.weapon), { target }, meleeHooks)
+  }
   const attack = planWeapon(run, target, boltSpeed(run))
   const first = run.shots.length
   if (!castCraft(run, attack.angle, attack.origin, 1, false, attack.weapon, attack)) return false
@@ -407,6 +431,7 @@ function impact(run, s, e) {
     const force = (19 * run.spellReach * m.knockback) / s.speed
     push(run, e, s.vx * force, s.vy * force)
   }
+  return !!crit
 }
 
 // Instant skills keep their original area and damage, and run through the
@@ -435,11 +460,19 @@ export function tickCraft(run, dt) {
   const flow = state(run)
   scratch(run).fx = 0
   flow.cooldown = Math.max(0, flow.cooldown - dt)
+  tickMelee(flow, dt)
+  // A delayed melee Echo may schedule its own return. Leave that new
+  // timer intact until the next tick, even on a slow frame.
+  const before = flow.echoes.length
   let pending = 0
-  for (const echo of flow.echoes) {
+  for (let i = 0; i < before; i++) {
+    const echo = flow.echoes[i]
     echo.delay = Math.max(0, echo.delay - dt)
     if (echo.delay > 1e-8) flow.echoes[pending++] = echo
-    else
+    else if (echo.melee) {
+      if (run.weapon === echo.melee && isMelee(echo.melee))
+        strike(run, weaponFor(run.hero, run.weapon), echo, meleeHooks)
+    } else
       volley(
         run,
         echo.angle,
@@ -451,6 +484,7 @@ export function tickCraft(run, dt) {
         echo.spokes === undefined ? weaponFor(run.hero, run.weapon) : undefined,
       )
   }
+  for (let i = before; i < flow.echoes.length; i++) flow.echoes[pending++] = flow.echoes[i]
   flow.echoes.length = pending
   const trails = flow.trails
   let kept = 0

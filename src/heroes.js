@@ -47,7 +47,8 @@ export const HEROES = {
     name: 'Raik',
     title: 'Storm Monk',
     color: '#64edff',
-    passive: 'Move 15% faster.',
+    passive:
+      'Move 15% faster. Moving hits build Momentum for up to +25% attack speed. Dash for a stronger strike.',
     skill: 'Tempest',
     desc: 'Refresh dash. Fire three volleys and arc through eight foes.',
     pair: ['chain', 'recall'],

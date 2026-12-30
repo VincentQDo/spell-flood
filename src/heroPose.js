@@ -1,7 +1,9 @@
 // Presentation state only. The simulation owns position, aim, cooldowns and hit timing.
 import { TIMING } from './heroes.js'
-import { weaponFor } from './weapons.js'
-import { clipMeta, drawClip, frameAt, prewarm } from './moonwell.js'
+import { WEAPONS, weaponFor } from './weapons.js'
+import { clipMeta, frameAt } from './moonwell.js'
+import { equippedFrame } from './heroFrames.js'
+import { isMelee } from './melee.js'
 
 const compass = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE']
 // These asset names remain stable when the displayed hero names are localized.
@@ -25,15 +27,34 @@ export function facing(angle, previous) {
   return sector(angle)
 }
 
-export function drawPose(c, key, frame, x, y, zoom, scale = poseScale) {
-  // The outer transform already enlarges the character at wide zoom.
-  // Counter-scale only the offset so the planted foot stays on the shadow.
-  return drawClip(c, key, frame, x, y + 27 / Math.max(1, 0.72 / zoom), scale)
+// Compact models are drawn at two old atlas pixels per pixel of new art.
+// The anchor stays at the same world position as the legacy 96px rig.
+function blit(c, tile, x, y, zoom, scale, glow, tint) {
+  const unit = scale * 2
+  const ground = y + 27 / Math.max(1, 0.72 / zoom)
+  c.drawImage(tile.image, x + unit * tile.dx, ground + unit * tile.dy, unit * tile.w, unit * tile.h)
+  if (glow) glow(c, x + unit * tile.gx, ground + unit * tile.gy, 16, tint, 0.48)
+}
+
+// Ghosts keep the original action, facing and frame while the actor moves.
+export function drawPose(c, key, frame, x, y, zoom, scale = poseScale, weapon) {
+  const meta = clipMeta(key)
+  if (!meta || !WEAPONS[weapon]) return false
+  const technique = key.startsWith('loadouts/')
+  const part = key.slice(key.lastIndexOf('/') + 1)
+  const [action, direction] = technique ? ['Technique', part] : part.split('-')
+  const face = compass.indexOf(direction)
+  const tile = equippedFrame(WEAPONS[weapon].hero, weapon, action, face, frame, meta)
+  blit(c, tile, x, y, zoom, scale)
+  return true
 }
 
 export class HeroPose {
   constructor(run) {
     this.actor = actors[run.hero]
+    this.hero = run.hero
+    this.beat = 1
+    this.calm = false
     this.direction = 2
     this.travel = 'Idle'
     this.strideRate = 0
@@ -44,8 +65,6 @@ export class HeroPose {
     this.hurt = this.released = this.finished = -Infinity
     this.weapon = weaponFor(run.hero, run.weapon).id
     this.clip('Idle', this.direction, 0)
-    // Warm a few likely first poses. Other facings decode when first needed.
-    prewarm([this.key, this.path('Run', 2), this.path('Skill', 2), this.path('Technique', 0)])
   }
   path(action, direction) {
     return action === 'Technique'
@@ -73,6 +92,7 @@ export class HeroPose {
     if (e.type === 'hurt') this.hurt = this.clock
     if (e.type === 'cast' && e.primary) {
       this.weapon = e.primary
+      this.beat = e.beat ?? 1
       this.preparing = null
       // A detached gate may fire toward the player. Aim the actor at the foe.
       this.aim = sector(e.facing)
@@ -107,6 +127,16 @@ export class HeroPose {
     if (this.travel !== 'Idle' && !p.dash) this.phase = (this.phase + dt * this.strideRate) % 1
   }
   advance(run, dt, calm = false) {
+    // Sandbox can switch the weapon in place between casts. Never hold an
+    // old release through a swap, including when a skill or dash is active.
+    const active = weaponFor(run.hero, run.weapon).id
+    if (this.weapon !== active) {
+      this.weapon = active
+      this.beat = 1
+      this.released = -Infinity
+      this.preparing = null
+    }
+    this.calm = calm
     this.move(run, dt)
     const age = this.clock - this.released
     const recoil = this.clock - this.hurt
@@ -145,7 +175,7 @@ export class HeroPose {
     // A rapid barrage must not replace every running frame with a windup.
     // Allow an abbreviated moving strike at ordinary cast rates.
     const recovery = Math.min(moving ? 0.1 : 0.2, period * 0.38)
-    if (age < recovery && (!moving || period >= 0.32)) {
+    if (age < recovery && (!moving || period >= 0.32 || isMelee(this.weapon))) {
       if (!moving) this.direction = this.aim
       this.clip('Technique', this.aim)
       const { releaseFrame, n } = this.meta
@@ -157,13 +187,14 @@ export class HeroPose {
     const windup = Math.min(0.22, period * 0.44)
     if (!moving && !calm && run.cast > 0 && run.cast < windup && run.enemies.length) {
       if (this.action !== 'Technique' || !this.preparing) {
-        const target = run.nearest(p.x, p.y)
+        const target = run.weaponTarget ? run.weaponTarget() : run.nearest(p.x, p.y)
         this.preparing = target && {
           target,
           face: sector(Math.atan2(target.y - p.y, target.x - p.x)),
         }
       }
       if (this.preparing?.target.hp > 0) {
+        this.beat = 1 + ((run.weaponCasts ?? 0) % 6)
         const dir = this.preparing.face
         this.clip('Technique', dir)
         this.frame = Math.floor((1 - run.cast / windup) * this.meta.releaseFrame)
@@ -178,41 +209,19 @@ export class HeroPose {
     }
   }
   draw(c, x, y, zoom, scale = poseScale, glow, tint) {
-    if (drawPose(c, this.key, this.frame, x, y, zoom, scale)) {
-      this.lastKey = this.key
-      this.lastFrame = this.frame
-      this.lastAction = this.action
-      this.lastSeen = this.clock
-      if (glow && this.action !== 'Kneel' && this.action !== 'Hurt') {
-        // The painter records the exact wrist in the strip's pixel space.
-        const { grip, origin, w, h } = this.meta
-        const dx = grip[2 * this.frame] - origin[0] * w
-        const dy = grip[2 * this.frame + 1] - origin[1] * h
-        glow(c, x + dx * scale, y + 27 / Math.max(1, 0.72 / zoom) + dy * scale, 16, tint, 0.48)
-      }
-      return true
-    }
-    // Continue the same stride on an available facing while the new one
-    // decodes. For an action change, hold its predecessor just briefly.
-    const previous = this.lastKey && this.lastKey !== this.key
-    const sameAction = this.action === this.lastAction
-    const heldFrame = sameAction ? this.frame : this.lastFrame
-    if (previous && this.clock - this.lastSeen < (sameAction ? 0.16 : 0.08)) {
-      if (drawPose(c, this.lastKey, heldFrame, x, y, zoom, scale)) {
-        this.lastFrame = heldFrame
-        return true
-      }
-    }
-    if (this.action === 'Technique') {
-      const action = this.path('Attack', this.face)
-      const frame = Math.floor((this.frame * clipMeta(action).n) / this.meta.n)
-      if (drawPose(c, action, frame, x, y, zoom, scale)) return true
-    }
-    // A decoding image should never make the player disappear.
-    return (
-      drawPose(c, this.path('Idle', this.face), 0, x, y, zoom, scale) ||
-      drawPose(c, this.path('Idle', 2), 0, x, y, zoom, scale) ||
-      !!(previous && drawPose(c, this.lastKey, heldFrame, x, y, zoom, scale))
+    if (!c.drawImage) return false
+    const tile = equippedFrame(
+      this.hero,
+      this.weapon,
+      this.action,
+      this.face,
+      this.frame,
+      this.meta,
+      this.beat,
+      this.calm,
     )
+    const lit = this.action !== 'Kneel' && this.action !== 'Hurt'
+    blit(c, tile, x, y, zoom, scale, lit && glow, tint)
+    return true
   }
 }

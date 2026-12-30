@@ -7,6 +7,7 @@ import { HEROES } from './heroes.js'
 import { enableProgress, setModifiers } from './progression.js'
 import { castCraft, tickCraft } from './spellcraft.js'
 import { WEAPONS, weaponsFor, weaponFor } from './weapons.js'
+import { isMelee } from './melee.js'
 
 function arena(id, awakened = true, ranks = {}) {
   const run = new Run(811, 'normal', WEAPONS[id].hero)
@@ -47,6 +48,26 @@ test('every trigger preserves all Fork, Mirror, Echo and Recall lanes, with one 
   const ranks = { fork: 10, echo: 1, mirror: 1, recall: 1, pierce: 1, blast: 5, velocity: 5 }
   for (const { id } of Object.values(WEAPONS)) {
     const run = arena(id, true, ranks)
+    if (isMelee(id)) {
+      const front = dummy(run, 60)
+      const back = dummy(run, -62)
+      fire(run)
+      assert.ok(front.hp < front.maxHp && back.hp < back.maxHp)
+      tickCraft(run, 0.16)
+      tickCraft(run, 0.14)
+      tickCraft(run, 0.16)
+      const passes = run.events.filter((e) => e.type === 'melee')
+      assert.deepEqual(passes.map((e) => [e.echo, e.returning]), [
+        [false, false], [false, true], [true, false], [true, true],
+      ])
+      assert.ok(passes.every((e) => e.forks === 12 && e.mirror && e.beat === 1))
+      assert.equal(run.shots.length, 0)
+      castCraft(run, Math.PI, run.player, 1, true)
+      assert.equal(run.shots.length, 24)
+      assert.ok(run.shots.every((s) => s.parry && s.power === 40))
+      assert.equal(run.weaponCasts, 1)
+      continue
+    }
     dummy(run, 220)
     fire(run)
     assert.equal(run.shots.length, 24, id)
@@ -56,6 +77,8 @@ test('every trigger preserves all Fork, Mirror, Echo and Recall lanes, with one 
     for (const [i, first] of primary.entries()) {
       const second = run.shots[i + 24]
       assert.equal(first.craft.phase, 'out')
+      assert.equal(first.craft.primary, id)
+      assert.equal(second.craft.primary, undefined)
       for (const field of ['speed', 'r', 'x', 'y', 'vx', 'vy'])
         assert.equal(first[field], second[field])
       assert.equal(second.power, first.power * 0.6)
@@ -72,16 +95,16 @@ test('every trigger preserves all Fork, Mirror, Echo and Recall lanes, with one 
   }
 })
 
-test('failed reservations cannot advance an attack or deal free damage from detached origins', () => {
+test('a full bolt pool blocks ranged casts and secondary damage but allows physical attacks', () => {
   for (const { id } of Object.values(WEAPONS)) {
     const run = arena(id)
     assert.equal(run.castSpell(run.runes), false)
     const target = dummy(run, 100)
     run.hasRoom = () => false
     run.weaponCasts = 11
-    assert.equal(run.castSpell(run.runes), false)
-    assert.equal(run.weaponCasts, 11)
-    assert.equal(target.hp, target.maxHp)
+    assert.equal(run.castSpell(run.runes), isMelee(id))
+    assert.equal(run.weaponCasts, isMelee(id) ? 12 : 11)
+    assert.equal(target.hp < target.maxHp, isMelee(id))
     assert.equal(run.shots.length, 0)
   }
 })
@@ -135,8 +158,8 @@ test('Valka knocks the front line back, intercepts close arrows, and sweeps both
     shield.shots.push({ hostile: true, x: shield.player.x + d, y: shield.player.y, r: 5 })
   fire(shield, 3)
   assert.equal(shield.shots.filter((s) => s.hostile).length, 1)
-  assert.equal(shield.shots.length, 4)
-  assert.equal(nearby.hp, nearby.maxHp - 22)
+  assert.equal(shield.shots.length, 1)
+  assert.equal(nearby.hp, nearby.maxHp - 96)
   const blade = arena('glaive', false)
   const front = dummy(blade, 75),
     back = dummy(blade, -120)
@@ -171,14 +194,14 @@ test('Raik rewards dash timing, alternates a quick double beat with a rest and a
   const tonfa = arena('tonfa')
   const punch = dummy(tonfa, 70)
   fire(tonfa, 2)
-  assert.equal(punch.hp, punch.maxHp - 12)
+  assert.equal(punch.hp, punch.maxHp - 36)
   tonfa.player.cooldown = 1
   fire(tonfa, 2)
-  assert.equal(punch.hp, punch.maxHp - 48)
+  assert.equal(punch.hp, punch.maxHp - 97)
   const drum = arena('drum')
-  dummy(drum, 170)
+  dummy(drum, 60)
   drum.player.cooldown = 1
-  for (const interval of [0.53, 0.53, 1]) {
+  for (const interval of [0.45, 0.45, 0.74]) {
     drum.cast = 0
     drum.moveHero(1 / 60, {})
     assert.equal(drum.castInterval, interval)

@@ -20,7 +20,7 @@ import { logo } from './logo.js'
 import { Wildlands, crowdSizes } from './wildlands.js'
 import { survey, atlas, expeditionTools } from './cartography.js'
 import './wildlands.css'
-import { bolt, presets, presetName, sandboxTools, workshop } from './workshop.js'
+import { bolt, presets, presetName, presetRanks, sandboxTools, workshop } from './workshop.js'
 import {
   upgradeBindings,
   bindingScreen,
@@ -47,7 +47,7 @@ import './progression.css'
 import { rewardPanel, modPanel, oddsPanel } from './modUI.js'
 import { buildButton, buildSheet, inspectBuild } from './buildUI.js'
 import './openWorld.css'
-import { MODS, activeMods, loadoutName, modRanks, maxRanks, volleySize } from './modifiers.js'
+import { MODS, activeMods, loadoutName, modRanks, maxFor, attackSummary } from './modifiers.js'
 import {
   enableProgress,
   collectXP,
@@ -229,7 +229,7 @@ function nav() {
   $('navigation').innerHTML =
     btn('start', checkpoint ? 'Continue campaign' : 'Campaign', 'play', 'main gold') +
     btn('sandbox', 'Sandbox' + (touch ? '' : '<kbd>F2</kbd>'), 'nova', 'main laboratory') +
-    `<button class="btn main select-hero" data-do="heroes" style="--hero:${HEROES[hero].color}">${portrait(hero, asset)}<span>Heroes &amp; gear</span><b>${HEROES[hero].name}</b></button>` +
+    `<button class="btn main select-hero" data-do="heroes" style="--hero:${HEROES[hero].color}">${portrait(hero, asset, '', selectedGear(armory, hero).weapon)}<span>Heroes &amp; gear</span><b>${HEROES[hero].name}</b></button>` +
     '<div class="row subnav">' +
     btn('guide', 'Grimoire', 'book') +
     btn('settings', 'Settings', 'gear') +
@@ -560,7 +560,7 @@ function guide() {
 function credits() {
   ui(
     'credits',
-    `${close}<div class="eyebrow">Version 2.6.0</div><h2>Spell Flood</h2>
+    `${close}<div class="eyebrow">Version 2.7.0</div><h2>Spell Flood</h2>
  <p>Based on the Boomerang concept in the original Spell Engineer plan. Built in Phaser with custom pixel sprites, arena art and spell effects.</p>
  <p>Title and victory illustrations created with OpenAI image generation. Original score and combat recordings created with Sound.</p>
  <p>Additional interface sounds from Kenney.nl via OpenGameArt.org, released under CC0.</p>
@@ -591,7 +591,7 @@ function offerResume(key, start) {
   ui(
     'resume',
     `${close}<div class="eyebrow">${title}</div><h2>Continue playing?</h2>
-    <div class="row group fill">${portrait(Object.hasOwn(HEROES, data.hero) ? data.hero : 'hero', asset)}
+    <div class="row group fill">${portrait(Object.hasOwn(HEROES, data.hero) ? data.hero : 'hero', asset, '', data.spellbook?.gear?.weapon)}
     <div>${who} · ${detail}<p>${time} · ${number(data.kills)} defeated</p></div></div>
     <p>The horde reforms around your saved position. A fresh start replaces this Sandbox save.</p>
     <div class="row">${btn('replace', 'Start fresh')}${btn('continue-' + key, 'Continue', 'play', 'gold')}</div>`,
@@ -693,7 +693,11 @@ function announceWave() {
     return
   }
   const help = touch
-    ? 'Pinch to zoom · Tap the map to track shrines'
+    ? run.hero === 'tempest'
+      ? 'Strike while moving · Dash to prime a hit'
+      : run.hero === 'knightess'
+        ? 'Get close to swing · Sunward blocks hits'
+        : 'Pinch to zoom · Tap the map to track shrines'
     : `<kbd>${moveLabel(settings)}</kbd> Move &nbsp; <kbd>${keyLabel(settings, 'dash')}</kbd> Dash &nbsp; <kbd>${keyLabel(settings, 'build')}</kbd> Build &nbsp; <kbd>${keyLabel(settings, 'skill')}</kbd> ${HEROES[run.hero].skill}`
   $('announcement').innerHTML =
     `<div class="nameplate"><div class="eyebrow">${subtitle}</div>${title}</div>
@@ -779,12 +783,13 @@ let oddsFrom,
   modPage,
   modDraft,
   offerPage = 0
+const editingHero = () => (bookFrom === 'workshop' ? draft.hero : run?.hero || hero)
 function openModifiers() {
   bookFrom = screen
   if (screen === 'play' || screen === 'ready') checkpointRun()
   category = 'normal'
   modPage = 0
-  modDraft = modRanks(screen === 'workshop' ? draft.mods : run?.mods)
+  modDraft = modRanks(screen === 'workshop' ? draft.mods : run?.mods, editingHero())
   drawModifiers()
 }
 function drawModifiers() {
@@ -921,8 +926,7 @@ function updateXP() {
     hudCache.mods = run.mods
     if (run.sandbox) {
       $('xpLevel').textContent = 'Edit build'
-      const n = volleySize(run.mods)
-      $('xpCount').textContent = n + (n === 1 ? ' bolt' : ' bolts') + ' / cast'
+      $('xpCount').textContent = attackSummary(run.mods)
     } else {
       $('xpGoal').textContent = run.complete
         ? 'All ranks maxed'
@@ -1079,6 +1083,7 @@ function buildHud() {
   hudCache.skillMeter = $('skill').querySelector('.meter')
   hudCache.dashMeter = $('dash').querySelector('i')
   if (run.sandbox) hudCache.novaMeter = $('nova').querySelector('i')
+  hudCache.momentumBar = $('buildButton').querySelector('.momentum i')
   hudCache.castMeter = $('buildButton').querySelector('.castbar')
   hudCache.castMeter.style.setProperty('--hero-accent', HEROES[run.hero].color)
   if (settings.showFPS) {
@@ -1141,9 +1146,7 @@ function hud() {
     )
     update(
       'health',
-      run.immortal
-        ? icon('nova', 'nova-star') + 'Invincible'
-        : heartArt(p, previous),
+      run.immortal ? icon('nova', 'nova-star') + 'Invincible' : heartArt(p, previous),
     )
   }
   updateBuffs(hudCache, !!p.ward && !run.immortal, Math.ceil(p.haste))
@@ -1234,6 +1237,17 @@ function hud() {
     hudCache.buffered = !!p.buffered
     $('dash').classList.toggle('queued', !!p.buffered)
   }
+  if (hudCache.momentumBar) {
+    const flow = run.craftState?.wave === run.wave && run.craftState
+    const steps = Math.ceil(flow?.momentum || 0)
+    const primed = !!flow?.dashCharge
+    if (steps !== hudCache.steps || primed !== hudCache.primed) {
+      hudCache.steps = steps
+      hudCache.primed = primed
+      hudCache.momentumBar.style.setProperty('--filled', steps * 20 + '%')
+      hudCache.momentumBar.classList.toggle('primed', primed)
+    }
+  }
   const charge = Math.max(0, Math.round(100 * (1 - run.cast / run.castInterval)))
   if (hudCache.charge !== charge) {
     hudCache.charge = charge
@@ -1280,7 +1294,9 @@ function tick(dt) {
           if (
             settings.autoSkill &&
             run.skill === 0 &&
-            run.enemies.some((e) => !e.approaching && e.hp > 0)
+            (run.hero === 'knightess'
+              ? run.nearest(run.player.x, run.player.y, null, 260)
+              : run.enemies.some((e) => !e.approaching && e.hp > 0))
           )
             run.useSkill()
           run.step(step, { ...input, dash })
@@ -1332,8 +1348,17 @@ function tick(dt) {
 
 // Actions with their own sound should not layer a menu click over the cue.
 const quietActions = new Set([
-  'dash', 'skill', 'mute', 'step', 'nova', 'preview', 'mix', 'samplebank', 'haptics',
-  'learn', 'grantall',
+  'dash',
+  'skill',
+  'mute',
+  'step',
+  'nova',
+  'preview',
+  'mix',
+  'samplebank',
+  'haptics',
+  'learn',
+  'grantall',
 ])
 function act(action) {
   const [a, k] = action.split('-')
@@ -1362,14 +1387,14 @@ function act(action) {
       return drawModifiers()
     case 'modall':
     case 'modclear':
-      modDraft = modRanks(a === 'modall' ? maxRanks : {})
+      modDraft = modRanks(a === 'modall' ? maxFor(editingHero()) : {}, editingHero())
       return drawModifiers()
     case 'modsave':
       write('modPreset', { ...modDraft })
       toast(storage ? 'Build saved on this device' : 'Build saved for this session')
       return drawModifiers()
     case 'modload':
-      modDraft = modRanks(read('modPreset', {}))
+      modDraft = modRanks(read('modPreset', {}), editingHero())
       return drawModifiers()
     case 'modapply':
       return closeModifiers(true)
@@ -1415,7 +1440,7 @@ function act(action) {
     case 'showcase': {
       if (!gearEditor.sandbox) return
       const build = showcases[gearEditor.gear.weapon]
-      draft.mods = modRanks(build.mods)
+      draft.mods = modRanks(build.mods, draft.hero)
       gearEditor.gear.sideSpells = [...build.sideSpells]
       gearEditor.gear.awakened = true
       confirmGear()
@@ -1504,17 +1529,18 @@ function act(action) {
     case 'preset':
       if (!presets[+k]) return
       if (screen === 'play' && run?.sandbox) {
-        setModifiers(run, presets[+k].mods)
+        setModifiers(run, presetRanks(+k, run.hero))
         buildHud()
         checkpointRun()
-        notice(presets[+k].name + ' · ' + volleySize(run.mods) + ' bolts per cast', 1000)
+        notice(presetName(run.mods) + ' · ' + attackSummary(run.mods), 1000)
         return
       }
-      draft.mods = modRanks(presets[+k].mods)
+      draft.mods = presetRanks(+k, draft.hero)
       return showDraft()
     case 'castas':
       if (draft.hero !== k) Object.assign(draft, selectedGear(armory, k))
       draft.hero = k
+      draft.mods = modRanks(draft.mods, k)
       return showDraft()
     case 'threat':
     case 'power':
@@ -1557,7 +1583,7 @@ function act(action) {
     case 'fresh':
       return ui(
         'fresh',
-        `${close}<h2>New run?</h2><p>Starting a new ${modes[settings.difficulty]} run as ${HEROES[hero].name} will replace your saved checkpoint at wave ${number(checkpoint.wave)}.</p><div class="row">${btn('back', 'Cancel')}${btn('new', 'Start run', 'play', 'gold')}</div>`,
+        `${close}<h2>New run?</h2><p>Start ${modes[settings.difficulty]} as ${HEROES[hero].name} with ${weaponFor(hero, selectedGear(armory, hero).weapon).name}?</p><p>This replaces your wave ${number(checkpoint.wave)} save · ${HEROES[checkpoint.hero]?.name || 'Orin'} with ${weaponFor(checkpoint.hero || 'hero', checkpoint.spellbook?.gear?.weapon).name}.</p><div class="row">${btn('back', 'Cancel')}${btn('new', 'Start run', 'play', 'gold')}</div>`,
       )
     case 'new':
       run = null
@@ -1989,9 +2015,11 @@ document.addEventListener(
   { passive: true },
 )
 function previewSound(id) {
-  const played = id && sound.preview(id, () => {
-    if (screen === 'soundtest') updateSoundTest(settings, id, false)
-  })
+  const played =
+    id &&
+    sound.preview(id, () => {
+      if (screen === 'soundtest') updateSoundTest(settings, id, false)
+    })
   updateSoundTest(settings, id, played)
 }
 
@@ -2091,7 +2119,9 @@ function launchSandbox(
   clearTimeout(introTimer)
   $('announcement').innerHTML = ''
   run = new Wildlands({
-    hero, ...options, zoomIndex: settings.zoomIndex,
+    hero,
+    ...options,
+    zoomIndex: settings.zoomIndex,
     frame: touch ? phoneFrame(innerWidth, innerHeight) : undefined,
   })
   enableProgress(run, options.mods)
@@ -2231,6 +2261,7 @@ function heroes() {
     'heroes',
     roster(candidate, progress, {
       gear: selectedGear(armory, candidate),
+      weaponOf: (id) => selectedGear(armory, id).weapon,
       pacts: armory.pacts,
       asset,
       btn,

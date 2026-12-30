@@ -11,7 +11,8 @@ export function selection(key) {
   if (key.startsWith('hazards/') && !key.startsWith('hazards/strips/H01-')) return 'rehearsal'
   if (key.endsWith('/skill-yuzu-foxfire') || key.endsWith('/fx-32-silkstep')) return 'reference'
   if (/^(ui|icons)\//.test(key)) return 'interface'
-  return /^(heroes|loadouts|bolts|effects|mobs|bosses|hazards)\//.test(key) ? 'game' : 'reference'
+  // HeroRig paints equipped poses from local pieces. Old strip timings remain available.
+  return /^(bolts|effects|mobs|bosses|hazards)\//.test(key) ? 'game' : 'reference'
 }
 
 // UI strips need independent, synchronous URLs for CSS. Group the remaining

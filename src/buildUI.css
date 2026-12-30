@@ -528,3 +528,18 @@ body #stage #over .build-panel .close {
     width: 128px;
   }
 }
+
+/* Five small indicators over the Build label track Raik's movement bonus. */
+#buildButton .momentum {
+  position: relative;
+}
+#buildButton .momentum i {
+  position: absolute;
+  inset: -0.15em 0 auto;
+  height: 0.13em;
+  background: linear-gradient(to right, #64edff var(--filled, 0%), #3c506f 0);
+  mask: repeating-linear-gradient(to right, #000 0 16%, transparent 16% 20%);
+}
+#buildButton .momentum .primed {
+  background: var(--gold);
+}
