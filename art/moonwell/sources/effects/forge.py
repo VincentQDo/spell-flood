@@ -10,8 +10,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'atlas' / 'effects'
-for folder in ('sheets', 'strips', 'particles'):
-    (OUT / folder).mkdir(parents=True, exist_ok=True)
+if __name__ == '__main__':
+    for folder in ('sheets', 'strips', 'particles'):
+        (OUT / folder).mkdir(parents=True, exist_ok=True)
 
 def pal(codes):
     return [tuple(bytes.fromhex(c)) for c in codes.split()]
@@ -162,15 +163,21 @@ class Canvas:
 
 # Here and below, coordinates are relative to the visual pivot. Down is positive.
 # The standard burst opens quickly, reads at frame 3, then has a longer tail.
-def beat(i):return [.22,.51,.94,1,.88,.68,.45,.25][i]
-def end(i):return [255,255,255,255,255,240,189,100][i]
+# Subframes let the motion pass sample the same curves at a higher cadence.
+# Keep the original integer samples exact for the archived Moonwell sheets.
+def sample(values,i):
+    left=int(i)
+    if i==left:return values[left]
+    return values[left]+(values[left+1]-values[left])*(i-left)
+def beat(i):return sample((.22,.51,.94,1,.88,.68,.45,.25),i)
+def end(i):return sample((255,255,255,255,255,240,189,100),i)
 
 def thermal(c,i):
     t=i/7;s=beat(i);d=ease((i-1)/6)
     c.glow(0,44*s,fire,192,.63)
     for side,p in [(-1,ice),(1,fire)]:
         pts=path(24,lambda u:complex(side*((1-u)*43+4),-sin(pi*u)*side*7+4))
-        if i<4:c.blade(pts[:11+5*i],2+4*s,p)
+        if i<4:c.blade(pts[:round(11+5*i)],2+4*s,p)
         if i>=2:
             for j in reversed(range(4)):
                 z=complex(side*(3+d*(7+8*j)+sin(i*.7+j)*3),7-(9+12*j)*d)
