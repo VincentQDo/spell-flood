@@ -3,11 +3,13 @@
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
-const root = process.argv.slice(2).find(arg => !arg.startsWith('--')) || '.'
-const source = name => pathToFileURL(resolve(root, 'src', name))
+const root = process.argv.slice(2).find((arg) => !arg.startsWith('--')) || '.'
+const source = (name) => pathToFileURL(resolve(root, 'src', name))
 const { Campaign } = await import(source('campaign.js'))
 const { setModifiers } = await import(source('progression.js'))
-const seconds = 60, hz = 60, dt = 1 / hz
+const seconds = 60,
+  hz = 60,
+  dt = 1 / hz
 const rows = []
 
 function probe(scene, ranks, range = 450) {
@@ -24,8 +26,16 @@ function probe(scene, ranks, range = 450) {
   } else if (scene === 'staggered') {
     for (let i = 0; i < 3; i++)
       for (let j = -4; j <= 4; j++) dummy('brute', 300 + i * 145, j * 100 + (i % 2) * 50)
-  } else dummy(scene === 'brute' ? 'brute' : 'king', scene === 'near' ? 125 : scene === 'far' ? 750 : 450, 0)
-  let attempted = 0, direct = 0, total = 0, peak = 0
+  } else
+    dummy(
+      scene === 'brute' ? 'brute' : 'king',
+      scene === 'near' ? 125 : scene === 'far' ? 750 : 450,
+      0,
+    )
+  let attempted = 0,
+    direct = 0,
+    total = 0,
+    peak = 0
   const cast = run.castSpell
   run.castSpell = function (...args) {
     attempted++
@@ -52,11 +62,19 @@ function probe(scene, ranks, range = 450) {
     peak = Math.max(peak, run.shots.length)
     run.events.length = 0
   }
-  assert.equal(run.enemies.every(e => e.hp > 0), true)
+  assert.equal(
+    run.enemies.every((e) => e.hp > 0),
+    true,
+  )
   const casts = run.weaponCasts
   return {
-    casts, dropped: attempted - casts, direct, hitsPerCast: +(direct / casts).toFixed(2),
-    total, dps: +(total / seconds).toFixed(2), peak,
+    casts,
+    dropped: attempted - casts,
+    direct,
+    hitsPerCast: +(direct / casts).toFixed(2),
+    total,
+    dps: +(total / seconds).toFixed(2),
+    peak,
   }
 }
 
@@ -67,18 +85,19 @@ if (process.argv.includes('--wall')) {
       rows.push({ distance, haste, ...probe('wall', ranks, distance) })
     }
   }
-} else for (const scene of ['brute', 'king', 'near', 'far', 'wall', 'moving', 'staggered']) {
-  for (const fork of [1, 4]) {
-    for (const combo of [false, true]) {
-      const shared = combo ? { recall: 1, pierce: 1, blast: 1 } : {}
-      for (const pick of ['base', 'fork', 'haste', 'power']) {
-        const ranks = { ...shared, fork }
-        if (pick !== 'base') ranks[pick] = (ranks[pick] || 0) + 1
-        rows.push({ scene, fork, combo, pick, ...probe(scene, ranks) })
+} else
+  for (const scene of ['brute', 'king', 'near', 'far', 'wall', 'moving', 'staggered']) {
+    for (const fork of [1, 4]) {
+      for (const combo of [false, true]) {
+        const shared = combo ? { recall: 1, pierce: 1, blast: 1 } : {}
+        for (const pick of ['base', 'fork', 'haste', 'power']) {
+          const ranks = { ...shared, fork }
+          if (pick !== 'base') ranks[pick] = (ranks[pick] || 0) + 1
+          rows.push({ scene, fork, combo, pick, ...probe(scene, ranks) })
+        }
       }
     }
   }
-}
 
 if (process.env.JSON_REPORT) console.log(JSON.stringify(rows, null, 2))
 else console.table(rows)

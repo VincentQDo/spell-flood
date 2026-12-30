@@ -16,11 +16,7 @@ const last = Number(process.env.WAVES || 9)
 const frame = process.env.FRAME
   ? phoneFrame(...process.env.FRAME.split('x').map(Number))
   : standardFrame
-if (
-  !['offense', 'defense'].includes(policy) ||
-  !Number.isInteger(last) ||
-  last < 1
-)
+if (!['offense', 'defense'].includes(policy) || !Number.isInteger(last) || last < 1)
   throw Error('Invalid options')
 const pacts = process.env.PACTS?.split(',') || []
 const details = []
@@ -57,7 +53,12 @@ function play(seed, style) {
     worldScale,
     hz: 60,
   }
-  let offered = [], damage = {}, low = 0, firstHit, firstPick, upgrades = [],
+  let offered = [],
+    damage = {},
+    low = 0,
+    firstHit,
+    firstPick,
+    upgrades = [],
     peak = 0,
     first = null,
     healed = {},
@@ -81,10 +82,14 @@ function play(seed, style) {
     run.step(dt, input(run, style))
     if (run.waveHits > hits) {
       firstHit ??= run.time
-      const {source,attack}=run.lastHit
-      const key = source+'/'+attack
-      damage[key] = (damage[key] || 0)+1
-      for(const boss of bosses.values()) if(boss.type===source && !boss.dead) { boss.hits++; break }
+      const { source, attack } = run.lastHit
+      const key = source + '/' + attack
+      damage[key] = (damage[key] || 0) + 1
+      for (const boss of bosses.values())
+        if (boss.type === source && !boss.dead) {
+          boss.hits++
+          break
+        }
     }
     if (run.player.hp < 2) low += dt
     collectXP(run, dt)
@@ -98,24 +103,31 @@ function play(seed, style) {
     if (run.boss && !run.boss.approaching) bossSec += dt
     for (const e of run.enemies) {
       if (e.approaching || (e.type !== 'knight' && e.type !== 'king')) continue
-      const record = bosses.get(e.id) ?? { type: e.type, start: run.time, attacks: 0, hits: 0, active: 0 }
+      const record = bosses.get(e.id) ?? {
+        type: e.type,
+        start: run.time,
+        attacks: 0,
+        hits: 0,
+        active: 0,
+      }
       record.active += dt
       if (e.state === 'aim' && record.state !== 'aim') {
         record.attacks++
         record.warning ??= run.time
-        if(e.pattern) record[e.pattern]=(record[e.pattern]??0)+1
+        if (e.pattern) record[e.pattern] = (record[e.pattern] ?? 0) + 1
       }
-      if(e.state !== 'aim' && record.state === 'aim') record.released=(record.released??0)+1
-      if(e.pattern === 'recovery') record.recovery=(record.recovery??0)+dt
-      if(e.enraged) record.phase2=true
+      if (e.state !== 'aim' && record.state === 'aim') record.released = (record.released ?? 0) + 1
+      if (e.pattern === 'recovery') record.recovery = (record.recovery ?? 0) + dt
+      if (e.enraged) record.phase2 = true
       record.state = e.state
-      if (e.hp <= e.maxHp/2) record.half = true
+      if (e.hp <= e.maxHp / 2) record.half = true
       bosses.set(e.id, record)
     }
-    for (const e of bosses.values()) if (!e.dead && !run.enemies.some(foe=>bosses.get(foe.id)===e && foe.hp>0)) {
-      e.dead = run.time
-      e.ttk = e.dead - e.start
-    }
+    for (const e of bosses.values())
+      if (!e.dead && !run.enemies.some((foe) => bosses.get(foe.id) === e && foe.hp > 0)) {
+        e.dead = run.time
+        e.ttk = e.dead - e.start
+      }
     while (run.offer) {
       const { kind, choices } = run.offer
       const id = choose(run.offer, rarityFirst)
@@ -135,7 +147,14 @@ function play(seed, style) {
       first,
       peak,
       healed,
-      damage, low, firstHit, firstPick, offered, upgrades, hp:run.player.hp, time:run.time,
+      damage,
+      low,
+      firstHit,
+      firstPick,
+      offered,
+      upgrades,
+      hp: run.player.hp,
+      time: run.time,
       kills: run.kills,
       score: run.score,
       perfects: run.perfects - previousPerfects,
@@ -150,7 +169,7 @@ function play(seed, style) {
     const row = rows.at(-1)
     const before = run.player.hp
     if (clear) row.rewards = settle(run, policy, last > 9)
-    row.owned = {...run.mods}
+    row.owned = { ...run.mods }
     row.mythics = [...run.rewards.relics]
     if (run.player.hp > before) healed.treasure = run.player.hp - before
     if (!clear || row.wave >= last) {
@@ -174,7 +193,8 @@ function play(seed, style) {
 const sum = (rows, key) => rows.reduce((total, row) => total + row[key], 0)
 const mean = (rows, key) => +(sum(rows, key) / rows.length).toFixed(2)
 console.log(
-  process.env.DIFFICULTY || 'normal', 'Auto skill, no rerolls.',
+  process.env.DIFFICULTY || 'normal',
+  'Auto skill, no rerolls.',
   { pacts, policy, frame, worldScale },
   rarityFirst ? 'Rarity first.' : 'Combo first.',
   hero,

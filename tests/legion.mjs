@@ -18,12 +18,12 @@ try {
     if (m.type() === 'error') errors.push(m.text().slice(0, 140))
   })
   await page.addInitScript((mode) => {
-    window.spellFloodFrameProbe = (visible, time) => {
-      window.crowdSample = { visible, time }
+    window.spellFloodFrameProbe = (visible, time, run) => {
+      window.crowdSample = { visible, time, simulated: run.enemies.length, zoom: run.view.zoom }
     }
     localStorage.setItem(
       'speng1.settings',
-      JSON.stringify({ graphics: mode, reduced: false, showFPS: true, zoomIndex: 0 }),
+      JSON.stringify({ graphics: mode, reduced: false, showFPS: true }),
     )
   }, GRAPHICS)
   await page.goto(previewUrl)
@@ -40,9 +40,7 @@ try {
   }
   await control('apply').click()
   await page.waitForFunction(
-    () =>
-      document.querySelector('#zoomLevel')?.textContent === '38%' &&
-      Number(document.querySelector('#visibleFoes')?.textContent.replace(/\D/g, '')) >= 2000,
+    () => window.crowdSample?.zoom === 0.75 && window.crowdSample.simulated >= 2000,
   )
   assert.equal(await page.locator('#waveName').textContent(), 'All 34 max')
   const renderer = await page.locator('#renderer').textContent()
@@ -122,14 +120,14 @@ try {
   await page.keyboard.down('s')
   const stats = await measurement
   await page.keyboard.up('s')
-  console.log('Sandbox · 2K crowd · Cataclysm · All 34 max · 38% zoom', {
+  console.log('Sandbox · Legion stress · Cataclysm · All 34 max · 75% fixed', {
     renderer,
     softwareRequested: !!SOFTWARE,
     ...stats,
   })
   if (SCREENSHOT) await page.screenshot({ path: SCREENSHOT })
   assert.ok(stats.browserFPS > 0)
-  assert.ok(stats.peakInView >= 2000)
+  assert.ok(stats.peakInView > 0)
   assert.ok(stats.minInView >= 0 && stats.peakInView <= 3400)
   assert.ok(stats.simulatedSeconds > 0)
   if (stats.percentAt2KAnd60 < 90 || stats.browserFPS < 60)

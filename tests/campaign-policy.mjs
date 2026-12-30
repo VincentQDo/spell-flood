@@ -19,8 +19,12 @@ export function choose({ kind, choices }, rarity = false) {
 
 // The defense and offense policies choose from the same hand. Give each of
 // the six boss items an explicit priority and always accept a legal fallback.
-const defense = 'vitality quickstep agility path halo light gate crown comet haste power magnify velocity'.split(' ')
-const offense = 'haste power crit precision comet gate crown light path halo magnify velocity'.split(' ')
+const defense =
+  'vitality quickstep agility path halo light gate crown comet haste power magnify velocity'.split(
+    ' ',
+  )
+const offense =
+  'haste power crit precision comet gate crown light path halo magnify velocity'.split(' ')
 
 export function settle(run, policy = 'defense', endless = false) {
   const decisions = []
@@ -33,7 +37,11 @@ export function settle(run, policy = 'defense', endless = false) {
     assert.equal(wave, previous)
     const list = policy === 'defense' ? defense : offense
     const id =
-      kind === 'victory' ? (endless ? 'continue' : 'finish') : list.find((k) => choices.includes(k)) ?? choices[0]
+      kind === 'victory'
+        ? endless
+          ? 'continue'
+          : 'finish'
+        : (list.find((k) => choices.includes(k)) ?? choices[0])
     assert.ok(id && claimReward(run, id, wave), 'Rejected reward ' + JSON.stringify(offer))
     decisions.push({ kind, choices: [...choices], id })
   }

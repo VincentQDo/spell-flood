@@ -87,7 +87,7 @@ try {
           sound.voice(clip, gain, rate, pan, 3, delay, 'preview'),
         )
       const cue = (key) => sound.cue(key)
-      // A scripted listening comparison, not an audio recording of a live run.
+      // A scripted listening comparison of the rod, spell impacts, Starfall and Nova.
       const events = [
         [0.1, () => cast('astrolabe')],
         [0.38, () => hit('frost', 260)],
@@ -101,19 +101,19 @@ try {
         [1.12, () => hit('blast', -240, true)],
         [1.32, () => frame({ type: 'burst', rune: 'recall', x: -420, y: 12 })],
         [1.55, () => hit('frost', -96, true)],
-        [1.98, () => cast('longbow')],
+        [1.98, () => cast('astrolabe')],
         [2.22, () => hit('toxin', 120)],
-        [2.55, () => cast('maul', true)],
+        [2.55, () => cast('astrolabe', true)],
         [2.84, () => hit('pierce', 120, true)],
-        [3.31, () => cast('bell', false, Math.PI)],
+        [3.31, () => cast('astrolabe', false, Math.PI)],
         [3.54, () => hit('ember', -230)],
-        [3.86, () => cast('needle', true)],
+        [3.86, () => cast('astrolabe', true)],
         [4.07, () => hit('chain', 320, true)],
         [4.49, () => preview('hero')],
-        [5.58, () => preview('ranger')],
-        [6.68, () => preview('knightess')],
-        [7.99, () => preview('kitsune')],
-        [9.33, () => preview('tempest')],
+        [5.58, () => preview('recall')],
+        [6.68, () => preview('blast')],
+        [7.99, () => preview('chain')],
+        [9.33, () => preview('nova')],
         [10.56, () => sound.voice('knight_entry', 0.85, 1, -0.27, 2)],
         [11.18, () => preview('warn_charge')],
         [11.73, () => frame({ type: 'dash', angle: 0 })],

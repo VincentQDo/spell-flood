@@ -42,11 +42,18 @@ export async function exerciseSandbox(page) {
       'true',
     )
   }
-  await action('castas-kitsune')
+  assert.equal(await page.locator('[data-do^=castas]').count(), 0)
+  await action('mythics')
+  await screen('mythics')
+  for (const id of ['comet', 'light', 'gate']) await action('mythic-' + id)
+  assert.equal(await page.locator('.mythic-choice[aria-pressed=true]').count(), 3)
+  await key('Escape')
+  await screen('workshop')
   await action('power-max')
   await action('threat-training')
   await action('mods')
   await action('modclear')
+  await action('modcat-rare')
   await action('plus-fork')
   await action('modsave')
   await action('modall')
@@ -55,7 +62,9 @@ export async function exerciseSandbox(page) {
   await action('apply')
   await screen('play')
   const sandbox = await read('sandbox')
-  assert.equal(sandbox.hero, 'kitsune')
+  assert.equal(sandbox.hero, 'hero')
+  assert.deepEqual(sandbox.mythics, ['comet', 'light', 'gate'])
+  assert.equal(sandbox.spellbook.gear.weapon, 'astrolabe')
   assert.equal(sandbox.population, 200)
   assert.equal(sandbox.spellbook.mods.fork, 1)
   assert.equal(sandbox.spellbook.mods.recall, 0)
@@ -87,6 +96,6 @@ export async function exerciseSandbox(page) {
   assert.equal(await page.locator('#waveName').textContent(), 'Stormsplitter')
   assert.deepEqual(await read('save'), checkpoint)
   console.log(
-    'Ten presets, rank editor, hero, Nova, photo, report, resume and campaign isolation passed.',
+    'Ten presets, rank editor, three Mythics, Nova, photo, report, resume and campaign isolation passed.',
   )
 }

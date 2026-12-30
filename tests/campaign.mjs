@@ -35,9 +35,8 @@ function play(hero, mode, seed) {
   }
   throw Error('Timeout for ' + hero + ' on ' + mode + ' seed ' + seed)
 }
-for (const mode of ['normal', 'relaxed', 'hard'])
-  {
-    const hero = 'hero'
-    const results = [777, 45, 5923].map((seed) => play(hero, mode, seed))
-    console.log(mode, hero, '[waves cleared, level, hits, Mythics]', JSON.stringify(results))
-  }
+for (const mode of ['normal', 'relaxed', 'hard']) {
+  const hero = 'hero'
+  const results = [777, 45, 5923].map((seed) => play(hero, mode, seed))
+  console.log(mode, hero, '[waves cleared, level, hits, Mythics]', JSON.stringify(results))
+}

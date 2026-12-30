@@ -61,6 +61,33 @@ Fork’s coverage makes it especially valuable against packs with multiple overl
 
 One edge case merits tracking. At exactly 450 units, Haste I loses 2.1% total damage in the Fork IV wall scenario despite increasing direct hits from 1,062 to 1,188. Outgoing and returning blasts can overlap the existing 150 ms per-target splash reduction window. Sweeping that wall from 250 to 750 in steps of 50 produced a gain at 10 of 11 distances, and +11.0% overall. The protection still limits multiple blasts inside tightly packed crowds. Retain it for this pass.
 
+## One run’s reward trace
+
+This isolated reward test starts at seed 42 with Fork I and Velocity I. It clears the timer without kills, always picks the first card, and saves and reloads after every claim. Keeping XP at zero makes every rank in the table attributable to a wave. The full test in `src/rewards.test.js` carries the same build through wave 18.
+
+| Wave | Offered cards | Claimed rank |
+| ---: | --- | --- |
+| 1 | Haste · Quickstep · Velocity | Haste I |
+| 2 | Critical Strike · Quickstep · Magnify | Critical Strike I |
+| 3 | Moon Gate · Second Light · Crown of Embers | Moon Gate I |
+| 4 | Critical Strike · Quickstep · Magnify | Critical Strike II |
+| 5 | Critical Strike · Vitality · Magnify | Critical Strike III |
+| 6 | Twin Comet · Second Light · Winter Halo | Twin Comet I |
+| 7 | Precision · Quickstep · Magnify | Precision I |
+| 8 | Critical Strike · Agility · Magnify | Critical Strike IV |
+| 9 | Second Light · Winter Halo · Crown of Embers | Second Light I |
+| 10 | Haste · Agility · Velocity | Haste II |
+| 11 | Precision · Vitality · Magnify | Precision II |
+| 12 | Moon Gate · Twin Comet · Second Light | Moon Gate II |
+
+The first nine clears take Orin from 1.00 to 1.12 primary casts per second, 0% to 20% critical chance, and 2× to 2.25× critical damage. The third Mythic is already equipped at the victory checkpoint. Continuing to wave 10 preserves all three. Wave 12 raises Moon Gate from 11 to 13 power without adding a projectile or another gate. A fresh run goes back to the two starter ranks.
+
+### When a pool runs out
+
+- **XP** rolls the first slot and fills the others with Normals. Rerolls keep the previous slot tiers. A depleted tier falls back to Rare, then Normal, then Unique. Levels 50 and 100 use the remaining Uniques first. Every draw excludes capped cards and repeated IDs. No XP card appears once every rank is capped.
+- **Ordinary clears** try a damage or cadence rank, a defensive or mobility rank, then a bolt size or speed rank. An empty group gives its slot to any other Normal. Further slots go to Rares and finally improvements to equipped Mythics. Precision needs Critical Strike or Celestial Rain. If a converted build has no eligible ranks and no Mythics, Rod Mastery adds one percentage point to base rod damage for this run.
+- **Boss clears** offer a new Mythic while an empty slot remains. The draft samples each available style, then fills from distinct unowned items. With three slots filled, each third wave offers +2 power to one equipped Mythic.
+
 ## Reproduction
 
 Run these commands from the game root. The optional path points to the root of a second checkout containing 2.7 source. For machine-readable output set `JSON_REPORT=1`. The two full matrices contain 112 cases each. In these trials the 2.7 matrix accepted 6,888 primary casts, the 2.8 matrix accepted 6,916, and neither dropped a cast. The unit suite separately tests deliberate pool exhaustion.

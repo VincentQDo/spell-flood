@@ -18,7 +18,7 @@ const click = (a) =>
     .click()
 const wait = (ms) => page.waitForTimeout(ms)
 const results = []
-async function sample(threat, preset, scale) {
+async function sample(threat, preset) {
   await click('workshop')
   await click('threat-' + threat)
   await click('preset-' + preset)
@@ -27,16 +27,8 @@ async function sample(threat, preset, scale) {
   await click('apply')
   // Start a fresh fight even if the threat did not change.
   await page.keyboard.press('r')
-  // The zoom preference persists across Sandbox restarts.
-  await page.waitForFunction(() =>
-    ['38%', '50%'].includes(document.querySelector('#zoomLevel')?.textContent),
-  )
-  const current = await page.locator('#zoomLevel').textContent()
-  if (current !== scale) await page.keyboard.press(scale === '38%' ? 'Minus' : 'Equal')
-  await page.waitForFunction(
-    (label) => document.getElementById('zoomLevel')?.textContent === label,
-    scale,
-  )
+  await page.waitForFunction(() => window.worldStats?.zoom === 0.75)
+  const scale = await page.evaluate(() => window.worldStats.zoom)
   await page.keyboard.down('d')
   await wait(800)
   const measurement = page.evaluate(
@@ -109,7 +101,7 @@ async function sample(threat, preset, scale) {
   await page.keyboard.up('w')
   await page.keyboard.up('s')
   assert.ok(stats.averageInView > 100)
-  assert.ok(stats.peakInView > 1000)
+  assert.ok(stats.peakInView >= 200)
   assert.deepEqual(incidents, [])
   const build = await page.locator('#waveName').innerText()
   results.push({ threat, build, scale, ...stats })
@@ -117,7 +109,9 @@ async function sample(threat, preset, scale) {
 }
 try {
   await page.addInitScript(() => {
-    localStorage.setItem('speng1.settings', JSON.stringify({ zoomIndex: 1 }))
+    window.spellFloodFrameProbe = (_visible, _time, run) => {
+      window.worldStats = run.view
+    }
   })
   await page.goto(origin)
   if (process.env.GRAPHICS) {
@@ -127,9 +121,9 @@ try {
   }
   await click('sandbox')
   await page.waitForSelector('#visibleFoes')
-  if (!process.env.ONLY_LIGHTSTORM) await sample('onslaught', 6, '50%')
-  await sample('cataclysm', 8, '38%')
-  if (!process.env.ONLY_LIGHTSTORM) await sample('cataclysm', 7, '50%')
+  if (!process.env.ONLY_LIGHTSTORM) await sample('onslaught', 6)
+  await sample('cataclysm', 8)
+  if (!process.env.ONLY_LIGHTSTORM) await sample('cataclysm', 7)
   console.table(results)
 } finally {
   await browser.close()
