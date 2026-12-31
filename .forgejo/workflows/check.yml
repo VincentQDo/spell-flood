@@ -1,0 +1,23 @@
+name: Check Spell Flood
+on:
+  push:
+    branches: [main, ops/forgejo-delivery]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: spell-flood
+    timeout-minutes: 20
+    steps:
+      - name: Fetch the exact public revision
+        run: |
+          set -eu
+          git init -q .
+          git fetch -q --no-tags --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build, test and verify the offline game
+        run: npm run ci

@@ -1,0 +1,57 @@
+name: Publish Spell Flood
+on:
+  workflow_dispatch:
+
+jobs:
+  publish:
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' }}
+    runs-on: spell-flood
+    timeout-minutes: 25
+    steps:
+      - name: Check out the current main branch
+        run: |
+          set -eu
+          test "$GITHUB_REF" = refs/heads/main
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git fetch -q --no-tags --depth=1 origin refs/heads/main
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Build and check the candidate
+        run: |
+          set -eu
+          npm ci --no-audit --no-fund
+          npm run ci
+          npm install --prefix "$RUNNER_TEMP/tools" --ignore-scripts --no-audit --no-fund vercel@69.12.0
+          node scripts/stage-vercel.mjs "$RUNNER_TEMP/spell-flood"
+      - name: Publish verified files to the configured Vercel project
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VERCEL_TELEMETRY_DISABLED: '1'
+          PUBLIC_GAME_URL: ${{ vars.PUBLIC_GAME_URL }}
+        run: |
+          set -eu
+          : "${VERCEL_TOKEN:?Set the VERCEL_TOKEN secret in Forgejo}"
+          : "${VERCEL_PROJECT_ID:?Set the VERCEL_PROJECT_ID variable}"
+          : "${VERCEL_ORG_ID:?Set the VERCEL_ORG_ID variable}"
+          : "${PUBLIC_GAME_URL:?Set the PUBLIC_GAME_URL variable}"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          cd "$RUNNER_TEMP/spell-flood"
+          # Deployment-specific URLs can include the team name. Keep them out of public logs.
+          if ! "$RUNNER_TEMP/tools/node_modules/.bin/vercel" deploy --prebuilt --prod --yes --format json >/dev/null 2>&1; then
+            echo "Deployment failed. Check Vercel project activity and the Forgejo token."
+            exit 1
+          fi
+      - name: Compare production anonymously against this build
+        env:
+          PUBLIC_GAME_URL: ${{ vars.PUBLIC_GAME_URL }}
+        run: |
+          set -eu
+          for delay in 0 5 15 30; do
+            sleep "$delay"
+            if node scripts/verify-deployment.mjs "$PUBLIC_GAME_URL"; then exit 0; fi
+          done
+          echo "Check production and roll back in Vercel if necessary."
+          exit 1
