@@ -1,5 +1,7 @@
 # Spell Flood 2.10.0 · The Hunt
 
+[Play Spell Flood](https://spell-flood.vercel.app/) · [Install on a phone](#install-and-play-on-a-phone) · [Deploy from Forgejo](HOSTING.md#deploy-on-vercel)
+
 Guide **Orin** through 15 waves, defeat the Ash King and see how far your spell carries you in Endless. Or jump straight into **Sandbox** and try a fully upgraded build.
 
 Both modes use the **Moonwell Rod**, one pool of 34 modifiers and the same 8192 × 6144 world. The camera follows Orin at a fixed **0.75×**. Rotate your phone to change the shape of the view. Enemies and bosses now have larger silhouettes. The thin ring at a boss’s feet shows where contact hurts.
@@ -10,7 +12,7 @@ Both modes use the **Moonwell Rod**, one pool of 34 modifiers and the same 8192 
 
 **Coming from 2.7?** Export your save before updating. Old heroes and weapons convert to Orin and the Moonwell Rod. [See what carries over and how to recover your original save](docs/save-migration.md).
 
-[Play locally](#play-on-your-phone-or-computer) · [Install on a phone](#install-and-play-on-a-phone) · [Boss guide](#boss-guide) · [Mythics](#wave-rewards-and-mythics) · [Modifier list](#all-34-modifiers)
+[Play locally](#play-on-your-phone-or-computer) · [Boss guide](#boss-guide) · [Mythics](#wave-rewards-and-mythics) · [Modifier list](#all-34-modifiers)
 
 ## Play on your phone or computer
 
@@ -321,6 +323,8 @@ Use Node.js 22.12+ or 24 and npm. Run `npm ci`, then `npm run dev` for Vite with
 | `npm run preview` | Preview the most recent build locally. |
 | `npm run package:local` | Prepare `release/Spell-Flood-Local/` with LAN sharing off by default. |
 | `npm run bundle` | Build the site and the portable `release/Spell-Flood.html`, including assets and notices. |
+| `npm run ci` | Build, run the simulation and hosting tests, then verify the offline inventory. |
+| `npm run verify:deploy -- https://spell-flood.vercel.app/` | Compare the local build with the anonymous production responses. |
 | `npm test` | Check simulation, camera, progression, rendering, saves and migration. |
 | `npm run test:local` | Test the Node server after a build. |
 | `npm run test:rod` | Compare the starter with Fork, Haste and Power against several targets. |
@@ -333,7 +337,7 @@ Use Node.js 22.12+ or 24 and npm. Run `npm ci`, then `npm run dev` for Vite with
 | `npm run test:crowd` | Exercise Sandbox through the browser against a running server. Set `PREVIEW` for another URL and `CHROMIUM` for a custom browser path. |
 | `node scripts/moonwell.mjs --report` | Regenerate the runtime art packs and write their inventory to `release/moonwell-selection.json`. |
 
-Publish the entire `dist/` folder together over HTTPS. Serve `sw.js` as JavaScript with revalidation and `manifest.webmanifest` as `application/manifest+json`. Use a stable address to keep local saves accessible. See the [hosting guide](HOSTING.md) for Vercel and the [desktop notes](desktop/README.md) for Electron on Windows.
+Merge reviewed changes on Forgejo. The GitHub mirror passes `main` to Vercel, which runs `npm run ci` before publishing. For self-hosting, publish the entire `dist/` folder together over HTTPS. Serve `sw.js` as JavaScript with revalidation and `manifest.webmanifest` as `application/manifest+json`. Use a stable address to keep local saves accessible. See the [hosting guide](HOSTING.md) for Vercel and the [desktop notes](desktop/README.md) for Electron on Windows.
 
 [Campaign balance checks](tests/orin/README.md) · [Scale and load checks](tests/orin/scale-and-load.md) · [Rod measurements](docs/rod-balance.md) · [Save migration](docs/save-migration.md)
 

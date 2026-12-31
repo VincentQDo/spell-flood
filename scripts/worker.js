@@ -5,7 +5,9 @@ const prefix = 'spell-flood:' + base + ':'
 const legacyPrefix = 'spell-engineer:' + base + ':'
 const name = prefix + revision
 const index = new URL('index.html', base).href
-const urls = files.map((path) => new URL(path, base).href)
+// Some static hosts redirect index.html to the scope root. Cache that root
+// directly so redirects to a sign-in page still fail the entire installation.
+const urls = files.map((path) => (path === 'index.html' ? base : new URL(path, base).href))
 const known = new Set(urls)
 async function fill() {
   const cache = await caches.open(name)
@@ -66,7 +68,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return
   const url = new URL(request.url)
   url.search = ''
-  const key = url.href === base ? index : url.href
+  const key = url.href === index ? base : url.href
   if (!known.has(key)) return
   event.respondWith(
     (async () => {

@@ -14,7 +14,10 @@ for (const file of await readdir(root, { recursive: true })) {
   if ((await stat(new URL(file, root))).isFile()) files.push(file.replaceAll('\\', '/'))
 }
 assert.ok(files.includes('sw.js'))
-const cacheFiles = files.filter((f) => f !== 'sw.js').sort()
+const cacheFiles = files
+  .filter((f) => f !== 'sw.js')
+  .map((f) => (f === 'index.html' ? '' : f))
+  .sort()
 const types = {
   '.pack': 'application/octet-stream',
   '.css': 'text/css',
@@ -26,6 +29,9 @@ const types = {
   '.webmanifest': 'application/manifest+json',
 }
 const server = createServer(async (req, res) => {
+  // Reproduce hosts that enforce a canonical directory URL.
+  if (req.url.split('?')[0] === '/game/index.html')
+    return res.writeHead(307, { Location: '/game/' }).end()
   const file = req.url.slice('/game/'.length).split('?')[0] || 'index.html'
   if (!files.includes(file)) return res.writeHead(404).end()
   res.writeHead(200, {
@@ -313,6 +319,11 @@ try {
   await new Promise((resolve) => server.close(resolve))
   console.log('Server stopped. Restarting browser offline with a mid-wave save.')
   await launch(true)
+  const alias = await page.evaluate(async () => {
+    const res = await fetch('./index.html?launch=bookmark', { redirect: 'error' })
+    return [res.status, (await res.text()).includes('<title>Spell Flood</title>')]
+  })
+  assert.deepEqual(alias, [200, true])
   console.log('Restarted, verifying audio playback')
   const media = await page.evaluate(async () => {
     const statuses = []
