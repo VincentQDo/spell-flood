@@ -6,7 +6,7 @@
   "outputDirectory": "dist",
   "cleanUrls": false,
   "git": {
-    "deploymentEnabled": { "**": false, "main": true }
+    "deploymentEnabled": { "**": false, "main": true, "preview/**": true }
   },
   "headers": [
     {

@@ -83,11 +83,20 @@ Share **https://spell-flood.vercel.app/** with players. The game is public and r
 
 **Cost** — Keep the project on [Vercel Hobby](https://vercel.com/docs/plans/hobby) for personal, non-commercial use. Use the included domain and standard build resources. This static game needs no paid services. Check team usage before sharing widely. Exceeding a free allowance can interrupt service. Keep the [self-hosting option](ops/self-host/README.md) available if the limits or terms stop fitting the project.
 
+### Playtest a branch on Vercel
+
+1. Check that the [mirror filter](#configure-or-repair-the-connection) includes `preview/*`. Only push work that can appear on the public GitHub mirror. Vercel protects the preview itself with sign-in.
+2. Start a branch from current `main` with a name like `preview/boss-tuning`. Push your changes to Forgejo. For an existing feature branch based on current `main`, you can publish the current commit with `git push forgejo HEAD:refs/heads/preview/boss-tuning`. Repeat that command to refresh the preview.
+3. Open the **spell-flood** project in Vercel, go to **Deployments** and filter by **Preview**. Match the branch and commit, wait for **Ready**, then open **Visit**. Use the branch URL for repeated testing on a phone. Each origin has [separate saves](#keep-your-saves-when-moving).
+4. Merge the tested change on Forgejo when ready. Only `main` updates the public game. Regular `feature/*` branches stay on Forgejo to conserve the free build allowance.
+
+If a preview is missing, check that the branch reached GitHub first. You can also use the [manual release steps](#manual-release-from-a-trusted-checkout) without `--prod` to create a one-off preview. Skip the production verification command for that run.
+
 ### Release from Forgejo
 
 1. Before merging, check the PR head locally with Node 24. Run `npm ci` and `npm run ci`. For mobile changes, run `npm run test:mobile` with Chromium installed. Set `CHROMIUM` to its executable path if needed.
 2. Merge the reviewed change into Forgejo `main`. The mirror runs on push with an eight-hour fallback. **Make all changes on Forgejo.** Mirroring can overwrite changes made directly to GitHub. Open issues and pull requests stay on Forgejo.
-3. Check that GitHub `main` has the same commit as Forgejo `main`. In Vercel **Deployments**, look for that commit and a successful production build. [vercel.json](vercel.json) installs locked dependencies, runs `npm run ci` and publishes only `dist/`. A failed test or offline inventory check stops publication. The hosted tests run after merge. Branches other than `main` are excluded.
+3. Check that GitHub `main` has the same commit as Forgejo `main`. In Vercel **Deployments**, look for that commit and a successful production build. [vercel.json](vercel.json) installs locked dependencies, runs `npm run ci` and publishes only `dist/`. A failed test or offline inventory check stops publication. Both preview and production builds run these checks.
 4. From a clean checkout of that same commit, verify the live game. This last check is manual. It compares each file's bytes and content type against the anonymous HTTPS response.
 
 ```sh
@@ -100,10 +109,14 @@ On a phone, wait for **Offline ready**, install the game, open online once and c
 
 ### Configure or repair the connection
 
-- **Forgejo** — In repository **Settings → Mirror Settings**, check the push mirror to `git@github.com:VincentQDo/spell-flood.git`. Use SSH, branch filter `main`, **Sync when new commits are pushed** and an eight-hour interval. A new mirror generates its own key. [Forgejo mirror guide](https://forgejo.org/docs/v15.0/user/repo-mirror/)
+- **Forgejo** — In repository **Settings → Mirror Settings**, edit the existing push mirror to `git@github.com:VincentQDo/spell-flood.git`. Use SSH, branch filter `main,preview/*`, **Sync when new commits are pushed** and an eight-hour interval. Keep the existing key. A new mirror generates its own key. [Forgejo mirror guide](https://forgejo.org/docs/v15.0/user/repo-mirror/)
 - **GitHub** — Add the mirror's public key in the destination repository under **Settings → Deploy keys** with **Allow write access**. Keep the private key on Forgejo. Select **Synchronize Now** in Forgejo and inspect the last sync time and any reported error. If replacing a mirror, retire its old key once the new one is verified.
 - **Vercel** — Give the [Vercel GitHub App](https://github.com/apps/vercel) access to the mirror. Connect it in the existing project's **Settings → Git**. Confirm `main` is the production branch, Node 24 is selected, and fork protection is enabled. Leave the project root at the repository root. Keep the free plan and existing domain. [Git deployment guide](https://vercel.com/docs/git)
-- **First connection** — The live 2.10.0 game already includes the canonical offline shell from PR #118. The project’s Ignored Build Step skips the older `8b77ae7` bootstrap commit and branches other than `main`. A skipped deployment of that one commit is expected. The first merge containing this change has a new commit ID and can publish normally.
+- **Build filter** — Keep the project’s **Ignored Build Step** in sync with [vercel.json](vercel.json). The custom command below allows production and opt-in previews and skips the old bootstrap commit. Vercel skips a build when the command exits with status 0.
+
+```sh
+case "$VERCEL_GIT_COMMIT_REF" in main|preview/?*) [ "$VERCEL_GIT_COMMIT_SHA" = 8b77ae7eef0942e9244ffc4780191dc4937d335a ] ;; *) exit 0 ;; esac
+```
 
 **Rollback** — In Vercel **Deployments**, select the last known good release and choose **Instant Rollback** or **Promote to Production** as available. Verify the restored build and check whether automatic promotion needs to be resumed after rollback. Revert the bad change on Forgejo, then confirm the next successful production commit. Hosting rollback leaves local saves in place.
 
