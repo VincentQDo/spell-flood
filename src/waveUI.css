@@ -796,3 +796,14 @@ body #stage #over .gallery-panel {
     gap: 3px;
   }
 }
+
+/* The first bounty notice can still be fading when the player expands
+   the shrine picker. Leave all three alternatives unobscured. */
+#over:has(details.blessing[open]) + #toast {
+  visibility: hidden;
+}
+@media (orientation: landscape) and (max-height: 510px) {
+  .prize-panel .prize-label {
+    font: 600 12px/1.2 var(--body);
+  }
+}

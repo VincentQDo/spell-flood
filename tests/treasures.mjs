@@ -73,11 +73,13 @@ async function start(save) {
 async function fit(name, width, height) {
   await page.setViewportSize({ width, height })
   await screenshot(name)
-  const bounds = await page.locator('#over button').evaluateAll((els) =>
-    els.map((b) => {
-      const { x, y, right, bottom, width, height } = b.getBoundingClientRect()
-      return { id: b.dataset.do, x, y, right, bottom, width, height }
-    }),
+  const bounds = await page.locator('#over button, #over summary').evaluateAll((els) =>
+    els
+      .filter((b) => b.checkVisibility() && !b.matches('details:not([open]) button'))
+      .map((b) => {
+        const { x, y, right, bottom, width, height } = b.getBoundingClientRect()
+        return { id: b.dataset.do, x, y, right, bottom, width, height }
+      }),
   )
   for (const r of bounds) {
     assert.ok(r.x >= 0 && r.y >= 0 && r.right <= width && r.bottom <= height, JSON.stringify(r))
@@ -142,6 +144,11 @@ try {
   duel.spawn('brute', duel.player.x - 320, duel.player.y)
   duel.spawn('knight', duel.player.x + 175, duel.player.y).hp = 1
   duel.rerolls = 1
+  // The same chest can change an unlocked blessing, pay one Mythic
+  // and choose the next path. None may replay after app suspension.
+  for (const site of duel.sites.slice(0, 4)) site.active = true
+  duel.blessing = 3
+  duel.litSites = 4
   await page.evaluate((data) => {
     localStorage.setItem('speng1.save', JSON.stringify(data))
     localStorage.setItem(
@@ -180,10 +187,25 @@ try {
   await fit('boss-landscape', 844, 390)
   assert.ok(await page.locator('.compact-sigil').isVisible())
   await cards.first().tap()
-  const route = (await get('save')).rewards.pending
+  await page.locator('details.blessing summary').tap()
+  await fit('blessings', 844, 390)
+  assert.equal(await page.locator('#toast').isVisible(), false)
+  await fit('blessings-short', 568, 320)
+  await fit('blessings-small', 320, 568)
+  await tap('bless-2')
+  const chosen = await get('save')
+  assert.equal(chosen.blessing, 2)
+  assert.equal(chosen.switchedWave, 3)
+  assert.equal(await page.locator('details.blessing').count(), 0)
+  await fit('route-small', 320, 568)
+  await fit('route-short', 568, 320)
+  await fit('route-landscape', 844, 390)
+  const route = chosen.rewards.pending
   assert.equal(route.kind, 'route')
   await start()
   assert.deepEqual((await get('save')).rewards.pending, route)
+  assert.equal((await get('save')).blessing, 2)
+  assert.equal(await page.locator('details.blessing').count(), 0)
   await tap('claim-' + route.choices[0])
   await screen('ready')
   assert.equal(Campaign.loadCampaign(await get('save')).rewards.relics.length, 1)

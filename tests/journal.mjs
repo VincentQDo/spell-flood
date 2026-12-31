@@ -11,13 +11,14 @@ import { validateProfile } from '../src/profileSave.js'
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
 })
-const page = await browser.newPage({
+const context = await browser.newContext({
   viewport: { width: 320, height: 568 },
   hasTouch: true,
   isMobile: true,
   reducedMotion: 'reduce',
   serviceWorkers: 'block',
 })
+const page = await context.newPage()
 const errors = []
 page.on('pageerror', (e) => {
   console.error(e)
@@ -198,7 +199,7 @@ try {
   assert.equal(await get('sandbox'), sandbox)
   // A second document changes the same receipt. Saving and Escape must
   // never resume the obsolete copy or claim that the old tab was saved.
-  const second = await page.context().newPage()
+  const second = await context.newPage()
   await second.goto(previewUrl)
   const updated = JSON.stringify({ ...fresh, score: fresh.score + 10 })
   await second.evaluate((raw) => localStorage.setItem('speng1.save', raw), updated)
@@ -208,8 +209,8 @@ try {
   await screen('newersave')
   assert.doesNotMatch(await page.innerText('#over'), /Saved on this device|Save & quit/)
   assert.equal(await get('save'), updated)
-  await tap('reloadsave')
-  await screen('home')
+  await Promise.all([page.waitForEvent('domcontentloaded'), tap('reloadsave')])
+  await button('start').waitFor()
   assert.equal(await get('save'), updated)
   assert.deepEqual(errors, [])
   console.log(
