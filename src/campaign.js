@@ -105,6 +105,8 @@ export class Campaign extends Run {
   constructor(seed = 777, difficulty = 'normal', hero = 'hero', restoring = false) {
     super(seed, difficulty, 'hero')
     this.campaign = true
+    this.fxCount = {}
+    this.hitBudgetSpent = false
     this.rules = restoring ? 0 : 211
     this.routes = []
     this.finalWave = restoring ? 9 : FINAL_WAVE
@@ -123,6 +125,13 @@ export class Campaign extends Run {
     this.log = new CombatLog()
     initSites(this)
     if (!restoring) enableProgress(this, campaignRanks(this.hero))
+  }
+
+  step(dt, input) {
+    if (this.status !== 'playing' || this.evolutionPending || !(dt > 0)) return
+    this.fxCount = {}
+    this.hitBudgetSpent = false
+    super.step(dt, input)
   }
 
   prepareSchedule() {

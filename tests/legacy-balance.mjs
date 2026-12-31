@@ -9,6 +9,8 @@ const dt = 1 / 60
 const paths = {
   center: [],
   orbit: [],
+  steer: [],
+  tour: [3, 2, 0, 1, 4],
   thorn: [0],
   glimmer: [1],
   cinder: [2],
@@ -20,6 +22,10 @@ const paths = {
 }
 const seconds = (n) => Math.round(n * 100) / 100
 function move(run, target, path) {
+  // Separate the value of steering and the value of Dash. This keeps
+  // the same collision avoidance as the center and circuit controllers.
+  if (!target && (path === 'steer' || path === 'tour'))
+    return { ...input(run, 'evade'), dash: false }
   if (!target) return input(run, path === 'orbit' ? 'orbit' : 'evade')
   const p = { ...run.player, r: 13 }
   if (detour(p, target)) return { x: p.dx, y: p.dy }

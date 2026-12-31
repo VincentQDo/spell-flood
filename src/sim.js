@@ -8,6 +8,7 @@ import {
 } from './campaignPacing.js'
 // Positions are in arena or scrolling-world units. Times are seconds. The renderer
 // owns its particles and consumes events without affecting the simulation.
+import { hitPriority } from './hitFeedback.js'
 import { regionAt, rescue } from './sites.js'
 import { restoreRoutes, routeAt, shapePlan } from './routes.js'
 import {
@@ -227,6 +228,7 @@ const MODES = {
 const TAU = Math.PI * 2
 const RED = '#ff585e'
 const EPSILON = 1e-8 // avoid losing a frame at 60 Hz due to accumulated decimal error
+const fxBudget = { hit: 22, death: 36, reaction: 12, spores: 8, arc: 20, element: 18 }
 const clamp = (x, lo, hi) => Math.min(Math.max(x, lo), hi)
 const dist2 = (x, y, e) => (x - e.x) ** 2 + (y - e.y) ** 2
 const inRange = (x, y, e, r) => dist2(x, y, e) < (r + e.r) ** 2
@@ -664,6 +666,30 @@ export class Run {
   }
 
   emit(type, from, extra) {
+    // Dense blasts can strike hundreds at once. Thin only cosmetic events,
+    // never damage, score, sound cues for incoming attacks, or site progress.
+    // The renderer reserves a boss finale even when ordinary deaths are capped.
+    if (this.fxCount && fxBudget[type] && !(type === 'death' && boss(from))) {
+      const count = this.fxCount[type] || 0
+      if (count >= fxBudget[type]) {
+        if (type === 'hit' && (extra?.reflected || extra?.critical || extra?.boosted)) {
+          const candidate = { type, x: from.x, y: from.y, ...extra }
+          const last = this.events[this.lastHitIndex]
+          if (
+            last?.type === 'hit' &&
+            hitPriority(candidate, this.view, this.player) >
+              hitPriority(last, this.view, this.player)
+          )
+            this.events[this.lastHitIndex] = candidate
+        }
+        return
+      }
+      this.fxCount[type] = count + 1
+      if (type === 'hit' && count + 1 === fxBudget.hit) {
+        this.hitBudgetSpent = true
+        this.lastHitIndex = this.events.length
+      }
+    }
     this.events.push({ type, x: from.x, y: from.y, ...extra })
   }
 
@@ -1643,7 +1669,7 @@ export class Run {
     this.log?.hit(this.elapsed, before - e.hp, e)
     e.flash = 0.09
     // A single blast can hit a dense pack hundreds of times. Skip allocating
-    // cosmetic event payloads once the Sandbox has filled this tick's quota.
+    // cosmetic event payloads once the crowd has filled this tick's quota.
     // Late priority contacts still compete for the last cosmetic slot.
     if (!this.hitBudgetSpent || shot?.parry || critical || e.chill > 0) {
       const impactRune =

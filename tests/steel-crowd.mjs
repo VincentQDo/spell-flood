@@ -171,6 +171,7 @@ try {
         seed: run.seed,
         hero: run.hero,
         weapon: run.weapon,
+        evolution: run.evolution,
         mythics: run.rewards?.relics,
         casts: run.casts - sample.casts,
         kills: run.kills - sample.kills,
@@ -234,6 +235,7 @@ try {
       assert.ok(row.frames && row.avgAlive && row.avgFriendly > 0 && row.cues > 0 && row.fixed)
       assert.equal(row.hero, 'hero')
       assert.equal(row.weapon, 'astrolabe')
+      if (EVOLUTION) assert.equal(row.evolution, EVOLUTION)
       if (PRESET === 'heavy') assert.equal(row.mythics.length, 3)
       assert.deepEqual(errors, [])
     }
