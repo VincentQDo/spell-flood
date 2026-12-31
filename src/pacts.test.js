@@ -149,7 +149,7 @@ test('fractions accumulate across reloads and boss gems pay once without extra c
   const boss = run.spawn('knight', run.player.x, run.player.y)
   run.damage(boss, 5000)
   run = resume(resume(run))
-  assert.equal(run.score, (30 + 250) * 1.5)
+  assert.equal(run.score, (30 + 250) * 1.5 + 1000)
   assert.equal(run.xp, 6)
   assert.equal(run.gems.length, 1)
   assert.equal(run.chests, 0)

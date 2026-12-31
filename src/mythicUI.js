@@ -14,7 +14,7 @@ export function mythicPanel(ids, { btn, close }) {
 }
 
 // This miniature is presentation-only. A stopped frame is also the reduced-motion preview.
-export function mythicPreview(id) {
+export function mythicPreview(id, rank = 1) {
   const item = MYTHICS[id]
   if (!item) return ''
   const fan = id === 'gate' || id === 'light'
@@ -23,9 +23,9 @@ export function mythicPreview(id) {
     const angle = radial ? i * 30 : fan ? (i - 1) * 18 : id === 'comet' ? 112 : 0
     return `<i style="--angle:${angle}deg"></i>`
   }).join('')
-  return `<div class="mythic-demo demo-${id}" style="--jewel:${item.color}" role="img" aria-label="${item.name} · ${item.desc}">
+  return `<div class="mythic-demo demo-${id}" style="--jewel:${item.color}" role="img" aria-label="${item.name} · ${item.describe(mythicPower(id, rank))}">
     <img alt="" src="${heroPortrait('hero', 'astrolabe')}"><span>${rays}</span>
-    <strong>${item.name}</strong></div>`
+    <strong>${item.name}${rank > 1 ? ' · ' + rank : ''}</strong></div>`
 }
 
 // Browsing the offered and owned powers uses no combat objects or clocks.
@@ -35,7 +35,7 @@ export function mythicGallery(ids, ranks, selected, close) {
   const rank = ranks[id] || 1
   return `${close}<h2>Mythic preview</h2>
     <div class="gallery-tabs">${ids.map((key) => `<button aria-pressed="${id === key}" data-do="gallery-${key}" class="prize-tool">${MYTHICS[key].name}<small>${ranks[key] ? 'Owned · ' + ranks[key] : 'Offered'}</small></button>`).join('')}</div>
-    ${mythicPreview(id)}
+    ${mythicPreview(id, rank)}
     <div class="gallery-desc">${m.describe(mythicPower(id, rank))}</div>
     <button class="prize-tool" data-do="back">Back</button>`
 }

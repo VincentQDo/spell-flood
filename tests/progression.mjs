@@ -147,14 +147,15 @@ try {
       .every((id) => saved.spellbook.mods[id] === 1),
   )
   const cleared = new Campaign(336)
-  cleared.wave = 9
-  cleared.rewards.claimed = 8
-  cleared.time = 30
+  cleared.wave = cleared.finalWave
+  cleared.prepareSchedule()
+  cleared.rewards.claimed = cleared.wave - 1
+  cleared.time = cleared.duration
   cleared.elapsed = 270
   cleared.clearWave()
   await load(cleared)
   await screen('reward')
-  await capture('wave9')
+  await capture('wave15')
   await page.locator('.prize').first().tap()
   await screen('reward')
   await page.waitForTimeout(450)
@@ -169,7 +170,7 @@ try {
   await tap('start')
   await screen('ready')
   assert.equal((await get('save')).version, 7)
-  assert.equal((await get('save')).wave, 10)
+  assert.equal((await get('save')).wave, 16)
   await tap('pause')
   await tap('menu')
   await tap('sandbox')
@@ -215,7 +216,7 @@ try {
   const before = await get('sandbox')
   assert.equal(before.spellbook.mods.fork, 1)
   assert.deepEqual(before.spellbook.mods, await get('modPreset'))
-  assert.equal((await get('save')).wave, 10)
+  assert.equal((await get('save')).wave, 16)
   assert.deepEqual(errors, [])
   console.log(
     'Mobile Grimoire, level 10 reroll and reload, levels 50 and 100, bonus waves, Sandbox editor and build save passed.',

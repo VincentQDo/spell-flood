@@ -68,7 +68,7 @@ function clearedSave(wave) {
     r.clearWave()
     if (i === wave) break
     assert.ok(claimReward(r, rewardOffer(r).choices[0]))
-    if (i === 9) assert.ok(claimReward(r, 'continue'))
+    if (i === r.finalWave) assert.ok(claimReward(r, 'continue'))
   }
   return r.saveCampaign()
 }

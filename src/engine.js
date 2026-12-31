@@ -12,6 +12,7 @@ import {
   recoilPose,
 } from './combatFeel.js'
 import { drawRegionalActor, warmRegions, warmBoss, queueDefeat, drawDefeat } from './regionalArt.js'
+import { queueBounty, drawBounty } from './bountyFx.js'
 import { standardFrame, phoneFrame } from './viewport.js'
 import { probeGL } from './glBatch.js'
 import { GLPaint } from './glPaint.js'
@@ -396,6 +397,7 @@ class Arena extends Phaser.Scene {
     this.elementFx = []
     this.cleaves = []
     this.fallen = []
+    this.bounties = []
     this.clearedCircles = []
     this.bossTracks = new WeakMap()
     this.reactionAt = -10
@@ -420,7 +422,7 @@ class Arena extends Phaser.Scene {
     this.ranks = run.mods
     this.featherSpent = run.rewards?.spent
     if (run.status === 'playing' && run.time === 0 && run.campaign) {
-      if (run.wave === 10) this.accent('endless', run.player, 124, 0.62)
+      if (run.wave === run.finalWave + 1) this.accent('endless', run.player, 124, 0.62)
       if (run.rewards?.treasure === 'blood') this.accent('blood', run.player, 73, 0.45)
     }
     warmRegions()
@@ -693,6 +695,9 @@ class Arena extends Phaser.Scene {
       case 'boss':
         warmBoss(enemy)
         break
+      case 'bounty':
+        queueBounty(this.bounties, e)
+        break
       case 'death': {
         // Lethal hit and death share an ID. Missing/trimmed hit events
         // must not inherit the last foe's element.
@@ -910,6 +915,7 @@ class Arena extends Phaser.Scene {
       )
     this.expire(this.cleaves, dt)
     this.expire(this.fallen, dt)
+    this.expire(this.bounties, dt)
     this.expire(this.clearedCircles, dt)
     this.dense = denseBattle(this.run, this.fast, this.fx.length, this.dense)
     addTrails(
@@ -1159,6 +1165,7 @@ class Arena extends Phaser.Scene {
     paintContact(c, this.feedback.contact, calm)
     for (const f of this.fallen)
       if (f.boss && inView(run.view, f.x, f.y, f.size)) drawDefeat(c, f, calm)
+    for (const f of this.bounties) drawBounty(c, f, run.view, hero, calm, this.fast || this.dense)
     for (const boss of this.frontBosses) this.actor(c, boss, false, t)
     worldFX(c, this, run, t, calm)
     // Keep incoming attacks visible through the player's own volleys.

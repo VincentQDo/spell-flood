@@ -187,7 +187,7 @@ export function oddsPanel(level) {
     <table><tbody>${guarantees.map(([levels, what]) => '<tr><th>' + levels + '</th><td>' + what + '</td></tr>').join('')}</tbody></table></div>
   </div>
   <p>Only the first card rolls for rarity. The others are Normal while available. Rerolls keep each card’s rarity. Maxed cards leave the pool.</p>
-  <p>Bosses offer Mythics on waves 3, 6 and 9. All upgrades last through Endless and reset on a new run.</p>`
+  <p>Take a Mythic on waves 3, 6 and 9. Refine one every third wave after that. All upgrades last through Endless.</p>`
 }
 
 function rewardCard(mod, rank, key, link) {
@@ -235,6 +235,7 @@ export function rewardPanel({
   rerolls = 0,
   kind = 'level',
   page = 0,
+  bossLoot = false,
 }) {
   const current = modRanks(ranks)
   const options = choices.map((id) => MODS[id])
@@ -247,8 +248,11 @@ export function rewardPanel({
   }
   const choose = kind === 'choose'
   const milestone = choose || (kind === 'level' && level % 5 === 0)
-  const kicker =
-    kind === 'chest' ? 'Treasure chest' : `Level ${level}${milestone ? ' · Milestone' : ''}`
+  const kicker = bossLoot
+    ? `Level ${level} · Mythic next`
+    : kind === 'chest'
+      ? 'Treasure chest'
+      : `Level ${level}${milestone ? ' · Milestone' : ''}`
   const pages = Math.ceil(options.length / 3)
   const start = choose ? Math.min(page, pages - 1) * 3 : 0
   const mayRoll = rerolls > 0 && canReroll(current, kind, choices)

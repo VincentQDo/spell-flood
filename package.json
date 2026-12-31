@@ -1,6 +1,6 @@
 {
   "name": "spell-flood",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -27,7 +27,7 @@
     "test:pressure": "node tests/pressure-campaign.mjs",
     "test:progression": "node tests/progression.mjs",
     "test:rod": "node tests/orin-fork.mjs",
-    "test:bosses": "node --test src/bossPatterns.test.js",
+    "test:bosses": "node --test src/bossPatterns.test.js src/bossBounties.test.js src/sandboxBounty.test.js",
     "test:upgrade": "node tests/upgrade-pwa.mjs",
     "test:crowd": "node tests/steel-crowd.mjs"
   },

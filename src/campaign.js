@@ -1,3 +1,11 @@
+import {
+  FINAL_WAVE,
+  MAX_SIGILS,
+  bossHealth,
+  huntStart,
+  heavyAttacks,
+  waveDuration,
+} from './campaignPacing.js'
 import { migrateCampaign } from './legacySave.js'
 import { worldSize as world, defaultZoom } from './viewport.js'
 import { Run, RUNES, wavePlan } from './sim.js'
@@ -72,6 +80,8 @@ export class Campaign extends Run {
   constructor(seed = 777, difficulty = 'normal', hero = 'hero', restoring = false) {
     super(seed, difficulty, 'hero')
     this.campaign = true
+    this.finalWave = restoring ? 9 : FINAL_WAVE
+    this.prepareSchedule()
     if (!restoring) this.rewards = newRewards()
     this.formation = formationFor(this.seed, this.wave)
     this.pacts = []
@@ -84,6 +94,30 @@ export class Campaign extends Run {
     this.log = new CombatLog()
     initSites(this)
     if (!restoring) enableProgress(this, campaignRanks(this.hero))
+  }
+
+  prepareSchedule() {
+    this.duration = this.finalWave === FINAL_WAVE ? waveDuration(this.wave) : 30
+    this.schedule = wavePlan(this.seed, this.wave, this.finalWave)
+    this.huntIndex =
+      this.finalWave === FINAL_WAVE && huntStart(this.wave) ? this.schedule.findIndex(boss) : -1
+  }
+
+  // The spawn cursor and living enemies survive a checkpoint, including a
+  // pause between a killing Starfall and the next simulation tick.
+  get huntWon() {
+    return this.huntIndex >= 0 && this.spawnIndex > this.huntIndex && !this.boss
+  }
+
+  bossDefeated(enemy) {
+    if (this.finalWave !== FINAL_WAVE || this.player.hp <= 0) return
+    const r = this.rewards
+    const sigil = this.huntIndex >= 0 && r.bounties < MAX_SIGILS
+    if (sigil) r.bounties++
+    const reroll = this.rerolls < 3
+    if (reroll) this.rerolls++
+    this.score += 1000
+    this.emit('bounty', enemy, { enemy: enemy.type, sigil, reroll })
   }
 
   get boss() {
@@ -99,7 +133,7 @@ export class Campaign extends Run {
     this.nextPulse = Math.max(0, this.nextPulse - this.time)
     super.startWave()
     Object.assign(this.player, { x, y, dx, dy })
-    this.schedule = wavePlan(this.seed, this.wave)
+    this.prepareSchedule()
     this.formation = formationFor(this.seed, this.wave)
     this.lastSurvey = -1
     this.pulse = null
@@ -142,12 +176,14 @@ export class Campaign extends Run {
     // Focus durability on the enemies that telegraph attacks. Thin packs
     // remain good fuel for blasts and other on-kill effects.
     const depth = this.difficulty === 'relaxed' ? 0 : clamp(this.wave - 2, 0, 7)
+    const lateArmor = heavyAttacks(this) ? 1 + 0.1 * clamp(this.wave - 11, 1, 4) : 1
     const pack = type === 'bat' || type === 'wisp'
-    // A full fan and the new locked patterns create more pressure per
-    // cycle. Keep the first lesson short and give the King room for both
-    // phases without stacking a second depth curve on the bosses.
-    const bossHealth = type === 'king' ? 1.09 : this.wave < 6 ? 1.19 : 1.08
-    const multiplier = boss(e) ? bossHealth : 1 + (pack ? 0.025 : 0.075) * depth
+    const legacy = type === 'king' ? 1.09 : this.wave < 6 ? 1.19 : 1.08
+    const multiplier = boss(e)
+      ? this.finalWave === FINAL_WAVE
+        ? bossHealth(this.wave, type)
+        : legacy
+      : lateArmor * (1 + (pack ? 0.025 : 0.075) * depth)
     e.maxHp = e.hp = Math.min(95000, Math.round(e.maxHp * multiplier))
     if (pack) e.speed *= 1 + depth * 0.026
     if (this.pacts.length) strengthenEnemy(this.pacts, e)
@@ -156,6 +192,12 @@ export class Campaign extends Run {
 
   clearWave() {
     if (this.status !== 'playing' || this.player.hp <= 0) return
+    if (this.huntWon) {
+      // Escorts flee. They give no kills, score or XP.
+      this.enemies.length = 0
+      this.spawnIndex = this.schedule.length
+      this.reindex()
+    }
     const r = this.rewards
     r.treasure = r.dash = r.strike = null
     r.shield = false
@@ -229,6 +271,7 @@ export class Campaign extends Run {
     if (!data) return null
     return {
       ...data,
+      ...(this.finalWave === FINAL_WAVE ? { finalWave: FINAL_WAVE } : {}),
       ...savePacts(this),
       ...saveSites(this),
       rewards: saveRewards(this),

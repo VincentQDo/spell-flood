@@ -74,7 +74,8 @@ export const MYTHICS = Object.freeze({
 })
 
 export function mythicPower(id, rank = 1) {
-  return MYTHICS[id].power + (rank - 1) * 2
+  const base = MYTHICS[id].power
+  return base + Math.min(rank - 1, 2) * Math.round(base * 0.35) + Math.max(0, rank - 3) * 2
 }
 
 export function validMythics(ids) {

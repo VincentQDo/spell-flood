@@ -19,6 +19,24 @@ const LEGION_LIMIT = 3400
 const CLEAVE = 155
 const CYAN = '#7cffff'
 const isBoss = (e) => e.type === 'king' || e.type === 'knight'
+
+const bossStats = {
+  training: { vitality: 0.8, guard: 0 },
+  onslaught: { vitality: 1.12, guard: 900 },
+  cataclysm: { vitality: 1.42, guard: 1200 },
+}
+
+// A burst can still finish the boss in one shot. Repeated hits while it has
+// lost more than 20% plus 10% per active second meet extra armor. It falls
+// away naturally, and saved age and HP fully determine it after a reload.
+function bossPower(e, power, threat) {
+  const { guard } = bossStats[threat]
+  if (!guard) return power
+  const burst = 0.8 - e.hp / e.maxHp - e.age * 0.1
+  if (burst <= 0) return power
+  return Math.min(power, Math.max(1, power / (1 + guard * burst ** 3)))
+}
+
 const limits = {
   training: { population: 460, ranged: 1, brutes: 12, guards: 2, speed: 0.88, hp: 0.8 },
   onslaught: { population: 1220, ranged: 3, brutes: 36, guards: 6, speed: 1.07, hp: 1 },
@@ -201,9 +219,15 @@ export class Wildlands extends Sandbox {
   }
 
   damage(e, power, color, shot, critical) {
-    const alive = e.hp > 0
+    const boss = e.hp > 0 && isBoss(e)
+    if (boss) power = bossPower(e, power, this.threat)
     super.damage(e, power, color, shot, critical)
-    if (alive && !e.hp && isBoss(e)) this.nextBoss = this.time + 15 - this.pressure
+    if (!boss || e.hp > 0) return
+    this.nextBoss = this.time + 15 - this.pressure
+    this.score += 1000
+    this.heal(1)
+    this.skill = this.nova = this.player.cooldown = 0
+    this.emit('bounty', e, { enemy: e.type })
   }
 
   // Only construction and full expedition restoration may seed a crowd
@@ -276,7 +300,8 @@ export class Wildlands extends Sandbox {
     e.approaching = saved?.approaching ?? true
     if (saved) e.age = saved.age
     const base = { run: 1.2, max: 2.7, chaos: 4.4 }[this.power]
-    e.hp = e.maxHp = Math.round(e.maxHp * base * limits[this.threat].hp * (1 + this.pressure * 0.1))
+    const { vitality } = bossStats[this.threat]
+    e.hp = e.maxHp = Math.round(e.maxHp * base * vitality * (1 + this.pressure * 0.1))
     e.speed *= 1.65
     this.nextBoss = Infinity
   }

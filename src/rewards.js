@@ -3,6 +3,7 @@
 import { MODS, eligible, HASTE_PER_RANK, POWER_PER_RANK, modIds } from './modifiers.js'
 import { setModifiers } from './rankStats.js'
 import { MYTHICS, mythicPower, validMythics } from './mythics.js'
+import { FINAL_WAVE, MAX_SIGILS, SIGIL_PERCENT } from './campaignPacing.js'
 import { nearestShrine } from './sites.js'
 
 export { MYTHICS }
@@ -47,6 +48,7 @@ export function newRewards(receipt = newReceipt()) {
     relics: [],
     ranks: {},
     mastery: 0,
+    bounties: 0,
     dash: null,
     strike: null,
     // Only a converted save may have one of these active.
@@ -76,6 +78,7 @@ export function setSandboxMythics(run, ids) {
 
 export function resetRewards(run) {
   const r = run.rewards
+  delete r.victoryMythic
   r.pending = r.treasure = r.dash = r.strike = null
   r.legacy = r.continued = r.shield = false
   // Called immediately before startWave increments the wave.
@@ -136,7 +139,7 @@ function mythics(run) {
 function dealReward(run) {
   const { wave, rewards: r } = run
   const offer = (kind, choices) => ({ wave, receipt: r.receipt, kind, choices })
-  if (wave === 9 && r.claimed === wave) return offer('victory', [])
+  if (wave === run.finalWave && r.claimed === wave) return offer('victory', [])
   if (!relicWave(wave)) return offer('upgrade', upgrades(run))
   if (r.relics.length === 3) return offer('improve', [...r.relics])
   return offer('mythic', mythics(run))
@@ -194,8 +197,10 @@ export function claimReward(run, id, wave = run.wave, receipt = run.rewards?.rec
   r.claimed = wave
   // The completed build is itself a resumable checkpoint. A converted 2.7
   // Continue already paid the win, so claiming that hand skips this screen.
-  if (wave === 9 && !r.continued) r.pending = dealReward(run)
-  else run.startWave()
+  if (wave === run.finalWave && !r.continued) {
+    r.victoryMythic = id
+    r.pending = dealReward(run)
+  } else run.startWave()
   return true
 }
 
@@ -219,7 +224,7 @@ function statChange(run, id, rank) {
         'Base damage ' +
         change((n) => Math.round(100 * (1 + POWER_PER_RANK * n)), '%') +
         '. Rod ' +
-        change((n) => Math.round(20 * (1 + POWER_PER_RANK * n)), ' per bolt.')
+        change((n) => Math.round(20 * (1 + POWER_PER_RANK * n) * rewardDamage(run)), ' per bolt.')
       )
     case 'haste': {
       const speed = (n) => 1 + HASTE_PER_RANK * n
@@ -287,6 +292,15 @@ export function activeRewards(run) {
   const r = run?.rewards
   if (!r) return []
   const cards = r.relics.map((id) => mythicCard(id, r.ranks[id], false))
+  if (r.bounties)
+    cards.unshift({
+      id: 'sigil',
+      name: 'Boss Sigil',
+      rank: r.bounties,
+      icon: 'crown',
+      color: '#ffd477',
+      desc: '+' + r.bounties * SIGIL_PERCENT + '% to all damage this run.',
+    })
   if (r.mastery)
     cards.push({
       ...rewardCard(run, 'mastery'),
@@ -333,7 +347,10 @@ export function applyLens(run, offer) {
 }
 
 export function rewardDamage(run) {
-  return run.rewards?.treasure === 'blood' ? 1.25 : 1
+  return (
+    (1 + (SIGIL_PERCENT / 100) * (run.rewards?.bounties ?? 0)) *
+    (run.rewards?.treasure === 'blood' ? 1.25 : 1)
+  )
 }
 
 export function saveRewards(run) {
@@ -412,9 +429,18 @@ export function restoreRewards(run, data, version, overflow = 0) {
   } = data
   check([legacy, continued, shield].every((v) => typeof v === 'boolean'))
   const victory =
-    run.status === 'reward' && run.wave === 9 && !run.offer && pending?.kind === 'victory'
+    run.status === 'reward' &&
+    run.wave === run.finalWave &&
+    !run.offer &&
+    pending?.kind === 'victory'
   check(claimed === (victory ? run.wave : run.wave - 1))
-  check(!continued || (run.status === 'reward' && run.wave === 9 && pending?.kind === 'mythic'))
+  check(
+    !continued ||
+      (run.finalWave === 9 &&
+        run.status === 'reward' &&
+        run.wave === 9 &&
+        pending?.kind === 'mythic'),
+  )
   check(validMythics(relics) && relics.length <= Math.floor(claimed / 3))
   check(
     ranks &&
@@ -433,10 +459,14 @@ export function restoreRewards(run, data, version, overflow = 0) {
         run.status === 'playing'),
   )
   check(!shield || treasure === 'shield')
+  const bounties = data.bounties === undefined ? 0 : data.bounties
+  const limit = run.finalWave === FINAL_WAVE ? Math.min(MAX_SIGILS, Math.floor(run.wave / 3)) : 0
+  check(Number.isInteger(bounties) && bounties >= 0 && bounties <= limit)
   check(lens === null || (normal.includes(lens) && run.wave > 1))
   check(legacy || (!run.chests && run.offer?.kind !== 'chest'))
   const r = (run.rewards = {
     ...newRewards(receipt),
+    bounties,
     legacy,
     continued,
     claimed,
@@ -447,6 +477,10 @@ export function restoreRewards(run, data, version, overflow = 0) {
     lens,
     shield,
   })
+  if (data.victoryMythic !== undefined) {
+    check(victory && relics.includes(data.victoryMythic))
+    r.victoryMythic = data.victoryMythic
+  }
   const point = (value) => Number.isFinite(value?.x) && Number.isFinite(value?.y)
   if (dash !== null) {
     check(run.status === 'playing' && ranks.path && run.player.dash > 0 && point(dash))
