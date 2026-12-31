@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Campaign } from './campaign.js'
 import { formationFor, formations, bearing } from './formations.js'
+import { approachCues } from './arrivalArt.js'
 import { encounterView } from './arrivals.js'
 import { scales, phoneFrame } from './viewport.js'
 import { camera, inView } from './worldArt.js'
@@ -80,8 +81,12 @@ test('stationary first contact crosses the edge once and preserves grace with ob
     const [e] = game.enemies
     const v = encounterView(game)
     let ticks = 0
-    while (e.approaching && ticks++ < 60) game.moveEnemies(dt)
-    assert.ok(ticks >= 15 && ticks <= 36)
+    while (e.approaching && ticks++ < 12 * 60) {
+      const { x, y } = e
+      game.moveEnemies(dt)
+      assert.ok(Math.abs(Math.hypot(e.x - x, e.y - y) - e.speed * dt) < 1e-7)
+    }
+    assert.equal(e.approaching, false)
     assert.ok(inView(v, e.x, e.y, 0.01))
     assert.equal(e.age, 0)
     const hp = game.player.hp
@@ -152,13 +157,144 @@ test('Pincer has two separate fronts and an escape route even against corner wal
   }
 })
 
-test('wide-camera catch-up never projects an enemy behind the caster', () => {
-  for (const distance of [900, 1250, 1550, 1850]) {
+test('a phone casts at the visible crab even when an offscreen archer is closer', () => {
+  const run = new Campaign()
+  run.frame = phoneFrame(390, 844)
+  const { x, y } = run.player
+  const archer = run.spawn('archer', x - 520, y)
+  archer.attackCD = 0
+  run.spawn('king', x - 3000, y)
+  run.moveEnemies(dt)
+  assert.equal(archer.state, 'move')
+  assert.equal(run.weaponTarget(), undefined)
+  assert.equal(run.castSpell(run.runes), false)
+  const crab = run.spawn('warder', x, y - 610)
+  run.moveEnemies(dt)
+  assert.equal(run.weaponTarget(), crab)
+  assert.ok(run.castSpell(run.runes))
+  assert.ok(run.shots.length > 0 && run.shots.every((shot) => shot.vy < 0))
+})
+
+test('natural pursuit covers the same distance near Orin, in retreat and far outside the camera', () => {
+  for (const type of [
+    'bat',
+    'wisp',
+    'brute',
+    'archer',
+    'mage',
+    'knight',
+    'king',
+    'warder',
+    'burrower',
+    'gunner',
+    'summoner',
+  ]) {
     const run = new Campaign()
-    const e = run.spawn('wisp', run.player.x + distance, run.player.y)
-    run.moveEnemies(dt)
-    assert.ok(e.x < run.player.x + distance)
-    assert.ok(run.castSpell(run.runes))
-    assert.ok(run.shots.length > 0 && run.shots.every((s) => s.vx > 0))
+    run.frame = phoneFrame(390, 844)
+    const p = run.player
+    const e = run.spawn(type, p.x, p.y)
+    for (const moving of [true, false]) {
+      Object.assign(p, { moving, dx: 1, dy: 0 })
+      for (const d of [150, 430, 550, 900, 1300, 3000]) {
+        const x = p.x - d
+        Object.assign(e, { x, y: p.y, attackCD: 10 })
+        run.moveEnemies(dt)
+        const step = Math.hypot(e.x - x, e.y - p.y)
+        assert.ok(Math.abs(step - e.speed * dt) < 1e-7, type + ' at ' + d)
+      }
+    }
+  }
+})
+
+test('a retreat can leave a pack behind for several seconds, including across a reload', () => {
+  const run = new Campaign()
+  run.frame = phoneFrame(390, 844)
+  const { x, y } = run.player
+  const visible = run.spawn('warder', x - 380, y)
+  const hidden = run.spawn('warder', x - 800, y)
+  hidden.approaching = true
+  run.cast = 1
+  for (let i = 0; i < 60 * 6; i++) run.step(dt, { x: 1 })
+  assert.equal(hidden.approaching, true)
+  assert.ok(visible.x < encounterView(run).x)
+  for (const foe of [visible, hidden]) {
+    assert.ok(run.player.x - foe.x > 1800)
+    assert.equal(foe.hp, foe.maxHp)
+  }
+  const restored = resume(run)
+  for (let i = 0; i < 60; i++) for (const game of [run, restored]) game.step(dt, { x: 1 })
+  assert.deepEqual(snapshot(restored), snapshot(run))
+})
+
+test('campaign introduces one unaccompanied shield type before mixing it with cantors', () => {
+  for (const length of [9, 15]) {
+    for (let wave = 1; wave <= 8; wave++) {
+      const types = wavePlan(777, wave, length).map((e) => e.type)
+      assert.equal(types.filter((t) => t === 'warder').length, wave < 7 ? 0 : wave === 7 ? 1 : 2)
+      assert.equal(types.includes('summoner'), wave >= 8)
+    }
+  }
+})
+
+test('running away from the opening front still reveals a scout at walking speed', () => {
+  for (const x of [-1, 1]) {
+    const run = new Campaign(785)
+    run.frame = phoneFrame(390, 844)
+    for (let tick = 0; tick < 90 && !run.weaponTarget(); tick++) run.step(dt, { x })
+    assert.ok(run.weaponTarget())
+    assert.ok(run.time > 0.5, 'scout must walk in from beyond the frame')
+  }
+})
+
+test('offscreen bosses keep a direction marker clear of the mobile controls after entry', () => {
+  const run = new Campaign()
+  const { x, y } = run.player
+  const boss = run.spawn('knight', x, y)
+  const noop = () => {}
+  const marks = []
+  const context = {
+    save: noop,
+    restore: noop,
+    scale: noop,
+    rotate: noop,
+    beginPath: noop,
+    arc: noop,
+    fill: noop,
+    stroke: noop,
+    moveTo: noop,
+    lineTo: noop,
+    translate: (x, y) => marks.push({ x, y }),
+  }
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+    [320, 568],
+  ]) {
+    const view = camera(run, 0, true, phoneFrame(width, height))
+    for (const sign of [-1, 1]) {
+      boss.y = y + sign * 1900
+      approachCues(context, run, true)
+      const marker = marks.pop()
+      assert.equal(marker.x, x)
+      assert.ok((marker.y - y) * sign > 0)
+      const fractionalY = (marker.y - view.y) / view.h
+      assert.ok(fractionalY >= 0.2 && fractionalY <= 0.7)
+    }
+    boss.y = y
+    approachCues(context, run, true)
+    assert.equal(marks.length, 0)
+  }
+})
+
+test('an unmodified Orin can outrun ordinary packs in all campaign acts and Endless', () => {
+  for (const mode of ['normal', 'relaxed', 'hard']) {
+    const run = new Campaign(785, mode)
+    for (const wave of [1, 7, 12, 15, 40]) {
+      run.wave = wave
+      for (const type of ['bat', 'wisp', 'warder', 'brute', 'archer', 'gunner']) {
+        const foe = run.spawn(type, run.player.x - 500, run.player.y)
+        assert.ok(foe.speed < run.walkSpeed, mode + ' ' + wave + ' ' + type)
+      }
+    }
   }
 })

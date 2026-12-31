@@ -1,6 +1,6 @@
 {
   "name": "spell-flood",
-  "version": "2.9.0",
+  "version": "2.9.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -22,6 +22,7 @@
     "test:mix": "node tests/resonance-mix.mjs",
     "test:balance": "node tests/pressure-campaign.mjs",
     "test:mobile": "node tests/mobile.mjs",
+    "test:pursuit": "node tests/pursuit.mjs",
     "test:treasures": "node tests/treasures.mjs",
     "test:campaign": "node tests/campaign.mjs",
     "test:pressure": "node tests/pressure-campaign.mjs",

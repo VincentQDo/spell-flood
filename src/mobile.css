@@ -304,6 +304,33 @@
   }
 }
 
+/* A two-line lesson should sit just above the touch controls, leaving
+   the area around Orin clear for warnings. */
+#announcement .crab-tip {
+  border: 2px solid #619fd1;
+  background: #101636f2;
+  line-height: 1.1;
+}
+#announcement .crab-tip strong {
+  color: #a6fcff;
+  font-weight: normal;
+}
+@media (pointer: coarse) {
+  #announcement .crab-tip {
+    font-size: max(24px, 15px / var(--scale));
+  }
+}
+@media (pointer: coarse) and (max-aspect-ratio: 2/3) {
+  #announcement .crab-tip {
+    top: calc(var(--deck-y) - var(--button-height) - 66px / var(--scale));
+  }
+}
+@media (pointer: coarse) and (aspect-ratio > 1/1) {
+  #announcement .crab-tip {
+    bottom: calc(var(--inset-y) + 54px / var(--scale));
+  }
+}
+
 /* The time and wave stack so a long build name cannot push Pause off the right edge. */
 @media (pointer: coarse) and (max-aspect-ratio: 2/3) {
   #hud {

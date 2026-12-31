@@ -121,7 +121,7 @@ export function loadExpedition(data, legion = data?.legion) {
   if (saved != null) {
     check(data.bossHP && run.nextBoss === run.time && typeof saved.approaching === 'boolean')
     check(finite(saved.x, b.ex, b.ex2) && finite(saved.y, b.ey, b.ey2))
-    check(finite(saved.age, 0, saved.approaching ? 1 : run.time + 1))
+    check(finite(saved.age, 0, run.time + 1))
     if (saved.phase !== undefined) check(count(saved.phase))
     if (saved.enraged !== undefined) check(typeof saved.enraged === 'boolean')
   }

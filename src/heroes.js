@@ -1,4 +1,5 @@
 import { crownPulse, winterHalo } from './relicCombat.js'
+import { encounterView, outside } from './arrivals.js'
 import { castCraft } from './spellcraft.js'
 
 // The pair field identifies a starting modifier preset and preserves old
@@ -10,7 +11,7 @@ export const HEROES = {
     color: '#c59aff',
     passive: 'Perfect dodges recharge Starfall by 2s.',
     skill: 'Starfall',
-    desc: 'Fire three rotating rings of your full spell.',
+    desc: 'Fire three spell rings. Disable visible crab shields for 4s.',
     pair: ['fork', 'recall'],
     cooldown: 10,
   },
@@ -39,7 +40,7 @@ function pulse(run, index) {
   const flash = (from, angle = 0) => run.emit('skillPulse', from, { hero, color, r, angle, index })
 
   if (hero === 'hero') {
-    const enemy = run.nearest(p.x, p.y)
+    const enemy = run.weaponTarget()
     const angle = enemy ? Math.atan2(enemy.y - p.y, enemy.x - p.x) : Math.atan2(p.dy, p.dx)
     const origin = angle + (index * TAU) / 18
     flash(p, origin)
@@ -60,6 +61,15 @@ export function activateSkill(run) {
   run.skillActive = duration
   run.skillIndex = 0
   run.emit('skill', p, { hero, color: HEROES[hero].color, r, duration })
+  // Starfall disrupts the field through the front line, even when no
+  // bolt can reach the crab. Slow is already stored in live checkpoints.
+  if (run.grid?.warders.length) {
+    const view = encounterView(run)
+    for (const crab of run.grid.warders) {
+      if (crab.hp > 0 && !crab.approaching && !outside(view, crab.x, crab.y, 0))
+        crab.slow = Math.max(4, crab.slow)
+    }
+  }
   if (run.rewards?.ranks?.halo) winterHalo(run)
   tickSkill(run, 0)
   return true

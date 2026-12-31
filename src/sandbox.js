@@ -1,5 +1,6 @@
 import { Run, RUNES, PERKS, generator } from './sim.js'
 import { castCraft } from './spellcraft.js'
+import { outside } from './arrivals.js'
 
 const TAU = Math.PI * 2
 const RUN_BUILD = ['power', 'power', 'haste', 'haste', 'twin', 'echo', 'surge', 'ward']
@@ -238,6 +239,9 @@ export class Sandbox extends Run {
       return
     }
     if (this.time + 1e-8 < this.nextFissure || !this.boss?.hp || this.boss.approaching) return
+    // Finish a committed warning above, but outrunning the boss stops
+    // new ground attacks until the player can see it again.
+    if (this.entryView && outside(this.entryView, this.boss.x, this.boss.y, 0)) return
     const scale = this.world ? 1.5 : 1
     const lead = p.moving ? 220 * scale : 0
     const dx = -p.dy * FISSURE_SPACING * scale

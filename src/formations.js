@@ -27,7 +27,20 @@ export function formationFor(seed, wave) {
 export function bearing(run, entry) {
   const { type, x, y, time } = entry
   const original = Math.atan2((y - 360) / 322, (x - 640) / 616)
-  if (run.rewards?.legacy || type === 'knight' || type === 'king') return original
+  // Spawn bosses ahead of a moving hero. Their direction is decided
+  // once and the edge marker stays with them if Orin turns away.
+  if (type === 'knight' || type === 'king') {
+    return run.player.moving ? Math.atan2(run.player.dy, run.player.dx) : original
+  }
+  if (run.rewards?.legacy) return original
+  // The opening Flood can be entirely behind a moving player. Send one
+  // scout per group from ahead, without turning or boosting existing foes.
+  // The first scheduled spawn precedes the first movement input.
+  if (run.wave === 1 && run.formation.id === 'flood' && run.player.moving && type === 'wisp') {
+    const previous = run.schedule[run.spawnIndex - 2]
+    if (run.spawnIndex === 2 || (previous && time - previous.time > 0.5))
+      return Math.atan2(run.player.dy, run.player.dx)
+  }
   // A pair of opposing lanes cannot use the axis perpendicular to a
   // blocked wall. Rotate them together, then fan them along adjacent edges
   // if the player has reached a corner.

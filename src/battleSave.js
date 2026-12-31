@@ -185,7 +185,8 @@ function enemy(e, id, types, time) {
     enemy.approaching = bool(e.approaching)
     if (enemy.approaching) {
       check(enemy.state === 'move')
-      number(e.age, 0, 1)
+      // An outrun enemy can approach for the entire wave.
+      number(e.age, 0, time + 1)
     }
   }
   for (const key of ['endX', 'endY', 'windup', 'venom', 'poisonTime', 'burn', 'marked', 'reactAt'])

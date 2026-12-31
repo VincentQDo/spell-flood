@@ -1,5 +1,5 @@
 import { worldSize, defaultZoom } from './viewport.js'
-import { encounterView, strips, outside as offscreen, margin } from './arrivals.js'
+import { encounterView, entrance, strips, outside as offscreen, margin } from './arrivals.js'
 import { hitPriority } from './hitFeedback.js'
 import { Sandbox } from './sandbox.js'
 import { skillHit } from './spellcraft.js'
@@ -111,18 +111,6 @@ export class Wildlands extends Sandbox {
     this.fxCount = {}
     this.hitBudgetSpent = false
     super.step(dt, input)
-    // A shrine pulse or a burst of chained reactions can defeat hundreds
-    // of foes in one tick. Reinforce from the perimeter before the next
-    // frame, with normal spawn clearance and the usual attack delay.
-    if (
-      this.legion &&
-      this.status === 'playing' &&
-      this.enemies.length < this.enemyLimit - 1 &&
-      this.enemies.length - this.beyond < LEGION_CORE
-    ) {
-      this.nextPack = 0
-      this.direct()
-    }
   }
 
   emit(type, from, extra) {
@@ -187,37 +175,6 @@ export class Wildlands extends Sandbox {
     super.telegraph(e, kind)
   }
 
-  pursue(e, dt) {
-    // Refill the space between a wide camera edge and ordinary walking
-    // range. A trailing pack can still catch a sprinting hero.
-    const dx = this.player.x - e.x
-    const dy = this.player.y - e.y
-    const far = dx * dx + dy * dy
-    if (far > 860 ** 2) {
-      const d = Math.sqrt(far)
-      const speed = Math.min(1150, e.speed + (d - 860) * 1.44)
-      const step = speed * dt * (e.slow ? 0.5 : 1)
-      e.dx = dx / d
-      e.dy = dy / d
-      e.x += e.dx * step
-      e.y += e.dy * step
-      return
-    }
-    if (isBoss(e)) {
-      // Close a long pursuit without increasing the speed of a melee lunge.
-      const dx = this.player.x - e.x,
-        dy = this.player.y - e.y
-      if (dx * dx + dy * dy > 280 ** 2) {
-        const speed = e.speed
-        e.speed = 605
-        super.pursue(e, dt)
-        e.speed = speed
-        return
-      }
-    }
-    super.pursue(e, dt)
-  }
-
   damage(e, power, color, shot, critical) {
     const boss = e.hp > 0 && isBoss(e)
     if (boss) power = bossPower(e, power, this.threat)
@@ -243,9 +200,12 @@ export class Wildlands extends Sandbox {
         while (offset > edges[index].length) index++
         const edge = edges[index]
         const along = edge.end - edge.length + offset
-        const across = edge.fixed + edge.sign * edge.depth * this.roll()
+        const across = edge.fixed + edge.sign * Math.min(edge.depth, this.laneDepth) * this.roll()
         const x = edge.vertical ? across : along
         const y = edge.vertical ? along : across
+        // Try the path ahead first. Fallback samples keep the sides open
+        // when the hero reaches a wall or the forward lane is full.
+        if (p.moving && attempt < 2 && (x - p.x) * p.dx + (y - p.y) * p.dy < 0) continue
         if ((x - p.x) ** 2 + (y - p.y) ** 2 < 540 ** 2) continue
         if (!this.grid.overlaps(x, y, size + 1)) return { x, y }
       }
@@ -292,9 +252,26 @@ export class Wildlands extends Sandbox {
     return null
   }
 
-  summon(cx, cy, saved) {
+  bossPosition(type) {
+    // Send a new boss toward the path ahead, then let it walk. The
+    // opening does not change if Orin turns, dashes or runs away.
+    const p = this.player
+    const facing = p.moving ? Math.atan2(p.dy, p.dx) : this.roll() * Math.PI * 2
+    const radius = type === 'knight' ? 32 : 44
+    for (let i = 0; i < 24; i++) {
+      const offset = ((i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI) / 12
+      const point = entrance(this, facing + offset, type, i * 10)
+      if (!point) continue
+      const { x, y } = point
+      if ((x - p.x) ** 2 + (y - p.y) ** 2 < 540 ** 2) continue
+      if (!this.grid.overlaps(x, y, radius + 1)) return point
+    }
+    return null
+  }
+
+  summon(saved) {
     const type = this.bosses % 2 ? 'king' : 'knight'
-    const point = saved ?? this.position(cx, cy, false, this.legion && type === 'knight' ? 32 : 44)
+    const point = saved ?? this.bossPosition(type)
     if (!point) return
     const e = this.spawn(type, point.x, point.y)
     e.approaching = saved?.approaching ?? true
@@ -332,7 +309,12 @@ export class Wildlands extends Sandbox {
     const outerX = clamp(p.x, LEGION_X, WIDTH - LEGION_X)
     const outerY = clamp(p.y, LEGION_Y, HEIGHT - LEGION_Y)
     const view = encounterView(this)
-    this.lanes = strips(view, this.bounds, margin('king') + 1)
+    // Small populations need little staging space. Let crowds spill
+    // farther out to keep each hidden arrival clear of its neighbors.
+    const pad = margin('brute') + 1
+    this.lanes = strips(view, this.bounds, pad)
+    this.laneDepth = this.legion ? 530 : clamp(stock.population * 0.35, 96, 530)
+    const reserve = pad + this.laneDepth + 96
     // Retain the desktop pursuit area as a minimum. A tall phone can
     // reveal much more terrain above and below than a desktop monitor.
     const wideX = clamp(p.x, 1707, WIDTH - 1707)
@@ -349,10 +331,10 @@ export class Wildlands extends Sandbox {
       const e = this.enemies[i]
       const far = Math.abs(e.x - wideX) > 1900 || Math.abs(e.y - wideY) > 1150
       if (
-        far &&
-        !e.approaching &&
         e.state === 'move' &&
-        offscreen(view, e.x, e.y, margin(e.type))
+        (e.approaching
+          ? offscreen(view, e.x, e.y, reserve)
+          : far && offscreen(view, e.x, e.y, margin(e.type)))
       ) {
         // Bosses keep pursuing naturally. Recycling never earns a kill,
         // triggers Brood, or interrupts a charge or an active warning.
@@ -364,11 +346,10 @@ export class Wildlands extends Sandbox {
       if (retained !== i) this.enemies[retained] = e
       retained++
       this.grid.add(e)
-      if (!e.approaching && (Math.abs(e.x - cx) > VIEW_X || Math.abs(e.y - cy) > VIEW_Y)) outside++
+      if (e.approaching || Math.abs(e.x - cx) > VIEW_X || Math.abs(e.y - cy) > VIEW_Y) outside++
       if (
         this.legion &&
-        !e.approaching &&
-        (Math.abs(e.x - outerX) > LEGION_X || Math.abs(e.y - outerY) > LEGION_Y)
+        (e.approaching || Math.abs(e.x - outerX) > LEGION_X || Math.abs(e.y - outerY) > LEGION_Y)
       )
         beyond++
       // Only specialists have quotas. Most of the crowd is bats and wisps.
@@ -377,7 +358,7 @@ export class Wildlands extends Sandbox {
     }
     this.enemies.length = retained
     if (this.time >= this.nextBoss && retained < this.enemyLimit)
-      this.summon(cx, cy, opening ? savedBoss : null)
+      this.summon(opening ? savedBoss : null)
     let pending = 0
     for (const egg of this.eggs) {
       if (egg.hatch > this.time + 1e-8) {
@@ -395,7 +376,6 @@ export class Wildlands extends Sandbox {
     // rear guard to follow without starving reinforcements in front.
     let population = stock.population + outside
     if (this.legion) {
-      this.beyond = beyond
       population = clamp(LEGION_CORE + outside, LEGION_SIZE + beyond, 2800 + beyond)
     }
     const target = Math.min(this.enemyLimit - 1, population)

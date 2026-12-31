@@ -1,4 +1,4 @@
-# Spell Flood 2.9.0 · Boss Bounties
+# Spell Flood 2.9.1 · Room to Run
 
 Guide **Orin** through 15 waves, defeat the Ash King and see how far your spell carries you in Endless. Or jump straight into **Sandbox** and try a fully upgraded build.
 
@@ -51,13 +51,13 @@ Open the hosted game over HTTPS. On the title screen, **Offline ready** means th
 - **Android** — In Chrome, use **Install app** or **Add to Home screen**. The game also offers **Settings → Saves → Install game** when the browser supplies an installation prompt.
 - **Fullscreen** — The battlefield adapts to the available phone viewport in portrait and landscape. The mobile camera follows your hero, and controls account for cutouts and the home indicator. Use the fullscreen button where supported. Launching the installed app from the home screen also removes the browser toolbar. The operating system controls any remaining system bars.
 - **Touch** — Drag anywhere away from buttons with one thumb. Use the other to dash or cast your skill. Switching apps pauses combat.
-- **Offline repairs and updates** — If a download is incomplete, tap the status below the title menu and choose **Retry download** while connected. To upgrade, stay online until the badge says **Update ready**. Close every Spell Flood tab and the installed copy. Reopen the game and check for **v2.9.0** and **Offline ready**. If the old version still appears, let the download finish before closing and reopening again.
+- **Offline repairs and updates** — If a download is incomplete, tap the status below the title menu and choose **Retry download** while connected. To upgrade, stay online until the badge says **Update ready**. Close every Spell Flood tab and the installed copy. Reopen the game and check for **v2.9.1** and **Offline ready**. If the old version still appears, let the download finish before closing and reopening again.
 
 The service worker caches the code, art, fonts, music and sound effects in Cache Storage. Saves use localStorage. Some phones give the installed app a separate storage area. Before installing, export a backup in **Settings → Saves**, then import it from the installed game's title screen if needed.
 
 ## Your first campaign
 
-1. Select **Campaign**. Drag away from the buttons to move. Orin automatically leads the nearest target. **Fork I** gives you three bolts and **Velocity I** speeds them up. Keep moving sideways to catch enemies in the outer lanes.
+1. Select **Campaign**. Drag away from the buttons to move. Orin automatically leads the nearest visible target in range. **Fork I** gives you three bolts and **Velocity I** speeds them up. Keep moving sideways to catch enemies in the outer lanes.
 2. Dash through hostile shots to reflect your spell. Two cyan wings at Orin’s feet mean Dash is ready. A perfect dodge cuts two seconds from **Starfall**’s ten-second cooldown. Cast it inside a pack to fire three rotating rings over 0.75 seconds.
 3. Collect gems, choose a level-up, then take a separate upgrade for each wave you clear. Inspect your ranks in **Build**. **Test spell** shows five casts against practice targets while the battle stays paused. **Rod** explains the automatic spells and their links.
 4. Beat the Ash King on wave 9, then face two stronger rematches. Refine a Mythic on wave 15 before choosing **Finish run** or **Continue to Endless**. Both choices credit one victory. Endless keeps your position, blessings, ranks and Mythics. A new Campaign starts fresh.
@@ -95,9 +95,20 @@ For extra pressure, open **Orin** on the title screen. Each optional pact adds 3
 | Cold Iron | Ironhorns and Hollow bows resist 40% of damage until slowed or chilled. | 15% |
 | Drought | Between-wave healing stops. Collect hearts and visit Sunpetal Vale during battle. | 15% |
 
+## Escaping a pack
+
+[See the mobile playtest and comparison with 2.9.0](tests/pursuit/README.md)
+
+Enemies walk in from beyond the camera at their own speed. Pulling away never speeds them up. You can outrun ordinary packs, then double back for the gems. Watch for marked charges, Swift elites and optional speed pacts. A caster you leave offscreen can finish an attack it already warned you about.
+
+**Shield crabs** first appear one at a time on wave 7. Royal Guard can bring escorts earlier. The blue ring protects *other enemies* inside it, reducing their damage taken by 35%. The effect never stacks. Shoot the crab from outside the ring. Pierce can reach it through the pack.
+
+- **Slashed shield** — Starfall slows every visible crab and disables its shield for four seconds, even through a crowd. Chill also shuts it down while active.
+- **Cracked shield** — At half health the shield breaks for good.
+
 ## Boss guide
 
-Ten ordinary waves last 36–54 seconds each, plus time to finish off stragglers. Every third wave is a hunt. The clock counts down to the boss’s arrival. Kill the boss to end the wave immediately. Any guards still alive flee without giving XP or points.
+Survive the timer on the ten ordinary waves (36–54 seconds). Every third wave is a hunt. The clock counts down to the boss’s arrival. Follow the gold edge marker if you lose sight of the boss. Kill it to end the hunt immediately. In Endless, survive the timer and defeat all bosses. Surviving mobs flee without giving kills, XP or points.
 
 On Adept and Master from wave 12 onward, boss charges and marked ground attacks, including Crown Orbit, take **two hearts**. Shots and ordinary contact still take one. Wards absorb a full hit. Apprentice keeps one-heart hits. A frozen boss gets a short break between freezes. Chill still works.
 
@@ -293,6 +304,7 @@ Use Node.js 22.12+ or 24 and npm. Run `npm ci`, then `npm run dev` for Vite with
 | `npm run test:local` | Test the Node server after a build. |
 | `npm run test:rod` | Compare the starter with Fork, Haste and Power against several targets. |
 | `npm run test:bosses` | Verify boss warnings, phase changes, hit geometry and checkpoint continuity. |
+| `npm run test:pursuit` | Check the first crab hint, touch Starfall and a saved suppression effect against a running local build. |
 | `npm run test:pressure` | Simulate Campaign runs with different movement policies. |
 | `npm run test:upgrade -- /path/to/2.7/dist` | Check offline updates and rollback against a separately built 2.7 site. |
 | `npm run test:crowd` | Exercise Sandbox through the browser against a running server. Set `PREVIEW` for another URL and `CHROMIUM` for a custom browser path. |

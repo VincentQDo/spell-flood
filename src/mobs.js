@@ -1,7 +1,7 @@
 // Radius, health, speed and score before campaign and difficulty multipliers.
 export const MOB_STATS = {
   burrower: [18, 56, 82, 38],
-  warder: [22, 95, 72, 45],
+  warder: [22, 78, 62, 45],
   summoner: [17, 62, 65, 45],
   gunner: [19, 55, 83, 40],
 }
@@ -15,7 +15,14 @@ export const ELITES = {
 export const WARD_RADIUS = 145
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n))
 const blocked = (e) => e.slow > 0 || e.chill > 0
-const charged = (e) => e.type === 'warder' && e.hp > 0 && !e.approaching && !blocked(e)
+
+// The field protects nearby allies regardless of Orin's position. Crabs
+// never heal, so the same saved HP also records a permanently broken ward.
+export function wardState(e) {
+  if (e.type !== 'warder' || e.hp <= 0 || e.approaching) return
+  if (e.hp * 2 <= e.maxHp) return 'broken'
+  return blocked(e) ? 'suppressed' : 'active'
+}
 
 export function mobDamage(run, e, power) {
   // A stronger armor source wins. Nearby warders never protect one another.
@@ -29,7 +36,10 @@ export function mobDamage(run, e, power) {
       ? grid.warders
       : grid.nearby(e.x, e.y, WARD_RADIUS, grid.wardTargets)
   for (const ally of sources) {
-    if (charged(ally) && (ally.x - e.x) ** 2 + (ally.y - e.y) ** 2 <= WARD_RADIUS ** 2) {
+    if (
+      wardState(ally) === 'active' &&
+      (ally.x - e.x) ** 2 + (ally.y - e.y) ** 2 <= WARD_RADIUS ** 2
+    ) {
       return power * 0.65
     }
   }
@@ -63,7 +73,7 @@ export function pursueMob(run, e, dt) {
   const keepBack = ranged && inside && distance < 340 * scale && run.time < run.duration
   const side = e.id % 2 ? 1 : -1
   const angle = facing + (keepBack ? side * (distance < 205 * scale ? 2.32 : 1.4) : 0)
-  const step = dt * e.speed * (keepBack ? 0.72 : 1) * (e.slow ? 0.38 : 1)
+  const step = dt * e.speed * (keepBack && !run.world ? 0.72 : 1) * (e.slow ? 0.38 : 1)
   e.dx = Math.cos(facing)
   e.dy = Math.sin(facing)
   e.x += step * Math.cos(angle)
@@ -74,7 +84,9 @@ export function pursueMob(run, e, dt) {
     // The worm remains vulnerable at the entry hole until its exit flashes.
     const project = run.campaign && run.difficulty !== 'relaxed'
     const lead = p.moving ? (project ? run.walkSpeed * 0.91 * run.mode.warning : 52 * scale) : 0
-    aim(run, e, 'circle', 1.03, [mark(run, e.type, p.x + p.dx * lead, p.y + p.dy * lead, 61 * scale)])
+    aim(run, e, 'circle', 1.03, [
+      mark(run, e.type, p.x + p.dx * lead, p.y + p.dy * lead, 61 * scale),
+    ])
   } else if (e.type === 'gunner') {
     const paths = [-0.29, 0, 0.29].map((offset) => ({
       kind: 'arrow',

@@ -157,10 +157,16 @@ export class Campaign extends Run {
         escorts.push(flank)
       }
     }
+    let leaderSpeed
     for (const point of [leader, ...escorts]) {
       const e = this.spawn(point.type, point.x, point.y)
       e.approaching = true
-      if (point.type === 'warder' && boss(entry)) e.escort = true
+      if (point === leader) leaderSpeed = e.speed
+      if (point.type === 'warder' && guards) {
+        // Royal Guard escorts march at a fixed formation pace from birth.
+        e.speed = leaderSpeed
+        if (boss(entry)) e.escort = true
+      }
       if (point.swift) {
         e.elite = 'swift'
         // Cursed Grimoire plus four pacts can exceed the battle save limit.
@@ -185,15 +191,17 @@ export class Campaign extends Run {
         : legacy
       : lateArmor * (1 + (pack ? 0.025 : 0.075) * depth)
     e.maxHp = e.hp = Math.min(95000, Math.round(e.maxHp * multiplier))
-    if (pack) e.speed *= 1 + depth * 0.026
+    // Ordinary packs stay slower than Orin's base walk (355), even in
+    // Endless. Optional speed pacts and Swift elites can exceed this.
+    if (pack) e.speed = Math.min(320, e.speed * (1 + depth * 0.026))
     if (this.pacts.length) strengthenEnemy(this.pacts, e)
     return e
   }
 
   clearWave() {
     if (this.status !== 'playing' || this.player.hp <= 0) return
-    if (this.huntWon) {
-      // Escorts flee. They give no kills, score or XP.
+    if (this.huntWon || this.timerWon) {
+      // Stragglers flee. They give no kills, score or XP.
       this.enemies.length = 0
       this.spawnIndex = this.schedule.length
       this.reindex()
@@ -223,47 +231,12 @@ export class Campaign extends Run {
     super.moveEnemies(dt)
   }
 
-  pursue(e, dt) {
-    // A hero sprinting across the continent must not leave a wave behind.
-    // Bring distant packs back into the fight by running, never teleporting
-    // or jumping a charge warning. Ease back to ordinary speed in combat.
-    const x = this.player.x - e.x,
-      y = this.player.y - e.y
-    const d2 = x * x + y * y
-    const near =
-      this.time >= this.duration
-        ? 225
-        : boss(e)
-          ? 230
-          : e.type === 'wisp' || e.type === 'bat'
-            ? 295
-            : 525
-    // A ready caster running behind a moving player can already be in
-    // range. Let it attack before the catch-up movement takes over.
-    if (
-      e.type !== 'wisp' &&
-      e.type !== 'bat' &&
-      e.attackCD <= 0 &&
-      d2 > near * near &&
-      d2 <= 854 ** 2
-    ) {
-      super.pursue(e, 0)
-      if (e.state === 'aim') return
-    }
-    if (d2 > near * near) {
-      const d = Math.sqrt(d2)
-      // Close excess camera distance quickly, then ease into ordinary
-      // pursuit. Keep the charge itself and every attack clock unchanged.
-      const fast = Math.max(780, this.walkSpeed * 1.6) + Math.max(0, d - 650) * 3.8
-      const speed = e.speed + (fast - e.speed) * Math.min(1, (d - near) / 250)
-      const step = speed * dt * (e.slow ? 0.66 : 1)
-      e.dx = x / d
-      e.dy = y / d
-      e.x += e.dx * step
-      e.y += e.dy * step
-      return
-    }
-    super.pursue(e, dt)
+  // Survive the clock on ordinary waves. Endless and older campaigns
+  // can have bosses on the schedule too. A living boss always blocks a clear.
+  get timerWon() {
+    return (
+      this.time + 1e-8 >= this.duration && this.spawnIndex === this.schedule.length && !this.boss
+    )
   }
 
   saveCampaign() {

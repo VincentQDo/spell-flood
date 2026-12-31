@@ -5,14 +5,18 @@ import { getArt } from './moonwell.js'
 // particles, color, audio or motion, and never enter the cosmetic FX budget.
 const tau = Math.PI * 2
 
-function edge(c, v, x, y, symbol) {
+function edge(c, v, x, y, symbol, mobile = false) {
   const dx = x - v.x - v.w / 2
   const dy = y - v.y - v.h / 2
   if (Math.abs(dx) <= v.w / 2 && Math.abs(dy) <= v.h / 2) return
   const boss = symbol === 'king' || symbol === 'knight'
   const scale = (boss ? 1.12 : 0.78) / v.zoom
   const rx = Math.max(1, v.w / 2 - 37 / v.zoom)
-  const ry = Math.max(1, v.h / 2 - 74 / v.zoom)
+  // Keep the direction accurate even when the HUD covers the actual
+  // edge. In portrait the movement pad and skill buttons sit above XP.
+  const portrait = v.h > v.w
+  const inset = mobile ? (dy > 0 ? 0.31 : portrait ? 0.21 : 0.26) : 0.17
+  const ry = Math.max(1, v.h / 2 - Math.max(74 / v.zoom, v.h * inset))
   const t = Math.min(rx / Math.abs(dx), ry / Math.abs(dy))
   const angle = Math.atan2(dy, dx)
   const ink = boss ? '#ffdd81' : '#ff9076'
@@ -96,14 +100,14 @@ function hatch(c, x, y, r, progress, brood) {
   c.restore()
 }
 
-export function approachCues(c, run) {
+export function approachCues(c, run, mobile = false) {
   if (run.sandbox) {
     const boss = run.nextBoss === Infinity && run.boss
-    if (boss?.approaching) edge(c, run.view, boss.x, boss.y, boss.type)
+    if (boss) edge(c, run.view, boss.x, boss.y, boss.type, mobile)
   } else {
     for (const e of run.enemies)
-      if (e.approaching && (e.type === 'king' || e.type === 'knight'))
-        edge(c, run.view, e.x, e.y, e.type)
+      if (e.hp > 0 && (e.type === 'king' || e.type === 'knight'))
+        edge(c, run.view, e.x, e.y, e.type, mobile)
   }
   for (const egg of run.eggs ?? []) {
     const progress = Math.min(1, 1 - (egg.hatch - run.time) / 0.4)

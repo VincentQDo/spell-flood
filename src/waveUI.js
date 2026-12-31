@@ -25,7 +25,11 @@ export const foes = [
 export const specialists = [
   ['burrower', 'Rift maw', 'Escape the circle before it erupts.'],
   ['gunner', 'Stingtail', 'Slip between its three shots.'],
-  ['warder', 'Shield crab', 'Slow it to disable its shield aura.'],
+  [
+    'warder',
+    'Shield crab',
+    'Shoot from outside. It shields allies until half health. Chill or Starfall disables it.',
+  ],
   ['summoner', 'Bone cantor', 'Stop it before the portals open.'],
 ]
 const priority = [
@@ -46,6 +50,7 @@ function forecast(run, asset) {
     : wave === 6
       ? 'Reverse to escape Shield Flare.'
       : first?.[2]
+  const hint = wave === 7 ? 'Starfall drops crab shields for 4s.' : group.hint
   const portraits = featured
     .map(
       ([id, name]) =>
@@ -54,7 +59,7 @@ function forecast(run, asset) {
     .join('')
   return `<div class="forecast">
     <div><strong>Wave ${wave} · ${group.name}</strong>
-    <p>${first && ['knight', 'king'].includes(first[0]) ? first[1] + ' · ' + advice : group.hint}</p></div>
+    <p>${first && ['knight', 'king'].includes(first[0]) ? first[1] + ' · ' + advice : hint}</p></div>
     <div class="threats">${portraits}</div>
   </div>`
 }

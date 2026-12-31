@@ -146,14 +146,15 @@ test('far-side gems and echoes restore safely, invalid world checkpoints are rej
   assert.throws(() => Campaign.loadCampaign({ ...data, player: { ...data.player, x: 99999 } }))
 })
 
-test('a stranded enemy can close the entire map, and edge packs spawn at safe distance', () => {
+test('stranded enemies never sprint at timeout and edge packs spawn at safe distance', () => {
   const run = new Campaign()
   const b = run.bounds
   Object.assign(run.player, { x: b.px, y: b.py })
   const foe = run.spawn('wisp', b.ex2, b.ey2)
   run.time = run.duration
   for (let i = 0; i < 60 * 18; i++) run.pursue(foe, dt)
-  assert.ok(Math.hypot(foe.x - run.player.x, foe.y - run.player.y) < 180)
+  const traveled = Math.hypot(foe.x - b.ex2, foe.y - b.ey2)
+  assert.ok(Math.abs(traveled - 18 * foe.speed) < 1e-6)
   run.wave = run.finalWave - 1
   run.startWave()
   run.player.moving = true
@@ -203,4 +204,62 @@ test('late packs limit spare hearts without changing haste, Apprentice, or the l
       assert.equal(rolls.length, 0)
     }
   }
+})
+
+test('surviving the clock dismisses stragglers without awarding kills or extra XP', () => {
+  const run = new Campaign()
+  run.time = run.elapsed = run.duration - dt
+  run.spawnIndex = run.schedule.length
+  const { x, y } = run.player
+  run.spawn('brute', x + 180, y)
+  run.spawn('warder', x + 2600, y).approaching = true
+  const { kills, xp, score } = run
+  run.cast = 1
+  run.step(dt)
+  assert.equal(run.status, 'reward')
+  assert.equal(run.enemies.length, 0)
+  assert.equal(run.grid.warders.length, 0)
+  assert.equal(run.kills, kills)
+  assert.equal(run.xp, xp)
+  assert.equal(run.score, score + 250)
+  assert.equal(load(run).status, 'reward')
+})
+
+test('a living boss blocks timeout on hunts, legacy routes and multi-boss Endless waves', () => {
+  for (const [final, wave] of [
+    [15, 3],
+    [9, 3],
+    [15, 20],
+  ]) {
+    const run = new Campaign()
+    run.finalWave = final
+    run.wave = wave - 1
+    run.startWave()
+    run.time = run.elapsed = run.duration - dt
+    run.spawnIndex = run.schedule.length
+    const { x, y } = run.player
+    run.spawn('wisp', x + 2000, y)
+    const bosses = run.schedule
+      .filter((e) => ['knight', 'king'].includes(e.type))
+      .map(({ type }, i) => run.spawn(type, x - 2500, y + i * 250))
+    assert.equal(bosses.length, wave === 20 ? 2 : 1)
+    for (const boss of bosses) {
+      run.step(dt)
+      assert.equal(run.status, 'playing')
+      run.damage(boss, 1e6)
+    }
+    run.step(dt)
+    assert.equal(run.status, 'reward')
+    assert.equal(run.enemies.length, 0)
+  }
+})
+
+test('death still wins on the last tick of an ordinary wave', () => {
+  const run = new Campaign()
+  run.time = run.elapsed = run.duration - dt
+  run.spawnIndex = run.schedule.length
+  run.player.hp = 0
+  run.step(dt)
+  assert.equal(run.status, 'dead')
+  assert.equal(run.score, 0)
 })

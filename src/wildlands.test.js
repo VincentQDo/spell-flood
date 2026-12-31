@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Wildlands } from './wildlands.js'
+import { enableProgress } from './progression.js'
+import { campaignRanks } from './modifiers.js'
 import { loadExpedition, saveExpedition } from './expeditionSave.js'
 import { phoneFrame } from './viewport.js'
 import { Sandbox } from './sandbox.js'
@@ -64,7 +66,7 @@ test('Legion opens with 2,440 real, separated combatants on every threat', () =>
   }
 })
 
-test('Legion recovers 500 visible enemies at fixed scale after Nova and the Moonwell pulse', () => {
+test('Legion refills from the perimeter after Nova, the Moonwell pulse and a sprint', () => {
   for (const [threat, pair, hero] of [
     ['training', ['toxin', 'blast'], 'hero'],
     ['onslaught', ['prism', 'orbit'], 'hero'],
@@ -79,21 +81,20 @@ test('Legion recovers 500 visible enemies at fixed scale after Nova and the Moon
       for (const site of run.sites.slice(0, 4)) site.active = true
     }
     assert.ok(run.fireNova() && run.useSkill())
-    let low = Infinity
-    let dip = 0
-    let longest = 0
-    for (let i = 0; i < 180; i++) {
+    // Start with a real three-second moving fight. A constant stream of
+    // kills can empty the screen faster than reinforcements can walk in.
+    let view
+    for (let i = 0; i < 360; i++) {
       run.events.length = 0
-      run.step(dt, { x: 1, y: i < 90 ? 1 : -1, dash: i % 80 === 0 })
-      const view = camera(run, dt)
-      let count = 0
-      for (const e of run.enemies) if (e.hp > 0 && inView(view, e.x, e.y)) count++
-      low = Math.min(low, count)
-      dip = count >= 500 ? 0 : dip + 1
-      longest = Math.max(longest, dip)
+      if (i === 180) run.cast = Infinity
+      run.step(dt, i < 180 ? { x: 1, y: i < 90 ? 1 : -1, dash: i % 80 === 0 } : {})
+      view = camera(run, dt)
       assert.ok(run.enemies.length <= run.enemyLimit)
     }
-    assert.ok(longest <= 120, `${threat} spent ${longest} ticks below 500, low of ${low}`)
+    const count = run.enemies.filter(
+      (e) => e.hp > 0 && !e.approaching && inView(view, e.x, e.y),
+    ).length
+    assert.ok(count >= 500, `${threat} only recovered to ${count} after the barrage`)
     assert.ok(run.kills > 100)
     assert.ok(run.player.x > 4850)
     if (threat === 'training') assert.ok(run.homecoming)
@@ -136,6 +137,81 @@ test('dashing through a mob clears a lane and damages each target only once', ()
   assert.equal(brute.hp, after)
   assert.equal(out.hp, out.maxHp)
   assert.ok(p.x > 4096 + 180)
+})
+
+test('Sandbox enemies and both bosses keep their own walking speed when outrun', () => {
+  for (const type of ['wisp', 'bat', 'brute', 'knight', 'king']) {
+    const run = new Wildlands({ resuming: true, population: 100, frame: phoneFrame(390, 844) })
+    run.cast = run.nextPack = Infinity
+    const p = run.player
+    const e = run.spawn(type, p.x - 350, p.y)
+    e.attackCD = 100
+    const speed = e.speed
+    for (let i = 0; i < 240; i++) {
+      const { x, y } = e
+      run.step(dt, { x: 1 })
+      assert.ok(Math.abs(Math.hypot(e.x - x, e.y - y) - speed * dt) < 1e-7, type)
+    }
+    assert.ok(!inView(camera(run, 0, true), e.x, e.y), type)
+  }
+})
+
+test('ordinary late Cataclysm bats remain outrunnable even on the fastest roll', () => {
+  const run = new Wildlands({ resuming: true, threat: 'cataclysm' })
+  run.time = 65
+  run.roll = () => 0.99999
+  run.deploy('bat', run.player.x + 1000, run.player.y, false, false)
+  assert.ok(run.enemies[0].speed < run.walkSpeed)
+})
+
+test('an outrun hidden pack frees slots while a distant boss stays put across a save', () => {
+  const run = new Wildlands({ resuming: true, population: 100, frame: phoneFrame(390, 844) })
+  enableProgress(run, campaignRanks())
+  run.time = run.elapsed = 12
+  const p = run.player
+  const trailer = run.spawn('wisp', p.x - 2400, p.y)
+  trailer.approaching = true
+  run.summon({ x: p.x - 2200, y: p.y, age: 2, approaching: true })
+  const boss = run.boss
+  run.direct()
+  assert.equal(trailer.hp, 0)
+  assert.ok(!run.enemies.includes(trailer))
+  assert.equal(run.kills, 0)
+  assert.equal(run.score, 0)
+  assert.ok(run.enemies.length > 50 && run.enemies.every((e) => e.approaching))
+  assert.equal(run.boss, boss)
+  const save = saveExpedition(run)
+  const restored = loadExpedition(save)
+  assert.equal(restored.boss.age, 2)
+  assert.equal(restored.boss.x, boss.x)
+  assert.ok(restored.boss.approaching)
+  restored.step(dt, { x: 1 })
+  assert.ok(Math.abs(restored.boss.x - boss.x - boss.speed * dt) < 1e-7)
+  save.bossEntry.age = run.time + 2
+  assert.throws(() => loadExpedition(save), /Invalid expedition save/)
+})
+
+test('a moving hero meets the boss ahead and can escape new Cataclysm fissures', () => {
+  const run = new Wildlands({ resuming: true, population: 100, threat: 'cataclysm' })
+  const p = run.player
+  Object.assign(p, { moving: true, dx: 1, dy: 0 })
+  run.summon()
+  const boss = run.boss
+  assert.ok(boss.x > p.x && !inView(camera(run), boss.x, boss.y))
+  Object.assign(boss, { approaching: false, attackCD: 100 })
+  run.nextFissure = 0
+  run.moveEnemies(dt)
+  assert.equal(run.fissure, null)
+  boss.x = p.x + 320
+  run.moveEnemies(dt)
+  assert.ok(run.fissure)
+  boss.x = p.x + 1600
+  run.time = run.fissure.impact
+  run.moveEnemies(dt)
+  assert.equal(run.events.filter((e) => e.type === 'fissure').length, 3)
+  run.time = run.nextFissure
+  run.moveEnemies(dt)
+  assert.equal(run.fissure, null)
 })
 
 test('the director retains offscreen pursuit and only recycles outside the widest view', () => {
@@ -184,11 +260,11 @@ test('live changes preserve the expedition, sites activate once, and bosses use 
   assert.ok(Math.hypot(run.boss.x - run.player.x, run.boss.y - run.player.y) >= 530)
   assert.equal(run.boss.type, 'knight')
   assert.ok(run.boss.approaching)
-  for (let i = 0; i < 40 && run.boss.approaching; i++) run.step(dt)
+  for (let i = 0; i < 360 && run.boss.approaching; i++) run.step(dt)
   assert.equal(run.boss.approaching, false)
   run.damage(run.boss, 100000, '#ffffff')
   assert.equal(run.bosses, 1)
-  assert.ok(run.nextBoss > 11 && run.nextBoss < 30)
+  assert.equal(run.nextBoss, run.time + 15 - run.pressure)
 })
 
 test('boss finales survive a full death budget without consuming a regular slot', () => {
@@ -299,7 +375,7 @@ test('a saved boss resumes wounded with no activation or warning replay', () => 
   const run = new Wildlands({ threat: 'onslaught', immortal: true })
   run.time = 12
   run.step(dt)
-  for (let i = 0; i < 40; i++) run.step(dt)
+  for (let i = 0; i < 360 && run.boss.approaching; i++) run.step(dt)
   assert.ok(run.boss && !run.boss.approaching)
   run.damage(run.boss, 25, '#ff2244')
   const hp = run.boss.hp

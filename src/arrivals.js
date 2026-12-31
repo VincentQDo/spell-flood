@@ -69,29 +69,21 @@ export function strips(v, b, pad) {
   return { edges, length }
 }
 
+// Hidden enemies walk exactly as far as visible ones. Turning back can
+// reveal a trailing pack. Moving away never pulls it toward the camera.
 export function approach(run, e, v, dt) {
-  const p = run.player
-  const dx = p.x - e.x
-  const dy = p.y - e.y
+  const dx = run.player.x - e.x
+  const dy = run.player.y - e.y
   const d = Math.sqrt(dx * dx + dy * dy) || 1
-  const boss = e.type === 'king' || e.type === 'knight'
-  // Intersect the segment to the hero with the view. Receding cameras
-  // cannot postpone an arrival indefinitely or restart its timer.
-  const fx = dx > 0 ? (v.x - e.x) / dx : dx < 0 ? (v.x + v.w - e.x) / dx : 0
-  const fy = dy > 0 ? (v.y - e.y) / dy : dy < 0 ? (v.y + v.h - e.y) / dy : 0
-  const remaining = Math.max(0, fx, fy)
-  // The 2K director can replace hundreds per tick. Stagger its hidden
-  // crossing over two or three ticks so the reserve does not saturate.
-  // Always stop on the edge before normal pursuit and contact grace.
-  const eta = boss || e.escort ? 0.55 : run.legion ? 0.026 + 0.022 * ((e.id % 7) / 6) : 0.36
-  const fraction = Math.min(remaining, (remaining * dt) / Math.max(dt, eta - e.age + dt))
-  e.x += dx * fraction
-  e.y += dy * fraction
   e.dx = dx / d
   e.dy = dy / d
-  if (fraction >= remaining) {
+  const step = Math.min(d, e.speed * dt)
+  e.x += step * e.dx
+  e.y += step * e.dy
+  if (!outside(v, e.x, e.y, 0)) {
     e.approaching = false
     e.age = 0
-    e.vx = e.vy = 0
+    e.vx = e.dx * e.speed
+    e.vy = e.dy * e.speed
   }
 }

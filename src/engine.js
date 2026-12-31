@@ -46,7 +46,14 @@ import {
   spellWake,
 } from './spellArt.js'
 import { createSpellCache } from './spellFusion.js'
-import { warmElements, paintElements, paintFields, badges, faultWarning } from './elementArt.js'
+import {
+  warmElements,
+  paintElements,
+  paintFields,
+  paintWardBadges,
+  badges,
+  faultWarning,
+} from './elementArt.js'
 import { REACTIONS } from './elements.js'
 import { drawSorcery, warmSorcery } from './sorcery.js'
 import { shatter, drawShard, impact } from './impact.js'
@@ -1089,6 +1096,7 @@ class Arena extends Phaser.Scene {
     const warnings = run.photo ? null : run.warnings
     if (fast) this.batch.foreground(this, c, run, t, feet)
     else paintCrowd(this, c, run, t, feet)
+    if (!run.photo) paintWardBadges(c, run)
     // The benchmark samples every painted frame. HUD text refreshes at 8 Hz.
     globalThis.spellFloodFrameProbe?.(run.visible, run.time, run, this)
     beaconLabel(c, run, t, calm)
@@ -1169,7 +1177,7 @@ class Arena extends Phaser.Scene {
     for (const boss of this.frontBosses) this.actor(c, boss, false, t)
     worldFX(c, this, run, t, calm)
     // Keep incoming attacks visible through the player's own volleys.
-    if (run.world && !run.photo) approachCues(c, run)
+    if (run.world && !run.photo) approachCues(c, run, this.mobile)
     const scale = Math.max(1, 0.9 / run.view.zoom)
     if (!run.photo) {
       releaseCues(c, this.specials, this.clearedCircles, calm, scale)
