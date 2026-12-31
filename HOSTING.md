@@ -77,31 +77,39 @@ Anyone who can reach the port can load the game in LAN mode. Use a trusted netwo
 
 ## Deploy on Vercel
 
-The permanent player link is **https://spell-flood.vercel.app/**. Anyone with the link can play without signing in. Share that address. Individual build URLs can include account or team names. For your own domain add a hostname to the same Vercel project under **Settings → Domains**, follow the DNS instructions, verify HTTPS and update `PUBLIC_GAME_URL`. [Move saves](#keep-your-saves-when-moving) before changing the address.
+Share **https://spell-flood.vercel.app/** with players. The game is public and runs on the device. Keep this production address stable so the installed app and saves continue to work. Deployment-specific links can include account or team names.
 
-Forgejo is the source of truth. The workflows use Node 24 and a standalone [Vercel Build Output](https://vercel.com/docs/build-output-api) containing only the verified game and static routing rules. The artwork archive, source and local configuration stay out of the upload. A GitHub mirror is optional. Check [Vercel plan limits](https://vercel.com/docs/plans/hobby) for traffic and commercial use.
+[Forgejo](https://git.bitsrate.com/vinceqdo/spell-flood) owns the code, issues, pull requests and releases. Its built-in push mirror sends `main` to [GitHub](https://github.com/VincentQDo/spell-flood). The Vercel GitHub App builds that branch on the existing `spell-flood` project. This path needs no Actions runner or Vercel token in either repository.
 
-### Set up Forgejo Actions once
+**Cost** — Keep the project on [Vercel Hobby](https://vercel.com/docs/plans/hobby) for personal, non-commercial use. Use the included domain and standard build resources. This static game needs no paid services. Check team usage before sharing widely. Exceeding a free allowance can interrupt service. Keep the [self-hosting option](ops/self-host/README.md) available if the limits or terms stop fitting the project.
 
-1. Connect a [dedicated runner](ops/runner/README.md) labelled `spell-flood`. Use an isolated VM. Without an online runner checks wait in the queue.
-2. In repository **Settings → Actions → Variables**, set `VERCEL_ORG_ID` to the Vercel team ID, `VERCEL_PROJECT_ID` to the ID of the existing `spell-flood` project, and `PUBLIC_GAME_URL` to `https://spell-flood.vercel.app/`. The first two IDs are visible in Vercel team and project settings. These three variables have been configured for this repository.
-3. Put a dedicated expiring [Vercel access token](https://vercel.com/account/tokens) in **Settings → Actions → Secrets** as `VERCEL_TOKEN`. Choose the narrowest project or team scope available. Rotate it before expiry. Keep it out of variables, commits, URLs and logs. Never copy a CLI session token.
-4. Limit repository write access to trusted maintainers. Review workflow and dependency changes before merge. A repository secret can be referenced by workflows written by anyone with push access. Keep fork approvals enabled. Avoid running untrusted code on a persistent runner.
+### Release from Forgejo
 
-### Release and verify
+1. Before merging, check the PR head locally with Node 24. Run `npm ci` and `npm run ci`. For mobile changes, run `npm run test:mobile` with Chromium installed. Set `CHROMIUM` to its executable path if needed.
+2. Merge the reviewed change into Forgejo `main`. The mirror runs on push with an eight-hour fallback. **Make all changes on Forgejo.** Mirroring can overwrite changes made directly to GitHub. Open issues and pull requests stay on Forgejo.
+3. Check that GitHub `main` has the same commit as Forgejo `main`. In Vercel **Deployments**, look for that commit and a successful production build. [vercel.json](vercel.json) installs locked dependencies, runs `npm run ci` and publishes only `dist/`. A failed test or offline inventory check stops publication. The hosted tests run after merge. Branches other than `main` are excluded.
+4. From a clean checkout of that same commit, verify the live game. This last check is manual. It compares each file's bytes and content type against the anonymous HTTPS response.
 
-Pull requests into `main` and pushes to `main` run [Check Spell Flood](.forgejo/workflows/check.yml). It installs the locked dependencies, builds the game, runs the Node tests and checks asset types, launcher icons, offline inventory and checksums. It needs no hosting credentials. Before a mobile release also run `npm run test:mobile` on a machine with Chromium. Set `CHROMIUM` to the executable path if necessary.
+```sh
+npm ci
+npm run ci
+npm run verify:deploy -- https://spell-flood.vercel.app/
+```
 
-1. Merge the reviewed revision. Wait for a successful check on `main`.
-2. In **Actions → Publish Spell Flood → Run workflow**, select `main`. The [workflow](.forgejo/workflows/production.yml) rebuilds and rechecks it, then checks that the commit is still current. Only the publish step receives the Vercel token. Run one release at a time.
-3. The final step anonymously compares the bytes and content types of every file at the public address. It retries while the CDN updates. A failure here means the deployment may already be live. Inspect the public game and the deployment in Vercel.
-4. On a phone, wait for **Offline ready**, install to the home screen, open online once and check a cold start in airplane mode. For updates, close all game tabs and reopen online.
+On a phone, wait for **Offline ready**, install the game, open online once and check a cold start in airplane mode. To pick up an update, close all game tabs and reopen online.
 
-**Rollback** — In the Vercel project open **Deployments**, find the last known good production build and choose **Instant Rollback** or **Promote to Production** as available. Verify from a clean checkout of that build. Revert the problematic change on Forgejo before the next release. Players may need to close all game tabs and reconnect to update their offline copy. A deployment rollback does not revert local save data.
+### Configure or repair the connection
+
+- **Forgejo** — In repository **Settings → Mirror Settings**, check the push mirror to `git@github.com:VincentQDo/spell-flood.git`. Use SSH, branch filter `main`, **Sync when new commits are pushed** and an eight-hour interval. A new mirror generates its own key. [Forgejo mirror guide](https://forgejo.org/docs/v15.0/user/repo-mirror/)
+- **GitHub** — Add the mirror's public key in the destination repository under **Settings → Deploy keys** with **Allow write access**. Keep the private key on Forgejo. Select **Synchronize Now** in Forgejo and inspect the last sync time and any reported error. If replacing a mirror, retire its old key once the new one is verified.
+- **Vercel** — Give the [Vercel GitHub App](https://github.com/apps/vercel) access to the mirror. Connect it in the existing project's **Settings → Git**. Confirm `main` is the production branch, Node 24 is selected, and fork protection is enabled. Leave the project root at the repository root. Keep the free plan and existing domain. [Git deployment guide](https://vercel.com/docs/git)
+- **First connection** — The live 2.10.0 game already includes the canonical offline shell from PR #118. The project’s Ignored Build Step skips the older `8b77ae7` bootstrap commit and branches other than `main`. A skipped deployment of that one commit is expected. The first merge containing this change has a new commit ID and can publish normally.
+
+**Rollback** — In Vercel **Deployments**, select the last known good release and choose **Instant Rollback** or **Promote to Production** as available. Verify the restored build and check whether automatic promotion needs to be resumed after rollback. Revert the bad change on Forgejo, then confirm the next successful production commit. Hosting rollback leaves local saves in place.
 
 ### Manual release from a trusted checkout
 
-Use this if a runner is unavailable. Start from the reviewed main commit with Node 24, npm and the [Vercel CLI](https://vercel.com/docs/cli). Sign into the team that owns the existing project. The staging directory must be new.
+If mirroring or Git builds are unavailable, start from a reviewed commit with Node 24, npm and the [Vercel CLI](https://vercel.com/docs/cli). Sign in to the team that owns the existing project. The staging command writes only verified static files and hosting rules to a fresh directory.
 
 ```sh
 npm ci
@@ -113,7 +121,7 @@ vercel login
 npm run verify:deploy -- https://spell-flood.vercel.app/
 ```
 
-If the CLI suggests creating a project, stop and check the selected account and scope. For a server you operate, use the [Caddy and Docker guide](ops/self-host/README.md) with the same verified `dist/` directory.
+If the CLI suggests creating a project, stop and check the selected account and scope. For your own server, use the [Caddy and Docker guide](ops/self-host/README.md) with the same verified `dist/` directory.
 
 ## Keep your saves when moving
 
