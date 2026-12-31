@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Run } from './sim.js'
-import { MOB_STATS, WARD_RADIUS, mobDamage } from './mobs.js'
+import { Campaign } from './campaign.js'
+import { phoneFrame } from './viewport.js'
+import { MOB_STATS, WARD_RADIUS, mobDamage, wardState } from './mobs.js'
 
 function arena(type) {
   const run = new Run(73)
@@ -45,6 +47,63 @@ test('warder protection has a boundary, cannot stack and falls when chilled or s
   assert.equal(mobDamage(run, brute, 100), 100)
 })
 
+test('ordinary rod bolts can break a crab ward from well outside its field and keep it down on reload', () => {
+  const run = new Campaign(919)
+  const { x, y } = run.player
+  const crab = run.spawn('warder', x + 400, y)
+  const ally = run.spawn('brute', crab.x + 100, y)
+  assert.ok(crab.x - x > WARD_RADIUS * 2)
+  assert.equal(run.mods.frost, 0)
+  assert.equal(mobDamage(run, ally, 100), 65)
+  for (let cast = 1; cast <= 2; cast++) {
+    assert.ok(run.castSpell(run.runes))
+    for (let i = 0; i < 60; i++) run.moveShots(1 / 60)
+    assert.equal(crab.hp, crab.maxHp - 20 * cast)
+    assert.equal(wardState(crab), cast === 1 ? 'active' : 'broken')
+  }
+  assert.equal(mobDamage(run, ally, 100), 100)
+  const loaded = Campaign.loadCampaign(JSON.parse(JSON.stringify(run.saveCampaign())))
+  assert.equal(wardState(loaded.enemies[0]), 'broken')
+  assert.equal(mobDamage(loaded, loaded.enemies[1], 100), 100)
+})
+
+test('Starfall suppresses visible crabs behind a pack without shortening a longer slow', () => {
+  const run = new Campaign(919)
+  run.frame = phoneFrame(390, 844)
+  const { x, y } = run.player
+  const ally = run.spawn('brute', x, y + 500)
+  const crab = run.spawn('warder', x, y + 600)
+  const slowed = run.spawn('warder', x, y - 600)
+  const unseen = run.spawn('warder', x + 600, y)
+  slowed.slow = 5
+  assert.equal(mobDamage(run, ally, 100), 65)
+  assert.equal(run.useSkill(), true)
+  assert.equal(wardState(crab), 'suppressed')
+  assert.equal(mobDamage(run, ally, 100), 100)
+  assert.equal(crab.slow, 4)
+  assert.equal(slowed.slow, 5)
+  assert.equal(wardState(unseen), 'active')
+})
+
+test('temporary suppression ends on recovery but half HP permanently cracks each ward independently', () => {
+  const { run, e } = arena('warder')
+  const other = run.spawn('warder', e.x, e.y)
+  const ally = run.spawn('brute', e.x + 70, e.y)
+  e.slow = 4
+  other.chill = 1
+  assert.equal(wardState(e), 'suppressed')
+  assert.equal(mobDamage(run, ally, 100), 100)
+  e.slow = 0
+  assert.equal(mobDamage(run, ally, 100), 65)
+  e.hp = e.maxHp / 2
+  assert.equal(wardState(e), 'broken')
+  assert.equal(mobDamage(run, ally, 100), 100)
+  other.chill = 0
+  assert.equal(mobDamage(run, ally, 100), 65)
+  other.hp = Math.floor(other.maxHp / 2)
+  assert.equal(mobDamage(run, ally, 100), 100)
+})
+
 test('burrower marks a fixed exit, punishes standing still and lets a moving player dodge', () => {
   for (const escape of [true, false]) {
     const { run, e } = arena('burrower')
@@ -61,6 +120,24 @@ test('burrower marks a fixed exit, punishes standing still and lets a moving pla
     assert.equal(run.player.hp, start - (escape ? 0 : 1))
     assert.equal(e.state, 'rest')
     if (!escape) assert.deepEqual(run.lastHit, { source: 'burrower', attack: 'circle' })
+  }
+})
+
+test('campaign gunners and summoners keep their speed while strafing, approaching and far away', () => {
+  const run = new Campaign(919)
+  const dt = 1 / 60
+  for (const type of ['gunner', 'summoner']) {
+    for (const distance of [200, 400, 600, 1400]) {
+      const e = run.spawn(type, run.player.x + distance, run.player.y)
+      e.attackCD = 20
+      for (const slow of [0, 4]) {
+        e.slow = slow
+        const { x, y } = e
+        run.pursue(e, dt)
+        const expected = e.speed * dt * (slow ? 0.38 : 1)
+        assert.ok(Math.abs(Math.hypot(e.x - x, e.y - y) - expected) < 1e-8, type)
+      }
+    }
   }
 })
 

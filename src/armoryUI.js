@@ -29,7 +29,7 @@ export function orinPanel(ids, { btn, close }) {
     <div class="arm-copy live-weapon" style="--tone:#c59aff">
       <img class="weapon-icon" src="${heroPortrait('hero', 'astrolabe')}" alt="">
       <div><h3>Starfall · 10s</h3>
-      <p>Fire three rings. Perfect dodges cut cooldown by 2s.</p>
+      <p>Fire three rings. Drop crab shields for 4s. Perfect dodge −2s cooldown.</p>
       <strong>Lv 3 Backdraft · Lv 7 Comet Well</strong>
       <p>Lv 10 Awakening · Every fourth cast drops a star.</p></div>
     </div>

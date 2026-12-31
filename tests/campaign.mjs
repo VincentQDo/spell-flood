@@ -8,7 +8,7 @@ function play(hero, mode, seed) {
   let hits = 0,
     relics = 0
   for (let tick = 0; tick < 60 * 1800; tick++) {
-    if (!run.skill && run.enemies.some((e) => !e.approaching && e.hp > 0)) run.useSkill()
+    if (!run.skill && run.weaponTarget()) run.useSkill()
     run.step(dt, input(run, 'evade'))
     collectXP(run, dt)
     run.events.length = 0

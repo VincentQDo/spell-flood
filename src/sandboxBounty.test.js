@@ -11,7 +11,7 @@ function fight(threat = 'onslaught', bosses = 0) {
   enableProgress(run, campaignRanks())
   run.time = run.elapsed = 60
   run.bosses = bosses
-  run.summon(run.player.x, run.player.y, {
+  run.summon({
     x: run.player.x + 200,
     y: run.player.y,
     age: 0,

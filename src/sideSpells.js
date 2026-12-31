@@ -67,9 +67,8 @@ function castThrough(run, target, color, cast, linked) {
 }
 
 function trigger(run, id, hit, cast) {
-  const p = run.player
   const linked = isLinked(id, run.mods)
-  const enemy = run.nearest(p.x, p.y, null, 740 * run.spellReach)
+  const enemy = run.weaponTarget(740 * run.spellReach)
   if (!enemy) return false
   if (id === 'gate') castThrough(run, enemy, sideSpells.gate.color, cast, linked)
   else comet(run, enemy, linked, hit)

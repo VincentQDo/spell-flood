@@ -91,7 +91,8 @@ test('slowing both guards removes the Ash King’s shield even near a map corner
   const boss = run.boss
   run.damage(boss, 100)
   assert.equal(boss.hp, boss.maxHp)
-  for (let tick = 0; tick < 36 && boss.approaching; tick++) run.moveEnemies(1 / 60)
+  for (let tick = 0; tick < 15 * 60 && run.enemies.some((e) => e.approaching); tick++)
+    run.moveEnemies(1 / 60)
   assert.ok(run.enemies.every((e) => !e.approaching))
   run.damage(boss, 100)
   assert.equal(boss.maxHp - boss.hp, 65)

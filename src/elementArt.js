@@ -1,4 +1,5 @@
-import { ELITES, WARD_RADIUS } from './mobs.js'
+import { ELITES, WARD_RADIUS, wardState } from './mobs.js'
+import { bodyHalf } from './bodyScale.js'
 import { paintImpact } from './combatFx.js'
 
 const tau = Math.PI * 2
@@ -150,6 +151,13 @@ export function warmElements(frame, cache) {
     cache?.region(image)
   }
   prime('pool')
+  if (frame === 0) {
+    prime('ward')
+    for (const state of ['active', 'suppressed', 'broken']) {
+      const icon = shieldIcon(state)
+      cache?.region(icon)
+    }
+  }
   if (frame < 14) for (const kind of ['ember', 'toxin', 'prism', 'ricochet']) prime(kind)
 }
 
@@ -159,34 +167,58 @@ export function paintFields(c, run, t, calm) {
     const frame = calm ? 0 : Math.floor(t * 16 + 5 * i++) % 16
     stamp(c, tile('pool', frame), f.x, f.y, f.r, Math.min(0.9, f.life * 2))
   }
-  for (const e of run.enemies)
-    if (e.type === 'warder' && !e.chill && !e.slow) {
-      stamp(c, tile('ward', 0), e.x, e.y, WARD_RADIUS, 0.92)
-      ringAt(c, e.x, e.y + 4, 34, '#57cdff8c')
-    }
+  for (const e of run.grid?.warders ?? run.enemies) {
+    if (wardState(e) !== 'active') continue
+    stamp(c, tile('ward', 0), e.x, e.y, WARD_RADIUS, 0.92)
+  }
   c.globalAlpha = 1
 }
-function ringAt(c, x, y, r, color) {
-  c.strokeStyle = color
-  c.lineWidth = 3
-  c.beginPath()
-  c.arc(x, y, r, 0, tau)
-  c.stroke()
+
+// Tiny opaque silhouettes remain legible under reduced motion and on a
+// narrow phone. Use shapes as well as color to distinguish all three states.
+function shieldIcon(state) {
+  if (cached.has(state)) return cached.get(state)
+  const art = document.createElement('canvas')
+  art.width = art.height = 16
+  const c = art.getContext('2d')
+  const ink = '#120f32'
+  const broken = state === 'broken'
+  const down = state === 'suppressed'
+  const edge = broken ? '#ffdb84' : down ? '#adb4d4' : '#a6fcff'
+  const fill = broken ? '#bc4e2b' : down ? '#414864' : '#136ccd'
+  shape(c, ink, 0, 2, 8, 0, 16, 2, 15, 11, 8, 16, 1, 11)
+  shape(c, edge, 2, 3, 8, 2, 14, 3, 13, 10, 8, 14, 3, 10)
+  shape(c, fill, 4, 5, 8, 4, 12, 5, 11, 9, 8, 12, 5, 9)
+  if (broken) {
+    shape(c, ink, 7, 0, 12, 0, 9, 7, 12, 7, 7, 16, 5, 16, 7, 9, 4, 9)
+  } else if (down) {
+    shape(c, ink, 0, 12, 12, 0, 16, 4, 4, 16)
+    shape(c, '#fff0be', 1, 13, 13, 1, 15, 3, 3, 15)
+  } else {
+    shape(c, '#fafffd', 8, 3, 9, 6, 12, 7, 9, 8, 8, 11, 7, 8, 4, 7, 7, 6)
+  }
+  cached.set(state, art)
+  return art
 }
+
+// Overlay just the badges above the pack. Keep the much larger radius
+// under the enemies, leaving telegraphs and shots on top of both layers.
+export function paintWardBadges(c, run) {
+  for (const e of run.grid?.warders ?? run.enemies) {
+    const state = wardState(e)
+    if (!state) continue
+    const y = Math.round(e.y - bodyHalf(e)) - (e.elite ? 56 : 47)
+    c.drawImage(shieldIcon(state), Math.round(e.x) - 16, y, 32, 32)
+  }
+}
+
 export function paintElements(c, batch, calm, dense) {
   for (const f of batch) {
     const p = f.age / f.life
     const opacity = (1 - p * p) * (calm ? 0.4 : dense && !f.reaction ? 0.65 : 0.87)
     c.globalAlpha = opacity
     if (paintImpact(c, f.reaction || f.rune || f.type, f, calm)) continue
-    stamp(
-      c,
-      tile(f.reaction || f.rune || 'toxin', Math.floor(p * 14)),
-      f.x,
-      f.y,
-      f.r,
-      opacity,
-    )
+    stamp(c, tile(f.reaction || f.rune || 'toxin', Math.floor(p * 14)), f.x, f.y, f.r, opacity)
   }
   c.globalAlpha = 1
 }
@@ -196,7 +228,24 @@ export function badges(c, e, top) {
   if (e.elite) {
     const col = ELITES[e.elite].color
     shape(c, '#180f2f', x - 10, y - 8, x, y - 3, x + 10, y - 8, x + 7, y + 2, x - 7, y + 2)
-    shape(c, col, x - 7, y - 5, x - 2, y - 2, x, y - 7, x + 2, y - 2, x + 7, y - 5, x + 5, y, x - 5, y)
+    shape(
+      c,
+      col,
+      x - 7,
+      y - 5,
+      x - 2,
+      y - 2,
+      x,
+      y - 7,
+      x + 2,
+      y - 2,
+      x + 7,
+      y - 5,
+      x + 5,
+      y,
+      x - 5,
+      y,
+    )
   }
   const at = y + 6
   if (e.venom) {

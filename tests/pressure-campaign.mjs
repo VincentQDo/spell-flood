@@ -77,7 +77,7 @@ function play(seed, style) {
     bossSec = 0,
     previousPerfects = 0
   while (run.elapsed < Math.max(last * 100, 900)) {
-    if (!run.skill && run.enemies.some((e) => !e.approaching && e.hp > 0)) run.useSkill()
+    if (!run.skill && run.weaponTarget()) run.useSkill()
     const hits = run.waveHits
     run.step(dt, input(run, style))
     if (run.waveHits > hits) {

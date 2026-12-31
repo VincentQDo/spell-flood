@@ -99,18 +99,22 @@ export class SpatialHash {
 
   // Search the nearest few cells first, especially for chain and ricochet.
   // If the local area is empty, use a wider pass with the same exact cutoff.
-  nearest(x, y, ignore, range) {
+  nearest(x, y, ignore, range, view) {
     if (!this.used.length || !Number.isFinite(x + y) || !(range >= 0)) return
     let best
     let radius = Math.min(range, CELL * 1.5)
-    const extent = Math.max(x, this.world.width - x, y, this.world.height - y)
+    const left = view ? view.x : 0
+    const top = view ? view.y : 0
+    const right = view ? view.x + view.w : this.world.width
+    const bottom = view ? view.y + view.h : this.world.height
+    const extent = Math.max(x - left, right - x, y - top, bottom - y)
     const limit = Math.min(range, extent * Math.SQRT2 + 1)
     for (;;) {
       let distance = radius * radius
-      const x0 = Math.max(0, Math.floor((x - radius) / CELL))
-      const y0 = Math.max(0, Math.floor((y - radius) / CELL))
-      const x1 = Math.min(this.cols - 1, Math.floor((x + radius) / CELL))
-      const y1 = Math.min(this.rows - 1, Math.floor((y + radius) / CELL))
+      const x0 = Math.max(0, Math.floor(Math.max(left, x - radius) / CELL))
+      const y0 = Math.max(0, Math.floor(Math.max(top, y - radius) / CELL))
+      const x1 = Math.min(this.cols - 1, Math.floor(Math.min(right, x + radius) / CELL))
+      const y1 = Math.min(this.rows - 1, Math.floor(Math.min(bottom, y + radius) / CELL))
       for (let row = y0; row <= y1; row++) {
         const end = row * this.cols + x1
         for (let i = row * this.cols + x0; i <= end; i++) {
@@ -119,6 +123,11 @@ export class SpatialHash {
           for (let j = 0; j < bin.length; j++) {
             const e = bin[j]
             if (e.hp <= 0 || e.approaching) continue
+            if (
+              view &&
+              (e.x < view.x || e.x > view.x + view.w || e.y < view.y || e.y > view.y + view.h)
+            )
+              continue
             const d = (x - e.x) ** 2 + (y - e.y) ** 2
             // Set lookups dominate long chain searches. A candidate that
             // cannot beat the current result never needs an exclusion test.

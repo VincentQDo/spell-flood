@@ -18,7 +18,7 @@ import {
   rematch,
   startSweep,
 } from './bossPatterns.js'
-import { approach, encounterView } from './arrivals.js'
+import { approach, encounterView, outside } from './arrivals.js'
 import { HEROES, activateSkill, tickSkill, resetSkill } from './heroes.js'
 import { weaponFor, weaponInterval } from './weapons.js'
 import {
@@ -318,7 +318,16 @@ export function wavePlan(seed, wave, finalWave = 9) {
     { summoner: [3, 17], warder: [7, 22], gunner: [4, 12, 20], burrower: [10, 24] },
     { warder: [6, 18], gunner: [3, 15], burrower: [9, 25], summoner: [10] },
   ]
-  for (const [type, times] of Object.entries(extras[wave])) for (const t of times) group(t, type)
+  // Teach one shield crab before pairing them with summoners. Replace
+  // individual spawns so old checkpoints keep their cursor and bearings.
+  const opening = !endless && (routeWave || wave) <= 7
+  for (const [type, times] of Object.entries(extras[wave])) {
+    for (const t of times) {
+      if (opening && type === 'warder' && (wave < 7 || t !== times[0])) group(t, 'wisp')
+      else if (opening && type === 'summoner') group(t, 'archer')
+      else group(t, type)
+    }
+  }
   if (endless) {
     const packs = Math.min(22, 4 + endless)
     for (let i = 0; i < packs; i++)
@@ -794,6 +803,7 @@ export class Run {
       this.emit('dead', this.player)
     } else if (
       this.huntWon ||
+      this.timerWon ||
       (this.time + EPSILON >= this.duration &&
         !this.enemies.length &&
         this.spawnIndex === this.schedule.length)
@@ -873,8 +883,12 @@ export class Run {
     return best
   }
 
-  weaponTarget() {
-    return this.nearest(this.player.x, this.player.y)
+  weaponTarget(range = 970 * this.spellReach) {
+    const { x, y } = this.player
+    // An old trailing pack must not draw casts off the narrow side of a
+    // phone screen or trigger awakened stars across the entire continent.
+    if (this.grid) return this.grid.nearest(x, y, null, range, encounterView(this))
+    return this.nearest(x, y, null, range)
   }
 
   castSpell(runes, secondary = false) {
@@ -1312,7 +1326,9 @@ export class Run {
       const x = p.x - e.x,
         y = p.y - e.y
       const squared = x * x + y * y
-      if (squared > 1120 ** 2) {
+      // A previous encounter does not let a caster start new attacks
+      // from behind the camera. Committed attacks still finish normally.
+      if (squared > 1120 ** 2 || (this.entryView && outside(this.entryView, e.x, e.y, 0))) {
         const inverse = 1 / Math.sqrt(squared)
         const step = dt * e.speed * (e.slow ? (boss(e) ? 0.63 : 0.38) : 1)
         e.dx = x * inverse
@@ -1354,7 +1370,7 @@ export class Run {
     const inside = world || (e.x >= 66 && e.x <= 1214 && e.y >= 92 && e.y <= 642)
     if (ranged && inside && distance < 315 * scale && this.time < this.duration) {
       angle += (e.id % 2 ? 1 : -1) * (distance < 195 * scale ? 2.35 : 1.38)
-      speed *= 0.7
+      if (!world) speed *= 0.7
     }
     e.x += Math.cos(angle) * speed * dt
     e.y += Math.sin(angle) * speed * dt
@@ -1434,17 +1450,6 @@ export class Run {
       } else {
         e.vx = (e.x - oldX) / dt
         e.vy = (e.y - oldY) / dt
-        // A distant pack decelerates near the hero. Extrapolating the
-        // full catch-up speed for a bolt's 0.48s lead can reverse its aim.
-        if (
-          this.campaign &&
-          e.state === 'move' &&
-          e.vx * e.vx + e.vy * e.vy >
-            Math.max(1000 ** 2, 4 * dist2(this.player.x, this.player.y, e))
-        ) {
-          e.vx = e.dx * e.speed
-          e.vy = e.dy * e.speed
-        }
       }
     }
 

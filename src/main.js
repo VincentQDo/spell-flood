@@ -12,6 +12,7 @@ import { creditVictory } from './victory.js'
 import { spellPreviewPanel, mountSpellPreview } from './spellPreview.js'
 import './spellPreview.css'
 import { Campaign } from './campaign.js'
+import { encounterView, outside } from './arrivals.js'
 import { phoneFrame } from './viewport.js'
 import { stickVector } from './stick.js'
 import { CombatLog, report } from './report.js'
@@ -79,16 +80,16 @@ const home = $('home'),
 const bosses = { knight: 'Oathbreaker', king: 'The Ash King' }
 const campaignTip = [
   'Collect the glowing gems to level up.',
-  'Escape the violet circle before the Rift maw erupts.',
+  'Survive the timer. Leave packs behind if they get too close.',
   'Slay the Oathbreaker to earn a Boss Sigil and a Mythic.',
   'Dash through a shot to fire your build back at the enemy.',
-  'Chill shield crabs to break their protective auras.',
-  'Watch the shield flare. Reverse direction to escape its fan.',
-  'Green circles call reinforcements. Stop the Bone cantor.',
   'Watch the arc at your feet. It fills as Dash recharges.',
+  'Watch the shield flare. Reverse direction to escape its fan.',
+  'Shoot the crab from outside its ring. At half health its shield breaks.',
+  'Green circles call reinforcements. Stop the Bone cantor.',
   'Follow the opening in the crown. Watch for a reversal at half health.',
   'Leave room to turn as the ranged lanes close in.',
-  'Break the shield aura with Chill. Keep moving past the flankers.',
+  'Chill a crab to drop its shield. Starfall disables all visible shields for 4s.',
   'The Oathbreaker returns. Step out of the line of eruptions.',
   'Circle back for the Bone cantors before they fill the field.',
   'Keep Dash ready to cross the next volley.',
@@ -539,8 +540,8 @@ function guide() {
   ]
   const synergy = `<div class="reaction-list col fill"><p>Every bolt carries your build. Fire, frost, poison and lightning share one shape.</p>${combos.map(([a, b, name, hint]) => `<div class="group combo-hint" style="--tint:#9ceeff"><span class="recipe-pair row">${icon(a)} ${MODS[a].name} + ${icon(b)} ${MODS[b].name}</span><span class="formula"><strong>${name}</strong><span>${hint}</span></span></div>`).join('')}</div>`
   const controls = `<div class="how">
- <div class="row"><div class="lesson">${icon('crown')}<h3>Explore the map</h3><p>Defeat the Ash King on wave ${finalWave}. Visit shrines for extra powers. Tap the map to track one.</p></div>
- <div class="lesson">${icon('fork')}<h3>Stack your spells</h3><p>Bolts target the closest enemy. Collect gems to level up. Your attacks, skills and reflections use your full build.</p></div>
+ <div class="row"><div class="lesson">${icon('crown')}<h3>Explore the map</h3><p>Survive the timer or slay the boss. Tap the map to track shrines. Defeat the Ash King on wave ${finalWave}.</p></div>
+ <div class="lesson">${icon('fork')}<h3>Stack your spells</h3><p>Bolts target the nearest visible foe. Collect gems to level up. Your attacks, skills and reflections use your full build.</p></div>
  <div class="lesson">${icon('dash')}<h3>Dash to reflect</h3><p>Dash through a hit for 50 points. Catch a shot to fire it back. Hearts heal you. Lightning speeds up casting.</p></div></div>
  <div class="keys row">${touch ? '<span>Drag to move</span><span>Tap Dash to dodge</span><span>Tap your build to see ranks</span>' : `<span><kbd>${moveLabel(settings)}</kbd> Move</span><span><kbd>${keyLabel(settings, 'dash')}</kbd> Dash</span><span><kbd>${keyLabel(settings, 'build')}</kbd> Build</span><span><kbd>${keyLabel(settings, 'skill')}</kbd> Skill</span><span><kbd>Esc</kbd> Pause</span>`}</div>
  <p>Rare offers every 5 levels, Unique every 10. ${finalWave === FINAL_WAVE ? 'Kill bosses for Sigils and Mythics.' : 'Bosses grant Mythics.'} Keep all upgrades through Endless. Each new run starts fresh.</p></div>`
@@ -572,7 +573,7 @@ function guide() {
 function credits() {
   ui(
     'credits',
-    `${close}<div class="eyebrow">Version 2.9.0</div><h2>Spell Flood</h2>
+    `${close}<div class="eyebrow">Version 2.9.1</div><h2>Spell Flood</h2>
  <p>Based on the Boomerang concept in the original Spell Engineer plan. Built in Phaser with custom pixel sprites, arena art and spell effects.</p>
  <p>Title and victory illustrations created with OpenAI image generation. Original score and combat recordings created with Sound.</p>
  <p>Additional interface sounds from Kenney.nl via OpenGameArt.org, released under CC0.</p>
@@ -1173,7 +1174,7 @@ function hud() {
       update('time', untilBoss > 0 ? 'Boss ' + untilBoss + 's' : 'Slay boss')
     } else {
       const left = Math.ceil(run.duration - run.time)
-      update('time', left > 0 ? formatTime(left).slice(0, -3) : run.enemies.length + ' left')
+      update('time', left > 0 ? formatTime(left).slice(0, -3) : run.boss ? 'Slay boss' : '0:00')
     }
   }
   const score = run.sandbox ? run.kills : run.score
@@ -1286,6 +1287,29 @@ function hud() {
     }
   }
 }
+// Teach on sight, including Royal Guard escorts and older campaigns.
+// A later notice (e.g. a boss reward) always has priority.
+const crabTaught = new WeakSet()
+function teachShieldCrab() {
+  if (
+    run.sandbox ||
+    crabTaught.has(run) ||
+    !run.grid.warders.length ||
+    $('announcement').firstChild
+  )
+    return
+  const view = encounterView(run)
+  for (const crab of run.grid.warders) {
+    if (crab.hp <= 0 || crab.approaching || outside(view, crab.x, crab.y, 0)) continue
+    crabTaught.add(run)
+    notice(
+      '<strong>Fire from outside the ring</strong><br>Starfall drops crab shields for 4s',
+      4000,
+    )
+    $('announcement').firstElementChild.classList.add('crab-tip')
+    return
+  }
+}
 const motion = new HeroMotion()
 let endDelay = 0
 function tick(dt) {
@@ -1320,12 +1344,7 @@ function tick(dt) {
         run.player,
         dt,
         (step) => {
-          if (
-            settings.autoSkill &&
-            run.skill === 0 &&
-            run.enemies.some((e) => !e.approaching && e.hp > 0)
-          )
-            run.useSkill()
+          if (settings.autoSkill && run.skill === 0 && run.weaponTarget()) run.useSkill()
           run.step(step, { ...input, dash })
           if (run.log) run.log.peak = Math.max(run.log.peak, run.enemies.length)
           dash = false
@@ -1336,6 +1355,7 @@ function tick(dt) {
       )
   }
   if (screen === 'play') {
+    if (run.status === 'playing' && !run.offer) teachShieldCrab()
     sound.combat(run)
     if (settings.haptics && haptics.supported && run.events.length && !document.hidden)
       haptics.combat(run.events, performance.now())

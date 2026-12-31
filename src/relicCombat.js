@@ -100,7 +100,7 @@ export function thunderStrike(run) {
 
 export function secondLight(run) {
   const p = run.player
-  const target = run.nearest(p.x, p.y)
+  const target = run.weaponTarget()
   const angle = target ? Math.atan2(target.y - p.y, target.x - p.x) : Math.atan2(p.dy, p.dx)
   if (fan(run, 'light', p, angle))
     run.emit('burst', p, { r: 65, color: MYTHICS.light.color, rune: 'prism' })
@@ -112,7 +112,7 @@ export function winterHalo(run) {
 
 export function crownPulse(run) {
   const p = run.player
-  const target = run.nearest(p.x, p.y)
+  const target = run.weaponTarget()
   const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : Math.atan2(p.dy, p.dx)
   const angle = aim + Math.PI / 3
   if (fan(run, 'crown', p, angle, 6))
