@@ -325,7 +325,19 @@ document.fonts.ready.then(fitDialog)
 
 let unmountPreview
 let selectedEffect
+function showNewerSave() {
+  stale = true
+  clearTimeout(introTimer)
+  ui(
+    'newersave',
+    `<h2>Newer save found</h2>
+    <p>Another tab updated this campaign or profile. Progress here has stopped to protect that save.</p>
+    <p>Close the other game, then reload to use the latest save.</p>
+    ${btn('reloadsave', 'Reload latest', 'recall', 'gold')}`,
+  )
+}
 function ui(name, html = '', width = '') {
+  if (stale && run?.campaign && name !== 'newersave') return showNewerSave()
   const focusKey = document.activeElement?.dataset.do
   const preserveFocus = screen === name && document.activeElement.matches('button:focus-visible')
   if (unmountPreview) {
@@ -626,10 +638,7 @@ function saveCampaign(data) {
   const best = profile.records[recordKey(run.difficulty, run.pacts)]
   const landmark = best?.landmark ?? 0
   const saved = store.commitCampaign(run, profile, progress, records, data)
-  if (saved.stale) {
-    stale = true
-    return toast('Another tab saved newer progress. Reload to continue.')
-  }
+  if (saved.stale) return showNewerSave()
   checkpoint = data
   if (!saved.success && storage) {
     storage = false
@@ -718,6 +727,7 @@ function loadWave(data) {
   } else prepare()
 }
 function begin(seed, difficulty, pacts) {
+  if (stale || store.stale()) return showNewerSave()
   if (!engine) {
     if (!loading) toast('The map could not load. Reload to try again.')
     else {
@@ -923,6 +933,7 @@ function showEvolution() {
   clearTimeout(introTimer)
   $('announcement').innerHTML = ''
   checkpointRun()
+  if (stale) return
   ui('evolution', evolutionPanel(run), 'evolution-panel')
   unmountPreview = mountEvolution(run, settings.reduced, asset)
 }
@@ -1544,6 +1555,7 @@ function tick(dt) {
   if (run.status !== 'playing') {
     if (run.sandbox) run.photo = false
     checkpointRun()
+    if (stale) return false
     resetInput()
     endDelay = settings.reduced ? 0.1 : run.huntWon ? 0.86 : run.wave % 3 === 0 ? 0.55 : 0.32
     screen = 'ending'
@@ -1568,6 +1580,10 @@ const quietActions = new Set([
   'grantall',
 ])
 function act(action) {
+  if (screen === 'newersave') {
+    if (action === 'reloadsave') location.reload()
+    return
+  }
   const [a, k] = action.split('-')
   if (!quietActions.has(a)) sound.cue(['back', 'menu'].includes(a) ? 'back' : 'click')
   if (['guide', 'tab'].includes(a)) sound.cue(a)
@@ -1673,7 +1689,7 @@ function act(action) {
       selectedLook = null
       return showLooks()
     case 'equiplook':
-      if (store.stale()) return toast('Another tab saved newer progress. Reload to continue.')
+      if (store.stale()) return showNewerSave()
       profile.looks = lookDraft
       write('profile', profile)
       nav()
@@ -2278,6 +2294,9 @@ function sleep() {
   else if (screen === 'ending') tick(1)
   sound.silence()
 }
+window.addEventListener('storage', () => {
+  if (!stale && run?.campaign && store.stale()) showNewerSave()
+})
 window.addEventListener('blur', sleep)
 window.addEventListener('pagehide', sleep)
 window.addEventListener('focus', () => sound.refresh())

@@ -468,7 +468,16 @@ export function decodeBackup(text) {
   if (result.profile?.active) {
     const { receipt, reactions } = result.profile.active
     check(result.save?.rewards?.receipt === receipt)
-    check(Object.values(result.save.log.reactions).reduce((n, v) => n + v, 0) === reactions)
+    const total = (counts) => Object.values(counts).reduce((n, v) => n + v, 0)
+    // A 2.10 rollback can restore an earlier point in this exact attempt
+    // without touching its paid 2.11 result. Its partial log starts at zero.
+    // Match collect()'s high-water mark until the replay catches up.
+    const prior = result.profile.history.find((row) => row.receipt === receipt)
+    const rollback = !result.save.rules && result.save.log.partial && prior?.rules === 0
+    check(
+      Math.max(total(result.save.log.reactions), rollback ? total(prior.reactions) : 0) ===
+        reactions,
+    )
   }
   if (data.settings) result.settings = cleanSettings(data.settings)
   if (data.hero) {

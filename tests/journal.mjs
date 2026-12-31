@@ -196,6 +196,21 @@ try {
     2,
   )
   assert.equal(await get('sandbox'), sandbox)
+  // A second document changes the same receipt. Saving and Escape must
+  // never resume the obsolete copy or claim that the old tab was saved.
+  const second = await page.context().newPage()
+  await second.goto(previewUrl)
+  const updated = JSON.stringify({ ...fresh, score: fresh.score + 10 })
+  await second.evaluate((raw) => localStorage.setItem('speng1.save', raw), updated)
+  await screen('newersave')
+  await second.close()
+  await page.keyboard.press('Escape')
+  await screen('newersave')
+  assert.doesNotMatch(await page.innerText('#over'), /Saved on this device|Save & quit/)
+  assert.equal(await get('save'), updated)
+  await tap('reloadsave')
+  await screen('home')
+  assert.equal(await get('save'), updated)
   assert.deepEqual(errors, [])
   console.log(
     'Journal fit, locked previews, evolution resume, history, safe practice and seed retry passed.',

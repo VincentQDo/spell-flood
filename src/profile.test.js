@@ -279,6 +279,43 @@ test('rollback copies and new appearance defaults leave both active slots byte-f
   assert.deepEqual(e.resume().mods, new Campaign().mods)
 })
 
+test('a 2.10 rollback of a paid receipt keeps its reaction watermark exportable', () => {
+  const first = session()
+  const victory = restore('save', old.victory)
+  victory.log.reactions.steam = 4
+  first.save(victory)
+  assert.equal(first.profile.reactions, 4)
+  // The old game replaces the checkpoint but leaves the newer journal alone.
+  first.storage.setItem('speng1.save', JSON.stringify(old.live))
+  createStore(() => first.storage).migrate()
+  const upgraded = session(first.storage)
+  const run = upgraded.resume()
+  assert.equal(upgraded.profile.active, null)
+  assert.equal(run.rewards.receipt, victory.rewards.receipt)
+  assert.deepEqual(run.log.reactions, {})
+  upgraded.save(run)
+  const file = upgraded.store.backup()
+  const copy = session()
+  copy.store.replace(decode(file))
+  const restored = session(copy.storage)
+  const resumed = restored.resume()
+  assert.equal(restored.profile.active.reactions, 4)
+  for (let i = 0; i < 5; i++) {
+    countReaction(resumed, 'steam')
+    restored.save(resumed)
+    assert.equal(decode(restored.store.backup()).profile.reactions, Math.max(4, i + 1))
+  }
+  for (const edit of [
+    (s) => s.profile.active.reactions--,
+    (s) => (s.profile.history[0].receipt = 'different'),
+    (s) => (s.save.log.partial = false),
+  ]) {
+    const bad = structuredClone(file)
+    edit(bad.saves)
+    assert.throws(() => decode(bad))
+  }
+})
+
 test('denied storage, stale tabs, quota errors and process death never leave half a win', () => {
   const blocked = createStore(() => {
     throw Error('storage denied')
