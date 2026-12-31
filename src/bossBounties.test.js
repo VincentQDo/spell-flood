@@ -13,11 +13,13 @@ function hunt(wave = 3, difficulty = 'normal') {
   const run = new Campaign(187, difficulty)
   run.wave = wave - 1
   run.startWave()
-  run.time = run.elapsed = run.schedule[run.huntIndex].time
-  run.spawnIndex = run.huntIndex + 1
+  run.time = run.elapsed = 5
+  run.kills = run.killGoal
   const { x, y } = run.player
   run.spawn('brute', x + 300, y)
-  run.spawn(run.schedule[run.huntIndex].type, x - 180, y)
+  run.directCampaign(tick)
+  Object.assign(run.boss, { x: x - 180, y, approaching: false })
+  run.reindex()
   return run
 }
 
@@ -29,7 +31,7 @@ test('killing the boss immediately pays once and dismisses surviving guards with
   run.damage(boss, 100000)
   assert.equal(run.rerolls, 2)
   assert.equal(run.score, boss.points + 1000)
-  assert.equal(run.kills, 1)
+  assert.equal(run.kills, run.killGoal + 1)
   assert.equal(run.events.filter((e) => e.type === 'bounty').length, 1)
   assert.equal(run.rewards.bounties, 1)
   assert.equal(rewardDamage(run), 1.08)
@@ -39,7 +41,7 @@ test('killing the boss immediately pays once and dismisses surviving guards with
   run.step(tick)
   assert.equal(run.status, 'reward')
   assert.equal(run.enemies.length, 0)
-  assert.equal(run.kills, 1)
+  assert.equal(run.kills, run.killGoal + 1)
   assert.equal(run.xp, 6)
   assert.ok(run.time < run.duration)
   assert.equal(run.score, boss.points + 1000 + 300 + 150)
@@ -87,14 +89,14 @@ test('the full route gives five sigils and only the last boss opens Endless', ()
     const bosses = run.schedule.filter((e) => ['king', 'knight'].includes(e.type))
     assert.equal(bosses.length, hunt ? 1 : 0)
     assert.ok(run.schedule.at(-1).time < run.duration)
+    assert.equal(run.waveKills, 0)
+    run.kills += run.killGoal
+    run.time = 10
     if (hunt) {
-      run.time = bosses[0].time
-      run.spawnIndex = run.huntIndex + 1
-      run.spawn(bosses[0].type, run.player.x + 100, run.player.y)
+      run.directCampaign(tick)
+      assert.equal(run.boss.type, bosses[0].type)
+      run.boss.approaching = false
       run.damage(run.boss, 100000)
-    } else {
-      run.time = run.duration
-      run.spawnIndex = run.schedule.length
     }
     run.elapsed += run.time
     run.step(tick)

@@ -1,3 +1,5 @@
+import { clipPath } from './terrain.js'
+
 // Boss actions extend the ordinary aim / charge / rest clock. All pattern
 // state is scalar so a mid-warning checkpoint never shares a mutable object.
 import { FINAL_WAVE } from './campaignPacing.js'
@@ -124,7 +126,7 @@ function lunge(run, e) {
   const ty = e.y + e.dy * travel
   e.state = 'aim'
   e.windup = e.timer = windup
-  e.aim = [{ kind: 'charge', x: e.x, y: e.y, tx, ty, r: e.r }]
+  e.aim = [clipPath({ kind: 'charge', x: e.x, y: e.y, tx, ty, r: e.r })]
   run.emit('warn', e, { kind: 'charge', source: e.type, caster: e.id })
 }
 

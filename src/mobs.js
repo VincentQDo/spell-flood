@@ -1,3 +1,5 @@
+import { freeBody } from './terrain.js'
+
 // Radius, health, speed and score before campaign and difficulty multipliers.
 export const MOB_STATS = {
   burrower: [18, 56, 82, 38],
@@ -57,6 +59,12 @@ function mark(run, source, x, y, r) {
   const b = run.bounds
   x = clamp(x, b.px, b.px2)
   y = clamp(y, b.py, b.py2)
+  if (run.world) {
+    const point = { x, y, r: source === 'burrower' ? MOB_STATS.burrower[0] : 14 }
+    freeBody(point, b.px)
+    x = point.x
+    y = point.y
+  }
   return { kind: 'circle', x, y, tx: x, ty: y, r, source }
 }
 

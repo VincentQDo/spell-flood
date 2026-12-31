@@ -107,8 +107,8 @@ function head(s, style) {
   let source
   const noop = () => {}
   const canvas = {
-    drawImage: (sheet, x, y) => {
-      source = { sheet, x, y }
+    drawImage: (sheet, x, y, w, h, dx, dy, width) => {
+      source = { sheet, x, y, width }
     },
     beginPath: noop,
     arc: noop,
@@ -121,6 +121,22 @@ function head(s, style) {
   drawShot(canvas, s, atlas, 2, true, null, style)
   return source
 }
+
+test('all five Amplify ranks visibly widen the rod and its reflected bolts', () => {
+  const run = new Campaign()
+  const style = describeSpell(run)
+  for (const parry of [false, true]) {
+    let width = 0
+    for (let magnify = 0; magnify <= 5; magnify++) {
+      setModifiers(run, { magnify })
+      castCraft(run, 0, run.player, 1, parry)
+      const shot = run.shots.at(-1)
+      const drawn = head(shot, style).width
+      assert.ok(drawn > width)
+      width = drawn
+    }
+  }
+})
 
 test('ten primary casts before and after awakening, parry fans, skill rings and echoes share one source', () => {
   const mods = { ...ranks(7), echo: 1, fork: 1, mirror: 1, recall: 1, pierce: 1, overcharge: 1 }

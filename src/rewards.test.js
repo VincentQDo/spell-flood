@@ -31,6 +31,10 @@ function clear(run) {
   run.elapsed += run.duration - run.time
   run.time = run.duration
   run.spawnIndex = run.schedule.length
+  if (run.objectives) {
+    run.kills += run.killGoal + run.leaders.length
+    run.bossSpawns = run.leaders.length
+  }
   run.clearWave()
   return run
 }
@@ -79,18 +83,19 @@ test('pending XP precedes one clear rank, death beats clear and duplicate claims
   assert.equal(rewardOffer(dead), null)
 })
 
-test('ordinary drafts cover all families without touching XP, rerolls, drops or difficulty', () => {
+test('ordinary drafts cover all ranks without touching XP, rerolls, drops or difficulty', () => {
   const seen = new Set()
   for (let seed = 1; seed <= 48; seed++) {
     const run = at(1, seed)
-    if (seed > 24) setModifiers(run, { ...run.mods, crit: 1 })
+    if (seed > 24) setModifiers(run, { ...run.mods, crit: 3 })
     const offer = rewardOffer(clear(run))
-    const [attack, defense, shape] = offer.choices
+    const [attack, defense, support] = offer.choices
     assert.equal(offer.kind, 'upgrade')
     assert.ok(['power', 'haste', 'crit', 'precision'].includes(attack))
-    if (!run.mods.crit) assert.notEqual(attack, 'precision')
+    if (!run.mods.crit) assert.ok(!offer.choices.includes('precision'))
     assert.ok(['vitality', 'quickstep', 'agility'].includes(defense))
-    assert.ok(['velocity', 'magnify'].includes(shape))
+    assert.equal(MODS[support].rarity, 'normal')
+    assert.equal(new Set(offer.choices).size, 3)
     for (const id of offer.choices) {
       seen.add(id)
       const live = load(run)
@@ -110,6 +115,58 @@ test('ordinary drafts cover all families without touching XP, rerolls, drops or 
   assert.equal(seen.size, 9)
 })
 
+test('ordinary support completes links and weights active Blast and dash builds', () => {
+  let wide = 0,
+    base = 0,
+    dash = 0,
+    plain = 0
+  for (let seed = 1; seed <= 64; seed++) {
+    function draw(ranks, mythic) {
+      const run = at(4, seed)
+      setModifiers(run, { ...run.mods, ...ranks })
+      if (mythic) {
+        run.rewards.relics = [mythic]
+        run.rewards.ranks = { [mythic]: 1 }
+      }
+      return rewardOffer(clear(run)).choices
+    }
+    const basic = draw({})
+    base += Number(basic.includes('magnify'))
+    plain += Number(basic.includes('quickstep'))
+    wide += Number(draw({ blast: 1 }).includes('magnify'))
+    dash += Number(draw({}, 'light').includes('quickstep'))
+    assert.ok(draw({ pierce: 1 }).includes('velocity'))
+    assert.ok(draw({ power: 1, ember: 1 }).includes('power'))
+    assert.ok(!draw({ crit: 1, celestial: 1 }).includes('precision'))
+  }
+  assert.ok(wide > base)
+  assert.ok(dash > plain)
+})
+
+test('old timed pending Precision remains claimable at 5%, with the original seeded hand only', () => {
+  const old = save(at(1))
+  delete old.objective
+  const run = Campaign.loadCampaign(old)
+  setModifiers(run, { ...run.mods, crit: 1 })
+  clear(run)
+  assert.deepEqual(run.rewards.pending.choices, ['precision', 'vitality', 'magnify'])
+  const copy = load(run)
+  assert.ok(claimReward(copy, 'precision'))
+  assert.equal(load(copy).mods.precision, 1)
+  const edited = save(run)
+  edited.rewards.pending.choices[2] = 'velocity'
+  assert.throws(() => Campaign.loadCampaign(edited))
+})
+
+test('normal previews give actual bolt width, Blast radius, range and crit changes', () => {
+  const run = at(1)
+  setModifiers(run, { velocity: 1, magnify: 2, blast: 1, crit: 2, celestial: 1 })
+  assert.equal(MODS.magnify.name, 'Amplify')
+  assert.match(rewardCard(run, 'magnify').desc, /130 → 145%.*Blast radius 110 → 115%/)
+  assert.match(rewardCard(run, 'velocity').desc, /115 → 130%.*Range 105 → 110%/)
+  assert.match(rewardCard(run, 'precision').desc, /2.00 → 2.25×.*15%/)
+})
+
 test('normal ranks can complete a link. A Drought clear raises max hearts without healing', () => {
   for (const drought of [false, true]) {
     const run = at(1, 777)
@@ -122,7 +179,7 @@ test('normal ranks can complete a link. A Drought clear raises max hearts withou
     assert.ok(claimReward(clear(run), rewardOffer(run).choices[0]))
     run.player.hp = 1
     clear(run)
-    assert.equal(run.player.hp, drought ? 1 : 2)
+    assert.equal(run.player.hp, drought ? 1 : 3)
   }
   const linked = at(1, 777)
   setModifiers(linked, { velocity: 2 })
@@ -212,6 +269,7 @@ test('ten ranks, three Mythics and two improvements before victory on wave 15, t
 
 test('a 2.8 save without finalWave keeps its wave-9 victory, including both exits after reload', () => {
   const legacy = save(at(1, 42))
+  delete legacy.objective
   delete legacy.finalWave
   delete legacy.rewards.bounties
   let run = Campaign.loadCampaign(legacy)

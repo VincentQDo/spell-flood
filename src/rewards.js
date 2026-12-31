@@ -1,6 +1,16 @@
 // Campaign rewards are separate from level offers. The seed chooses cards.
 // A unique receipt identifies the attempt for idempotent victory credit.
-import { MODS, eligible, HASTE_PER_RANK, POWER_PER_RANK, modIds } from './modifiers.js'
+import {
+  MODS,
+  eligible,
+  legacyEligible,
+  hasBlast,
+  criticalChance,
+  HASTE_PER_RANK,
+  POWER_PER_RANK,
+  modIds,
+} from './modifiers.js'
+import { linkRanks, sideSpells } from './sideSpells.js'
 import { setModifiers } from './rankStats.js'
 import { MYTHICS, mythicPower, validMythics } from './mythics.js'
 import { FINAL_WAVE, MAX_SIGILS, SIGIL_PERCENT } from './campaignPacing.js'
@@ -31,7 +41,7 @@ const TREASURES = catalog([
 
 const normal = modIds.filter((id) => MODS[id].rarity === 'normal')
 const rare = modIds.filter((id) => MODS[id].rarity === 'rare')
-const openNormals = (run) => normal.filter((id) => eligible(run.mods, id))
+const openNormals = (run, allowed = eligible) => normal.filter((id) => allowed(run.mods, id))
 export const relicWave = (wave) => wave > 0 && wave % 3 === 0
 
 function newReceipt() {
@@ -113,18 +123,41 @@ function hand(draw, groups, pools) {
   return choices
 }
 
-const families = [
-  ['power', 'haste', 'crit', 'precision'],
-  ['vitality', 'quickstep', 'agility'],
-  ['velocity', 'magnify'],
-]
+const attack = ['power', 'haste', 'crit', 'precision']
+const defense = ['vitality', 'quickstep', 'agility']
+
+// Each occurrence buys a ticket in the seeded draw. A completed link never
+// biases the hand, and neither a lucky hit nor tapping Build can reroll it.
+function supportRanks(run) {
+  const m = run.mods
+  const { path, light, gate, comet } = run.rewards.ranks
+  const tickets = ['magnify', 'velocity', 'haste', 'power', 'crit']
+  if (hasBlast(m)) tickets.push('magnify', 'magnify', 'magnify')
+  if (m.pierce) tickets.push('magnify', 'magnify')
+  if (m.recall || m.ricochet || m.horizon) tickets.push('velocity', 'velocity')
+  if (m.celestial || m.precision) tickets.push('crit', 'crit')
+  if (eligible(m, 'precision')) tickets.push('precision', 'precision')
+  if (m.overcharge || gate || comet) tickets.push('haste', 'haste')
+  if (path || light) tickets.push('quickstep', 'quickstep')
+  return tickets
+}
+
 function upgrades(run) {
-  const available = openNormals(run)
-  const choices = hand(
-    drawStream(run, 0x762b1329),
-    families.map((group) => group.filter((id) => available.includes(id))),
-    [available, rare.filter((id) => eligible(run.mods, id)), run.rewards.relics],
-  )
+  // The old timed route keeps its exact draw order for pending 2.8/2.9
+  // hands, including Precision at 5%. Never trust arbitrary saved cards.
+  const available = openNormals(run, run.objectives ? eligible : legacyEligible)
+  const open = (list) => list.filter((id) => available.includes(id))
+  const groups = [open(attack), open(defense)]
+  const pools = [available, rare.filter((id) => eligible(run.mods, id)), run.rewards.relics]
+  if (run.objectives) {
+    // Complete a three-rank link if the attack slot hasn't already done it.
+    const finishers = run.sideSpells
+      .filter((id) => linkRanks(id, run.mods) === 2)
+      .flatMap((id) => sideSpells[id].links)
+    groups.push(open(finishers))
+    pools.unshift(open(supportRanks(run)))
+  } else groups.push(open(['velocity', 'magnify']))
+  const choices = hand(drawStream(run, 0x762b1329), groups, pools)
   return choices.length ? choices : ['mastery']
 }
 
@@ -247,13 +280,27 @@ function statChange(run, id, rank) {
     case 'agility':
       return 'Movement speed ' + change((n) => 100 + 10 * n, '%.')
     case 'velocity':
-      return 'Bolt speed ' + change((n) => 100 + 15 * n, '%.')
+      return (
+        'Speed ' + change((n) => 100 + 15 * n, '%') + ' · Range ' + change((n) => 100 + 5 * n, '%.')
+      )
     case 'magnify':
-      return 'Bolt size ' + change((n) => 100 + 15 * n, '%.')
+      return (
+        'Bolt width ' +
+        change((n) => 100 + 15 * n, '%') +
+        (hasBlast(run.mods)
+          ? ' · Blast radius ' + change((n) => 100 + 5 * n, '%.')
+          : '. With Blast, +5% radius.')
+      )
     case 'crit':
       return 'Critical chance ' + change((n) => 5 * (n + run.mods.celestial), '%.')
     case 'precision':
-      return 'Critical damage ' + change((n) => (2 + 0.25 * n).toFixed(2), '×.')
+      return (
+        'Crit damage ' +
+        change((n) => (2 + 0.25 * n).toFixed(2), '×') +
+        ' at ' +
+        criticalChance(run.mods) +
+        '% crit chance.'
+      )
     case 'fork':
       return 'Bolts per fan ' + change((n) => (n ? n + 2 : 1), '. Keep the aimed shot.')
     default:
@@ -264,10 +311,7 @@ function statChange(run, id, rank) {
 function mythicCard(id, rank, preview) {
   const item = MYTHICS[id]
   const power = mythicPower(id, rank)
-  const desc =
-    preview && rank > 1
-      ? `Power ${mythicPower(id, rank - 1)} → ${power}. ` + item.describe(power)
-      : item.describe(power)
+  const desc = item.describe(preview && rank > 1 ? `${mythicPower(id, rank - 1)}→${power}` : power)
   return { ...item, desc, power, rank }
 }
 

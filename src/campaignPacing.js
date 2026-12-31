@@ -1,19 +1,28 @@
-// Campaign saves without a route marker keep the original nine-wave plan.
-// Each row describes one act. Boss time is the arrival, not a kill deadline.
+// Clocks pace the seeded packs. Only 2.9 saves still use them as objectives.
+// The last quota in each act summons a boss whose defeat ends that wave.
 export const FINAL_WAVE = 15
 export const SIGIL_PERCENT = 8
 export const MAX_SIGILS = FINAL_WAVE / 3
 const acts = [
-  { clocks: [36, 40, 40], bossAt: 15, health: 1.65 },
-  { clocks: [44, 46, 46], bossAt: 16, health: 1.7 },
-  { clocks: [48, 50, 50], bossAt: 19, health: 1.4 },
-  { clocks: [52, 52, 52], bossAt: 18, health: 2.3 },
-  { clocks: [54, 54, 54], bossAt: 22, health: 2.25 },
+  { kills: [35, 55, 12], clocks: [36, 40, 40], bossAt: 15, health: 1.65 },
+  { kills: [90, 105, 24], clocks: [44, 46, 46], bossAt: 16, health: 1.7 },
+  { kills: [175, 200, 44], clocks: [48, 50, 50], bossAt: 19, health: 1.4 },
+  { kills: [215, 230, 45], clocks: [52, 52, 52], bossAt: 18, health: 2.3 },
+  { kills: [240, 250, 65], clocks: [54, 54, 54], bossAt: 22, health: 2.25 },
 ]
 
 const act = (wave) => acts[Math.floor((wave - 1) / 3)]
 export const waveDuration = (wave) => act(wave)?.clocks[(wave - 1) % 3] ?? 54
 export const huntStart = (wave) => (wave % 3 === 0 ? act(wave)?.bossAt : undefined)
+export const killGoal = (wave) =>
+  act(wave)?.kills[(wave - 1) % 3] ?? Math.min(320, 250 + 5 * (wave - FINAL_WAVE))
+
+// In Endless, space the one or two leaders out across the quota.
+export function bossGoal(run, count) {
+  if (run.huntIndex >= 0) return run.killGoal
+  return Math.ceil((run.killGoal * count) / (run.leaders.length + 1))
+}
+
 // The late rematches punish missed, clearly marked lanes. Projectiles
 // and incidental contact still cost one heart and wards block a full hit.
 export function heavyAttacks(run, wave = run.wave) {

@@ -152,6 +152,8 @@ try {
   cleared.rewards.claimed = cleared.wave - 1
   cleared.time = cleared.duration
   cleared.elapsed = 270
+  cleared.kills = cleared.killGoal + cleared.leaders.length
+  cleared.bossSpawns = cleared.leaders.length
   cleared.clearWave()
   await load(cleared)
   await screen('reward')

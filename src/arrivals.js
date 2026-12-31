@@ -1,3 +1,5 @@
+import { detour } from './navigation.js'
+import { solid, slideBody } from './terrain.js'
 import { drawMargin } from './bodyScale.js'
 import { projectView } from './viewport.js'
 
@@ -22,27 +24,33 @@ export function entrance(run, heading, type, extra = 0) {
   const v = encounterView(run)
   const p = run.player
   const b = run.bounds
+  const clearance = (type === 'king' ? 44 : type === 'knight' ? 32 : 26) + extra
   const pad = margin(type) + extra + 2
   const lead = p.moving ? 140 : 0
   const x = p.x + p.dx * lead
   const y = p.y + p.dy * lead
   let dx = Math.cos(heading)
   let dy = Math.sin(heading)
-  for (let i = 0; i < 19; i++) {
+  for (let i = 0; i < 35; i++) {
     const tx = dx === 0 ? Infinity : ((dx > 0 ? v.x + v.w + pad : v.x - pad) - x) / dx
     const ty = dy === 0 ? Infinity : ((dy > 0 ? v.y + v.h + pad : v.y - pad) - y) / dy
     const t = Math.max(320, Math.min(tx, ty))
-    const ax = x + dx * t
-    const ay = y + dy * t
+    // Prefer the same lane slightly farther back to preserve formations.
+    let ax = x + dx * t
+    let ay = y + dy * t
+    for (let depth = 0; depth < 6 && solid(ax, ay, clearance); depth++) {
+      ax += dx * 80
+      ay += dy * 80
+    }
     const badX = ax < b.ex + extra || ax > b.ex2 - extra
     const badY = ay < b.ey + extra || ay > b.ey2 - extra
-    if (!badX && !badY && (ax - p.x) ** 2 + (ay - p.y) ** 2 > 300 ** 2)
+    if (!badX && !badY && !solid(ax, ay, clearance) && (ax - p.x) ** 2 + (ay - p.y) ** 2 > 300 ** 2)
       return { x: ax, y: ay, type }
     if (i < 2) {
       if (badX) dx = -dx
       if (badY) dy = -dy
     } else {
-      const a = ((i - 2) * Math.PI) / 8
+      const a = heading + ((i % 2 ? 1 : -1) * Math.ceil((i - 1) / 2) * Math.PI) / 16
       dx = Math.cos(a)
       dy = Math.sin(a)
     }
@@ -75,11 +83,16 @@ export function approach(run, e, v, dt) {
   const dx = run.player.x - e.x
   const dy = run.player.y - e.y
   const d = Math.sqrt(dx * dx + dy * dy) || 1
-  e.dx = dx / d
-  e.dy = dy / d
+  const x = e.x,
+    y = e.y
+  if (!detour(e, run.player)) {
+    e.dx = dx / d
+    e.dy = dy / d
+  }
   const step = Math.min(d, e.speed * dt)
   e.x += step * e.dx
   e.y += step * e.dy
+  slideBody(e, x, y)
   if (!outside(v, e.x, e.y, 0)) {
     e.approaching = false
     e.age = 0

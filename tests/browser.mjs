@@ -64,7 +64,7 @@ try {
   await page.waitForSelector('.build-panel')
   assert.equal(await page.locator('.build-slot').count(), 2)
   await click('inspect-velocity')
-  assert.match(await text('.build-detail:visible p'), /15% faster/)
+  assert.match(await text('.build-detail:visible p:first-of-type'), /15% faster and 5% farther/)
   await key('q')
   await page.waitForSelector('.prompt')
   await key('Space')

@@ -1,3 +1,4 @@
+import { wallHit, freeBody } from './terrain.js'
 // Uniform grid for the scrolling world. A center belongs to one cell, so
 // queries never duplicate enemies. Area queries pad by the largest hit radius.
 const CELL = 96
@@ -99,7 +100,7 @@ export class SpatialHash {
 
   // Search the nearest few cells first, especially for chain and ricochet.
   // If the local area is empty, use a wider pass with the same exact cutoff.
-  nearest(x, y, ignore, range, view) {
+  nearest(x, y, ignore, range, view, clearance = -1) {
     if (!this.used.length || !Number.isFinite(x + y) || !(range >= 0)) return
     let best
     let radius = Math.min(range, CELL * 1.5)
@@ -133,6 +134,7 @@ export class SpatialHash {
             // cannot beat the current result never needs an exclusion test.
             if (d < distance || (d === distance && (!best || e.id > best.id))) {
               if (ignore?.has(e.id)) continue
+              if (clearance >= 0 && wallHit(x, y, e.x, e.y, clearance)) continue
               best = e
               distance = d
             }
@@ -212,6 +214,7 @@ export class SpatialHash {
         if (e.hp <= 0) continue
         e.x = Math.max(ENEMY_EDGE, Math.min(xmax, e.x))
         e.y = Math.max(ENEMY_EDGE, Math.min(ymax, e.y))
+        freeBody(e)
         this.move(e)
       }
     }

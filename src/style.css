@@ -1455,3 +1455,29 @@ body[data-screen='ready'].dueling .nameplate {
     font-size: 28px;
   }
 }
+
+.wave-goal {
+  color: var(--gold);
+}
+.hunt-goal {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  gap: 0.19em;
+  white-space: nowrap;
+  font-size: 0.9em;
+  padding-bottom: 0.14em;
+  background: linear-gradient(#514669,#514669) bottom / 100% 0.09em no-repeat;
+}
+.hunt-goal .icon {
+  width: 0.78em;
+  height: 0.78em;
+  color: var(--gold);
+}
+#huntFill {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0.09em;
+  background: var(--gold);
+  transform-origin: left;
+}

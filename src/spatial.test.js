@@ -131,8 +131,10 @@ test('world shrine bonuses stack with perks, ignore retired speed bonuses and ne
   const x = p.x
   run.moveHero(0.1, { x: 1, dash: true })
   assert.equal(p.x - x, 114)
+  Object.assign(p, { x: 8050, y: 6000 })
   run.moveHero(60, { x: 1, y: 1 })
   assert.deepEqual([p.x, p.y], [8096, 6048])
+  Object.assign(p, { x: 150, y: 150 })
   run.moveHero(60, { x: -1, y: -1 })
   assert.deepEqual([p.x, p.y], [96, 96])
   const e = run.spawn('brute', 190, 100)

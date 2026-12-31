@@ -19,12 +19,18 @@ export const WEAPONS = Object.freeze({ astrolabe: rod })
 export const weaponsFor = () => rack
 export const weaponFor = () => rod
 export const weaponInterval = () => rod.interval
+export const boltRadius = (run, parry = false) =>
+  (parry ? 10 : 8) *
+  run.spellReach *
+  (run.sandbox ? 1 : 1 + 0.25 * run.levels.reach) *
+  (1 + 0.15 * (run.mods?.magnify || 0))
+export const boltRange = (run, base = 970) =>
+  base * run.spellReach * (1 + 0.05 * (run.mods?.velocity || 0))
 
-// Calculate aim before trying to reserve a fan. Until the cast succeeds,
-// this plan has no side effects, including advancing the four-cast counter.
-export function planWeapon(run, target, speed) {
-  const x = target.x - run.player.x
-  const y = target.y - run.player.y
+// Both the rod and a mid-flight Ricochet can aim at a crossing target.
+export function interceptAngle(origin, target, speed, range) {
+  const x = target.x - origin.x
+  const y = target.y - origin.y
   const distance2 = x * x + y * y
   // Solve |offset + velocity*t| = speed*t. A distance/speed estimate
   // misses crossing targets, especially when Orin aims along a diagonal.
@@ -32,13 +38,17 @@ export function planWeapon(run, target, speed) {
   const dot = x * target.vx + y * target.vy
   const travel =
     delta > 0
-      ? Math.min(
-          (970 * run.spellReach) / speed,
-          (dot + Math.sqrt(dot * dot + delta * distance2)) / delta,
-        )
+      ? Math.min(range / speed, (dot + Math.sqrt(dot * dot + delta * distance2)) / delta)
       : Math.min(0.48, Math.sqrt(distance2) / speed)
-  const angle = Math.atan2(y + target.vy * travel, x + target.vx * travel)
-  return { cast: run.weaponCasts + 1, target, angle, facing: Math.atan2(y, x) }
+  return Math.atan2(y + target.vy * travel, x + target.vx * travel)
+}
+
+// Calculate aim before trying to reserve a fan. Until the cast succeeds,
+// this plan has no side effects, including advancing the four-cast counter.
+export function planWeapon(run, target, speed) {
+  const angle = interceptAngle(run.player, target, speed, boltRange(run))
+  const facing = Math.atan2(target.y - run.player.y, target.x - run.player.x)
+  return { cast: run.weaponCasts + 1, target, angle, facing }
 }
 
 export function awakenedStar(run, attack) {

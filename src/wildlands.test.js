@@ -186,7 +186,10 @@ test('an outrun hidden pack frees slots while a distant boss stays put across a 
   assert.equal(restored.boss.x, boss.x)
   assert.ok(restored.boss.approaching)
   restored.step(dt, { x: 1 })
-  assert.ok(Math.abs(restored.boss.x - boss.x - boss.speed * dt) < 1e-7)
+  assert.ok(
+    Math.abs(Math.hypot(restored.boss.x - boss.x, restored.boss.y - boss.y) - boss.speed * dt) <
+      1e-7,
+  )
   save.bossEntry.age = run.time + 2
   assert.throws(() => loadExpedition(save), /Invalid expedition save/)
 })

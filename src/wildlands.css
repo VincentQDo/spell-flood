@@ -131,6 +131,16 @@ body:not([data-screen='play']) #fps {
   border: 3px solid #637bae;
   outline: 3px solid #0c1033;
 }
+.map-stone {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: #c6daedaa;
+  stroke: #10112e;
+  stroke-width: 9;
+}
 .atlas-pin {
   position: absolute;
   transform: translate(-50%, -50%);

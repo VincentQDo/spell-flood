@@ -1,4 +1,14 @@
-# Orin’s Moonwell Rod · 2.8
+# Orin’s Moonwell Rod · 2.10
+
+The coverage and damage probes below preserve the original 2.8 measurements. The [reward trace](#one-runs-reward-trace) uses the 2.10 campaign.
+
+## Reading the new ranks
+
+- **Amplify** keeps the save key `magnify`. Rank V adds 75% to bolt width and 25% to explosion radius. A wider bolt can clip more enemies with Pierce. The radius bonus applies to Blast, Singularity, Chain Reaction and Corpse Detonation. It adds no explosion by itself.
+- **Velocity** adds 15% speed and 5% range per rank. Orin begins with one rank. Three ranks split across Velocity, Pierce and Recall add a second gate to Backdraft when it unlocks at level 3. Three combined ranks across Power, Ember and Blast give Comet Well a wider area and up to eight targets from level 7.
+- **Ricochet** spends one bounce per wall reflection or nearby redirect. A wall gives a full-power bank shot. On impact or at the end of the bolt's range, a fresh nearby target can receive a 65% power redirect. Pierce defers those redirects until full range. The reduction does not compound, and wall reflections and Recall restore full power.
+- **Precision** joins new offers at 15% critical chance. Critical Strike III or Critical Strike II plus Celestial Rain both qualify. Each rank adds 0.25× to the base 2× critical multiplier. Existing ranks remain active. Upgraded saves can claim their original pending hand even at 5% crit.
+- **Absolute Zero** adds 20 percentage points to Frost’s 12 per rank, reaching 80% at Frost V. Frozen enemies shatter on death. **Event Horizon** releases Fragmentation’s shards when the orbit ends.
 
 ## What a rank buys
 
@@ -63,30 +73,36 @@ One edge case merits tracking. At exactly 450 units, Haste I loses 2.1% total da
 
 ## One run’s reward trace
 
-This isolated reward test starts at seed 42 with Fork I and Velocity I. It clears the timer without kills, always picks the first card, and saves and reloads after every claim. Keeping XP at zero makes every rank in the table attributable to a wave. The full test in `src/rewards.test.js` carries the same build through wave 18.
+The 2.10 test in `src/rewards.test.js` starts at seed 42 with Fork I and Velocity I. It sets the kill and boss counters directly, skips XP and Sigils, always picks the first card, then saves and reloads. This isolates the wave cards from combat and level-up choices.
 
 | Wave | Offered cards | Claimed rank |
 | ---: | --- | --- |
-| 1 | Haste · Quickstep · Velocity | Haste I |
-| 2 | Critical Strike · Quickstep · Magnify | Critical Strike I |
+| 1 | Haste · Quickstep · Amplify | Haste I |
+| 2 | Critical Strike · Quickstep · Power | Critical Strike I |
 | 3 | Moon Gate · Second Light · Crown of Embers | Moon Gate I |
-| 4 | Critical Strike · Quickstep · Magnify | Critical Strike II |
-| 5 | Critical Strike · Vitality · Magnify | Critical Strike III |
+| 4 | Haste · Quickstep · Velocity | Haste II |
+| 5 | Power · Vitality · Haste | Power I |
 | 6 | Twin Comet · Second Light · Winter Halo | Twin Comet I |
-| 7 | Precision · Quickstep · Magnify | Precision I |
-| 8 | Critical Strike · Agility · Magnify | Critical Strike IV |
+| 7 | Critical Strike · Quickstep · Haste | Critical Strike II |
+| 8 | Critical Strike · Agility · Power | Critical Strike III |
 | 9 | Second Light · Winter Halo · Crown of Embers | Second Light I |
-| 10 | Haste · Agility · Velocity | Haste II |
-| 11 | Precision · Vitality · Magnify | Precision II |
+| 10 | Haste · Agility · Precision | Haste III |
+| 11 | Precision · Vitality · Power | Precision I |
 | 12 | Moon Gate · Twin Comet · Second Light | Moon Gate II |
+| 13 | Power · Agility · Velocity | Power II |
+| 14 | Power · Quickstep · Critical Strike | Power III |
+| 15 | Moon Gate · Twin Comet · Second Light | Moon Gate III |
+| 16 | Precision · Agility · Quickstep | Precision II |
+| 17 | Haste · Quickstep · Critical Strike | Haste IV |
+| 18 | Moon Gate · Twin Comet · Second Light | Moon Gate IV |
 
-The first nine clears take Orin from 1.00 to 1.12 primary casts per second, 0% to 20% critical chance, and 2× to 2.25× critical damage. The third Mythic is already equipped at the victory checkpoint. Continuing to wave 10 preserves all three. Wave 12 raises Moon Gate from 11 to 13 power without adding a projectile or another gate. A fresh run goes back to the two starter ranks.
+At victory on wave 15, this build casts 1.36 times per second with 15% critical chance and 2.25× critical damage. Moon Gate rises from 11 to 15 to 19 power. Continuing into Endless preserves all three Mythics and raises Moon Gate to 21 on wave 18. A fresh run starts with the two rod ranks again.
 
 ### When a pool runs out
 
 - **XP** rolls the first slot and fills the others with Normals. Rerolls keep the previous slot tiers. A depleted tier falls back to Rare, then Normal, then Unique. Levels 50 and 100 use the remaining Uniques first. Every draw excludes capped cards and repeated IDs. No XP card appears once every rank is capped.
-- **Ordinary clears** try a damage or cadence rank, a defensive or mobility rank, then a bolt size or speed rank. An empty group gives its slot to any other Normal. Further slots go to Rares and finally improvements to equipped Mythics. Precision needs Critical Strike or Celestial Rain. If a converted build has no eligible ranks and no Mythics, Rod Mastery adds one percentage point to base rod damage for this run.
-- **Boss clears** offer a new Mythic while an empty slot remains. The draft samples each available style, then fills from distinct unowned items. With three slots filled, each third wave offers +2 power to one equipped Mythic.
+- **Ordinary clears** try an attack rank and a defensive or mobility rank. The third card first looks for a rank that completes a side spell link. Otherwise it draws from a pool weighted by the build. For example, Blast favors Amplify, Recall favors Velocity and Second Light favors Quickstep. Cards never repeat within one hand. Empty slots fill with other Normals, then Rares, then improvements to equipped Mythics. When no rank or Mythic remains, Rod Mastery adds one percentage point to base rod damage. Timed campaigns saved before 2.10 keep their original seeded wave draws.
+- **Boss clears** offer a new Mythic while an empty slot remains. The draw samples each available style, then fills from distinct unowned items. With three slots filled, every third wave grants one refinement. The first two refinements per Mythic each add 35% of its base power rounded to an integer. Later ranks add 2 power each.
 
 ## Reproduction
 

@@ -8,6 +8,7 @@ import { Wildlands } from './wildlands.js'
 import { maxRanks, modIds } from './modifiers.js'
 import { enableProgress, setModifiers } from './progression.js'
 import { castCraft, castWeapon, skillHit, tickCraft } from './spellcraft.js'
+import { solid } from './terrain.js'
 
 function arena(ranks, seed = 2) {
   const run = new Run(seed)
@@ -23,6 +24,7 @@ function advance(run, ticks) {
   for (let i = 0; i < ticks; i++) run.moveShots(1 / 60)
 }
 const bursts = (run) => run.events.filter((e) => e.type === 'burst' && e.rune === 'blast')
+const bounces = (run) => run.events.filter((e) => e.type === 'element' && e.rune === 'ricochet')
 const json = (v) => JSON.parse(JSON.stringify(v))
 
 test('Fork fires three immediate returning bolts and one more per added rank', () => {
@@ -156,6 +158,170 @@ test('Ricochet spends its wall bounces before Recall and Event Horizon completes
   assert.equal(run.shots.length, 0)
 })
 
+test('the Moonwell gate reflects a piercing blast at the face and protects foes behind it', () => {
+  const run = new Campaign()
+  setModifiers(run, { pierce: 1, ricochet: 1, recall: 1, blast: 1, velocity: 5 })
+  const front = dummy(run, 4096, 2800)
+  const behind = dummy(run, 4096, 2100)
+  castCraft(run, -Math.PI / 2, run.player, 1, true)
+  const shot = run.shots[0]
+  // A single long step would pass through the entire gate without a sweep.
+  run.moveShots(0.4)
+  assert.equal(shot.y, 2488 + shot.r)
+  assert.ok(shot.vy > 0)
+  assert.equal(shot.craft.walls, 0)
+  assert.equal(front.maxHp - front.hp, 40 + 29)
+  assert.equal(bursts(run).at(-1).y, shot.y)
+  advance(run, 120)
+  assert.equal(bounces(run).length, 1)
+  assert.equal(run.events.filter((e) => e.type === 'gate').length, 1)
+  assert.equal(behind.hp, behind.maxHp)
+  assert.equal(front.maxHp - front.hp, 40 + 29 + 40 + 7)
+  assert.equal(run.shots.length, 0)
+})
+
+test('angled wall bounces preserve tangential speed and blocked Recall cannot cross a gate', () => {
+  const run = new Campaign()
+  setModifiers(run, { ricochet: 1, recall: 1 })
+  castCraft(run, -Math.PI / 2 + 0.1)
+  const shot = run.shots[0]
+  const { vx, vy } = shot
+  advance(run, 33)
+  assert.equal(shot.vx, vx)
+  assert.equal(shot.vy, -vy)
+  advance(run, 44)
+  assert.equal(shot.craft.phase, 'back')
+  Object.assign(run.player, { x: 4096, y: 2100 })
+  advance(run, 60)
+  assert.equal(run.shots.length, 0)
+  assert.equal(shot.y, 2488 + shot.r)
+})
+
+test('Ricochet redirects twice to fresh enemies, then Recalls with full damage after reload', () => {
+  const run = new Campaign()
+  setModifiers(run, { ricochet: 2, recall: 1, blast: 1 })
+  dummy(run, 4300, 3072)
+  dummy(run, 4300, 3310)
+  dummy(run, 4550, 3300)
+  dummy(run, 4580, 3460)
+  castCraft(run, 0)
+  advance(run, 12)
+  const save = json(run.saveCampaign())
+  const loaded = Campaign.loadCampaign(save)
+  assert.deepEqual(json(loaded.saveCampaign()), save)
+  save.battle.shots[0].craft.redirected = 'yes'
+  assert.throws(() => Campaign.loadCampaign(save))
+  for (const game of [run, loaded]) {
+    advance(game, 22)
+    assert.equal(game.shots[0].craft.phase, 'back')
+    dummy(game, 4300, 3180)
+    advance(game, 20)
+    assert.equal(game.shots.length, 0)
+    // The returning blast also splashes the first two foes inside their
+    // campaign splash windows. It never redirects to the fourth foe.
+    assert.deepEqual(
+      game.enemies.map((e) => e.maxHp - e.hp),
+      [38, 26, 22, 0, 34],
+    )
+  }
+  assert.equal(bounces(run).length, 2)
+})
+
+test('Pierce continues through open ground and redirects only at maximum range', () => {
+  const run = new Campaign()
+  Object.assign(run.player, { x: 5300, y: 2900 })
+  setModifiers(run, { pierce: 1, ricochet: 1 })
+  const first = dummy(run, 5700, 2900)
+  const second = dummy(run, 5800, 2900)
+  const far = dummy(run, 6950, 3140)
+  castCraft(run, 0)
+  advance(run, 135)
+  assert.equal(bounces(run).length, 1)
+  assert.ok(Math.abs(bounces(run)[0].x - (5300 + 970 * run.spellReach)) < 1e-6)
+  assert.deepEqual(
+    [first, second, far].map((e) => e.maxHp - e.hp),
+    [20, 20, 13],
+  )
+  assert.equal(run.shots.length, 0)
+})
+
+test('neither Orbit nor Knockback can move a body through the Moonwell foundation', () => {
+  const run = new Campaign()
+  Object.assign(run.player, { x: 4096, y: 2580 })
+  setModifiers(run, { orbit: 5, knockback: 3 })
+  const target = dummy(run, 4096, 2530)
+  skillHit(run, target, 20, '#fff', run.player)
+  assert.ok(target.y < 2530)
+  assert.equal(solid(target.x, target.y, target.r), false)
+  for (let i = 0; i < 70; i++) {
+    advance(run, 1)
+    assert.ok(run.shots.every((s) => s.y >= 2488 + s.r))
+  }
+})
+
+test('Moon Gate and its echo open on the reachable face when a foe backs onto a wall', () => {
+  const run = new Campaign()
+  run.rewards.ranks.gate = 1
+  run.weaponCasts = 4
+  setModifiers(run, { echo: 1 })
+  const target = dummy(run, 4096, 2580)
+  castWeapon(run, target)
+  const gate = run.shots.find((s) => s.craft.mythic === 'gate')
+  assert.equal(gate.y, 2488 + gate.r)
+  advance(run, 22)
+  assert.equal(target.maxHp - target.hp, 11 + 7)
+})
+
+test('each returning bolt releases its shards exactly once as Event Horizon expires', () => {
+  const run = new Campaign()
+  setModifiers(run, { recall: 1, horizon: 1, fragmentation: 3 })
+  dummy(run, 4330, 3072)
+  castCraft(run, 0)
+  advance(run, 80)
+  assert.deepEqual(
+    run.shots.map((s) => s.craft.phase),
+    ['horizon'],
+  )
+  advance(run, 10)
+  assert.equal(run.shots.length, 6)
+  assert.ok(run.shots.every((s) => s.kind === 'fork' && !s.craft))
+  advance(run, 60)
+  assert.equal(run.shots.length, 0)
+})
+
+test('Absolute Zero adds its freeze chance on top of every Frost rank', () => {
+  for (const frost of [0, 1, 5]) {
+    const run = arena({ absolute: 1, frost }, 9000)
+    const target = dummy(run, 850, 366, 1e6)
+    let frozen = 0
+    for (let i = 0; i < 1024; i++) {
+      target.frozen = target.chill = 0
+      run.uid++
+      skillHit(run, target, 1, '#fff', run.player)
+      if (target.frozen > 0) frozen++
+    }
+    assert.ok(Math.abs(frozen / 1024 - (0.2 + 0.12 * frost)) < 0.05)
+  }
+})
+
+test('Velocity adds range and Amplify expands real Blast hits, including wall impacts', () => {
+  for (const rank of [0, 1, 2, 3, 4, 5]) {
+    const run = new Campaign()
+    setModifiers(run, { velocity: rank, magnify: rank, blast: 1 })
+    castCraft(run, -Math.PI / 2)
+    const s = run.shots[0]
+    assert.ok(Math.abs(s.speed * s.life - 970 * run.spellReach * (1 + 0.05 * rank)) < 1e-6)
+    const radius = 76 * run.spellReach * (1 + 0.05 * rank)
+    const witness = dummy(run, 4096 + radius, 2640)
+    witness.x = 4096 + 0.6 * (radius + witness.r - 1)
+    witness.y = 2488 + s.r + 0.8 * (radius + witness.r - 1)
+    run.grid.move(witness)
+    advance(run, 40)
+    assert.equal(bursts(run)[0].r, radius)
+    assert.equal(witness.maxHp - witness.hp, 14)
+  }
+})
+
 test('Echo repeats Mirror after 0.3 s. Every fifth primary volley is overcharged', () => {
   const run = arena({ fork: 1, mirror: 1, echo: 1, overcharge: 1 })
   castCraft(run, 0)
@@ -173,7 +339,7 @@ test('Echo repeats Mirror after 0.3 s. Every fifth primary volley is overcharged
   assert.equal(run.craftState.casts, 5)
 })
 
-test('Velocity, Magnify, Power, critical damage, Celestial Rain and Knockback stack', () => {
+test('Velocity, Amplify, Power, critical damage, Celestial Rain and Knockback stack', () => {
   const run = arena({
     velocity: 4,
     magnify: 2,
@@ -376,6 +542,8 @@ test('every rank hits a stationary or crossing body at near and far range and on
         for (const speed of [0, 250]) {
           for (const type of ['bat', 'brute', 'king']) {
             const run = new Campaign(54)
+            // Keep all three crossing lanes clear of the Moonwell pillars.
+            Object.assign(run.player, { x: 5300, y: 2900 })
             setModifiers(run, { fork, velocity: 1 })
             const x = Math.cos(angle),
               y = Math.sin(angle)

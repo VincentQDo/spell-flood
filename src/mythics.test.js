@@ -43,6 +43,9 @@ test('all six Mythics can occupy any slot, with one candidate per remaining styl
           const run = equipped(ids.slice(0, i))
           run.wave += 2
           run.rewards.claimed = run.wave - 1
+          run.prepareSchedule()
+          run.kills = run.killGoal + 1
+          run.bossSpawns = 1
           run.clearWave()
           let found = false
           for (let seed = 1; seed <= 30; seed++) {

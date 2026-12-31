@@ -93,7 +93,7 @@ export function spellWake(style) {
 export function fusionForShot(s, style) {
   if (!style || !fullBolt(s)) return null
   const id = s.craft.primary
-  return id && id !== style.weapon.id ? style.forWeapon?.(id) ?? style : style
+  return id && id !== style.weapon.id ? (style.forWeapon?.(id) ?? style) : style
 }
 
 // During a gear change there may be three weapons in flight on one hero.
@@ -132,7 +132,7 @@ export class HorizonArt {
     } else {
       const dot = this.x * s.vx + this.y * s.vy
       const cross = this.x * s.vy - this.y * s.vx
-      slot = (12 + Math.round(12 * Math.atan2(cross, dot) / tau)) % 12
+      slot = (12 + Math.round((12 * Math.atan2(cross, dot)) / tau)) % 12
     }
     if (this.filled & (1 << slot)) return
     this.filled |= 1 << slot
@@ -146,19 +146,30 @@ export class HorizonArt {
     if (n >= 6) {
       const s = this.slots[0]
       const r = Math.hypot(s.x - player.x, s.y - player.y)
-      c.beginPath()
-      c.arc(player.x, player.y, r, 0, tau)
-      c.strokeStyle = style.wake
-      c.lineWidth = 2
-      c.globalAlpha = calm ? 0.25 : 0.46
-      c.stroke()
+      // Only outline an actual circle. Terrain can contract part of the orbit.
+      let round = true
+      for (let i = 1; i < n; i++) {
+        const p = this.slots[i]
+        if (Math.abs(Math.hypot(p.x - player.x, p.y - player.y) - r) > 1) {
+          round = false
+          break
+        }
+      }
+      if (round) {
+        c.beginPath()
+        c.arc(player.x, player.y, r, 0, tau)
+        c.strokeStyle = style.wake
+        c.lineWidth = 2
+        c.globalAlpha = calm ? 0.25 : 0.46
+        c.stroke()
+      }
     }
     c.globalAlpha = calm ? 0.83 : 1
     for (let i = 0; i < n; i++) {
       const s = this.slots[i]
       c.save()
       c.translate(s.x, s.y)
-      const size = Math.min(15, Math.max(9, s.r * 0.68))
+      const size = Math.min(21, Math.max(9, s.r * 0.68))
       spike(c, 0, size, size * 0.6, style.rim)
       c.rotate(Math.PI)
       spike(c, 0, size, size * 0.6, style.rim)
@@ -351,7 +362,8 @@ export function drawShot(c, s, sheet, t, calm, glow, style, wake, trim = 0) {
   const index = fusion?.sheet ? 0 : rows.indexOf(fusion?.weapon.art ?? school)
   const x = Math.round(s.x),
     y = Math.round(s.y)
-  const size = Math.round(s.hostile ? Math.min(42, 22 + s.r * 1.55) : Math.min(64, 18 + s.r * 2.32))
+  // Even a reflected bolt at Amplify V (r = 29.75) keeps a distinct head.
+  const size = Math.round(s.hostile ? Math.min(42, 22 + s.r * 1.55) : Math.min(88, 18 + s.r * 2.32))
   const angle =
     s.orbitTime > 0
       ? s.angle + (1 - s.orbitTime / 0.84) * tau + Math.PI / 2

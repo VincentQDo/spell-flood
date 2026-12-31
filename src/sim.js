@@ -18,10 +18,14 @@ import {
   rematch,
   startSweep,
 } from './bossPatterns.js'
+import { clipPath, freeBody, slideBody, wallHit } from './terrain.js'
+import { detour } from './navigation.js'
 import { approach, encounterView, outside } from './arrivals.js'
 import { HEROES, activateSkill, tickSkill, resetSkill } from './heroes.js'
 import { weaponFor, weaponInterval } from './weapons.js'
 import {
+  boltRange,
+  boltRadius,
   boltSpeed,
   castCraft,
   castWeapon,
@@ -423,7 +427,10 @@ export class Run {
   }
 
   reindex() {
-    this.grid?.rebuild(this.enemies)
+    if (!this.grid) return
+    freeBody(this.player, PLAYER_EDGE)
+    for (const e of this.enemies) freeBody(e)
+    this.grid.rebuild(this.enemies)
   }
 
   // Candidates are a broad phase. Callers check live HP and exact distance.
@@ -544,6 +551,7 @@ export class Run {
     if (scrolling && data.version === 7 && data.finalWave !== undefined) {
       check(data.finalWave === FINAL_WAVE)
       run.finalWave = data.finalWave
+      run.objectives = data.objective !== undefined
     }
     if (Challenge) check(trial ? run.trial : run.rift)
     const initial = run.upgrades.length
@@ -560,11 +568,11 @@ export class Run {
       check(list(data.choices, 0) || (reward && wave < 9 && list(data.choices, 3)))
     } else check(list(data.upgrades, initial + wave - 1) && list(data.choices, reward ? 3 : 0))
     check(run.upgrades.every((u, i) => u.id === data.upgrades[i]))
-    if (reward && !trial) {
+    if (reward && !trial && !run.objectives) {
       const earliest =
         run.finalWave === FINAL_WAVE ? (huntStart(wave) ?? waveDuration(wave)) : run.duration
       check(finite(time, earliest - EPSILON, Number.MAX_SAFE_INTEGER))
-    } else check(live ? finite(time, 0, Number.MAX_SAFE_INTEGER) : time === 0)
+    } else check(live || reward ? finite(time, 0, Number.MAX_SAFE_INTEGER) : time === 0)
     check(finite(elapsed, time - EPSILON, Number.MAX_SAFE_INTEGER))
     for (const id of data.upgrades.slice(initial)) {
       const perk = PERKS.find((u) => u.id === id)
@@ -752,6 +760,7 @@ export class Run {
     // Reserve their optional fields in a fixed order so an element, a shrine
     // pulse or a charge does not change the object's shape halfway through.
     if (this.grid) {
+      freeBody(e)
       e.approaching = false
       e.homeland = regionAt(x, y) // Fixed at spawn. Presentation only, independent of gameplay RNG.
       e.cell = e.slot = 0
@@ -769,7 +778,7 @@ export class Run {
   step(dt, input = {}) {
     if (this.status !== 'playing' || !(dt > 0)) return
     // A manual cast may have killed the boss between simulation ticks.
-    if (this.player.hp > 0 && this.huntWon) return this.clearWave()
+    if (this.player.hp > 0 && (this.huntWon || this.quotaWon)) return this.clearWave()
     this.time += dt
     this.elapsed += dt
     while (
@@ -781,6 +790,7 @@ export class Run {
         break
       }
     }
+    this.directCampaign?.(dt)
     this.moveHero(dt, input)
     if (this.skill > 0 || this.skillActive > 0) tickSkill(this, dt)
     tickElements(this, dt)
@@ -803,8 +813,10 @@ export class Run {
       this.emit('dead', this.player)
     } else if (
       this.huntWon ||
+      this.quotaWon ||
       this.timerWon ||
-      (this.time + EPSILON >= this.duration &&
+      (!this.killGoal &&
+        this.time + EPSILON >= this.duration &&
         !this.enemies.length &&
         this.spawnIndex === this.schedule.length)
     ) {
@@ -848,8 +860,15 @@ export class Run {
     p.moving = !!(length || p.dash)
     const speed = p.dash > 0 ? (this.grid ? 1140 : 870) : this.walkSpeed * Math.min(1, length)
     const b = this.bounds
+    const oldX = p.x,
+      oldY = p.y
     p.x = clamp(p.x + p.dx * dt * speed, b.px, b.px2)
     p.y = clamp(p.y + p.dy * dt * speed, b.py, b.py2)
+
+    if (this.grid && p.moving) {
+      slideBody(p, oldX, oldY)
+      p.moving = Math.abs(p.x - oldX) + Math.abs(p.y - oldY) > 0.001
+    }
 
     // Carry fractional frame time through an accepted release. Waiting for
     // a target or for projectile capacity never banks a burst of casts.
@@ -883,11 +902,19 @@ export class Run {
     return best
   }
 
-  weaponTarget(range = 970 * this.spellReach) {
+  weaponTarget(range = boltRange(this)) {
     const { x, y } = this.player
     // An old trailing pack must not draw casts off the narrow side of a
     // phone screen or trigger awakened stars across the entire continent.
-    if (this.grid) return this.grid.nearest(x, y, null, range, encounterView(this))
+    if (this.grid) {
+      const view = encounterView(this)
+      // Prefer room for a whole bolt. A foe pressed to the same wall
+      // can still take a glancing hit on its near side.
+      return (
+        this.grid.nearest(x, y, null, range, view, boltRadius(this)) ??
+        this.grid.nearest(x, y, null, range, view, 6)
+      )
+    }
     return this.nearest(x, y, null, range)
   }
 
@@ -953,6 +980,10 @@ export class Run {
       s.life -= dt
       if (s.hostile) {
         if (s.life <= 0) continue // Owner was defeated earlier this tick.
+        if (this.grid && wallHit(s.x, s.y, s.x + s.vx * dt, s.y + s.vy * dt, s.r)) {
+          s.life = 0
+          continue
+        }
         s.x += s.vx * dt
         s.y += s.vy * dt
         if (inRange(s.x, s.y, p, s.r)) {
@@ -1016,6 +1047,10 @@ export class Run {
         const angle = Math.atan2(p.y - s.y, p.x - s.x)
         s.vx = s.speed * Math.cos(angle)
         s.vy = s.speed * Math.sin(angle)
+      }
+      if (this.grid && wallHit(s.x, s.y, s.x + s.vx * dt, s.y + s.vy * dt, s.r)) {
+        s.life = 0
+        continue
       }
       s.x += s.vx * dt
       s.y += s.vy * dt
@@ -1186,6 +1221,7 @@ export class Run {
         const marker = { ...a, progress }
         if (e.pattern === 'flare') marker.flare = true
         if (this.world) {
+          if (a.kind === 'arrow') clipPath(marker)
           marker.originX = e.x
           marker.originY = e.y
           marker.source ??= e.type
@@ -1229,7 +1265,8 @@ export class Run {
       const travel = Math.min(max, edgeX > 0 ? edgeX : Infinity, edgeY > 0 ? edgeY : Infinity)
       const tx = e.x + e.dx * travel
       const ty = e.y + e.dy * travel
-      e.aim.push({ kind, x: e.x, y: e.y, tx, ty, r: e.r })
+      const path = { kind, x: e.x, y: e.y, tx, ty, r: e.r }
+      e.aim.push(world ? clipPath(path) : path)
     } else if (kind === 'arrow') {
       const half = monarch ? (enraged ? 5 : 3) : boss(e) ? 2 : 0
       for (let i = -half; i <= half; i++) {
@@ -1326,6 +1363,13 @@ export class Run {
       const x = p.x - e.x,
         y = p.y - e.y
       const squared = x * x + y * y
+      const pack = type === 'wisp' || type === 'bat'
+      if (detour(e, p, pack ? 480 : 890)) {
+        const step = dt * e.speed * (e.slow ? (boss(e) ? 0.63 : 0.38) : 1)
+        e.x += e.dx * step
+        e.y += e.dy * step
+        return
+      }
       // A previous encounter does not let a caster start new attacks
       // from behind the camera. Committed attacks still finish normally.
       if (squared > 1120 ** 2 || (this.entryView && outside(this.entryView, e.x, e.y, 0))) {
@@ -1441,6 +1485,17 @@ export class Run {
         e.attackCD -= dt
         this.pursue(e, dt)
       }
+      if (this.grid) {
+        if (e.type === 'burrower' && e.state === 'rest') freeBody(e)
+        else if (
+          (oldX !== e.x || oldY !== e.y) &&
+          slideBody(e, oldX, oldY) &&
+          e.state === 'charge'
+        ) {
+          e.state = 'rest'
+          e.timer = 0.68
+        }
+      }
       e.x = clamp(e.x, bounds.ex, bounds.ex2)
       e.y = clamp(e.y, bounds.ey, bounds.ey2)
       // A burrow exit is a teleport. Feeding its displacement into the next
@@ -1493,7 +1548,7 @@ export class Run {
     const p = this.player
     // A burn or reflected projectile can finish a hunt before a later
     // collision in the same tick. Escaping guards cannot take the kill back.
-    if (p.hp <= 0 || this.huntWon) return
+    if (p.hp <= 0 || this.huntWon || this.quotaWon) return
     if (p.invuln > 0) {
       // One bonus per dash, only during the short active movement window.
       if (p.dash > 0 && !p.dodged) {
@@ -1536,10 +1591,19 @@ export class Run {
     }
   }
 
+  closeBoss(e) {
+    return (
+      this.killGoal &&
+      boss(e) &&
+      (e.x - this.player.x) ** 2 + (e.y - this.player.y) ** 2 <= 400 ** 2
+    )
+  }
+
   damage(e, power, color, shot, critical = false) {
     if (e.hp <= 0 || e.approaching) return
     if (this.mods) power *= 1 + POWER_PER_RANK * this.mods.power
     if (this.rewards) power *= rewardDamage(this)
+    if (this.closeBoss(e)) power *= 1.15
     if (this.surgeWave) power *= 1 + surgePercent(this) / 100
     power = mobDamage(this, e, power)
     if (this.grid && this.sitePower) power *= 1.2

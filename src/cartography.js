@@ -1,3 +1,4 @@
+import { walls } from './terrain.js'
 import { destination } from './sites.js'
 import { icon } from './icons.js'
 
@@ -134,11 +135,12 @@ export function atlas(run, { btn, close }) {
  <h2>World map</h2>
  <p>${tip}</p>
  <div class="world-layout fill"><div class="world-chart">
+   <svg aria-hidden="true" class="map-stone" viewBox="0 0 8192 6144">${walls.map((w) => `<rect x="${w.left}" y="${w.top}" width="${w.right - w.left}" height="${w.bottom - w.top}"/>`).join('')}</svg>
    <div class="view-box" style="${pos(v)};width:${(100 * v.w) / run.world.width}%;height:${(100 * v.h) / run.world.height}%"></div>
    ${run.sites.map(pin).join('')}
    <i class="you" style="${pos(run.player)}"></i>
  </div>
  <div class="places">${run.sites.map(legend).join('')}</div></div>
- <p>Choose a shrine to track it. The gold dot marks your position.</p>
+ <p>Tap a shrine to track it. Gold marks Orin. Pale stones block movement and shots.</p>
  <div class="row">${run.beacon >= 0 ? btn('pin-auto', 'Nearest shrine', 'swap') : ''}${btn('back', 'Resume', 'play', 'gold')}</div>`
 }

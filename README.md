@@ -1,8 +1,10 @@
-# Spell Flood 2.9.1 · Room to Run
+# Spell Flood 2.10.0 · The Hunt
 
 Guide **Orin** through 15 waves, defeat the Ash King and see how far your spell carries you in Endless. Or jump straight into **Sandbox** and try a fully upgraded build.
 
 Both modes use the **Moonwell Rod**, one pool of 34 modifiers and the same 8192 × 6144 world. The camera follows Orin at a fixed **0.75×**. Rotate your phone to change the shape of the view. Enemies and bosses now have larger silhouettes. The thin ring at a boss’s feet shows where contact hurts.
+
+**Coming from 2.9?** Resume keeps your wave timers, current cards and progress. Start a fresh Campaign for kill objectives, the close-range boss bonus and new wave drafts. Walls and projectile changes apply in both modes. [See the phone tests and campaign results](tests/hunt/README.md).
 
 **Coming from 2.8?** Continuing a saved campaign keeps the original nine-wave route, including its boss timing and victory. Start a fresh Campaign for the five boss hunts and the new rewards. [See the playtest results](tests/bounties/README.md).
 
@@ -51,7 +53,7 @@ Open the hosted game over HTTPS. On the title screen, **Offline ready** means th
 - **Android** — In Chrome, use **Install app** or **Add to Home screen**. The game also offers **Settings → Saves → Install game** when the browser supplies an installation prompt.
 - **Fullscreen** — The battlefield adapts to the available phone viewport in portrait and landscape. The mobile camera follows your hero, and controls account for cutouts and the home indicator. Use the fullscreen button where supported. Launching the installed app from the home screen also removes the browser toolbar. The operating system controls any remaining system bars.
 - **Touch** — Drag anywhere away from buttons with one thumb. Use the other to dash or cast your skill. Switching apps pauses combat.
-- **Offline repairs and updates** — If a download is incomplete, tap the status below the title menu and choose **Retry download** while connected. To upgrade, stay online until the badge says **Update ready**. Close every Spell Flood tab and the installed copy. Reopen the game and check for **v2.9.1** and **Offline ready**. If the old version still appears, let the download finish before closing and reopening again.
+- **Offline repairs and updates** — If a download is incomplete, tap the status below the title menu and choose **Retry download** while connected. To upgrade, stay online until the badge says **Update ready**. Close every Spell Flood tab and the installed copy. Reopen the game and check for **v2.10.0** and **Offline ready**. If the old version still appears, let the download finish before closing and reopening again.
 
 The service worker caches the code, art, fonts, music and sound effects in Cache Storage. Saves use localStorage. Some phones give the installed app a separate storage area. Before installing, export a backup in **Settings → Saves**, then import it from the installed game's title screen if needed.
 
@@ -95,6 +97,15 @@ For extra pressure, open **Orin** on the title screen. Each optional pact adds 3
 | Cold Iron | Ironhorns and Hollow bows resist 40% of damage until slowed or chilled. | 15% |
 | Drought | Between-wave healing stops. Collect hearts and visit Sunpetal Vale during battle. | 15% |
 
+## Taking cover
+
+The five gates, standing masonry, stone plinths and large pillars block movement and bolts. Check the pale shapes on the world map. Ground markings, low rubble, plants and glowing shrine centers stay open. At close range a stone edge glows gold, or turquoise if you have Ricochet.
+
+- Drag along a face to slide past it. Dash stops at stone. Leave room to turn.
+- Take cover from arrows and charges. Their warning lines stop at the wall. Ground strikes and area effects can reach around it.
+- Try **Pierce + Blast + Ricochet + Recall**. Lure a pack between Orin and the Moonwell gate just north of spawn. Piercing bolts hit on the way out, detonate against stone and can hit the pack again after bouncing. Keep the path back to Orin clear.
+- A rear gate for Backdraft or Moon Gate opens on the same side of a wall as its target.
+
 ## Escaping a pack
 
 [See the mobile playtest and comparison with 2.9.0](tests/pursuit/README.md)
@@ -108,7 +119,17 @@ Enemies walk in from beyond the camera at their own speed. Pulling away never sp
 
 ## Boss guide
 
-Survive the timer on the ten ordinary waves (36–54 seconds). Every third wave is a hunt. The clock counts down to the boss’s arrival. Follow the gold edge marker if you lose sight of the boss. Kill it to end the hunt immediately. In Endless, survive the timer and defeat all bosses. Surviving mobs flee without giving kills, XP or points.
+Fill the kill bar to clear an ordinary wave. Every third wave, filling it summons a boss. Follow the gold edge marker and distance readout, then defeat the boss to clear the wave immediately. Get within **4 m** to deal **15% more damage to the boss**. Look for the gold +15% DMG indicator. Remaining enemies flee without granting XP, points or kills.
+
+| Waves | First clear | Second clear | Summon boss |
+| --- | ---: | ---: | ---: |
+| 1–3 | 35 | 55 | 12 |
+| 4–6 | 90 | 105 | 24 |
+| 7–9 | 175 | 200 | 44 |
+| 10–12 | 215 | 230 | 45 |
+| 13–15 | 240 | 250 | 65 |
+
+In Endless, reach the goal **and defeat every boss**. The goal starts at 255 and grows by five each wave up to 320. A lone boss appears halfway through the goal. Pairs arrive at one third and two thirds.
 
 On Adept and Master from wave 12 onward, boss charges and marked ground attacks, including Crown Orbit, take **two hearts**. Shots and ordinary contact still take one. Wards absorb a full hit. Apprentice keeps one-heart hits. A frozen boss gets a short break between freezes. Chill still works.
 
@@ -126,9 +147,9 @@ On Adept and Master from wave 12 onward, boss charges and marked ground attacks,
 
 Every wave gives a choice that lasts **for the rest of this run**, including Endless. Clearing a wave pulls in outstanding XP first. Finish any level-up choices, take your wave reward, then move or dash when ready.
 
-**Ordinary clears** usually offer three ranks covering offense, survival or movement, and projectile size or speed. If one group runs out, another Normal can fill its place. Rares and improvements to equipped Mythics fill later gaps. Rod Mastery grants 1% base rod damage when all those pools are empty.
+**Ordinary clears** usually offer an attack rank, a survival or movement rank, and a third choice tailored to your build. When possible, that third choice finishes a side spell link that needs one more rank. If one group runs out, another Normal can fill its place. Rares and improvements to equipped Mythics fill later gaps. Rod Mastery grants 1% base rod damage when all those pools are empty.
 
-**Every hunt** opens a chest automatically. The Boss Sigil adds **8% to all damage** for the run. Five stack to +40% through Endless. Check your total in **Build → Boss Sigil**. Each boss kill also grants 1,000 bonus points and restores one spent reroll, up to three. The clear heals one heart unless Drought blocks healing.
+**Every hunt** opens a chest automatically. The Boss Sigil adds **8% to all damage** for the run. Five stack to +40% through Endless. Check your total in **Build → Boss Sigil**. Each boss kill also grants 1,000 bonus points and restores one spent reroll, up to three. The clear heals one heart. On the wave before a hunt and on the hunt itself, get one extra heart if your health is still at or below half your maximum, rounded up. Drought blocks both heals.
 
 **Waves 3, 6 and 9** each offer a new Mythic. When possible, the choices include a Rod, Dash and Starfall option. **Waves 12 and 15** let you refine one of your three Mythics. Ranks II and III each add 35% of the original power, rounded to the nearest point. You can focus both upgrades on one Mythic or split them. Later ranks add two power each.
 
@@ -145,7 +166,7 @@ Every wave gives a choice that lasts **for the rest of this run**, including End
 
 ## Levels, gems and guaranteed rewards
 
-In Campaign, defeated enemies drop XP gems. Get close to draw them in, or keep dodging and the gems will come to you. Clearing a wave collects the remaining gems. Ordinary gems give 1 XP, tougher enemies worth at least 40 points give 2, and bosses give 6. Collect any level-ups first, then choose your wave reward.
+In Campaign, defeated enemies drop XP gems. Get close to draw them in, or keep dodging and the gems will come to you. Clearing a wave collects the remaining gems. Ordinary gems give 1 XP, tougher enemies worth at least 40 points give 2, and bosses give 6. On ordinary waves, every seven kills grant 1 extra XP immediately. Collect any level-ups first, then choose your wave reward.
 
 Start at level 1. The next level costs **14 + 4 × your current level** XP, capped at 94 XP. Combat pauses for the choice. Pick one card to equip it immediately. Each run starts with **three rerolls** for level offers. A reroll preserves every card’s rarity and favors different cards when possible. The special pick-any and take-all rewards skip rerolls.
 
@@ -186,10 +207,10 @@ Open the XP bar to inspect ranks during a run, or see the catalog in the Grimoir
 | --- | ---: | --- |
 | Power | 10 | +12% damage per rank. |
 | Haste | 8 | +12% cast rate per rank. |
-| Velocity | 5 | +15% bolt speed per rank. |
-| Magnify | 5 | +15% bolt size per rank. |
+| Velocity | 5 | +15% bolt speed and +5% range per rank. |
+| Amplify | 5 | +15% bolt width and +5% explosion radius per rank. Wider hits help Pierce. Requires an explosion source for the radius bonus. |
 | Critical Strike | 10 | +5 percentage points of critical chance per rank. |
-| Precision | 5 | Add 0.25× damage per rank to the base 2× critical multiplier. Requires Critical Strike or Celestial Rain in Campaign drafts. |
+| Precision | 5 | Add 0.25× damage per rank to the base 2× critical multiplier. New offers require at least 15% critical chance, including Celestial Rain. |
 | Vitality | 5 | Gain a maximum heart and heal one heart. Drought blocks between-wave healing. |
 | Agility | 5 | +10% movement speed per rank. |
 | Quickstep | 5 | −10% dash cooldown per rank. |
@@ -203,7 +224,7 @@ Open the XP bar to inspect ranks during a run, or see the catalog in the Grimoir
 | Pierce | 1 | Pass through enemies and strike each once per leg. |
 | Blast | 5 | Explode on impact. Ranks widen the blast. In Campaign, overlapping explosions on the same foe deal 25% splash damage for 0.15 seconds after the first. |
 | Chain | 5 | Jump to one additional nearby enemy per rank. |
-| Ricochet | 5 | Bounce off a wall once per rank before returning or fading. |
+| Ricochet | 5 | Each rank adds one bounce. Walls reflect at full power. A hit or range limit can redirect to a fresh nearby enemy at 65% power. Pierce delays redirects until range. |
 | Homing | 3 | Steer toward enemies. Chain lightning that jumps to a marked enemy splits into three rays. |
 | Frost | 5 | Chilled foes take 20% more damage in Campaign and 50% more in Sandbox. Each rank adds 12 percentage points of freeze chance. |
 | Ember | 5 | Ignite targets. Burn damage increases with rank. |
@@ -220,14 +241,14 @@ Open the XP bar to inspect ranks during a run, or see the catalog in the Grimoir
 | Temporal Echo | Repeat the volley after 0.3 seconds at 60% power. |
 | Singularity | Pull enemies into explosions. Supplies a small blast without Blast. |
 | Corpse Detonation | Defeated enemies damage their neighbors. |
-| Absolute Zero | Frozen enemies shatter into five ice shards on death. Gives a 20% freeze chance without Frost. |
+| Absolute Zero | Frozen enemies shatter into five ice shards on death. Adds 20 percentage points to freeze chance, up to 80% with Frost V. |
 | Inferno | Spread fire from burning enemies. Can ignite one hit in three without Ember. |
 | Overcharge | Every fifth volley deals triple damage. |
 | Vampirism | Heal one heart per 600 actual damage while wounded, with an eight-second cooldown in Campaign and three seconds in Sandbox. |
 | Phantom Trail | Leave damaging afterimages along the flight path. |
 | Celestial Rain | Gain 5 percentage points of critical chance. Critical hits call down a strike from above. |
 | Chain Reaction | Enemies killed by explosions trigger a secondary blast. Supplies a small blast without Blast. |
-| Event Horizon | Returning bolts circle Orin once. A third can return without Recall. |
+| Event Horizon | Returning bolts circle Orin once. A third can return without Recall. Fragmentation releases shards when the orbit ends. |
 
 ## Sandbox
 
@@ -305,6 +326,8 @@ Use Node.js 22.12+ or 24 and npm. Run `npm ci`, then `npm run dev` for Vite with
 | `npm run test:rod` | Compare the starter with Fork, Haste and Power against several targets. |
 | `npm run test:bosses` | Verify boss warnings, phase changes, hit geometry and checkpoint continuity. |
 | `npm run test:pursuit` | Check the first crab hint, touch Starfall and a saved suppression effect against a running local build. |
+| `node tests/hunt-mobile.mjs` | Check touch collisions, Ricochet, boss tracking and save continuity against a running build. |
+| `node tests/hunt-balance.mjs 2100 40` | Replay 40 seeded phone campaigns and print one JSON record per run. |
 | `npm run test:pressure` | Simulate Campaign runs with different movement policies. |
 | `npm run test:upgrade -- /path/to/2.7/dist` | Check offline updates and rollback against a separately built 2.7 site. |
 | `npm run test:crowd` | Exercise Sandbox through the browser against a running server. Set `PREVIEW` for another URL and `CHROMIUM` for a custom browser path. |

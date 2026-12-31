@@ -254,6 +254,10 @@ function shot(s, id, types, targets, run, old) {
       seek: number(c.seek, 0, 0.1),
       separating: integer(c.separating, run.uid),
     }
+    if (c.redirected !== undefined) {
+      check(c.phase === 'out' && c.redirected === true)
+      out.craft.redirected = true
+    }
     if (c.mythic !== undefined) {
       check(!old && c.primary === undefined)
       out.craft.mythic = oneOf(c.mythic, ['gate', 'light', 'crown'])

@@ -1,5 +1,6 @@
 import { MYTHICS, mythicPower } from './mythics.js'
-import { castCraft, skillHit } from './spellcraft.js'
+import { boltRadius, castCraft, skillHit } from './spellcraft.js'
+import { gateAngle } from './terrain.js'
 
 // Only primary releases call rodMythics. Bonus, reflected and delayed casts
 // use castCraft directly, so they can never advance the rod or summon a gate.
@@ -30,7 +31,11 @@ export function rodMythics(run, attack) {
       x: Math.max(bounds.ex, Math.min(bounds.ex2, target.x + distance * Math.cos(facing))),
       y: Math.max(bounds.ey, Math.min(bounds.ey2, target.y + distance * Math.sin(facing))),
     }
-    const angle = Math.atan2(target.y - point.y, target.x - point.x)
+    // A target with its back to a ruin still gets the return fan. Place
+    // the gate and its echo on the reachable face instead of inside the wall.
+    const angle = run.world
+      ? gateAngle(target, point, facing, boltRadius(run))
+      : Math.atan2(target.y - point.y, target.x - point.x)
     if (fan(run, 'gate', point, angle))
       run.emit('gate', point, { rune: 'vortex', angle, color: MYTHICS.gate.color })
   }
