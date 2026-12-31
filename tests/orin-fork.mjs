@@ -15,6 +15,9 @@ const rows = []
 function probe(scene, ranks, range = 450) {
   const run = new Campaign(54)
   const p = run.player
+  // The central pillars block a crossing lane. Compare all loadouts in a
+  // clear stretch where the widest row of dummies fits without hitting ruins.
+  Object.assign(p, { x: 5300, y: 2900 })
   setModifiers(run, { velocity: 1, ...ranks })
   function dummy(type, x, y) {
     const foe = run.spawn(type, p.x + x, p.y + y)

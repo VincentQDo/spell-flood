@@ -38,12 +38,16 @@ function beforeClear(wave, seed = 331) {
   for (let n = 1; n < wave; n++) {
     run.time = run.duration
     run.elapsed += run.duration
+    run.kills += run.killGoal + run.leaders.length
+    run.bossSpawns = run.leaders.length
     run.clearWave()
     const prior = rewardOffer(run)
     assert.ok(claimReward(run, prior.choices[0]))
   }
   run.time = run.huntIndex >= 0 ? run.schedule[run.huntIndex].time : run.duration
   run.elapsed += run.time
+  run.kills += run.killGoal
+  run.bossSpawns = run.leaders.length
   run.player.hp = 2
   return run
 }
@@ -156,7 +160,7 @@ try {
   const dropped = await get('save')
   assert.equal(dropped.rewards.bounties, 1)
   assert.equal(dropped.spellbook.rerolls, 2)
-  assert.equal(dropped.kills, 1)
+  assert.equal(dropped.kills, duel.kills + 1)
   assert.ok(dropped.time < duel.duration)
   assert.equal(dropped.battle.enemies.length, 0)
   await fit('boss-loot', 390, 844)

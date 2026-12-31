@@ -53,6 +53,8 @@ test('tracking, site rewards, a travelling pulse and wave clocks survive saves a
   run.startWave()
   run.time = run.elapsed = run.duration
   run.spawnIndex = run.schedule.length
+  run.kills = run.killGoal
+  run.bossSpawns = 1
   for (const site of run.sites) {
     Object.assign(run.player, { x: site.x, y: site.y })
     tickSites(run, dt)
@@ -72,6 +74,7 @@ test('tracking, site rewards, a travelling pulse and wave clocks survive saves a
   tickSites(run, dt)
   assert.equal(run.boss.hp, hp)
   run.enemies = []
+  run.kills++
   run.player.x = 6030
   run.player.y = 5312
   run.clearWave()
@@ -206,10 +209,10 @@ test('late packs limit spare hearts without changing haste, Apprentice, or the l
   }
 })
 
-test('surviving the clock dismisses stragglers without awarding kills or extra XP', () => {
+test('a kill goal dismisses stragglers without awarding kills or extra XP', () => {
   const run = new Campaign()
-  run.time = run.elapsed = run.duration - dt
-  run.spawnIndex = run.schedule.length
+  run.time = run.elapsed = 7
+  run.kills = run.killGoal
   const { x, y } = run.player
   run.spawn('brute', x + 180, y)
   run.spawn('warder', x + 2600, y).approaching = true
@@ -222,17 +225,21 @@ test('surviving the clock dismisses stragglers without awarding kills or extra X
   assert.equal(run.kills, kills)
   assert.equal(run.xp, xp)
   assert.equal(run.score, score + 250)
+  assert.equal(run.time, 7)
   assert.equal(load(run).status, 'reward')
 })
 
-test('a living boss blocks timeout on hunts, legacy routes and multi-boss Endless waves', () => {
+test('a living boss blocks timeout on prior 2.8 and 2.9 routes, including multi-boss Endless', () => {
   for (const [final, wave] of [
     [15, 3],
     [9, 3],
     [15, 20],
   ]) {
-    const run = new Campaign()
-    run.finalWave = final
+    const old = save(new Campaign())
+    delete old.objective
+    if (final === 9) delete old.finalWave
+    const run = Campaign.loadCampaign(old)
+    assert.equal(run.killGoal, 0)
     run.wave = wave - 1
     run.startWave()
     run.time = run.elapsed = run.duration - dt
@@ -256,6 +263,7 @@ test('a living boss blocks timeout on hunts, legacy routes and multi-boss Endles
 
 test('death still wins on the last tick of an ordinary wave', () => {
   const run = new Campaign()
+  run.kills = run.killGoal
   run.time = run.elapsed = run.duration - dt
   run.spawnIndex = run.schedule.length
   run.player.hp = 0

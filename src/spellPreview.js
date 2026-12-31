@@ -3,7 +3,7 @@ import { HEROES } from './heroes.js'
 import { enableProgress } from './progression.js'
 import { tickElements } from './elements.js'
 import { weaponFor } from './weapons.js'
-import { modRanks } from './modifiers.js'
+import { modRanks, hasBlast, freezeChance } from './modifiers.js'
 import { drawSorcery } from './sorcery.js'
 import { worldFX } from './worldArt.js'
 import { BattleFeedback, paintLaunch, paintContact } from './combatFeel.js'
@@ -79,16 +79,20 @@ export function spellPreviewPanel(run, { close, btn }) {
   if (m.mirror) fans.push(count + ' more behind')
   if (m.echo) fans.push('Repeat after 0.3s')
   const traits = [
+    m.velocity && `+${m.velocity * 15}% speed, +${m.velocity * 5}% range`,
+    m.magnify && `+${m.magnify * 15}% width`,
     m.homing && 'Seek foes',
     m.pierce && 'Pierce targets',
     m.blast && 'Blast on hit',
+    m.magnify && hasBlast(m) && `+${m.magnify * 5}% Blast radius`,
     m.chain && 'Chain lightning',
     m.ember && 'Burn',
-    m.frost && 'Chill',
+    (m.frost || m.absolute) && `${freezeChance(m)}% freeze`,
     m.toxin && 'Poison',
-    m.ricochet && 'Bounce off walls',
+    m.ricochet && 'Wall bounce 100%, nearby foe 65%',
     m.recall && 'Return to you',
     m.horizon && (m.recall ? 'Orbit on catch' : 'May return and orbit'),
+    m.fragmentation && `${2 * m.fragmentation} shards on break`,
     m.overcharge && 'Triple damage on cast five',
   ].filter(Boolean)
   return `${close}
@@ -108,7 +112,7 @@ export function spellPreviewPanel(run, { close, btn }) {
       <button class="btn" data-preview="replay"><span>Replay</span></button>
       ${btn('back', 'Back')}
     </div>
-    <p class="demo-note">Primary weapon only. No side spells, skills, treasure, Relics, temporary bonuses or resistances. Chance effects may vary.</p>`
+    <p class="demo-note">Rod only. Side spells, Starfall, Mythics and temporary bonuses are off. Chance effects may vary.</p>`
 }
 
 function drawTarget(c, e, x, y) {

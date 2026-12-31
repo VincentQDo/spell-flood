@@ -29,6 +29,11 @@ try {
     reducedMotion: 'reduce',
     serviceWorkers: 'block',
   })
+  await page.addInitScript(() => {
+    window.spellFloodFrameProbe = (_, time) => {
+      window.waveClock = time
+    }
+  })
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.setDefaultTimeout(15000)
@@ -91,7 +96,7 @@ try {
   await drag('touchStart', [{ id: 0, x: 62, y: 635 }])
   await drag('touchMove', [{ id: 0, x: 130, y: 635 }])
   await screen('play')
-  await page.waitForFunction(() => document.querySelector('#time').textContent.endsWith(':33'))
+  await page.waitForFunction(() => window.waveClock >= 3)
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')))
   await screen('pause')
   await drag('touchEnd', [])

@@ -70,7 +70,7 @@ test('a dash, camera recoil and rotation never reveal the birth of an escorted p
           run.player.y = Math.max(96, y - 80)
           const v = camera(run, 1 / 60, false, frame, run.player, 6, -6)
           assert.ok(run.spawnScheduled(brute))
-          assert.ok(run.spawnScheduled(king))
+          assert.ok(run.spawnScheduled(king, true))
           assert.equal(run.enemies.length, 8)
           for (const e of run.enemies) {
             assert.ok(!inView(v, e.x, e.y, margin(e.type) - 192), e.type)

@@ -1,3 +1,4 @@
+import { solid } from './terrain.js'
 import { worldSize, defaultZoom } from './viewport.js'
 import { encounterView, entrance, strips, outside as offscreen, margin } from './arrivals.js'
 import { hitPriority } from './hitFeedback.js'
@@ -207,7 +208,7 @@ export class Wildlands extends Sandbox {
         // when the hero reaches a wall or the forward lane is full.
         if (p.moving && attempt < 2 && (x - p.x) * p.dx + (y - p.y) * p.dy < 0) continue
         if ((x - p.x) ** 2 + (y - p.y) ** 2 < 540 ** 2) continue
-        if (!this.grid.overlaps(x, y, size + 1)) return { x, y }
+        if (!solid(x, y, size) && !this.grid.overlaps(x, y, size + 1)) return { x, y }
       }
       return null
     }
@@ -215,11 +216,11 @@ export class Wildlands extends Sandbox {
       // Seed a chosen crowd inside the starting frame. At narrow zooms,
       // overflow can use the usual wider rectangle. Leave the hero room.
       const v = this.entryView
-      for (let attempt = 0; attempt < 24; attempt++) {
+      for (let attempt = 0; attempt < 96; attempt++) {
         const x = v.x + 36 + this.roll() * (v.w - 72)
         const y = v.y + 36 + this.roll() * (v.h - 72)
         if ((x - p.x) ** 2 + (y - p.y) ** 2 < 290 ** 2) continue
-        if (!this.grid.overlaps(x, y, size + 1)) return { x, y }
+        if (!solid(x, y, size) && !this.grid.overlaps(x, y, size + 1)) return { x, y }
       }
     }
     if (this.legion) {
@@ -233,7 +234,7 @@ export class Wildlands extends Sandbox {
         const x = (wide ? outerX : cx) + (2 * this.roll() - 1) * ((wide ? LEGION_X : VIEW_X) - 28)
         const y = (wide ? outerY : cy) + (2 * this.roll() - 1) * ((wide ? LEGION_Y : VIEW_Y) - 28)
         if ((x - p.x) ** 2 + (y - p.y) ** 2 < 315 ** 2) continue
-        if (!this.grid.overlaps(x, y, size + 0.5)) return { x, y }
+        if (!solid(x, y, size) && !this.grid.overlaps(x, y, size + 0.5)) return { x, y }
       }
       return null
     }
@@ -246,7 +247,7 @@ export class Wildlands extends Sandbox {
       if (x < 24 || x > WIDTH - 24 || y < 24 || y > HEIGHT - 24) continue
       if ((x - p.x) ** 2 + (y - p.y) ** 2 < 315 ** 2) continue
       const spacing = attempt < 12 ? 7 : 2
-      if (this.grid.overlaps(x, y, size + spacing)) continue
+      if (solid(x, y, size) || this.grid.overlaps(x, y, size + spacing)) continue
       return { x, y }
     }
     return null
@@ -381,7 +382,7 @@ export class Wildlands extends Sandbox {
     const target = Math.min(this.enemyLimit - 1, population)
     const deficit = target - this.enemies.length
     let count = Math.min(72, deficit)
-    if (opening) count = deficit + 120
+    if (opening) count = deficit + 220
     else if (this.legion) {
       const budget = this.enemies.length - beyond < LEGION_CORE ? 1100 : 200
       count = Math.min(budget, deficit * 2)

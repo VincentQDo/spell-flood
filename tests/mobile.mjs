@@ -97,6 +97,7 @@ async function offlineRewards() {
   // Start one simulation tick before a real clear and verify one permanent rank.
   const run = new Campaign(6)
   run.time = run.elapsed = run.duration - 1 / 60
+  run.kills = run.killGoal
   run.spawnIndex = run.schedule.length
   run.player.hp = 3
   await page.setViewportSize({ width: 390, height: 844 })

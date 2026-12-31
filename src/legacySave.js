@@ -16,7 +16,7 @@ import {
   integer,
 } from './legacyCatalog.js'
 import { checkOldRewards } from './legacyRewards.js'
-import { MODS, modIds, modRanks, eligible, starterRanks } from './modifiers.js'
+import { MODS, modIds, modRanks, legacyEligible as eligible, starterRanks } from './modifiers.js'
 import { deal } from './progression.js'
 import { validateArmory } from './armory.js'
 
@@ -118,7 +118,7 @@ function migrateOffer(book, old, caps, ranks) {
   )
   check(new Set(choices).size === choices.length && choices.every((id) => valid.includes(id)))
 
-  const draft = deal(ranks, level, () => 0, kind === 'chest')
+  const draft = deal(ranks, level, () => 0, kind === 'chest', [], eligible)
   if (!draft || draft.kind === 'choose' || draft.kind === 'all') return draft
   // Reserve legal choices first, including the supporting slots, so replacing
   // one capped card cannot knock an unchanged card out of the hand.

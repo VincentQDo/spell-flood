@@ -3,10 +3,15 @@ const tiers = {
   normal: [
     ['power', 'Power', 10, 'Deal 12% more damage per rank.'],
     ['haste', 'Haste', 8, 'Cast 12% faster per rank.'],
-    ['velocity', 'Velocity', 5, 'Bolts travel 15% faster per rank.'],
-    ['magnify', 'Magnify', 5, 'Increase projectile size by 15% per rank.'],
+    ['velocity', 'Velocity', 5, 'Bolts fly 15% faster and 5% farther per rank.'],
+    ['magnify', 'Amplify', 5, 'Widen bolts by 15% and increase Blast radius by 5% per rank.'],
     ['crit', 'Critical Strike', 10, 'Add 5% critical chance per rank.'],
-    ['precision', 'Precision', 5, 'Add 25% critical damage per rank.'],
+    [
+      'precision',
+      'Precision',
+      5,
+      'Add 0.25× to critical damage per rank. Appears at 15% crit chance.',
+    ],
     ['vitality', 'Vitality', 5, 'Gain one maximum heart and heal one heart.'],
     ['agility', 'Agility', 5, 'Move 10% faster per rank.'],
     ['quickstep', 'Quickstep', 5, 'Reduce dash cooldown by 10% per rank.'],
@@ -17,14 +22,19 @@ const tiers = {
       'recall',
       'Recall',
       1,
-      'Bolts turn back after impact or at full range. They can hit again on the return.',
+      'Return at range or after the last hit or bounce. Hit again on the way back.',
     ],
     ['pierce', 'Pierce', 1, 'Pass through foes and trigger each hit. Works both ways with Recall.'],
     ['blast', 'Blast', 5, 'Explode at each impact. Extra ranks widen the blast.'],
     ['chain', 'Chain', 5, 'Lightning jumps to one more nearby foe per rank.'],
-    ['ricochet', 'Ricochet', 5, 'Bounce off a wall once per rank.'],
+    [
+      'ricochet',
+      'Ricochet',
+      5,
+      'Bounce once per rank. Walls keep full power. Close redirects deal 65%.',
+    ],
     ['homing', 'Homing', 3, 'Turn toward foes. With Chain, mark them for splitting lightning.'],
-    ['frost', 'Frost', 5, 'Chill enemies on hit. Extra ranks increase freezing power.'],
+    ['frost', 'Frost', 5, 'Chill foes on hit. Add 12% freeze chance per rank.'],
     ['ember', 'Ember', 5, 'Ignite foes for burning damage that grows with each rank.'],
     ['toxin', 'Poison', 5, 'Apply venom on hit. Extra ranks strengthen the poison.'],
     ['fragmentation', 'Fragmentation', 3, 'Release two shards per rank when a bolt breaks.'],
@@ -36,7 +46,7 @@ const tiers = {
     ['echo', 'Temporal Echo', 1, 'Repeat each volley after 0.3 seconds at reduced damage.'],
     ['singularity', 'Singularity', 1, 'Pull foes into your blasts. Adds a small blast on its own.'],
     ['corpse', 'Corpse Detonation', 1, 'Defeated foes explode and damage their neighbors.'],
-    ['absolute', 'Absolute Zero', 1, 'Freeze foes and shatter them into ice shards on death.'],
+    ['absolute', 'Absolute Zero', 1, 'Add 20% freeze chance. Frozen foes shatter on death.'],
     ['inferno', 'Inferno', 1, 'Ignite foes and spread fire to nearby enemies.'],
     ['overcharge', 'Overcharge', 1, 'Every fifth volley deals triple damage.'],
     [
@@ -57,7 +67,7 @@ const tiers = {
       'horizon',
       'Event Horizon',
       1,
-      'Some shots return and orbit you. Recall brings them all back.',
+      'One in three bolts returns to orbit you. Recall brings them all back.',
     ],
   ],
 }
@@ -69,14 +79,21 @@ export const MODS = Object.fromEntries(
 export const modIds = Object.keys(MODS)
 export const POWER_PER_RANK = 0.12
 export const HASTE_PER_RANK = 0.12
-// Celestial Rain adds 5% critical chance. Precision itself does not.
-export function eligible(ranks, id) {
+// Percentages are shared by combat rolls and the corresponding previews.
+export const criticalChance = (m) => 5 * ((m.crit || 0) + (m.celestial || 0))
+export const freezeChance = (m) => 12 * (m.frost || 0) + 20 * (m.absolute || 0)
+export const hasBlast = (m) => !!(m.blast || m.singularity || m.reaction || m.corpse)
+
+// Saved offers may already contain Precision with just one crit source.
+export function legacyEligible(ranks, id) {
   return (
     Object.hasOwn(ranks, id) &&
     ranks[id] < MODS[id].max &&
     (id !== 'precision' || !!(ranks.crit || ranks.celestial))
   )
 }
+export const eligible = (ranks, id) =>
+  legacyEligible(ranks, id) && (id !== 'precision' || criticalChance(ranks) >= 15)
 export const maxRanks = Object.fromEntries(modIds.map((id) => [id, MODS[id].max]))
 export const allIds = modIds
 export const rankIds = () => modIds

@@ -1,0 +1,45 @@
+[
+  {
+    "repeat": 1,
+    "preset": "8",
+    "browser": "156.0.8078.79",
+    "count": 500,
+    "seed": 777,
+    "hero": "hero",
+    "weapon": "astrolabe",
+    "casts": 384,
+    "kills": 7046,
+    "viewport": [
+      390,
+      844
+    ],
+    "dpr": 2,
+    "surfaces": {
+      "489×1059": 3142,
+      "652×1412": 346
+    },
+    "renderer": "Canvas",
+    "fixed": true,
+    "seconds": 60.01,
+    "frames": 3488,
+    "steps": 3597,
+    "maxBacklogMs": 16.57,
+    "avgAlive": 645.07,
+    "avgVisible": 175.52,
+    "peakVisible": 288,
+    "avgFriendly": 136.94,
+    "avgHostile": 0.67,
+    "avgEffects": 63.44,
+    "p50": 16.7,
+    "p95": 22.1,
+    "p99": 33.7,
+    "worst": 139.1,
+    "misses": 541,
+    "fps": 58.12,
+    "simultaneousPct": 0,
+    "onTarget": false,
+    "writes": 15,
+    "cues": 1364,
+    "audio": "running"
+  }
+]

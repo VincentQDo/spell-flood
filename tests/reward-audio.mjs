@@ -65,6 +65,8 @@ function clearedSave(wave) {
     r.time = r.duration
     r.elapsed += r.duration
     r.spawnIndex = r.schedule.length
+    r.kills += r.killGoal + r.leaders.length
+    r.bossSpawns = r.leaders.length
     r.clearWave()
     if (i === wave) break
     assert.ok(claimReward(r, rewardOffer(r).choices[0]))

@@ -368,7 +368,7 @@ body:not(.reduced) .prize {
     min-height: clamp(85px, 13.8vh, 140px);
     flex: auto;
     flex-direction: row;
-    padding: 10px 9px 12px 6px;
+    padding: 15px 9px 17px 6px;
     gap: 6px;
     text-align: left;
   }
@@ -460,7 +460,7 @@ body:not(.reduced) .prize {
     gap: 6px;
   }
   .prize {
-    padding-block: 7px 9px;
+    padding-block: 13px 14px;
   }
   .prize-details small {
     font-size: 11px;
@@ -522,6 +522,19 @@ body #stage #over .panel.catalog-panel {
   position: static;
   color: var(--jewel);
   line-height: 1.2;
+}
+.prize-link,
+.prize-rank {
+  white-space: nowrap;
+}
+.prize-link {
+  color: #9fffe5;
+}
+/* Keep the rank and title clear of the large center jewels on Mythics. */
+@media (max-width: 630px) and (orientation: portrait), (max-aspect-ratio: 4/5) {
+  .prize .mw-row {
+    inset-block: -22%;
+  }
 }
 .prize .prize-details {
   min-width: 0;
@@ -650,5 +663,36 @@ body #stage #over .gallery-panel {
   }
   .compact-sigil ~ span:not(:first-of-type) {
     display: none;
+  }
+}
+
+/* On short landscape phones a second header row would shrink touch targets
+   below 44px. Keep the build, preview and pause buttons on the same line. */
+@media (max-height: 356px) and (orientation: landscape) {
+  body #stage #over .panel.prize-panel:has(.prize-list) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 7px 10px;
+  }
+  .prize-list,
+  .prize-panel .forecast {
+    grid-column: 1 / -1;
+  }
+  .prize-list .prize {
+    padding-inline: 8px;
+  }
+  .prize-panel:has(.prize-list) .prize-stats > span:not(:first-of-type),
+  .prize-panel:has(.prize-list) .compact-sigil ~ span,
+  .prize-panel .forecast .threats {
+    display: none;
+  }
+  .prize-panel .forecast > div {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .prize-panel .forecast strong {
+    flex: none;
+    font-size: 19px;
   }
 }

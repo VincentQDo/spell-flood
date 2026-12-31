@@ -6,6 +6,7 @@ import {
   MODS,
   modIds,
   eligible,
+  legacyEligible,
   rankIds,
   modRanks,
   starterRanks,
@@ -67,10 +68,17 @@ function randomStream(seed) {
 }
 
 // Opening or rerolling cards never consumes the wave or drop random streams.
-export function deal(ranks, level, random = Math.random, chest = false, previous = []) {
+export function deal(
+  ranks,
+  level,
+  random = Math.random,
+  chest = false,
+  previous = [],
+  allowed = eligible,
+) {
   const pool = {}
   for (const [tier, list] of Object.entries(poolFor(ranks)))
-    pool[tier] = list.filter((id) => eligible(ranks, id))
+    pool[tier] = list.filter((id) => allowed(ranks, id))
   const bonus = chest ? { tier: 'rare' } : milestone(level)
   if (bonus?.kind && pool.unique.length) return { kind: bonus.kind, choices: pool.unique }
   const choices = []
@@ -146,6 +154,8 @@ export function learn(run, id) {
 
 function drop(e) {
   const boss = ['knight', 'king', 'moth', 'dragon'].includes(e.type)
+  // Shorter ordinary waves still reach the first Rare before the first hunt.
+  if (this.killGoal && !this.leaders.length && this.waveKills % 7 === 0) this.xp++
   if (boss) this.bossDefeated?.(e)
   if (boss && !this.rewards) this.chests++
   this.gems.push({ x: e.x, y: e.y, value: boss ? 6 : e.points >= 40 ? 2 : 1, age: 0 })
@@ -245,12 +255,15 @@ export function readProgress(run, book, wave = run.wave, reward = false) {
     return { x, y, value, age }
   })
   if (offer !== null) {
-    const catalog = ranks
-    const expected = deal(catalog, level, () => 0, offer?.kind === 'chest')
-    check(expected && offer?.kind === expected.kind && Array.isArray(offer.choices))
+    check(Array.isArray(offer?.choices))
     const { kind, choices } = offer
+    // Validate the old hand at its original size even if Precision was one
+    // of the last open ranks. A new roll always uses today's threshold.
+    const allowed = !run.objectives && choices.includes('precision') ? legacyEligible : eligible
+    const expected = deal(ranks, level, () => 0, kind === 'chest', [], allowed)
+    check(expected && kind === expected.kind)
     check(choices.length === expected.choices.length && new Set(choices).size === choices.length)
-    check(choices.every((id) => typeof id === 'string' && eligible(catalog, id)))
+    check(choices.every((id) => typeof id === 'string' && allowed(ranks, id)))
     if (kind === 'choose' || kind === 'all')
       check(choices.every((id) => MODS[id].rarity === 'unique'))
     run.offer = { kind, choices: [...choices] }

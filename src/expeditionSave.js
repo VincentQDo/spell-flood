@@ -127,6 +127,7 @@ export function loadExpedition(data, legion = data?.legion) {
   }
   // Refilling the transient crowd must not spend future rolls on every
   // backup preview, import, or load. Keep the next saved roll intact.
+  run.reindex()
   run.direct(true, saved)
   run.elites = data.elites
   run.roll = generator(data.roll)
@@ -173,6 +174,7 @@ function upgradeSandbox(old) {
   run.nextBoss = old.boss ? run.time : Number.isFinite(old.nextBoss) ? old.nextBoss : run.time + 5
   const roll = run.roll.state()
   const loot = run.loot.state()
+  run.reindex()
   run.direct(true)
   run.roll = generator(roll)
   run.loot = generator(loot)

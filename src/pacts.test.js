@@ -86,7 +86,8 @@ test('slowing both guards removes the Ash King’s shield even near a map corner
   Object.assign(run.player, { x: run.bounds.px, y: run.bounds.py })
   run.wave = 8
   run.startWave()
-  run.spawnScheduled(run.schedule.find((entry) => entry.type === 'king'))
+  run.kills = run.killGoal
+  run.directCampaign(1 / 60)
   assert.equal(count(run, 'warder'), 2)
   const boss = run.boss
   run.damage(boss, 100)
@@ -123,9 +124,11 @@ test('Drought stops boss wave healing but leaves shrine recovery intact', () => 
     run.startWave()
     run.player.hp = 1
     run.time = run.elapsed = run.duration
+    run.kills = run.killGoal + 1
+    run.bossSpawns = 1
     run.clearWave()
     const live = resume(run)
-    assert.equal(live.player.hp, pacts.length ? 1 : 2)
+    assert.equal(live.player.hp, pacts.length ? 1 : 3)
     live.startWave()
     const hp = live.player.hp
     Object.assign(live.player, { x: live.sites[3].x, y: live.sites[3].y })
@@ -171,6 +174,8 @@ test('stacked pacts stay inside save limits even if every Endless spawn survives
       run.spawnIndex++
       run.spawnScheduled(entry)
     }
+    run.kills += run.killGoal
+    for (const _ of run.leaders) run.directCampaign(1 / 60)
     const extraSummons = 4 * count(run, 'summoner')
     assert.ok(run.enemies.length + extraSummons < 512)
     assert.deepEqual(save(resume(run)), save(run))

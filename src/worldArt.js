@@ -1,5 +1,6 @@
 import { bodyHalf, drawMargin, fallback } from './bodyScale.js'
 import { walker, drawShrine } from './regionalArt.js'
+import { walls } from './terrain.js'
 import { siteRadius, destination } from './sites.js'
 import { standardFrame, scales, projectView } from './viewport.js'
 import { badges } from './elementArt.js'
@@ -136,6 +137,29 @@ export function paintCrowd(scene, c, run, t, feet) {
   paintSpecials(scene, c, t)
   run.visible = count
 }
+// Trace only the nearby face as Orin brushes a solid. Soft amber in
+// ordinary play, bright turquoise when a bolt can bounce here.
+function contactLight(c, run, glow) {
+  const { x, y } = run.player
+  const color = run.mods?.ricochet ? '#76fff2' : '#ffdc91'
+  for (const w of walls) {
+    if (x < w.left - 90 || x > w.right + 90 || y < w.top - 90 || y > w.bottom + 90) continue
+    const u = Math.max(w.left, Math.min(w.right, x))
+    const v = Math.max(w.top, Math.min(w.bottom, y))
+    const strength = Math.min(1, (90 - Math.hypot(x - u, y - v)) / 60)
+    if (strength <= 0) continue
+    glow(c, u, v, 54, color, 0.34 * strength)
+    const vertical = Math.abs(u - x) > Math.abs(v - y)
+    const left = vertical ? u : Math.max(w.left, u - 38)
+    const top = vertical ? Math.max(w.top, v - 38) : v
+    const width = vertical ? 4 : Math.min(w.right, u + 38) - left
+    const height = vertical ? Math.min(w.bottom, v + 38) - top : 4
+    c.fillStyle = color
+    c.globalAlpha = strength * 0.85
+    c.fillRect(left, top, width, height)
+    c.globalAlpha = 1
+  }
+}
 export function terrain(c, run, img, t, calm, glow) {
   const v = run.view
   if (img) {
@@ -144,6 +168,7 @@ export function terrain(c, run, img, t, calm, glow) {
     c.scale(v.zoom, v.zoom)
     c.translate(-v.x, -v.y)
   }
+  if (!run.photo) contactLight(c, run, glow)
   for (let i = 0; i < 5; i++) {
     const s = run.sites[i]
     if (!inView(v, s.x, s.y, 240)) continue

@@ -1,3 +1,6 @@
+import { gateAngle } from './terrain.js'
+import { boltRadius } from './weapons.js'
+
 // Side spells use the same hit and volley paths as hero skills. Their two
 // clocks advance in simulation seconds, so a pause or a slow-motion run
 // cannot build up a backlog of casts.
@@ -37,9 +40,12 @@ function attackFrom(run, center, angle, target, color, cast) {
   const { width, height } = run.bounds
   const x = Math.min(width, Math.max(0, center.x + radius * Math.cos(angle)))
   const y = Math.min(height, Math.max(0, center.y + radius * Math.sin(angle)))
-  const aim = Math.atan2(target.y - y, target.x - x)
-  run.emit('burst', { x, y }, { color, r: 38 })
-  cast(run, aim, { x, y })
+  const point = { x, y }
+  const aim = run.world
+    ? gateAngle(target, point, angle, boltRadius(run))
+    : Math.atan2(target.y - y, target.x - x)
+  run.emit('burst', point, { color, r: 38 })
+  cast(run, aim, point)
 }
 
 // Area spells have a fixed hit budget. Every direct hit can in turn run

@@ -1,14 +1,23 @@
 // A crafted volley is a set of independent projectiles. Each bolt owns its
-// current leg, the enemies hit on that leg, and its remaining wall bounces.
+// current leg, the enemies hit on that leg, and its remaining bounces.
 // Only the cast creates a fan, an echo or a mirrored volley. Fragments never
 // cast another spell, and secondary explosions cannot trigger another detonation.
 import { FINAL_WAVE } from './campaignPacing.js'
+import { criticalChance, freezeChance } from './modifiers.js'
 import { mythicPower } from './mythics.js'
 import { rodMythics, tickComet } from './relicCombat.js'
 import { RUNES } from './sim.js'
-import { awakenedStar, planWeapon, weaponFor } from './weapons.js'
+import {
+  awakenedStar,
+  boltRadius,
+  boltRange,
+  interceptAngle,
+  planWeapon,
+  weaponFor,
+} from './weapons.js'
 import { tickSideSpells } from './sideSpells.js'
 import { applyElement, igniteShot, poison } from './elements.js'
+import { slideBody, wallHit } from './terrain.js'
 
 const TAU = Math.PI * 2
 const LAP = 1.08
@@ -19,6 +28,7 @@ const boss = (e) => ['knight', 'king', 'dragon', 'moth'].includes(e.type)
 const size = (run) =>
   run.legion ? 0.55 : run.spellReach * (run.sandbox ? 1 : 1 + 0.25 * run.levels.reach)
 export const boltSpeed = (run) => 650 * run.spellReach * (1 + 0.15 * (run.mods?.velocity || 0))
+export { boltRange, boltRadius }
 
 // Key rolls to an impact, independent of the loot, spawn and reward RNGs.
 function roll(run, shot, id, salt) {
@@ -116,7 +126,7 @@ function launch(
   s.target = undefined
   const c = s.craft
   // The pool also recycles bolts from previously eligible weapon volleys.
-  c.primary = c.mythic = undefined
+  c.primary = c.mythic = c.redirected = undefined
   c.phase = phase
   c.slot = slot
   c.angle = angle
@@ -125,16 +135,12 @@ function launch(
   c.seek = c.separating = 0
   s.art = art
   s.color = parry ? '#ffe987' : RUNES[art].color
-  s.r =
-    (parry ? 10 : 8) *
-    run.spellReach *
-    (run.sandbox ? 1 : 1 + 0.25 * run.levels.reach) *
-    (1 + 0.15 * m.magnify)
+  s.r = boltRadius(run, parry)
   s.power = power
   s.speed = boltSpeed(run) * (parry ? 920 / 650 : 1)
   s.vx = s.speed * Math.cos(angle)
   s.vy = s.speed * Math.sin(angle)
-  s.life = phase === 'star' || phase === 'horizon' ? LAP : (970 * run.spellReach) / s.speed
+  s.life = phase === 'star' || phase === 'horizon' ? LAP : boltRange(run) / s.speed
   run.shots.push(s)
   return s
 }
@@ -263,14 +269,18 @@ export function castCraft(run, angle, from, spokes = 1, parry = false, attack, m
 function push(run, e, dx, dy) {
   if (e.state !== 'move' || boss(e)) return
   const b = run.bounds
-  e.x = clamp(e.x + dx, b.ex, b.ex2)
-  e.y = clamp(e.y + dy, b.ey, b.ey2)
+  const x = e.x,
+    y = e.y
+  e.x = clamp(x + dx, b.ex, b.ex2)
+  e.y = clamp(y + dy, b.ey, b.ey2)
+  if (run.world) slideBody(e, x, y)
   run.grid?.move(e)
 }
 
 function blast(run, point, r, power, meteor = false) {
   const c = scratch(run)
   const color = meteor ? '#ffee9e' : RUNES.blast.color
+  if (!meteor) r *= 1 + 0.05 * run.mods.magnify
   fx(run, meteor ? 'lightning' : 'burst', point, { r, color, rune: 'blast' })
   if (run.mods.singularity) fx(run, 'vortex', point, { r, color: RUNES.vortex.color })
   const previous = c.blasting
@@ -371,8 +381,8 @@ function status(run, s, e, rollId) {
   // outbound hits mark enemies. Lightning and fragments cannot re-mark.
   if (m.homing && m.chain && s.craft.phase === 'out') e.marked = 2.5
   if (m.toxin) poison(e)
-  const frozen =
-    (m.frost || m.absolute) && roll(run, s, e.id, rollId + 13) < (m.frost ? 0.12 * m.frost : 0.2)
+  const chance = freezeChance(m) / 100
+  const frozen = chance > 0 && roll(run, s, e.id, rollId + 13) < chance
   if (m.frost || frozen) {
     e.slow = Math.max(e.slow, 1 + 0.3 * m.frost)
     e.chill = 1 + 0.3 * m.frost
@@ -403,12 +413,16 @@ function chain(run, first, power) {
   }
 }
 
+// Redirects carry 65% of the original power, without compounding. Wall
+// reflections, the return leg and orbit restore the full bolt.
+const shotPower = (s) => (s.craft.redirected ? s.power * 0.65 : s.power)
+
 function impact(run, s, e) {
   const m = run.mods
   const pass = s.craft.phase === 'back' ? 100 : s.craft.phase === 'out' ? 0 : run.casts + 200
-  const chance = (m.crit + m.celestial) * 0.05
+  const chance = criticalChance(m) / 100
   const crit = chance && roll(run, s, e.id, pass) < chance
-  const power = s.power * (crit ? 2 + 0.25 * m.precision : 1)
+  const power = shotPower(s) * (crit ? 2 + 0.25 * m.precision : 1)
   status(run, s, e, pass)
   run.damage(e, power, crit ? '#fff18c' : s.color, s, !!crit)
   if (m.blast || m.singularity || m.reaction) {
@@ -513,6 +527,7 @@ function returnOrEnd(run, s, target) {
     return
   }
   s.craft.phase = 'back'
+  s.craft.redirected = undefined
   if (target) {
     s.hit.clear()
     s.craft.separating = target.id
@@ -526,12 +541,45 @@ function returnOrEnd(run, s, target) {
   fx(run, 'gate', s, { rune: 'recall', color: s.color, angle })
 }
 
+// The saved 'walls' counter is a shared budget. A physical reflection can
+// cross the same line of enemies again. An open-field redirect keeps its hit
+// set so it cannot ping-pong between two foes or re-hit the turning target.
+function bounce(run, s, distance) {
+  s.craft.walls--
+  s.life = distance / s.speed
+  fx(run, 'element', s, { r: 38, rune: 'ricochet', color: RUNES.ricochet.color })
+}
+
+function nearbyFoe(run, s, range) {
+  return run.grid
+    ? run.grid.nearest(s.x, s.y, s.hit, range, undefined, s.r)
+    : run.nearest(s.x, s.y, s.hit, range)
+}
+
+function redirect(run, s, hit) {
+  if (s.craft.phase === 'out' && s.craft.walls > 0) {
+    if (hit) s.hit.add(hit.id)
+    const target = nearbyFoe(run, s, 175 * run.spellReach)
+    if (target) {
+      const distance = boltRange(run, 430)
+      const angle = interceptAngle(s, target, s.speed, distance)
+      s.vx = Math.cos(angle) * s.speed
+      s.vy = Math.sin(angle) * s.speed
+      s.craft.redirected = true
+      if (run.mods.homing) s.target = target
+      bounce(run, s, distance)
+      return
+    }
+  }
+  returnOrEnd(run, s, hit)
+}
+
 function home(run, s, dt) {
   const c = s.craft
   if (!s.target || s.target.hp <= 0 || s.hit.has(s.target.id)) {
     if ((c.seek -= dt) > 0) return
     c.seek = 0.1
-    s.target = run.nearest(s.x, s.y, s.hit, 330 * run.spellReach)
+    s.target = nearbyFoe(run, s, 330 * run.spellReach)
     if (!s.target) return
   }
   const aim = Math.atan2(s.target.y - s.y, s.target.x - s.x)
@@ -559,6 +607,15 @@ function circle(run, s) {
   const r = (permanent ? 92 : 66) * run.spellReach
   s.x = run.player.x + Math.cos(angle) * r
   s.y = run.player.y + Math.sin(angle) * r
+  if (run.world) {
+    // Contract the orbit on the blocked side without pausing its rotation.
+    const p = run.player
+    const hit = wallHit(p.x, p.y, s.x, s.y, s.r)
+    if (hit) {
+      s.x = p.x + (s.x - p.x) * hit.t
+      s.y = p.y + (s.y - p.y) * hit.t
+    }
+  }
   s.vx = -Math.sin(angle) * s.speed
   s.vy = Math.cos(angle) * s.speed
 }
@@ -566,8 +623,10 @@ function circle(run, s) {
 // Sweep the segment so fast bolts cannot jump over small enemies. For a
 // non-piercing bolt, resolve the nearest contact, regardless of grid order.
 function contacts(run, s, x, y, pierce) {
-  const dx = s.x - x,
-    dy = s.y - y
+  const endX = s.x,
+    endY = s.y
+  const dx = endX - x,
+    dy = endY - y
   const lengthSq = dx * dx + dy * dy
   const radius = s.r + 0.5 * Math.sqrt(lengthSq)
   const nearby = run.targets(x + dx * 0.5, y + dy * 0.5, radius, run.grid?.shotTargets)
@@ -588,7 +647,13 @@ function contacts(run, s, x, y, pierce) {
     if (d > (s.r + e.r) ** 2) continue
     if (pierce) {
       s.hit.add(e.id)
+      // A fast piercing step can touch several foes before reaching a wall.
+      // Each explosion belongs at its own contact, not at the wall.
+      s.x = x + dx * t
+      s.y = y + dy * t
       impact(run, s, e)
+      s.x = endX
+      s.y = endY
     } else if (t < fraction) {
       first = e
       fraction = t
@@ -598,7 +663,7 @@ function contacts(run, s, x, y, pierce) {
     s.x = x + dx * fraction
     s.y = y + dy * fraction
     impact(run, s, first)
-    returnOrEnd(run, s, first)
+    redirect(run, s, first)
   }
   return !!first
 }
@@ -611,6 +676,7 @@ export function moveCraftShot(run, s, dt) {
   if (orbiting) {
     circle(run, s)
     if (s.life > 0) contacts(run, s, s.x, s.y, true)
+    else if (c.phase === 'horizon') disintegrate(run, s)
     return
   }
   const returning = c.phase === 'back'
@@ -629,18 +695,47 @@ export function moveCraftShot(run, s, dt) {
     }
   } else if (m.homing) home(run, s, dt)
   const { width, height } = run.bounds
-  s.x = caught ? p.x : clamp(x + s.vx * dt, 0, width)
-  s.y = caught ? p.y : clamp(y + s.vy * dt, 0, height)
+  // The simulation has already subtracted dt. Limit the last segment to
+  // the remaining range and clip it before checking enemy intersections.
+  const step = Math.max(0, dt + Math.min(0, s.life))
+  s.x = caught ? p.x : clamp(x + s.vx * step, 0, width)
+  s.y = caught ? p.y : clamp(y + s.vy * step, 0, height)
+  const wall = run.world && wallHit(x, y, s.x, s.y, s.r)
+  if (wall) {
+    s.x = x + (s.x - x) * wall.t
+    s.y = y + (s.y - y) * wall.t
+  }
   if (m.phantom && (c.trail -= dt) <= 0) {
     c.trail = 0.1
     const trails = state(run).trails
     if (trails.length < 256) {
       const r = 1.6 * s.r
-      trails.push({ x, y, r, power: s.power * 0.3, delay: 0.14 })
+      trails.push({ x, y, r, power: shotPower(s) * 0.3, delay: 0.14 })
       fx(run, 'element', s, { r, rune: 'prism', color: RUNES.prism.color })
     }
   }
   if (contacts(run, s, x, y, m.pierce)) return
+  const edgeX = s.x === 0 || s.x === width
+  const edgeY = s.y === 0 || s.y === height
+  if (wall || edgeX || edgeY) {
+    c.redirected = undefined
+    if (m.blast) blast(run, s, (61 + 15 * m.blast) * size(run), s.power * 0.72)
+    if (c.walls > 0 && !returning) {
+      if (wall) {
+        const normal = 2 * (s.vx * wall.nx + s.vy * wall.ny)
+        s.vx -= normal * wall.nx
+        s.vy -= normal * wall.ny
+      } else {
+        if (edgeX) s.vx *= -1
+        if (edgeY) s.vy *= -1
+      }
+      s.target = undefined
+      c.seek = 0.1
+      nextLeg(run, s)
+      bounce(run, s, boltRange(run, run.world ? 430 : 970))
+    } else returnOrEnd(run, s)
+    return
+  }
   if (returning) {
     if (caught && m.horizon) {
       c.phase = 'horizon'
@@ -653,16 +748,5 @@ export function moveCraftShot(run, s, dt) {
     } else if (caught || s.life <= 0) disintegrate(run, s)
     return
   }
-  const wallX = s.x === 0 || s.x === width
-  const wallY = s.y === 0 || s.y === height
-  if (!(wallX || wallY || s.life <= 0)) return
-  if (m.blast && (wallX || wallY)) blast(run, s, (61 + 15 * m.blast) * size(run), s.power * 0.72)
-  if (c.walls > 0 && (wallX || wallY)) {
-    if (wallX) s.vx *= -1
-    if (wallY) s.vy *= -1
-    c.walls--
-    s.life = ((run.world ? 430 : 970) * run.spellReach) / s.speed
-    nextLeg(run, s)
-    fx(run, 'element', s, { r: 38, rune: 'ricochet', color: RUNES.ricochet.color })
-  } else returnOrEnd(run, s)
+  if (s.life <= 0) redirect(run, s)
 }

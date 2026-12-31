@@ -52,7 +52,7 @@ export function equipmentInfo(run, { btn, close }) {
           : 'Ready'
       return `<div class="arm-copy" style="--tone:${spell.color}"><h3>${spellIcon(id)}${spell.name}<b>${status}</b></h3>
       <p>${spell.text} (${spell.cooldown}s)</p>
-      <strong>${linked ? 'Linked' : Math.min(linkRanks(id, run.mods), 3) + '/3'} · ${links(id)}</strong><p>${spell.boost}</p></div>`
+      <strong>${linked ? 'Linked 3/3' : 'Link ' + linkRanks(id, run.mods) + '/3'} · ${links(id)}</strong><p>${linked ? '' : 'At 3 combined ranks · '}${spell.boost}</p></div>`
     })
     .join('')
   return `${close}<h2>Moonwell Rod</h2>

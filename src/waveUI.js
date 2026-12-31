@@ -1,12 +1,11 @@
-import { heavyAttacks, SIGIL_PERCENT, FINAL_WAVE } from './campaignPacing.js'
+import { heavyAttacks, SIGIL_PERCENT, FINAL_WAVE, killGoal } from './campaignPacing.js'
 import { wavePlan } from './sim.js'
 import { formationFor } from './formations.js'
 import { icon } from './icons.js'
 import { rewardCard, rewardOffer, activeRewards, MYTHICS } from './rewards.js'
 import { mythicPreview } from './mythicUI.js'
-import { modIcon } from './modUI.js'
+import { linkHint, modIcon } from './modUI.js'
 import { MODS } from './modifiers.js'
-import { sideSpells, linkRanks } from './sideSpells.js'
 import { treasureIcon } from './treasureArt.js'
 import { rewardFrame, utilityIcon } from './uiArt.js'
 import './waveUI.css'
@@ -51,6 +50,13 @@ function forecast(run, asset) {
       ? 'Reverse to escape Shield Flare.'
       : first?.[2]
   const hint = wave === 7 ? 'Starfall drops crab shields for 4s.' : group.hint
+  const boss = first && ['knight', 'king'].includes(first[0])
+  const goal = !run.objectives
+    ? ''
+    : boss && wave <= run.finalWave
+      ? `${killGoal(wave)} kills → ${first[1]}`
+      : `${killGoal(wave)} kills${boss ? ' + all bosses' : ''}`
+  const tip = boss ? (goal ? advice : first[1] + ' · ' + advice) : hint
   const portraits = featured
     .map(
       ([id, name]) =>
@@ -58,8 +64,8 @@ function forecast(run, asset) {
     )
     .join('')
   return `<div class="forecast">
-    <div><strong>Wave ${wave} · ${group.name}</strong>
-    <p>${first && ['knight', 'king'].includes(first[0]) ? first[1] + ' · ' + advice : hint}</p></div>
+    <div><strong>Wave ${wave} · ${goal || group.name}</strong>
+    <p>${goal ? group.name + ' · ' : ''}${tip}</p></div>
     <div class="threats">${portraits}</div>
   </div>`
 }
@@ -68,11 +74,7 @@ function cardView(run, id, index) {
   const card = rewardCard(run, id)
   const mythic = Object.hasOwn(MYTHICS, id)
   const mod = MODS[id]
-  const link =
-    mod &&
-    run.sideSpells.find(
-      (spell) => sideSpells[spell].links.includes(id) && linkRanks(spell, run.mods) === 2,
-    )
+  const link = mod && linkHint(run.sideSpells, run.mods, id)
   const tier = card.rarity[0].toUpperCase() + card.rarity.slice(1)
   const rank = card.rank - 1 + ' → ' + card.rank + (card.max ? '/' + card.max : '')
   return `<button data-do="claim-${id}" data-wave="${run.wave}" data-receipt="${run.rewards.receipt}"
@@ -83,7 +85,7 @@ function cardView(run, id, index) {
     <span class="prize-details">
       <strong>${card.name}</strong>
       <span>${card.desc}</span>
-      <small>${tier} · ${mythic ? card.style + ' · ' : ''}Rank ${rank}${link ? ' · Links ' + sideSpells[link].name : ''}</small>
+      <small>${tier} · ${mythic ? card.style + ' · ' : ''}<b class="prize-rank">Rank ${rank}</b>${link ? ' · <b class="prize-link">' + link + '</b>' : ''}</small>
     </span>
   </button>`
 }
@@ -139,7 +141,7 @@ export function rewardIndex(page, finalWave = FINAL_WAVE) {
     ? finalWave === FINAL_WAVE
       ? `Bosses grant +${SIGIL_PERCENT}% damage each through wave ${FINAL_WAVE}. Pick Mythics on 3, 6 and 9, then refine one every third wave.`
       : 'Pick Mythics on waves 3, 6 and 9. Refine one every third wave in Endless.'
-    : 'Choose one rank at each ordinary clear. Every upgrade lasts through Endless. Start fresh on a new run.'
+    : 'Each clear offers attack, defense and a pick for your build while available. Three linked ranks boost a side spell. Start fresh each run.'
   return `<header><button class="prize-tool" data-do="back" aria-label="Back">${icon('close')}</button>
     <h2>${page ? 'Mythics' : 'Wave ranks'}</h2><button class="prize-tool" data-do="catalog-${1 - page}">${page ? 'Ranks' : 'Mythics'}</button></header>
     <p>${tip}</p><div class="reward-examples" role="region" aria-label="Reward effects" tabindex="0">${entries

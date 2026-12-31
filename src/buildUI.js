@@ -6,6 +6,9 @@ import {
   MODS,
   POWER_PER_RANK,
   HASTE_PER_RANK,
+  criticalChance,
+  freezeChance,
+  hasBlast,
   modRanks,
   activeMods,
   volleySize,
@@ -15,6 +18,7 @@ import { surgePercent } from './progression.js'
 import './buildUI.css'
 import { weaponIcon } from './uiArt.js'
 import { weaponFor, weaponInterval } from './weapons.js'
+import { sideSpells, linkRanks } from './sideSpells.js'
 
 const tiers = [
   ['normal', 'Normal', 'Stack ranks to strengthen your build.'],
@@ -48,6 +52,10 @@ export function buildButton(run, touch, keyLabel) {
 }
 
 const combos = [
+  ['magnify', 'blast', 'Wider bolts trigger larger explosions.'],
+  ['ricochet', 'pierce', 'Piercing bolts can redirect once they reach full range.'],
+  ['ricochet', 'recall', 'Bolts finish bouncing before they return.'],
+  ['horizon', 'fragmentation', 'Bolts release shards when their orbit ends.'],
   ['pierce', 'recall', 'Returning bolts can pass through the same pack again.'],
   ['pierce', 'blast', 'Each enemy pierced triggers another explosion.'],
   ['fork', 'recall', 'Each bolt turns back toward your current position.'],
@@ -77,6 +85,12 @@ const combos = [
   ['magnify', 'pierce', 'Wider shots can hit more foes as they pass through.'],
 ]
 function synergy(id, ranks) {
+  if (id === 'velocity' || id === 'power') {
+    const key = id === 'velocity' ? 'gate' : 'comet'
+    const spell = sideSpells[key]
+    const count = Math.min(3, linkRanks(key, ranks))
+    return `<p class="build-synergy">${modIcon(spell.glyph)}<b>${spell.name} ${count}/3</b> · ${count < 3 ? 'At 3 ranks · ' : ''}${spell.boost}</p>`
+  }
   const combo = combos.find(([a, b]) => (id === a && ranks[b]) || (id === b && ranks[a]))
   if (!combo) return ''
   const [a, b, text] = combo
@@ -93,13 +107,13 @@ function description(id, m) {
     case 'haste':
       return `Cast ${Math.round(m.haste * HASTE_PER_RANK * 100)}% faster.`
     case 'velocity':
-      return `Bolts travel ${m.velocity * 15}% faster.`
+      return `Bolts travel ${m.velocity * 15}% faster and ${m.velocity * 5}% farther.`
     case 'magnify':
-      return `Bolts are ${m.magnify * 15}% larger.`
+      return `Bolts are ${m.magnify * 15}% wider. ${hasBlast(m) ? 'Blast radius' : 'With Blast, radius'} +${m.magnify * 5}%.`
     case 'crit':
-      return `Gain ${m.crit * 5}% critical strike chance.`
+      return `Total critical chance is ${criticalChance(m)}%.`
     case 'precision':
-      return `Critical hits deal ${2 + 0.25 * m.precision}× damage.`
+      return `Critical hits deal ${2 + 0.25 * m.precision}× damage. Crit chance ${criticalChance(m)}%.`
     case 'quickstep':
       return `Reduce dash cooldown by ${m.quickstep * 10}%.`
     case 'agility':
@@ -107,9 +121,11 @@ function description(id, m) {
     case 'chain':
       return `Lightning jumps to up to ${m.chain} nearby ${m.chain === 1 ? 'enemy' : 'enemies'}.`
     case 'frost':
-      return `Chill targets with a ${12 * m.frost}% chance to freeze.`
+      return `Chill targets with a ${freezeChance(m)}% total chance to freeze.`
+    case 'absolute':
+      return `${freezeChance(m)}% freeze chance. Frozen foes shatter on death.`
     case 'ricochet':
-      return `Bounce off walls up to ${m.ricochet} ${m.ricochet === 1 ? 'time' : 'times'} per bolt.`
+      return `${m.ricochet} ${m.ricochet === 1 ? 'bounce' : 'bounces'}. Full power off walls. Nearby redirects deal 65%.`
     case 'vitality':
       return `Gain ${m.vitality} extra ${m.vitality === 1 ? 'heart' : 'hearts'}. Heal a heart with each rank.`
     case 'orbit':
@@ -141,7 +157,7 @@ function details(id, ranks, selected) {
 
 function stats(run, m, number, surge) {
   const bonus = (run.sandbox ? 1 : 1 + 0.3 * (run.levels?.power || 0)) * (run.sitePower ? 1.2 : 1)
-  const crit = (m.crit + Number(!!m.celestial)) * 5
+  const crit = criticalChance(m)
   const weapon = weaponFor(run.hero, run.weapon)
   const interval = weaponInterval(run)
   const rate = 1 / (run.castCD * interval * (run.player.haste ? 0.68 : 1))

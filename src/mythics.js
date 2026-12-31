@@ -24,7 +24,7 @@ export const MYTHICS = Object.freeze({
     'crystal',
     '#f4bcff',
     20.3,
-    (power) => `Every 4th rod cast drops a ${power}-power star after 0.35s, even before awakening.`,
+    (power) => `Every 4th rod cast drops a star after 0.35s for ${power} power.`,
   ),
   gate: mythic(
     'gate',
@@ -33,7 +33,7 @@ export const MYTHICS = Object.freeze({
     'lantern',
     '#c59fff',
     11,
-    (power) => `Every 5th rod cast fires a ${power}-power fan back through the target.`,
+    (power) => `Every 5th rod cast fires a reverse fan for ${power} power.`,
   ),
   path: mythic(
     'path',
@@ -42,7 +42,7 @@ export const MYTHICS = Object.freeze({
     'boots',
     '#ffd367',
     35,
-    (power) => `Dash through up to 6 foes to strike for ${power} power and slow them for 1s.`,
+    (power) => `Dash hits up to 6 foes for ${power} power and slows them for 1s.`,
   ),
   light: mythic(
     'light',
@@ -51,7 +51,7 @@ export const MYTHICS = Object.freeze({
     'feather',
     '#fff3b0',
     14,
-    (power) => `Perfect dodge fires a ${power}-power fan at the nearest foe, once per dash.`,
+    (power) => `Perfect dodge fires a fan for ${power} power once per dash.`,
   ),
   crown: mythic(
     'crown',
@@ -60,7 +60,7 @@ export const MYTHICS = Object.freeze({
     'crown',
     '#ff9469',
     15,
-    (power) => `Starfall adds a fourth rotating pulse at 0.75s with ${power} power per bolt.`,
+    (power) => `Starfall adds a 4th pulse at 0.75s with ${power} power per bolt.`,
   ),
   halo: mythic(
     'halo',
@@ -69,7 +69,7 @@ export const MYTHICS = Object.freeze({
     'winter',
     '#84edff',
     40,
-    (power) => `Starfall strikes up to 8 nearby foes for ${power} power and chills them for 1.5s.`,
+    (power) => `Starfall hits up to 8 foes for ${power} power and chills for 1.5s.`,
   ),
 })
 

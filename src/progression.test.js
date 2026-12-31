@@ -308,3 +308,24 @@ test('legacy high-tier offers and starter ranks survive even when new rolls woul
   assert.ok(learn(live, live.offer.choices[0]))
   assert.equal(surgePercent(live), 0)
 })
+
+test('Precision first rolls at 15% total crit. A saved lower-chance hand can still be learned', () => {
+  for (const celestial of [0, 1]) {
+    const ranks = { ...maxRanks, crit: 2 - celestial, celestial, precision: 0 }
+    assert.ok(!deal(ranks, 2, () => 0).choices.includes('precision'))
+    ranks.crit++
+    assert.ok(deal(ranks, 2, () => 0).choices.includes('precision'))
+  }
+  const old = serialized(new Campaign(17).saveCampaign())
+  old.spellbook.level = 2
+  old.spellbook.mods.crit = 1
+  old.spellbook.offer = { kind: 'level', choices: ['precision', 'agility', 'power'] }
+  assert.throws(() => Campaign.loadCampaign(old))
+  delete old.objective
+  const pending = Campaign.loadCampaign(old)
+  assert.ok(learn(pending, 'precision'))
+  assert.equal(pending.mods.precision, 1)
+  const retry = Campaign.loadCampaign(old)
+  assert.ok(reroll(retry))
+  assert.ok(!retry.offer.choices.includes('precision'))
+})

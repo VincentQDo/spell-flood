@@ -80,8 +80,8 @@ const home = $('home'),
 const bosses = { knight: 'Oathbreaker', king: 'The Ash King' }
 const campaignTip = [
   'Collect the glowing gems to level up.',
-  'Survive the timer. Leave packs behind if they get too close.',
-  'Slay the Oathbreaker to earn a Boss Sigil and a Mythic.',
+  'Dash across incoming bats. Use walls to block arrows.',
+  'Stay within 4 m for +15% boss damage. Sidestep charges.',
   'Dash through a shot to fire your build back at the enemy.',
   'Watch the arc at your feet. It fills as Dash recharges.',
   'Watch the shield flare. Reverse direction to escape its fan.',
@@ -540,7 +540,7 @@ function guide() {
   ]
   const synergy = `<div class="reaction-list col fill"><p>Every bolt carries your build. Fire, frost, poison and lightning share one shape.</p>${combos.map(([a, b, name, hint]) => `<div class="group combo-hint" style="--tint:#9ceeff"><span class="recipe-pair row">${icon(a)} ${MODS[a].name} + ${icon(b)} ${MODS[b].name}</span><span class="formula"><strong>${name}</strong><span>${hint}</span></span></div>`).join('')}</div>`
   const controls = `<div class="how">
- <div class="row"><div class="lesson">${icon('crown')}<h3>Explore the map</h3><p>Survive the timer or slay the boss. Tap the map to track shrines. Defeat the Ash King on wave ${finalWave}.</p></div>
+ <div class="row"><div class="lesson">${icon('crown')}<h3>Explore the map</h3><p>${run?.campaign && !run.killGoal ? 'Survive the timer and slay bosses.' : 'Fill the kill bar. Every third wave brings a boss. Fight within 4 m for +15% damage.'} Walls stop shots and dashes.</p></div>
  <div class="lesson">${icon('fork')}<h3>Stack your spells</h3><p>Bolts target the nearest visible foe. Collect gems to level up. Your attacks, skills and reflections use your full build.</p></div>
  <div class="lesson">${icon('dash')}<h3>Dash to reflect</h3><p>Dash through a hit for 50 points. Catch a shot to fire it back. Hearts heal you. Lightning speeds up casting.</p></div></div>
  <div class="keys row">${touch ? '<span>Drag to move</span><span>Tap Dash to dodge</span><span>Tap your build to see ranks</span>' : `<span><kbd>${moveLabel(settings)}</kbd> Move</span><span><kbd>${keyLabel(settings, 'dash')}</kbd> Dash</span><span><kbd>${keyLabel(settings, 'build')}</kbd> Build</span><span><kbd>${keyLabel(settings, 'skill')}</kbd> Skill</span><span><kbd>Esc</kbd> Pause</span>`}</div>
@@ -573,7 +573,7 @@ function guide() {
 function credits() {
   ui(
     'credits',
-    `${close}<div class="eyebrow">Version 2.9.1</div><h2>Spell Flood</h2>
+    `${close}<div class="eyebrow">Version 2.10.0</div><h2>Spell Flood</h2>
  <p>Based on the Boomerang concept in the original Spell Engineer plan. Built in Phaser with custom pixel sprites, arena art and spell effects.</p>
  <p>Title and victory illustrations created with OpenAI image generation. Original score and combat recordings created with Sound.</p>
  <p>Additional interface sounds from Kenney.nl via OpenGameArt.org, released under CC0.</p>
@@ -692,10 +692,15 @@ function prepare() {
 function announceWave() {
   const title = run.sites[run.region]?.name || 'Moonwell'
   const subtitle = waveLabel()
+  const objective = !run.killGoal
+    ? ''
+    : run.huntIndex >= 0
+      ? `Defeat ${run.killGoal} to summon the boss`
+      : `Defeat ${run.killGoal} enemies${run.leaders.length ? ' and all bosses' : ''}`
   const tips =
     heavyAttacks(run) && run.huntIndex >= 0
       ? 'Boss charges and marked circles cost 2 hearts. Dodge sideways.'
-      : run.wave === 3 && run.finalWave === 9
+      : run.wave === 3 && !run.killGoal
         ? 'Dodge across the knight’s charge, then close in.'
         : (run.wave <= run.finalWave && campaignTip[run.wave - 1]) ||
           'The horde grows tougher with every wave.'
@@ -712,6 +717,7 @@ function announceWave() {
   $('announcement').innerHTML =
     `<div class="nameplate"><div class="eyebrow">${subtitle}</div>${title}</div>
     <div class="prompt plate"><div class="action">${touch ? 'Drag to move' : 'Move to begin'}</div>
+     ${objective ? `<div class="wave-goal">${objective}</div>` : ''}
     <div>${run.wave === 1 ? help : tips}</div><p>${rewardSummary(run)}${weaponFor(run.hero, run.weapon).name} · ${run.pacts.length ? run.pacts.length + (run.pacts.length === 1 ? ' pact · ' : ' pacts · ') : ''}${loadoutName(run.mods)}</p></div>`
 }
 function go() {
@@ -1078,7 +1084,7 @@ function buildHud() {
   if (run.world) run.lastSurvey = -1
   $('hud').innerHTML =
     `<div class="row plate vital"><div id="health"></div><span id="buff"></span></div>
-  <div class="plate row wave"><span id="waveName">${run.sandbox ? presetName(run.mods) : run.wave > run.finalWave ? 'Wave ' + run.wave : 'Wave ' + run.wave + '<small> / ' + run.finalWave + '</small>'}</span><i></i><span id="time"></span></div>
+  <div class="plate row wave"><span id="waveName">${run.sandbox ? presetName(run.mods) : run.wave > run.finalWave ? 'Wave ' + run.wave : 'Wave ' + run.wave + '<small> / ' + run.finalWave + '</small>'}</span><i></i>${run.killGoal ? `<span class="hunt-goal">${icon(run.huntIndex >= 0 ? 'crown' : 'skull')}<span id="time"></span><b id="huntFill"></b></span>` : '<span id="time"></span>'}</div>
   ${run.world ? expeditionTools() : ''}
   <div class="row points">${run.world ? '<span class="plate row in-view" title="Living enemies inside the camera view"><span id="visibleFoes">…</span><small>in view</small></span>' : ''}<span class="plate row">${icon(run.sandbox ? 'skull' : 'star')}<span id="score"></span></span>${run.sandbox ? '<span id="pressure"></span>' : ''}${run.sandbox ? square('photo', hasKey('KeyC') ? 'Photo mode' : 'Photo mode (C)', 'camera') : ''}${square('pause', 'Pause (Esc)', 'pause')}</div>
   <div id="boss" hidden><span id="bossName"></span><div><i></i></div></div>
@@ -1088,6 +1094,7 @@ function buildHud() {
   ${run.sandbox ? `<div class="hotbar row photo-tools">${btn('step', 'Step', 'step')}${btn('capture', 'Save PNG', 'save')}${btn('photo', 'Resume', 'play', 'gold')}</div>` : ''}`
   // Scope the changing fill percentages to the meter leaves. Setting them on
   // a button would invalidate all its descendants, including the SVG art.
+  hudCache.huntFill = $('huntFill')
   hudCache.art = bindHudArt(run.sandbox, touch)
   hudCache.skillMeter = $('skill').querySelector('.meter')
   hudCache.dashMeter = $('dash').querySelector('i')
@@ -1167,8 +1174,33 @@ function hud() {
     }
   } else {
     if (run.status === 'reward') {
+      if (hudCache.huntFill) hudCache.huntFill.style.transform = 'scaleX(1)'
       update('time', run.huntIndex >= 0 ? 'Boss slain' : 'Cleared')
       update('visibleFoes', '0')
+    } else if (run.killGoal) {
+      const progress = Math.min(run.killGoal, run.waveKills)
+      if (hudCache.progress !== progress) {
+        hudCache.progress = progress
+        hudCache.huntFill.style.transform = 'scaleX(' + progress / run.killGoal + ')'
+        hudCache.huntFill.parentElement.setAttribute(
+          'aria-label',
+          progress +
+            ' of ' +
+            run.killGoal +
+            (run.huntIndex >= 0 ? ' kills to summon boss' : ' kills'),
+        )
+      }
+      if (progress < run.killGoal) update('time', progress + ' / ' + run.killGoal)
+      else {
+        const foe = run.boss
+        const v = run.view
+        if (foe && (foe.approaching || (v && outside(v, foe.x, foe.y, 0)))) {
+          const dx = foe.x - p.x,
+            dy = foe.y - p.y
+          const direction = '→↘↓↙←↖↑↗'[(Math.round((Math.atan2(dy, dx) * 4) / Math.PI) + 8) % 8]
+          update('time', direction + ' ' + Math.ceil(Math.hypot(dx, dy) / 100) + ' m')
+        } else update('time', foe ? (run.closeBoss(foe) ? '+15% DMG' : 'Slay boss') : 'Cleared')
+      }
     } else if (run.huntIndex >= 0) {
       const untilBoss = Math.ceil(run.schedule[run.huntIndex].time - run.time)
       update('time', untilBoss > 0 ? 'Boss ' + untilBoss + 's' : 'Slay boss')
