@@ -1,11 +1,11 @@
 # Legacy of the Moonwell • 2.11 candidate
 
-The [player guide](../../README.md) covers the new rules. The gameplay build under review is `72f618a` on [PR #119](https://git.bitsrate.com/vinceqdo/spell-flood/pulls/119). Production stays at 2.10.0 until release review. The numbers here describe scripted play on a desktop host. A sustained 60 FPS phone run remains an open target.
+The [player guide](../../README.md) covers the new rules. The gameplay build under review is `2f82b0a` on [PR #119](https://git.bitsrate.com/vinceqdo/spell-flood/pulls/119). Production stays at 2.10.0 until release review. The numbers here describe scripted play on a desktop host. A sustained 60 FPS phone run remains an open target.
 
 ## Play it on a phone
 
 1. Export a backup in Settings → Saves before changing versions. A saved 2.10 attempt still uses the old shrine, automatic star and reward sequence. Start fresh to try the paths. Your first rank in Fork and Velocity never depends on your profile.
-2. Reach Sunpetal, lose enough health to see the one-heart rescue, then visit Cinder. Check Build and try switching your active blessing at the next hunt chest. The boss reward and path decision should each survive closing the game. Pause on [the fourth-cast choice](rod-320.png), rotate to [landscape](rod-844.png), reopen and finish the same selection once.
+2. Reach Sunpetal, lose enough health to see the one-heart rescue, then visit Cinder. Check Build and try switching your active blessing at the next hunt chest. Check the blessing picker in [portrait](blessings-small.png) and [landscape](blessings-short.png). After claiming a Mythic, reopen the same [route choice](route-small.png) in [landscape](route-short.png). The selected blessing stays locked for that chest. Pause on [the fourth-cast choice](rod-320.png), rotate to [landscape](rod-844.png), reopen and finish the same selection once.
 3. Play the next three waves. Find cover against marked firing lanes, dodge sideways between chargers, or interrupt the poison caster. Try the [encounter studies](../../art/legacy/routes), [evolution frames](../../art/legacy/evolutions) and [six looks](../../art/legacy/looks) for visual comparisons. Check whether an incoming charge stays legible over the fourth cast, with the sound on and muted.
 4. Compare [victory on a small screen](victory-small.png) and [landscape](victory-landscape.png). Continuing keeps the win. Inspect the [report](combat-320.png), [Grimoire](guide-320.png), [ten attempts](history-568.png), [collection](collection-390.png) and [looks](looks-320.png). Practice a previous build, then reload and check both real saves. Retry should bring back the seed, difficulty and pacts. Ranks, Mythics and blessings reset.
 5. Watch the first two waves with one thumb, then the wave 9 boss and paired leaders past wave 15. Record input style and whether a hit followed a missed signal, an unavailable dash, a frame stall or a blocked escape. Try a speaker at low volume, headphones, vibration off, reduced motion, lock and unlock, a call interrupting the game, and a cold airplane-mode launch.
@@ -73,7 +73,7 @@ Time and damage start at the copied decision. Hits include any earlier hits in t
 
 ### Reproduction
 
-Run from the repository root with Node 24. `node tests/legacy/analyze.mjs` reads the committed gzip archives. Each event row keeps the outcome, including failed branches. To inspect a specific seed, decompress the corresponding JSONL file. In split traces each wave row is wave, HP, hits, seconds, route. The compressed tests never enter the offline build.
+Run from the repository root with Node 24. `node tests/legacy/analyze.mjs` reads the committed gzip archives. Each attempt keeps its outcome, including failed branches. To inspect a specific seed, decompress the corresponding JSONL file. In split traces each wave row is wave, HP, hits, seconds, route. The compressed tests never enter the offline build.
 
 ```sh
 node tests/legacy/analyze.mjs
@@ -133,7 +133,7 @@ Repeat with each evolution ID from the table, in lowercase. For the before compa
 
 ## Release rehearsal
 
-`npm ci` in a clean checkout, then `npm run ci`. The candidate passed 458 tests and verified 227 static files, revision `fe96210f01db55ae7df2`. [Save formats, upgrade and rollback](../../docs/save-migration.md) cover checkpoint version 7, backup versions 1–4 and profile schema 1. Export before upgrading. The existing hosted 2.10.0 revision is `af7099d5b1b34aeb2b7a` at a903b2c. The deployed tree is identical to 4f8c8fc.
+`npm ci` in a clean checkout, then `npm run ci`. The candidate passed 458 tests and verified 227 static files, revision `69de0f4c96db58c8427b`. [Save formats, upgrade and rollback](../../docs/save-migration.md) cover checkpoint version 7, backup versions 1–4 and profile schema 1. Export before upgrading. The existing hosted 2.10.0 revision is `af7099d5b1b34aeb2b7a` at a903b2c. The deployed tree is identical to 4f8c8fc.
 
 Use two terminals. Keep the preview local and run the destructive fixture setup only in isolated test profiles.
 
@@ -160,4 +160,4 @@ npm run test:mix
 npm run test:campaign
 ```
 
-These checks passed against the candidate. The audio tests included the portable file. The mobile tests included offline play, both slots, the old chest, interrupted cache repair, denied storage and downloadable backups. A separate two-document regression stops the stale copy and reloads the newer progress. Both isolated upgrades tested rollback. WebGL 2 recovery and Canvas switching used SwiftShader. The production service worker was left untouched. Follow [hosting and rollback](../../HOSTING.md) after release approval, compare the hosted bytes to the release, and repeat the cold offline install on the intended phone. A server rollback cannot downgrade the saves on a user's device. Keep the pre-update export.
+These checks passed on the branch. After the last chest styling change, the unit and deployment suite, reward UI and offline upgrade checks were repeated. The audio tests included the portable file. The mobile tests included offline play, both slots, the old chest, interrupted cache repair, denied storage and downloadable backups. A separate two-document regression stops the stale copy and reloads the newer progress. Both isolated upgrades tested rollback. WebGL 2 recovery and Canvas switching used SwiftShader. The production service worker was left untouched. Follow [hosting and rollback](../../HOSTING.md) after release approval, compare the hosted bytes to the release, and repeat the cold offline install on the intended phone. A server rollback cannot downgrade the saves on a user's device. Keep the pre-update export.
