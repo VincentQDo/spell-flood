@@ -1,6 +1,6 @@
 {
   "name": "spell-flood",
-  "version": "2.10.0",
+  "version": "2.11.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -23,6 +23,7 @@
     "test:audio": "node tests/audio.mjs && node tests/audio.mjs --portable && node tests/audio-controls.mjs && node tests/reward-audio.mjs",
     "test:mix": "node tests/resonance-mix.mjs",
     "test:balance": "node tests/pressure-campaign.mjs",
+    "test:journal": "node tests/journal.mjs",
     "test:mobile": "node tests/mobile.mjs",
     "test:pursuit": "node tests/pursuit.mjs",
     "test:treasures": "node tests/treasures.mjs",

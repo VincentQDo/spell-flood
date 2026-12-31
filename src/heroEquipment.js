@@ -178,7 +178,7 @@ function tilted(d, x, y, a) {
   return { stamp, line, dot, point, rod }
 }
 
-export function wield(d, id, x, y, angle, phase, hit, offhand) {
+export function wield(d, id, x, y, angle, phase, hit, offhand, looks, action, calm) {
   const { oval, star } = d
   const g = tilted(d, x, y, angle)
   const { dot, stamp, line, rod, point } = g
@@ -189,6 +189,33 @@ export function wield(d, id, x, y, angle, phase, hit, offhand) {
   switch (id) {
     case 'astrolabe':
       rod(-11)
+      if (looks?.bronze) {
+        line(0, -10, 0, 6, 'c', 1)
+        line(-1, -10, -1, 5, 'e')
+        for (const h of [-9, -5, 4]) {
+          line(-2, h, 2, h, 'b', 1)
+          line(-2, h - 1, 2, h - 1, 'd')
+          dot(-2, h - 1, 'f')
+        }
+        for (const sign of [-1, 1]) {
+          line(2 * sign, -11, 6 * sign, -14, 'c', 1)
+          line(6 * sign, -14, 6 * sign, -17, 'd')
+          dot(6 * sign, -17, 'f')
+        }
+      }
+      if (looks?.celestial && (action === 'Technique' || action === 'Skill')) {
+        const spread = calm ? 0 : Math.round(4 * Math.sin(phase * Math.PI))
+        if (calm || phase < 0.86) {
+          const a = 7 + spread
+          if (!calm) {
+            line(-a, -17, 0, -22 - spread, 'B')
+            line(0, -22 - spread, a, -15, 'B')
+          }
+          star(...point(-a, -17), 'E', 1)
+          star(...point(0, -22 - spread), 'e', calm ? 1 : 2)
+          star(...point(a, -15), 'F', 1)
+        }
+      }
       stamp(-5, -20, crystal)
       if (Math.cos(beat) > 0.3) star(...point(4, -18), 'E', 1)
       gleam(-1, -19)

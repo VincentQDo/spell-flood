@@ -53,6 +53,7 @@ export function bearing(run, entry) {
   const pack = Math.floor(time / 2)
   const side = run.spawnIndex % 2 ? 1 : -1
   const spread = arc * Math.sin(original * 3 + run.spawnIndex * 1.8)
+  if (entry.lane !== undefined) return axis + entry.lane * arc + 0.11 * spread
   switch (run.formation.id) {
     case 'ring':
       return axis + (((pack % 3) - 1) * arc * Math.PI) / 2 + 0.4 * spread

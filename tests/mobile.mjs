@@ -87,10 +87,12 @@ async function launch(offline) {
 // checkpoints itself and would otherwise overwrite the requested setup.
 async function offlineResume(fixture) {
   if (fixture) {
-    await page.evaluate(
-      (save) => localStorage.setItem('speng1.save', JSON.stringify(save)),
-      fixture,
-    )
+    await page.evaluate((save) => {
+      // Each installed save is a different device fixture. An existing
+      // attempt watermark belongs to the replaced checkpoint.
+      localStorage.removeItem('speng1.profile')
+      localStorage.setItem('speng1.save', JSON.stringify(save))
+    }, fixture)
   }
   const response = await page.reload()
   assert.ok(response.fromServiceWorker())

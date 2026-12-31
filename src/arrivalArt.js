@@ -288,7 +288,7 @@ export function telegraph(c, w, scale = 1, calm = false, stacked = false) {
     c.beginPath()
     c.moveTo(0, 0)
     c.lineTo(length, 0)
-    outline(c, color, hot ? 5 : 3, scale)
+    outline(c, color, hot ? 6 : 4.5, scale)
   }
   c.restore()
 }

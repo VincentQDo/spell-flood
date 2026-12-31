@@ -9,6 +9,7 @@ import { Wildlands } from './wildlands.js'
 import { enableProgress, setModifiers } from './progression.js'
 import { equip } from './armory.js'
 import { WEAPONS } from './weapons.js'
+import { evolutionIds } from './evolutionCatalog.js'
 import { maxRanks } from './modifiers.js'
 import { hitPriority, isStrongHit } from './hitFeedback.js'
 import { Campaign } from './campaign.js'
@@ -497,4 +498,33 @@ test('fully upgraded Chaos preserves incoming boss alerts alongside player dange
     ['nova', 'hurt', 'warn_arrow'],
   )
   assert.ok(played.length <= 8)
+})
+
+test('one fourth-cast accent per evolution, with priority ceded to boss warnings', () => {
+  for (const evolution of evolutionIds) {
+    const r = new Wildlands({ resuming: true, power: 'chaos', immortal: true })
+    enableProgress(r, maxRanks)
+    equip(r, { evolution })
+    const { frame, played, mix } = monitor()
+    const { x, y } = r.player
+    const king = r.spawn('king', x - 180, y)
+    r.telegraph(king, 'arrow')
+    r.weaponCasts = 3
+    assert.ok(r.castSpell())
+    r.events.push(...Array(400).fill({ type: 'death', enemy: 'bat', x, y }))
+    const state = r.weaponCasts
+    frame(r, 0)
+    mix.reset()
+    frame(r, 1)
+    assert.equal(r.weaponCasts, state)
+    assert.deepEqual(
+      played.filter((c) => evolutionIds.includes(c.key)).map((c) => c.key),
+      [evolution],
+    )
+    assert.ok(
+      played.find((c) => c.key === 'warn_arrow').priority >
+        played.find((c) => c.key === evolution).priority,
+    )
+    assert.ok(played.length <= 8)
+  }
 })

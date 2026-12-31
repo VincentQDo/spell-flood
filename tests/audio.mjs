@@ -155,7 +155,7 @@ try {
   assert.ok(loud > quiet * 1.5, 'Effects slider did not increase the preview level')
   await click('soundtest')
   await effects.fill('100')
-  for (const [group, count] of Object.entries({ weapons: 1, spells: 12, warnings: 3, skills: 2 })) {
+  for (const [group, count] of Object.entries({ weapons: 6, spells: 12, warnings: 3, skills: 2 })) {
     await click('samplebank-' + group)
     const pads = await page
       .locator('.test-sample:visible')

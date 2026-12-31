@@ -1,3 +1,4 @@
+import { EVOLUTIONS } from './evolutionCatalog.js'
 import { RUNES } from './sim.js'
 import { HEROES } from './heroes.js'
 import { WEAPONS } from './weapons.js'
@@ -79,11 +80,15 @@ export function soundTest(settings, { asset, btn, bolt, close, touch, vibrate })
         `<button data-do="samplebank-${id}" aria-pressed="${id === 'weapons'}" aria-controls="test-${id}">${name}</button>`,
     )
     .join('')
-  const weapons = [WEAPONS.astrolabe]
-    .map((w) =>
-      previewButton('weapon_' + w.id, w.color, weaponIcon(w.id), w.name, HEROES[w.hero].name),
-    )
-    .join('')
+  const weapons =
+    [WEAPONS.astrolabe]
+      .map((w) =>
+        previewButton('weapon_' + w.id, w.color, weaponIcon(w.id), w.name, HEROES[w.hero].name),
+      )
+      .join('') +
+    Object.entries(EVOLUTIONS)
+      .map(([id, e]) => previewButton(id, e.color, icon(e.icon), e.name, 'Fourth cast'))
+      .join('')
   const spells = Object.entries(RUNES)
     .map(([id, r]) => previewButton(id, r.color, bolt(id), r.name))
     .join('')

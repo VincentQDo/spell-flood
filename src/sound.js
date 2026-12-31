@@ -17,6 +17,8 @@ const button = {
   reward_treasure: 0.74,
   reward_relic: 0.81,
   reward_level: 0.52,
+  reward_evolution: 0.78,
+  reward_feat: 0.61,
 }
 // Keep the effects ceiling below 0.70. The loudest shipped music peak is
 // -3.5 dBFS and the music slider tops out at 0.4 (under 0.27 combined peak contribution).

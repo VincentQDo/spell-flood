@@ -464,9 +464,19 @@ function pose(actor, weapon, action, face, t, release, beat, calm) {
   }
 }
 
-export function paintHero(actor, id, action, face, t, release = 0.5, beat = 1, calm = false) {
+export function paintHero(
+  actor,
+  id,
+  action,
+  face,
+  t,
+  release = 0.5,
+  beat = 1,
+  calm = false,
+  looks,
+) {
   const flip = face >= 3 && face <= 5
-  const d = panel(actor, flip)
+  const d = panel(actor, flip, looks?.eclipse)
   const m = pose(actor, id, action, face, t, release, beat, calm)
   const {
     x,
@@ -491,6 +501,16 @@ export function paintHero(actor, id, action, face, t, release = 0.5, beat = 1, c
   if ((travel || dash) && !calm) trail(d, actor, side, depth, t)
   if (!floating(actor)) boots(d, x, y, actor, phase, travel, run, dash, side, depth, fallen)
   robes(d, actor, x, y, phase, wind, back, dash)
+  if (actor === 'hero' && looks?.eclipse) {
+    // A crescent stitched through the hem follows the same bob as the robe.
+    for (let i = -9; i <= 9; i++) {
+      const edge = y + 13 - round((i * i) / 20)
+      line(x + i, y + 5, x + i, edge - 1, i % 4 ? '1' : '2')
+      dot(x + i, edge, 'D')
+      if (Math.abs(i) < 7) dot(x + i, edge - 1, 'F')
+    }
+    d.star(x, y + 8, 'E', 2)
+  }
   head(d, actor, cx, cy, id, phase, wind, back, side)
   const hand = actor === 'knightess' ? 'K' : actor === 'tempest' ? '3' : 'i'
   const cloth = actor === 'hero' ? '2' : actor === 'kitsune' ? '4' : '1'
@@ -505,7 +525,7 @@ export function paintHero(actor, id, action, face, t, release = 0.5, beat = 1, c
     stamp(x + 4, y + 2, piece.pauldron)
   }
   if (actor === 'kitsune') stamp(left.x - 2, left.y - 5, piece.foxSleeve)
-  wield(d, id, right.x, right.y, angle, calm ? 0 : t, hit, left)
+  wield(d, id, right.x, right.y, angle, calm ? 0 : t, hit, left, looks, action, calm)
   if (id !== 'bulwark' && id !== 'drum') {
     oval(right.x, right.y, 3, 3, '#')
     oval(right.x, right.y, 2, 2, hand)

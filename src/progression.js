@@ -1,3 +1,4 @@
+import { isEvolution } from './evolutionCatalog.js'
 import { setModifiers } from './rankStats.js'
 export { setModifiers }
 import { applyLens, settleRewards } from './rewards.js'
@@ -25,7 +26,7 @@ const poolFor = () => shared
 const complete = (ranks) => rankIds(ranks).every((id) => ranks[id] === MODS[id].max)
 export const xpCost = (level) => 14 + 4 * Math.min(20, level)
 
-// Only the first card can roll above Normal while enough Normal choices remain.
+// On regular hands only the first slot can roll above Normal while enough Normal choices remain.
 export const levelBands = [
   [1, 10, 90, 9, 1],
   [11, 25, 86, 12, 2],
@@ -40,11 +41,16 @@ export function milestone(level) {
   if (level % 10 === 0) return { tier: 'unique', label: 'Unique' }
   if (level % 5 === 0) return { tier: 'rare', label: 'Rare' }
 }
-export function nextMilestone(level, ranks) {
+export function nextMilestone(level, ranks, rules = 0) {
   const next = level + 5 - (level % 5)
   const bonus = milestone(next)
   const available = (tier) => poolFor(ranks)[tier].some((id) => eligible(ranks, id))
   let label = bonus.label
+  if (rules === 211) {
+    if (next === 5 && shared.rare.filter((id) => eligible(ranks, id)).length >= 2)
+      label = '2 Rares · Pick 1'
+    if (next === awakeningLevel) label = 'Unique + evolution'
+  }
   if (!available(bonus.tier ?? 'unique'))
     label = available('rare') ? 'Rare' : available('normal') ? 'Normal' : 'Unique'
   return 'Lv ' + next + ' · ' + label
@@ -67,6 +73,15 @@ function randomStream(seed) {
   }
 }
 
+// Mix flight, impact, status and spread options on the first Rare hand.
+// Fresh cards on a reroll take precedence over a different group.
+const rareGroups = [
+  ['pierce', 'recall', 'ricochet', 'homing'],
+  ['blast', 'chain', 'knockback'],
+  ['frost', 'ember', 'toxin'],
+  ['fork', 'orbit', 'fragmentation'],
+]
+
 // Opening or rerolling cards never consumes the wave or drop random streams.
 export function deal(
   ranks,
@@ -75,6 +90,7 @@ export function deal(
   chest = false,
   previous = [],
   allowed = eligible,
+  rules = 0,
 ) {
   const pool = {}
   for (const [tier, list] of Object.entries(poolFor(ranks)))
@@ -85,15 +101,23 @@ export function deal(
   const [normal, rare] = odds(level)
   const roll = random() * 100
   const rolled = roll < normal ? 'normal' : roll < normal + rare ? 'rare' : 'unique'
+  const twoRares = rules === 211 && level === 5 && !chest
   const featured = bonus ? (bonus.tier ?? 'unique') : rolled
   for (let slot = 0; slot < 3; slot++) {
     // Keep the tiers on a reroll, including offers saved by earlier versions.
-    const tier = MODS[previous[slot]]?.rarity ?? (slot === 0 ? featured : 'normal')
+    const tier =
+      MODS[previous[slot]]?.rarity ??
+      (slot === 0 ? featured : twoRares && slot === 1 ? 'rare' : 'normal')
     const name = [tier, 'rare', 'normal', 'unique'].find((t) => pool[t].length)
     if (!name) break
     const options = pool[name]
     const fresh = options.filter((id) => !previous.includes(id))
-    const list = fresh.length ? fresh : options
+    let list = fresh.length ? fresh : options
+    if (twoRares && slot === 1 && name === 'rare') {
+      const first = rareGroups.find((group) => group.includes(choices[0]))
+      const other = list.filter((id) => !first?.includes(id))
+      if (other.length) list = other
+    }
     const id = list[Math.floor(random() * list.length)]
     choices.push(id)
     options.splice(options.indexOf(id), 1)
@@ -102,7 +126,7 @@ export function deal(
 }
 function draw(run, chest, previous) {
   const seed = run.seed ^ Math.imul(run.level, 0x9e3779b9) ^ Math.imul(run.deals++, 0x85ebca6b)
-  return deal(run.mods, run.level, randomStream(seed), chest, previous)
+  return deal(run.mods, run.level, randomStream(seed), chest, previous, eligible, run.rules)
 }
 export function canReroll(ranks, kind, choices) {
   if (!['level', 'chest'].includes(kind)) return false
@@ -120,7 +144,21 @@ export function reroll(run) {
   run.offer = draw(run, run.offer.kind === 'chest', run.offer.choices)
   return true
 }
+function needsEvolution(run) {
+  return run.campaign && run.rules === 211 && run.level === awakeningLevel && !run.evolution
+}
+
+export function chooseEvolution(run, id) {
+  if (!run.evolutionPending || !needsEvolution(run) || run.offer || !isEvolution(id)) return false
+  run.evolution = id
+  run.evolutionPending = false
+  run.awakened = true
+  advance(run)
+  return true
+}
+
 export function advance(run) {
+  if (run.evolutionPending) return null
   if (run.offer) return run.offer
   while (run.chests || run.xp >= xpCost(run.level)) {
     const chest = run.chests > 0
@@ -128,13 +166,18 @@ export function advance(run) {
     else {
       run.xp -= xpCost(run.level)
       run.level++
-      if (run.campaign && run.level >= awakeningLevel) run.awakened = true
+      if (run.campaign && run.rules !== 211 && run.level >= awakeningLevel) run.awakened = true
     }
     if (!run.complete) {
       run.offer = draw(run, chest)
       applyLens(run, run.offer)
       if (run.offer) return run.offer
       run.complete = true
+    }
+    // Even an exhausted modifier catalogue cannot skip the free decision.
+    if (needsEvolution(run)) {
+      run.evolutionPending = true
+      return null
     }
   }
   settleRewards(run)
@@ -148,6 +191,7 @@ export function learn(run, id) {
   setModifiers(run, ranks)
   run.offer = null
   run.complete = complete(run.mods)
+  if (needsEvolution(run)) run.evolutionPending = true
   advance(run)
   return true
 }
@@ -241,7 +285,7 @@ export function readProgress(run, book, wave = run.wave, reward = false) {
   check(!run.sandbox || (!offer && !gems.length && !chests && !xp))
   enableProgress(run, ranks)
   Object.assign(run, { level, xp, rerolls, chests, deals })
-  loadGear(run, book.gear)
+  loadGear(run, book.gear, offer)
   run.complete = complete(ranks)
   run.gems = gems.map(({ x, y, value, age }) => {
     check(
@@ -260,10 +304,12 @@ export function readProgress(run, book, wave = run.wave, reward = false) {
     // Validate the old hand at its original size even if Precision was one
     // of the last open ranks. A new roll always uses today's threshold.
     const allowed = !run.objectives && choices.includes('precision') ? legacyEligible : eligible
-    const expected = deal(ranks, level, () => 0, kind === 'chest', [], allowed)
+    const expected = deal(ranks, level, () => 0, kind === 'chest', [], allowed, run.rules)
     check(expected && kind === expected.kind)
     check(choices.length === expected.choices.length && new Set(choices).size === choices.length)
     check(choices.every((id) => typeof id === 'string' && allowed(ranks, id)))
+    if (run.rules === 211 && level === 5 && kind === 'level')
+      check(choices.every((id, i) => MODS[id].rarity === MODS[expected.choices[i]].rarity))
     if (kind === 'choose' || kind === 'all')
       check(choices.every((id) => MODS[id].rarity === 'unique'))
     run.offer = { kind, choices: [...choices] }

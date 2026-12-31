@@ -36,14 +36,24 @@ function blit(c, tile, x, y, zoom, scale, glow, tint) {
 }
 
 // Ghosts keep the original action, facing and frame while the actor moves.
-export function drawPose(c, key, frame, x, y, zoom, scale = poseScale, weapon) {
+export function drawPose(c, key, frame, x, y, zoom, scale = poseScale, weapon, looks) {
   const meta = clipMeta(key)
   if (!meta || !WEAPONS[weapon]) return false
   const technique = key.startsWith('loadouts/')
   const part = key.slice(key.lastIndexOf('/') + 1)
   const [action, direction] = technique ? ['Technique', part] : part.split('-')
   const face = compass.indexOf(direction)
-  const tile = equippedFrame(WEAPONS[weapon].hero, weapon, action, face, frame, meta)
+  const tile = equippedFrame(
+    WEAPONS[weapon].hero,
+    weapon,
+    action,
+    face,
+    frame,
+    meta,
+    1,
+    false,
+    looks,
+  )
   blit(c, tile, x, y, zoom, scale)
   return true
 }
@@ -52,6 +62,7 @@ export class HeroPose {
   constructor(run) {
     this.actor = actors[run.hero]
     this.hero = run.hero
+    this.looks = run.looks
     this.beat = 1
     this.calm = false
     this.direction = 2
@@ -218,6 +229,7 @@ export class HeroPose {
       this.meta,
       this.beat,
       this.calm,
+      this.looks,
     )
     const lit = this.action !== 'Kneel' && this.action !== 'Hurt'
     blit(c, tile, x, y, zoom, scale, lit && glow, tint)

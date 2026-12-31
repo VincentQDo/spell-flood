@@ -34,13 +34,14 @@ ffmpeg -i /tmp/spell-flood.wav -b:a 192k /tmp/soundcheck.mp3
 | Enemy warnings, releases, boss entrances, phases and falls | 39 |
 | 5 defeat materials × 5 | 25 |
 | 5 regions × 3 | 15 |
-| 6 progression cues × 4 | 24 |
+| 6 progression cues × 4 and 2 new cues × 2 | 28 |
+| 5 fourth casts × 2 | 10 |
 | Charged, dash ready, dash and surge | 12 |
 | Returning support cues | 57 |
-| **Total across 90 cue names** | **297** |
+| **Total across 97 cue names** | **311** |
 
 ## Runtime
 
-Each cell has a 48 ms guard before its start. The mixer decodes one mono sprite. A 32 kHz decoder caps its PCM memory at about 18.2 MiB on typical devices. If the browser lacks that offline context it uses the playback context. Playback rate and positioning happen on the audio clock. Recall travels back toward the center. The cast family comes from the accepted primary weapon. A frame full of child projectiles cannot cycle the launch identity.
+Each cell has a 48 ms guard before its start. The mixer decodes one mono sprite. A 32 kHz decoder caps its PCM memory at about 18.9 MiB on typical devices. If the browser lacks that offline context it uses the playback context. Playback rate and positioning happen on the audio clock. Recall travels back toward the center. The cast family comes from the accepted primary weapon. A frame full of child projectiles cannot cycle the launch identity.
 
 A shared high-pass filter, bass shelf, presence adjustment and compressor feed the effects ceiling. Parameters move toward the selected setting with a 25 ms time constant. Mobile emphasizes the attack near 1.7 kHz. Balanced keeps the shelves flat. Cinematic lets the initial transient through with a slower compressor attack. Effects use a soft peak ceiling of 0.70 and music has its own volume control. There are 16 active voice slots. Four are held back from routine casts and hits. Stolen voices fade within 12 ms. Warnings observe live attacks so that a freeze, death or pause cannot trigger a stale strike.

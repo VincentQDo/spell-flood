@@ -1,3 +1,5 @@
+import { isEvolution } from './evolutionCatalog.js'
+import { evolutionGain } from './mixProfiles.js'
 import { EncounterMix } from './encounterMix.js'
 import { hitPriority, isStrongHit } from './hitFeedback.js'
 import { WEAPONS } from './weapons.js'
@@ -74,6 +76,7 @@ const clamp = (x, amount = 1) => Math.max(-amount, Math.min(amount, x))
 // One reusable preview sequence for the in-game sound test. The play
 // callback uses the same buffers, offsets and mixer as live casts.
 export function audition(key, play) {
+  if (isEvolution(key)) return play(key, 0.72, 1)
   if (key === 'nova') return play('nova', 1, 1)
   if (key.startsWith('weapon_')) {
     const weapon = WEAPONS[key.slice(7)]
@@ -255,9 +258,13 @@ export class CombatMix {
       trigger,
       triggerRank = 0,
       reaction,
+      evolution,
       skill
     for (const e of run.events) {
       switch (e.type) {
+        case 'evolution':
+          if (isEvolution(e.evolution)) evolution = e
+          break
         case 'cast':
           // A skill, echo or parry can precede the actual weapon release.
           if (!cast || castPriority(e) > castPriority(cast)) cast = e
@@ -314,6 +321,20 @@ export class CombatMix {
     }
     this.encounters.frame(run, this)
     this.environment(run)
+    if (evolution && this.ready('evolution', 0.09)) {
+      // One brief lead, below warnings and active skills. When a boss
+      // already owns this beat, the lead joins the ducked battle bus.
+      const danger = t < this.peakUntil
+      const gain = evolutionGain(this.output.settings?.soundProfile, evolution.evolution)
+      this.play(
+        evolution.evolution,
+        gain * this.level(evolution),
+        1,
+        this.pan(evolution) * 0.55,
+        danger ? 1 : 2,
+      )
+      if (!danger) this.focus(0.105, 0.49)
+    }
     if (skill && this.ready('pulse', 0.145)) {
       const gain = skill.hero === 'ranger' ? 0.9 : 0.68
       const rate = skill.index === 1 ? 1.11 : 0.9

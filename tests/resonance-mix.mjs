@@ -43,7 +43,7 @@ try {
     check(buffer.sampleRate === 32000 && bytes < 19 * 1024 * 1024, 'Unexpected decoded budget')
     const samples = buffer.getChannelData(0)
     const ranges = Object.values(bank).flat()
-    check(ranges.length === 297, 'Update the audited cell count after editing the source')
+    check(ranges.length === 311, 'Update the audited cell count after editing the source')
     for (const [offset, duration] of ranges) {
       const start = Math.round(offset * buffer.sampleRate)
       const end = Math.round((offset + duration) * buffer.sampleRate)
@@ -62,6 +62,7 @@ try {
       Math.random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
       const ctx = context()
       sound.connect(ctx)
+      settings.soundProfile = profile
       sound.applyProfile(profile)
       sound.active.clear()
       sound.last = Object.create(null)
@@ -110,6 +111,12 @@ try {
         [3.86, () => cast('astrolabe', true)],
         [4.07, () => hit('chain', 320, true)],
         [4.49, () => preview('hero')],
+        ...['starcaller', 'stormweaver', 'voidbinder', 'pyromancer', 'frostkeeper'].map(
+          (evolution, i) => [
+            4.94 + i * 0.98,
+            () => frame({ type: 'evolution', evolution, x: 230, y: 15 }),
+          ],
+        ),
         [5.58, () => preview('recall')],
         [6.68, () => preview('blast')],
         [7.99, () => preview('chain')],
@@ -123,6 +130,7 @@ try {
         [14.15, () => frame({ type: 'death', enemy: 'king', x: 91, y: 40 })],
         [15.01, () => cue('reward_unique')],
       ]
+      events.sort((a, b) => a[0] - b[0])
       const pauses = events.map(([t]) => ctx.suspend(t))
       const rendered = ctx.startRendering()
       for (const [i, [, play]] of events.entries()) {

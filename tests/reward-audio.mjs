@@ -70,6 +70,7 @@ function clearedSave(wave) {
     r.clearWave()
     if (i === wave) break
     assert.ok(claimReward(r, rewardOffer(r).choices[0]))
+    if (rewardOffer(r)?.kind === 'route') assert.ok(claimReward(r, rewardOffer(r).choices[0]))
     if (i === r.finalWave) assert.ok(claimReward(r, 'continue'))
   }
   return r.saveCampaign()
@@ -148,6 +149,11 @@ async function check(kind, save) {
   if (wave) {
     const action = await page.locator('.prize').first().getAttribute('data-do')
     await tap(action)
+    if (kind !== 'upgrade') {
+      await screen('reward')
+      await page.waitForTimeout(350)
+      await page.locator('.prize').first().tap()
+    }
     await screen('ready')
     const result = Campaign.loadCampaign(await saved())
     assert.equal(result.wave, before.wave + 1)
@@ -162,11 +168,21 @@ async function check(kind, save) {
     const id = before.spellbook.offer.choices.find((id) => MODS[id].rarity === kind)
     assert.ok(id, 'missing ' + kind + ' card')
     await tap('learn-' + id)
+    if (kind === 'unique') {
+      await screen('evolution')
+      expected.push('reward_unique')
+      await verify('before committing an evolution')
+      await page.locator('[data-evolution=stormweaver]').tap()
+      await verify('previewed the evolution')
+      await tap('evolve-stormweaver')
+    }
     await screen('play')
     assert.equal((await saved()).spellbook.mods[id], before.spellbook.mods[id] + 1)
   }
-  const cue = { upgrade: 'normal', mythic: 'relic', improve: 'relic' }[kind] ?? kind
+  const cue =
+    { unique: 'evolution', upgrade: 'normal', mythic: 'relic', improve: 'relic' }[kind] ?? kind
   expected.push('reward_' + cue)
+  if (kind === 'mythic' || kind === 'improve') expected.push('reward_normal')
   await verify('committed')
   await tap('pause')
   await tap('menu')

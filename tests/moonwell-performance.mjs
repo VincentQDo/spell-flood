@@ -17,6 +17,7 @@ const {
   TRACE,
   CHURN,
   PROFILE,
+  EVOLUTION,
   PRESET = '8',
   STRICT_FPS,
 } = process.env
@@ -65,7 +66,7 @@ try {
   const cdp = PROFILE ? await page.context().newCDPSession(page) : null
   await cdp?.send('Profiler.enable')
   await page.evaluate(
-    async ({ graphics, churn, stats, preset }) => {
+    async ({ graphics, churn, stats, preset, evolution }) => {
       const art = stats ? await import('/src/moonwell.js') : null
       const { Wildlands } = await import('/src/wildlands.js')
       const { startEngine } = await import('/src/engine.js')
@@ -107,7 +108,19 @@ try {
             ? { fork: 5, recall: 1, pierce: 1, blast: 3, chain: 3, echo: 1 }
             : (presets[preset]?.mods ?? maxRanks)
           enableProgress(run, ranks)
-          equip(run, rod)
+          equip(run, { ...rod, evolution })
+          if (evolution) {
+            if (run.evolution !== evolution) throw Error('Invalid evolution ' + evolution)
+            run.looks = {
+              bronze: true,
+              celestial: true,
+              prismatic: true,
+              golden: true,
+              crown: true,
+              eclipse: true,
+            }
+            run.ascended = true
+          }
           if (heavy) setSandboxMythics(run, ['comet', 'gate', 'crown'])
           // The live director continually varies the population. Replace only spawning
           // to maintain comparable screen loads. Retain the live movement, collisions,
@@ -264,7 +277,13 @@ try {
           arena.game.events.on('postrender', end)
         })
     },
-    { graphics: GRAPHICS, preset: PRESET, churn: !!CHURN, stats: root === resolve('.') },
+    {
+      graphics: GRAPHICS,
+      preset: PRESET,
+      evolution: EVOLUTION,
+      churn: !!CHURN,
+      stats: root === resolve('.'),
+    },
   )
   const results = []
   for (const count of COUNTS.split(',').map(Number)) {
@@ -280,6 +299,7 @@ try {
       )
     assert.equal(result.zoom, 0.75)
     result.browser = browser.version()
+    if (EVOLUTION) result.evolution = EVOLUTION
     result.onTarget = result.fps >= 59 && result.p95 <= 18.5 && result.within18msAnd95pct >= 95
     console.log(JSON.stringify(result))
     if (!result.onTarget)

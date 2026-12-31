@@ -1,3 +1,5 @@
+import { evolutionLife, paintEvolution } from './evolutionArt.js'
+import { paintHazard } from './hazardArt.js'
 import { bodyHalf, eliteScale, fallback } from './bodyScale.js'
 import { resetArt } from './moonwell.js'
 import Phaser from 'phaser'
@@ -505,7 +507,7 @@ class Arena extends Phaser.Scene {
       }
     }
     while (this.spells.length >= max) {
-      const oldest = this.spells.findIndex((f) => f.kind !== 'nova')
+      const oldest = this.spells.findIndex((f) => f.kind !== 'nova' && f.kind !== 'evolution')
       if (oldest < 0) break
       this.spells.splice(oldest, 1)
     }
@@ -557,6 +559,13 @@ class Arena extends Phaser.Scene {
     const text = (v, color) =>
       this.addEffect('text', { x: x + Math.random() * 14 - 7, y: y - 26, v, color }, 0.53)
     switch (type) {
+      case 'rescue':
+        this.accent('shrine', e, 60, 0.4)
+        if (!this.api.settings.reduced) this.sparks(x, y, color, 8, 125)
+        break
+      case 'evolution':
+        this.spell('evolution', e, evolutionLife)
+        break
       case 'shrine':
         this.accent('shrine', e, 115, 0.62)
         this.sparks(x, y, color, 36, 255)
@@ -1082,7 +1091,7 @@ class Arena extends Phaser.Scene {
         (f.kind !== 'arc' || !inView(run.view, f.tx, f.ty, 420))
       )
         continue
-      if (paintSpellAccent(c, f, calm)) continue
+      if (f.kind === 'evolution' || paintSpellAccent(c, f, calm)) continue
       if (f.kind === 'nova') corona(c, f.x, f.y, t, 1 - f.age / f.life, calm, true)
       else if (['fan', 'gate', 'cast', 'portal'].includes(f.kind)) bloom(c, f, calm)
       else drawSorcery(c, f, calm)
@@ -1114,13 +1123,21 @@ class Arena extends Phaser.Scene {
       if (f.kind === 'ghost' && !calm) {
         c.globalAlpha = (1 - f.age / f.life) * 0.45
         const scale = 1.18
-        drawPose(c, f.key, f.frame, f.x, f.y, 1, scale, this.heroPose.weapon)
+        drawPose(c, f.key, f.frame, f.x, f.y, 1, scale, this.heroPose.weapon, this.heroPose.looks)
       }
     c.globalAlpha = 1
     const horizon = (this.horizon ??= new HorizonArt())
     // Dense volleys share an additive layer. Paint every projectile over
     // the combined glow to keep individual sprite silhouettes visible.
-    if (this.dense && !this.fast && !calm) {
+    // A dense wake can sit exactly over an incoming arrow. During a lock,
+    // shorten only friendly tails and leave the threat layer at full contrast.
+    const danger =
+      this.dense &&
+      !run.photo &&
+      (warnings?.length ||
+        run.hazard ||
+        this.frontBosses.some((e) => e.pattern === 'sweep' || e.pattern === 'orbit'))
+    if (this.dense && !this.fast && !calm && !danger) {
       c.globalCompositeOperation = 'lighter'
       c.globalAlpha = 0.28
       for (const s of run.shots)
@@ -1132,6 +1149,7 @@ class Arena extends Phaser.Scene {
       c.globalAlpha = 1
       c.globalCompositeOperation = 'source-over'
     }
+    if (danger) c.globalAlpha = 0.68
     for (const s of run.shots) {
       if (horizonBolt(s)) horizon.collect(s)
       else if (!s.hostile && inView(run.view, s.x, s.y, wake ? 200 : 64))
@@ -1144,9 +1162,10 @@ class Arena extends Phaser.Scene {
           this.fast || this.dense || calm ? null : glow,
           style,
           wake,
-          this.fast ? 46 : this.dense ? 28 : 0,
+          danger ? 66 : this.fast ? 46 : this.dense ? 28 : 0,
         )
     }
+    if (danger) c.globalAlpha = 1
     horizon.draw(c, run.player, style, calm)
     // Leave telegraphs and the player above all friendly impact fragments.
     for (const f of this.fx) {
@@ -1169,6 +1188,7 @@ class Arena extends Phaser.Scene {
       }
     }
     c.globalAlpha = 1
+    for (const f of this.spells) if (f.kind === 'evolution') paintEvolution(c, f, calm)
     paintLaunch(c, this.feedback.launch, calm, run.view.zoom)
     paintContact(c, this.feedback.contact, calm)
     for (const f of this.fallen)
@@ -1180,6 +1200,7 @@ class Arena extends Phaser.Scene {
     if (run.world && !run.photo) approachCues(c, run, this.mobile)
     const scale = Math.max(1, 0.9 / run.view.zoom)
     if (!run.photo) {
+      if (run.hazard) paintHazard(c, run.hazard, this.fast || this.dense)
       releaseCues(c, this.specials, this.clearedCircles, calm, scale)
       // A locked field can remain visible after its caster leaves the view.
       for (const e of run.enemies) if (e.type === 'king' && e.hp > 0) crownGuide(c, e)

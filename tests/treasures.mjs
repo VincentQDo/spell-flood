@@ -43,6 +43,7 @@ function beforeClear(wave, seed = 331) {
     run.clearWave()
     const prior = rewardOffer(run)
     assert.ok(claimReward(run, prior.choices[0]))
+    if (rewardOffer(run)?.kind === 'route') assert.ok(claimReward(run, rewardOffer(run).choices[0]))
   }
   run.time = run.huntIndex >= 0 ? run.schedule[run.huntIndex].time : run.duration
   run.elapsed += run.time
@@ -179,6 +180,11 @@ try {
   await fit('boss-landscape', 844, 390)
   assert.ok(await page.locator('.compact-sigil').isVisible())
   await cards.first().tap()
+  const route = (await get('save')).rewards.pending
+  assert.equal(route.kind, 'route')
+  await start()
+  assert.deepEqual((await get('save')).rewards.pending, route)
+  await tap('claim-' + route.choices[0])
   await screen('ready')
   assert.equal(Campaign.loadCampaign(await get('save')).rewards.relics.length, 1)
   await tap('build')
@@ -194,6 +200,8 @@ try {
   await cards.first().tap()
   await action('finish').waitFor()
   const victory = await get('save')
+  const first = (await get('profile')).history[0]
+  assert.ok(first.first && first.high)
   assert.equal(victory.rewards.victoryMythic, victory.rewards.relics[0])
   assert.ok(await page.locator('.demo-' + victory.rewards.victoryMythic).isVisible())
   await fit('victory-small', 320, 568)
@@ -213,9 +221,11 @@ try {
   await page.waitForTimeout(380)
   await tap('finish')
   await screen('won')
+  const row = (await get('profile')).history[0]
   await tap('gallery')
   await screen('gallery')
   await tap('back')
+  assert.deepEqual((await get('profile')).history[0], row)
   await screen('won')
   assert.equal(await get('save'), null)
   assert.equal((await get('records')).normal.wins, 2)

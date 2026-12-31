@@ -1,3 +1,4 @@
+import { chooseEvolution } from '../src/progression.js'
 // Run with "node tests/hunt-balance.mjs 2100 40" for 40 independent
 // campaigns. Use the same motion and rewards as pressure-campaign.mjs.
 import { Campaign } from '../src/campaign.js'
@@ -21,7 +22,10 @@ function play(seed) {
       run.step(dt, input(run, 'evade'))
       collectXP(run, dt)
       run.events.length = 0
-      while (run.offer) learn(run, choose(run.offer))
+      while (run.offer || run.evolutionPending) {
+        if (run.evolutionPending) chooseEvolution(run, 'starcaller')
+        else learn(run, choose(run.offer))
+      }
       if (!gate && run.waveKills >= run.killGoal) gate = run.time
       const v = encounterView(run),
         boss = run.boss

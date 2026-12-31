@@ -93,7 +93,19 @@ try {
         const samples = await phone
           .locator('.test-sample:visible')
           .evaluateAll((nodes) => nodes.map((el) => el.dataset.sample))
-        assert.deepEqual(samples, bank === 'weapons' ? ['weapon_astrolabe'] : ['hero', 'nova'])
+        assert.deepEqual(
+          samples,
+          bank === 'weapons'
+            ? [
+                'weapon_astrolabe',
+                'starcaller',
+                'stormweaver',
+                'voidbinder',
+                'pyromancer',
+                'frostkeeper',
+              ]
+            : ['hero', 'nova'],
+        )
       }
       assert.equal(await pressed(phone, 'samplebank-' + bank), 'true')
     }

@@ -33,8 +33,8 @@ export const REACTIONS = {
   spectrum: {
     name: 'Refraction',
     color: glass,
-    pair: ['prism', 'chain'],
-    desc: 'Lightning striking a marked foe splits into three rays.',
+    pair: ['homing', 'chain'],
+    desc: 'Homing with Chain marks foes on outbound hits. Lightning striking a mark splits into three rays.',
   },
 }
 export const ELEMENTS = {
@@ -112,7 +112,8 @@ export function description(a, b) {
   if (a === 'frost' && b === 'ember') return 'Chill the pack, then burn it for Thermal shock.'
   if (a === 'blast' && b === 'toxin')
     return 'Blast foes apart and poison survivors. A second blast detonates venom.'
-  if (a === 'chain' && b === 'prism') return 'Seek from the last spark. Your next chain can refract.'
+  if (a === 'chain' && b === 'prism')
+    return 'Seek from the last spark. Your next chain can refract.'
   return prefix[a] && end[b] ? prefix[a] + ' ' + end[b] : ''
 }
 
@@ -139,6 +140,27 @@ export function spread(run, dead) {
   }
   if (victims) run.emit('spores', dead, { color: acid, r })
 }
+// Count the trigger once, before spawning any of its secondary effects.
+// The elemental state resets each wave. The report spans the entire attempt.
+export function countReaction(run, kind) {
+  run.reactionCounts[kind] = (run.reactionCounts[kind] || 0) + 1
+  const totals = run.log?.reactions
+  if (totals) totals[kind] = (totals[kind] || 0) + 1
+}
+
+// Full primary and Gate echoes already have a claim on the shot budget.
+// At saturation keep the reaction, consuming the mark once, and omit
+// the entire fragment fan. Older runs keep their historical behavior.
+export function roomForFragments(run, count) {
+  let wanted = count
+  if (run.evolution && run.craftState) {
+    for (const echo of run.craftState.echoes) {
+      if (echo.spokes === undefined || echo.mythic) wanted += (echo.fan ?? 1) * (echo.sides ?? 1)
+    }
+  }
+  return run.shots.length + wanted <= 256 && (!run.hasRoom || run.hasRoom(wanted))
+}
+
 // Reactions only deal plain damage. They cannot recursively detonate the
 // same foe, or recursively spawn projectiles with additional rune branches.
 function react(run, e, kind) {
@@ -148,7 +170,7 @@ function react(run, e, kind) {
   const n = e.venom || 0
   const r = (kind === 'flashover' ? 68 + 18 * n : kind === 'steam' ? 111 : 61) * run.spellReach
   run.reactions++
-  run.reactionCounts[kind] = (run.reactionCounts[kind] || 0) + 1
+  countReaction(run, kind)
   run.emit('reaction', e, { reaction: kind, color, r })
   if (kind === 'flashover' || kind === 'steam') {
     if (kind === 'flashover') {
@@ -166,6 +188,7 @@ function react(run, e, kind) {
     if (kind === 'shatter') e.chill = 0
     else e.marked = 0
     const count = kind === 'shatter' ? 5 : 3
+    if (run.evolution && !roomForFragments(run, count)) return
     const target = run.nearest(e.x, e.y, new Set([e.id]))
     const a = target ? Math.atan2(target.y - e.y, target.x - e.x) : e.id
     for (let i = 0; i < count; i++) {
@@ -247,18 +270,22 @@ export function tickElements(run, dt) {
     }
   }
 }
+export function firePatch(run, x, y, r, life) {
+  const existing = run.pools.find((f) => (f.x - x) ** 2 + (f.y - y) ** 2 <= 1600)
+  if (existing) {
+    existing.r = Math.max(r, existing.r)
+    existing.life = Math.max(life, existing.life)
+    return
+  }
+  if (run.pools.length >= 12) run.pools.shift()
+  run.pools.push({ x, y, r, life })
+}
+
 export function layField(run, kind, x, y, scale) {
   const burning = kind === 'ember'
   const color = burning ? fire : acid
   const r = (burning ? 83 : 111) * Math.sqrt(scale) * run.spellReach
-  if (burning) {
-    const existing = run.pools.find((f) => (f.x - x) ** 2 + (f.y - y) ** 2 < 1600)
-    if (existing) existing.life = 2
-    else {
-      if (run.pools.length >= 12) run.pools.shift()
-      run.pools.push({ x, y, r, life: 2 })
-    }
-  }
+  if (burning) firePatch(run, x, y, r, 2)
   run.emit('element', { x, y }, { r, color, rune: kind })
   for (const e of run.targets(x, y, r)) {
     if (e.hp <= 0 || !close(x, y, e, r)) continue

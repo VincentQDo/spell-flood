@@ -1,0 +1,254 @@
+/* Invert the game's stage scale once. The journal can scroll in CSS pixels
+   and the footer stays within the phone's safe area after rotation. */
+body #stage #over .panel.journal {
+  --stage: var(--menu-scale);
+  transform: scale(calc(1 / var(--stage)));
+  width: min(600px, calc(var(--safe-width) - 24px));
+  max-height: calc(var(--safe-height) - 28px);
+  padding: 16px 13px;
+  gap: 10px;
+  font: 500 14px/1.35 var(--body);
+  isolation: isolate;
+}
+body.game #stage #over .panel.journal {
+  --stage: var(--scale);
+}
+#over .journal h2 {
+  font: 36px/0.95 var(--block);
+  color: var(--gold);
+  margin: 0;
+}
+#over .journal h3 {
+  font: 25px/1.04 var(--block);
+  color: #aeeeff;
+  margin: 8px 0 3px;
+}
+#over .journal p,
+#over .journal .combat-chart {
+  font: 500 14px/1.36 var(--body);
+  margin: 6px auto;
+  color: #d6daf6;
+}
+#over .journal .combat-chart {
+  font-size: 12px;
+  padding: 5px;
+}
+#over .journal .combat-bars {
+  height: 62px;
+}
+.journal-scroll {
+  width: 100%;
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 2px 5px 5px;
+  scrollbar-color: #aaa4ed #151838;
+}
+.journal :is(footer, .record-links, .journal-progress, .look-preview, .filters, .tabs) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  width: 100%;
+}
+#over .journal :is(.btn, .tab, .journal-choice, button.journal-entry),
+.journal summary {
+  min-height: 45px;
+  height: auto;
+  flex: 1;
+  min-width: 0;
+  font: 23px/1 var(--block);
+  padding: 5px;
+  touch-action: manipulation;
+  white-space: normal;
+}
+#over .journal :is(.btn, .tab) .icon,
+.journal .icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+#over .journal .btn {
+  gap: 4px;
+}
+.journal .journal-entry,
+.journal details,
+.journal-choice,
+.journal-stats div {
+  border: 2px solid #455489;
+  background: linear-gradient(120deg, #263368, #151b44);
+  color: var(--pale);
+  width: 100%;
+  margin: 0 0 6px;
+}
+.journal .journal-entry {
+  text-align: left;
+  display: block;
+}
+#over .journal button.journal-entry {
+  padding: 9px;
+}
+.journal-entry span,
+.journal-stats span,
+.journal summary span {
+  font: 500 13px/1.3 var(--body);
+  color: #c5cff4;
+  display: block;
+}
+.journal-entry strong {
+  font-weight: 400;
+  color: #fff1b2;
+}
+.journal-entry b {
+  float: right;
+  color: #83f9e0;
+}
+.journal :is(button, summary):focus-visible {
+  outline: 2px solid #fff1b2;
+  outline-offset: -3px;
+}
+.journal button[aria-pressed='true']:not(.tab),
+.journal button.journal-entry:hover {
+  border-color: #ffd67e;
+  background: #352d63;
+  color: #ffdf98;
+}
+.journal .filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(101px, 1fr));
+  gap: 4px;
+}
+#over .journal .journal-choice {
+  font-size: 21px;
+  margin: 0;
+}
+.journal-stats,
+.look-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin: 10px 0;
+}
+.journal-stats div {
+  margin: 0;
+  padding: 7px 1px;
+}
+.journal-stats b {
+  display: block;
+  font: 27px/1 var(--block);
+  color: var(--gold);
+}
+.journal .look-grid {
+  grid-template-columns: repeat(2, 1fr);
+  margin: 0;
+}
+.journal .look-preview canvas {
+  width: 43%;
+  image-rendering: pixelated;
+}
+.journal .look-preview div {
+  flex: 1;
+  text-align: left;
+}
+.journal .journal-group {
+  position: static;
+  text-align: left;
+  margin-bottom: 16px;
+}
+.journal summary {
+  cursor: pointer;
+  text-align: left;
+  line-height: 33px;
+}
+.journal summary span {
+  float: right;
+  line-height: 33px;
+}
+.journal summary .found {
+  color: #80ffe4;
+}
+.journal details p {
+  padding: 0 9px 4px;
+}
+.journal :is(.eyebrow, .quickstats) {
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+#over .journal .btn span {
+  white-space: normal;
+}
+#over .journal .tabs {
+  gap: 2px;
+}
+#over .journal .tabs .tab {
+  font-size: 21px;
+  padding: 2px;
+}
+@media (max-width: 370px) {
+  #over .journal .btn {
+    font-size: 21px;
+  }
+  #over .journal .btn .icon {
+    display: none;
+  }
+  #over .journal .tabs .tab {
+    font-size: 19px;
+  }
+}
+@media (max-height: 440px) {
+  #over .journal .look-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #over .journal .look-preview canvas {
+    width: 24%;
+  }
+  body #stage #over .panel.journal {
+    gap: 6px;
+    padding: 9px;
+  }
+}
+#over .journal .results {
+  font: 28px/1 var(--block);
+  padding: 7px;
+  gap: 6px;
+}
+#over .journal .results .eyebrow,
+#over .journal .quickstats {
+  font: 500 12px/1.3 var(--body);
+}
+#over .journal .record-links {
+  margin: 7px 0;
+}
+#over .journal .quickstats {
+  justify-content: center;
+}
+#over .journal .journal-scroll .eyebrow {
+  letter-spacing: 1px;
+}
+#over .journal :is(.record-links, footer, .tabs, .journal-progress, .look-preview) {
+  flex-shrink: 0;
+}
+
+.journal-scroll details summary b {
+  font-weight: 400;
+}
+.journal-scroll details summary {
+  font-size: 21px;
+}
+.journal .journal-progress .journal-choice {
+  max-width: 150px;
+}
+#over .journal .journal-stats div {
+  min-width: 0;
+}
+#over .journal .journal-stats b {
+  font-size: clamp(20px, 6.3vw, 27px);
+  overflow-wrap: anywhere;
+}
+#over .journal .journal-scroll button.journal-entry {
+  min-height: 55px;
+}
+#over .journal .journal-scroll .filters button {
+  height: 100%;
+}

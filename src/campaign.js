@@ -10,7 +10,9 @@ import {
 } from './campaignPacing.js'
 import { migrateCampaign } from './legacySave.js'
 import { worldSize as world, defaultZoom } from './viewport.js'
-import { Run, RUNES, wavePlan } from './sim.js'
+import { Run, RUNES, plannedWave } from './sim.js'
+import { completeSkippedActs, routeAt } from './routes.js'
+import { tickHazard } from './hazards.js'
 import { campaignRanks } from './modifiers.js'
 import { advance, collectXP, enableProgress } from './progression.js'
 import { newRewards, resetRewards, saveRewards, restoreRewards } from './rewards.js'
@@ -103,6 +105,8 @@ export class Campaign extends Run {
   constructor(seed = 777, difficulty = 'normal', hero = 'hero', restoring = false) {
     super(seed, difficulty, 'hero')
     this.campaign = true
+    this.rules = restoring ? 0 : 211
+    this.routes = []
     this.finalWave = restoring ? 9 : FINAL_WAVE
     // Restores opt in only if their original save contains the kill counter.
     this.objectives = !restoring
@@ -123,7 +127,12 @@ export class Campaign extends Run {
 
   prepareSchedule() {
     this.duration = this.finalWave === FINAL_WAVE ? waveDuration(this.wave) : 30
-    this.schedule = wavePlan(this.seed, this.wave, this.finalWave)
+    if (!this.objectives || this.finalWave !== FINAL_WAVE) this.rules = 0
+    completeSkippedActs(this)
+    this.route = routeAt(this)
+    this.hazard = null
+    this.hazardReady = 0
+    this.schedule = plannedWave(this)
     this.huntIndex =
       this.finalWave === FINAL_WAVE && huntStart(this.wave) ? this.schedule.findIndex(boss) : -1
     this.killGoal = this.objectives && this.finalWave === FINAL_WAVE ? killGoal(this.wave) : 0
@@ -158,10 +167,15 @@ export class Campaign extends Run {
   }
 
   bossDefeated(enemy) {
-    if (this.finalWave !== FINAL_WAVE || this.player.hp <= 0) return
+    if (this.player.hp <= 0) return
+    if (this.finalWave !== FINAL_WAVE) {
+      this.log?.defeatedBoss?.(enemy, this.wave, false)
+      return
+    }
     const r = this.rewards
     const sigil = this.huntIndex >= 0 && r.bounties < MAX_SIGILS
     if (sigil) r.bounties++
+    this.log?.defeatedBoss?.(enemy, this.wave, sigil)
     const reroll = this.rerolls < 3
     if (reroll) this.rerolls++
     this.score += 1000
@@ -302,6 +316,8 @@ export class Campaign extends Run {
       this.spawnIndex = this.schedule.length
       this.reindex()
     }
+    this.hazard = null
+    this.hazardReady = 0
     const r = this.rewards
     r.treasure = r.dash = r.strike = null
     r.shield = false
@@ -334,6 +350,7 @@ export class Campaign extends Run {
   moveEnemies(dt) {
     tickSites(this, dt)
     super.moveEnemies(dt)
+    if (this.route === 'corruption' || this.route === 'blight') tickHazard(this, dt)
   }
 
   // Older saves retain the rules of the route they started.
@@ -351,6 +368,7 @@ export class Campaign extends Run {
     if (!data) return null
     return {
       ...data,
+      ...(this.rules === 211 ? { rules: 211, routes: [...this.routes] } : {}),
       ...(this.finalWave === FINAL_WAVE ? { finalWave: FINAL_WAVE } : {}),
       ...(this.killGoal
         ? { objective: { kills: this.waveKills, bossSpawns: this.bossSpawns } }
@@ -378,8 +396,10 @@ export class Campaign extends Run {
     }
     const run = super.loadCampaign(data)
     restoreObjective(run, data.objective)
-    if (data.version < 6) migrateArena(run, data.arenaRanks)
-    else {
+    if (data.version < 6) {
+      migrateArena(run, data.arenaRanks)
+      run.log.partial = true
+    } else {
       restorePacts(run, data)
       restoreSites(run, data)
       run.log = restoreLog(data.log)

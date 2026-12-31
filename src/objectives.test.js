@@ -1,3 +1,4 @@
+import { legacyRules } from '../tests/legacy-rules.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Campaign } from './campaign.js'
@@ -159,7 +160,7 @@ test('a hunt that summons early ignores the legacy timed boss and limits reserve
 test('the 15% close-range bonus applies only to bosses in new objective campaigns', () => {
   const run = at(9)
   const old = save(run)
-  delete old.objective
+  delete legacyRules(old).objective
   const legacy = Campaign.loadCampaign(old)
   function damage(game, type, distance) {
     const e = game.spawn(type, game.player.x + distance, game.player.y)
@@ -206,7 +207,7 @@ test('Endless needs the quota and all leaders, regardless of kill order and save
 
 test('only old routes retain clocks, including after saving again', () => {
   const old = save(at(1))
-  delete old.objective
+  delete legacyRules(old).objective
   let run = Campaign.loadCampaign(old)
   run.time = run.elapsed = run.duration - dt
   run.spawnIndex = run.schedule.length

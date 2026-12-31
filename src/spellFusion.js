@@ -39,10 +39,18 @@ export function describeSpell(run) {
   const crown = uniques.some((id) => m[id] > 0)
   const surge = crown && surgePercent(run) > 0
   const flags = +pierced + 2 * awake + 4 * crown + 8 * surge
+  const golden = !!run.looks?.golden
+  const prismatic = !!run.looks?.prismatic
   return {
-    key: [weapon.id, mask, power, flags].join('/'),
+    golden,
+    prismatic,
+    key: [weapon.id, mask, power, flags + 16 * golden + 32 * prismatic].join('/'),
     wakeKey:
-      'bolts/' + weapon.id + '/' + String(mask).padStart(2, '0') + '-' +
+      'bolts/' +
+      weapon.id +
+      '/' +
+      String(mask).padStart(2, '0') +
+      '-' +
       (name || 'Signature').toLowerCase().replaceAll(' ', '-'),
     weapon,
     name,
@@ -138,6 +146,8 @@ export function createSpellCache(compose = drawFusionStrip) {
       // a key on every frame. A wave change can end a temporary surge.
       if (
         current &&
+        current.golden === !!run.looks?.golden &&
+        current.prismatic === !!run.looks?.prismatic &&
         ranks === run.mods &&
         weapon === run.weapon &&
         hero === run.hero &&

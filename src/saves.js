@@ -2,6 +2,8 @@ import { validateArmory } from './armory.js'
 import { validProfile } from './audioPreferences.js'
 import { priorHero, techniques } from './legacyCatalog.js'
 import { migrateArmory, migratePreset } from './legacySave.js'
+import { updateProfile } from './profile.js'
+import { validateProfile } from './profileSave.js'
 import { creditVictory } from './victory.js'
 import { RUNES } from './sim.js'
 import { Campaign } from './campaign.js'
@@ -19,6 +21,7 @@ export const saveKeys = [
   'hero',
   'trialDefaults',
   'records',
+  'profile',
   'daily',
   'trials',
   'lab',
@@ -28,13 +31,18 @@ export const saveKeys = [
 ]
 const prefix = 'speng1.'
 const archiveKey = prefix + 'pre28'
+const previousKey = prefix + 'pre211'
 const journalKey = prefix + 'transaction'
 const sourceBackup = Symbol('Source export')
 const asBackup = (saves, format = 3) => ({
   game: 'Spell Flood',
   format,
   date: new Date().toISOString(),
-  saves,
+  // Preserve the exact pre-2.8 archive shape for devices without a journal.
+  saves:
+    saves.profile == null && format < 4
+      ? Object.fromEntries(Object.entries(saves).filter(([id]) => id !== 'profile'))
+      : saves,
 })
 
 function needsMigration(saves) {
@@ -88,8 +96,25 @@ export function createStore(getStorage = () => window.localStorage) {
   const volatile = new Map()
   let blocked = false
   let originalCopy = null
+  let previousCopy = null
+  // A backgrounded tab must not overwrite a newer attempt, even when both
+  // tabs initially loaded the very same receipt. Compare exact checkpoint
+  // bytes, so progress within an attempt and cosmetic-only writes count too.
+  const watched = ['save', 'profile']
+  const baseline = {}
+  function refresh() {
+    for (const key of watched) baseline[key] = raw(key)
+  }
+  function stale() {
+    try {
+      return !blocked && watched.some((key) => baseline[key] !== raw(key))
+    } catch {
+      return false
+    }
+  }
   try {
     recover(getStorage())
+    refresh()
   } catch {
     blocked = true
   }
@@ -120,10 +145,18 @@ export function createStore(getStorage = () => window.localStorage) {
     }
   }
   function write(key, value) {
+    if (watched.includes(key) && stale()) return false
+    // Retrying a cosmetic toggle after a quota failure must not persist a
+    // newer watermark by itself while its matching checkpoint is in memory.
+    if (key === 'profile' && volatile.has('save')) {
+      volatile.set(key, value)
+      return false
+    }
     try {
       if (blocked) throw Error('Pending recovery')
       if (value == null && key !== 'sandbox') getStorage().removeItem(prefix + key)
       else getStorage().setItem(prefix + key, JSON.stringify(value ?? null))
+      if (watched.includes(key)) baseline[key] = raw(key)
       volatile.delete(key)
       return true
     } catch {
@@ -147,7 +180,7 @@ export function createStore(getStorage = () => window.localStorage) {
     const saves = all((k) => read(k, null))
     // A quota failure may leave the old profile on disk while newer progress
     // lives only in the tab. Keep that combination exportable too.
-    return asBackup(saves, needsMigration(saves) ? 2 : 3)
+    return asBackup(saves, needsMigration(saves) ? 2 : saves.profile ? 4 : 3)
   }
   function original() {
     if (originalCopy) return originalCopy
@@ -155,6 +188,28 @@ export function createStore(getStorage = () => window.localStorage) {
       return JSON.parse(getStorage().getItem(archiveKey))
     } catch {
       return null
+    }
+  }
+  function previous() {
+    if (previousCopy) return previousCopy
+    try {
+      return JSON.parse(getStorage().getItem(previousKey))
+    } catch {
+      return null
+    }
+  }
+  // 2.10 cannot interpret a new route or evolution. Keep the exact last
+  // old-format pair of slots once, independent of the pre-2.8 archive.
+  function keepPrevious(saves) {
+    if (saves.profile || previous() || saves.save?.rules || saves.save?.log?.partial !== undefined)
+      return
+    if (!saves.save && !saves.sandbox && !saves.mastery && !saves.records) return
+    if (saves.sandbox?.log?.partial !== undefined) return
+    previousCopy = asBackup(saves)
+    try {
+      apply(getStorage(), [[previousKey, JSON.stringify(previousCopy)]])
+    } catch {
+      // Still offer the original download when the archive won't fit.
     }
   }
   function archive(storage, file) {
@@ -166,9 +221,13 @@ export function createStore(getStorage = () => window.localStorage) {
     const storage = getStorage()
     recover(storage)
     archive(storage, saves[sourceBackup])
+    transaction(storage, saves, saveKeys)
+    blocked = false
+  }
+  function transaction(storage, saves, keys) {
     const before = []
     const after = []
-    for (const key of saveKeys) {
+    for (const key of keys) {
       const k = prefix + key
       const old = storage.getItem(k)
       const json =
@@ -194,8 +253,26 @@ export function createStore(getStorage = () => window.localStorage) {
         throw error
       }
     }
-    volatile.clear()
-    blocked = false
+    refresh()
+    for (const key of keys) volatile.delete(key)
+  }
+  // Treat checkpoint, journal, mastery and aggregate records as one change.
+  // A crash rolls the entire group back. A quota error keeps the entire
+  // group in memory for a manual export or a retry at the next checkpoint.
+  function commitCampaign(run, profile, progress, records, data = snapshot(run)) {
+    const skip = { success: false, stale: false, row: null, unlocked: [] }
+    if (!run?.campaign || slotFor(run) !== 'save') return skip
+    if (stale()) return { ...skip, stale: true }
+    const outcome = updateProfile(run, profile, progress, records)
+    const batch = { save: data, profile, mastery: progress, records }
+    try {
+      if (blocked) throw Error('Storage unavailable')
+      transaction(getStorage(), batch, Object.keys(batch))
+      return { ...outcome, success: true, stale: false }
+    } catch {
+      for (const [key, value] of Object.entries(batch)) volatile.set(key, value)
+      return { ...outcome, success: false, stale: false }
+    }
   }
   function migrate() {
     const failed = []
@@ -205,13 +282,28 @@ export function createStore(getStorage = () => window.localStorage) {
       const bytes = all(raw)
       const saves = all((key) => {
         try {
-          return JSON.parse(bytes[key])
+          const item = JSON.parse(bytes[key])
+          if (key === 'profile' && item !== null) validateProfile(item)
+          return item
         } catch {
           failed.push(key)
           return null
         }
       })
-      if (!needsMigration(saves) && !failed.length) return result()
+      // A rollback may leave an orphan journal. The older game only knew
+      // the two slots. Keep earned entries and unlink the former attempt.
+      const active = saves.profile?.active
+      if (
+        active &&
+        (active.receipt !== saves.save?.rewards?.receipt || !saves.save.log?.reactions)
+      ) {
+        saves.profile.active = null
+        if (!failed.length && !needsMigration(saves)) write('profile', saves.profile)
+      }
+      if (!needsMigration(saves) && !failed.length) {
+        keepPrevious(saves)
+        return result()
+      }
       const before = asBackup({ ...saves }, 2)
       for (const key of saveKeys) {
         if (bytes[key] !== null && JSON.stringify(saves[key]) !== bytes[key])
@@ -227,6 +319,9 @@ export function createStore(getStorage = () => window.localStorage) {
           failed.push(key)
           before.saves[key] = saves[key] = null
         }
+      }
+      if (saves.profile?.active && !saves.save) {
+        saves.profile = { ...saves.profile, active: null }
       }
       if (failed.length) {
         const damaged = Object.fromEntries(failed.map((k) => [k, bytes[k]]))
@@ -250,11 +345,23 @@ export function createStore(getStorage = () => window.localStorage) {
       return result()
     }
   }
-  return { read, write, has, backup, replace, available, migrate, original }
+  return {
+    read,
+    write,
+    has,
+    backup,
+    replace,
+    available,
+    migrate,
+    original,
+    previous,
+    stale,
+    commitCampaign,
+  }
 }
 
 export function slotFor(run) {
-  if (!run || run.hunt || run.trial || run.rift || run.practice) return null
+  if (!run || run.hunt || run.trial || run.rift || run.practice || run.historyPractice) return null
   if (run.sandbox) return 'sandbox'
   return 'save'
 }
@@ -332,13 +439,14 @@ export function decodeBackup(text) {
   // Pre-rename exports use the same schema and storage namespace.
   check(
     ['Spell Flood', 'Spell Engineer'].includes(file?.game) &&
-      [1, 2, 3].includes(file.format) &&
+      [1, 2, 3, 4].includes(file.format) &&
       object(file.saves),
   )
   const data = file.saves
   const result = {}
   for (const key of saveKeys)
-    if (!['modPreset', 'armory'].includes(key)) check(Object.hasOwn(data, key))
+    if (!['modPreset', 'armory', 'profile'].includes(key)) check(Object.hasOwn(data, key))
+  if (data.profile != null || file.format === 4) result.profile = validateProfile(data.profile)
   const legacy = file.format < 3
   if (data.armory != null)
     result.armory = legacy ? migrateArmory(data.armory) : validateArmory(data.armory)
@@ -356,6 +464,11 @@ export function decodeBackup(text) {
       check(result[key]?.version === 7)
       if (item.version !== 7) restore(key, result[key])
     }
+  }
+  if (result.profile?.active) {
+    const { receipt, reactions } = result.profile.active
+    check(result.save?.rewards?.receipt === receipt)
+    check(Object.values(result.save.log.reactions).reduce((n, v) => n + v, 0) === reactions)
   }
   if (data.settings) result.settings = cleanSettings(data.settings)
   if (data.hero) {

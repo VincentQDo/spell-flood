@@ -50,3 +50,10 @@ export function buildProfileChain(ctx, lead, battle, output) {
     previous = profile
   }
 }
+
+// Keep the upper-mid crack and glass accents comfortable with the
+// phone preset's presence boost. Meteor and pull rely on their attack.
+export function evolutionGain(profile, key) {
+  if (profile === 'mobile') return key === 'stormweaver' || key === 'frostkeeper' ? 0.55 : 0.67
+  return profile === 'cinematic' ? 0.78 : 0.72
+}

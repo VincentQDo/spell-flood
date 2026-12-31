@@ -1,3 +1,6 @@
+import { evolutionLife, paintEvolution } from './evolutionArt.js'
+import { EVOLUTIONS } from './evolutionCatalog.js'
+import { paintFields } from './elementArt.js'
 import { Run } from './sim.js'
 import { HEROES } from './heroes.js'
 import { enableProgress } from './progression.js'
@@ -24,7 +27,13 @@ const distant = [
   [804, lane - 135],
 ]
 
-const targets = (run) => distant
+const clustered = [
+  [701, lane],
+  [825, lane - 85],
+  [868, lane + 71],
+  [1023, lane + 12],
+]
+const targets = (run) => (run.evolution ? clustered : distant)
 
 // Only copy gameplay primitives. No shared cooldowns, random streams,
 // side spells, campaign callbacks, rewards, snapshots or input handlers.
@@ -33,6 +42,8 @@ export function createSpellDemo(source) {
   run.world = { width, height }
   run.weapon = weaponFor(run.hero, source.weapon).id
   run.awakened = !!source.awakened
+  run.evolution = source.evolution ?? null
+  run.looks = source.looks
   enableProgress(run, modRanks(source.mods, run.hero))
   const points = targets(run)
   run.player.x = 340
@@ -53,14 +64,15 @@ export function createSpellDemo(source) {
       run.elapsed = run.time = ++frame * dt
       // Anchor the targets between steps even after a knockback or pull.
       for (const [i, e] of run.enemies.entries()) {
-        e.x = points[i][0]
-        e.y = points[i][1]
+        const returnRate = run.evolution === 'voidbinder' ? 0.08 : 1
+        e.x += (points[i][0] - e.x) * returnRate
+        e.y += (points[i][1] - e.y) * returnRate
         e.flash = Math.max(0, e.flash - dt)
         e.chill = Math.max(0, e.chill - dt)
         e.frozen = Math.max(0, (e.frozen ?? 0) - dt)
       }
       run.reindex()
-      // Use the live attack clock, including the drum's irregular downbeat.
+      // Keep the live weapon cadence, including bonus haste.
       if (run.casts < 5) run.moveHero(dt, {})
       tickElements(run, dt)
       run.moveShots(dt)
@@ -96,7 +108,7 @@ export function spellPreviewPanel(run, { close, btn }) {
     m.overcharge && 'Triple damage on cast five',
   ].filter(Boolean)
   return `${close}
-    <div class="demo-title"><span>${name === weapon.name ? 'Test spell' : weapon.name}${run.awakened ? ' · Awakened' : ''}</span>
+    <div class="demo-title"><span>${name === weapon.name ? 'Test spell' : weapon.name}${run.evolution ? ' · ' + EVOLUTIONS[run.evolution].name : run.awakened ? ' · Awakened' : ''}</span>
       <h2>${name}</h2>
     </div>
     <div class="demo-stage">
@@ -146,14 +158,15 @@ function drawRange(c, run, trails, effects, style, bolts, reduced, pose, feedbac
   c.clearRect(0, 0, width, height)
   c.fillStyle = '#778eb1'
   for (let x = 14; x < width; x += 57) c.fillRect(x, lane - 3, 26, 6)
-  const points = targets(run)
-  for (const [i, e] of run.enemies.entries()) drawTarget(c, e, ...points[i])
+  paintFields(c, run, run.time, reduced)
+  for (const e of run.enemies) drawTarget(c, e, e.x, e.y)
   const p = run.player
   const wake = spellWake(style)
   worldFX(c, accents, run, run.time, reduced)
   paintLaunch(c, feedback.launch, reduced, 1)
   paintContact(c, feedback.contact, reduced)
   for (const e of effects) {
+    if (e.type === 'evolution') continue
     if (e.kind) {
       c.globalAlpha = 1
       e.age = run.time - e.time
@@ -179,6 +192,11 @@ function drawRange(c, run, trails, effects, style, bolts, reduced, pose, feedbac
       c.fillRect(s.x - s.r, s.y - s.r, s.r * 2, s.r * 2)
     }
   }
+  for (const e of effects)
+    if (e.type === 'evolution') {
+      e.age = run.time - e.time
+      paintEvolution(c, e, reduced)
+    }
   accents.horizon.draw(c, p, style, reduced)
   pose.draw(c, p.x, p.y + 28, 1, 2.1)
 }
@@ -199,6 +217,8 @@ export function mountSpellPreview(source, reduced = false, asset = (file) => fil
     hero: source.hero,
     weapon: source.weapon,
     awakened: source.awakened,
+    evolution: source.evolution,
+    looks: source.looks,
     mods: modRanks(source.mods, source.hero),
   }
   let demo, style, playing, last, clock, request, effects, pose, feedback
@@ -225,7 +245,12 @@ export function mountSpellPreview(source, reduced = false, asset = (file) => fil
     addTrails(trails, run.shots, dt, reduced, true, style, run.mods)
     effects = effects.filter((e) => run.time - e.time < e.life)
     for (const e of run.events) {
-      if (effects.length === 40) break
+      if (e.type === 'evolution') {
+        if (effects.length >= 40) effects.shift()
+        effects.push({ ...e, life: evolutionLife, time: run.time })
+        continue
+      }
+      if (effects.length >= 40) continue
       const kind =
         e.type === 'burst' && e.rune === 'blast'
           ? 'blast'

@@ -8,7 +8,8 @@ import {
 } from './campaignPacing.js'
 // Positions are in arena or scrolling-world units. Times are seconds. The renderer
 // owns its particles and consumes events without affecting the simulation.
-import { regionAt } from './sites.js'
+import { regionAt, rescue } from './sites.js'
+import { restoreRoutes, routeAt, shapePlan } from './routes.js'
 import {
   bossArrowSpeed,
   bossChargeSpeed,
@@ -348,6 +349,10 @@ export function wavePlan(seed, wave, finalWave = 9) {
   return plan.sort((a, b) => a.time - b.time)
 }
 
+export function plannedWave(run, wave = run.wave) {
+  return shapePlan(wavePlan(run.seed, wave, run.finalWave), wave, routeAt(run, wave))
+}
+
 export class Run {
   constructor(seed = 777, difficulty = 'normal', hero = 'hero') {
     this.world = null
@@ -553,6 +558,7 @@ export class Run {
       run.finalWave = data.finalWave
       run.objectives = data.objective !== undefined
     }
+    if (scrolling) restoreRoutes(run, data)
     if (Challenge) check(trial ? run.trial : run.rift)
     const initial = run.upgrades.length
     if (scrolling) {
@@ -776,7 +782,7 @@ export class Run {
   }
 
   step(dt, input = {}) {
-    if (this.status !== 'playing' || !(dt > 0)) return
+    if (this.status !== 'playing' || this.evolutionPending || !(dt > 0)) return
     // A manual cast may have killed the boss between simulation ticks.
     if (this.player.hp > 0 && (this.huntWon || this.quotaWon)) return this.clearWave()
     this.time += dt
@@ -810,6 +816,7 @@ export class Run {
     } else this.enemies = this.enemies.filter((e) => e.hp > 0)
     if (this.player.hp <= 0) {
       this.status = 'dead'
+      if (this.hazard) this.hazard = null
       this.emit('dead', this.player)
     } else if (
       this.huntWon ||
@@ -1421,8 +1428,24 @@ export class Run {
 
     if (e.attackCD > 0 || (!world && (e.x < 66 || e.x > 1214 || e.y < 92 || e.y > 642))) return
     if (ranged && distance < 560 * scale) this.telegraph(e, type === 'mage' ? 'circle' : 'arrow')
-    else if (type === 'brute' && distance < 450 * scale) this.telegraph(e, 'charge')
-    else if ((type === 'knight' && distance < 540 * scale) || type === 'king') {
+    else if (type === 'brute' && distance < 450 * scale) {
+      // Avoid overlapping horn charges in a moving flank. A held charge
+      // receives its full ordinary warning whenever it gets the lane.
+      if (
+        (this.route === 'breakers' || this.route === 'stampede') &&
+        this.enemies.some(
+          (other) =>
+            other.hp > 0 &&
+            other !== e &&
+            (other.type === 'brute' || boss(other)) &&
+            (other.state === 'aim' || other.state === 'charge' || other.pattern === 'sweep'),
+        )
+      ) {
+        e.attackCD = 0.2
+        return
+      }
+      this.telegraph(e, 'charge')
+    } else if ((type === 'knight' && distance < 540 * scale) || type === 'king') {
       if (this.world) nextBossAttack(this, e)
       else {
         // Maintain old arena encounters when importing a historical run.
@@ -1447,6 +1470,7 @@ export class Run {
       e.age += dt
       if (e.approaching && view) {
         approach(this, e, view, dt)
+        if (!e.approaching) this.log?.encounter?.(e, this.wave)
         continue
       }
       e.slow = Math.max(0, e.slow - dt)
@@ -1556,6 +1580,7 @@ export class Run {
         this.perfects++
         this.score += 50
         this.skill = Math.max(0, this.skill - 2)
+        this.log?.dodge?.(parried)
         this.emit('perfect', p, { parried })
         if (this.rewards?.ranks?.light) secondLight(this)
       }
@@ -1578,8 +1603,10 @@ export class Run {
       heavyAttacks(this)
     p.hp = Math.max(0, p.hp - (heavy ? 2 : 1))
     this.waveHits++
+    this.log?.wounded?.()
     this.lastHit = { source, attack }
     this.emit('hurt', p)
+    if (this.blessing === 3) rescue(this)
   }
 
   heal(amount) {
@@ -1650,6 +1677,7 @@ export class Run {
       homeland: e.homeland,
       elite: e.elite,
     })
+    if (this.hazard?.owner === e.id) this.hazard = null
     this.kills++
     this.onDefeat?.(e)
     spread(this, e)

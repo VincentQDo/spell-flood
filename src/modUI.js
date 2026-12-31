@@ -195,7 +195,7 @@ function head(kicker, heading, paused = false) {
   </div>`
 }
 
-export function oddsPanel(level) {
+export function oddsPanel(level, rules = 211) {
   const rows = levelBands
     .map(
       ([start, end, ...weights]) =>
@@ -203,7 +203,12 @@ export function oddsPanel(level) {
     )
     .join('')
   const guarantees = [
-    ['5, 15, 25…', '1 Rare'],
+    ...(rules === 211
+      ? [
+          ['5', '2 Rares · Pick 1'],
+          ['15, 25…', '1 Rare'],
+        ]
+      : [['5, 15, 25…', '1 Rare']]),
     ['10, 20, 30…', '1 Unique'],
     ['50', 'Choose any Unique'],
     ['100', 'Claim all remaining Uniques'],
@@ -216,15 +221,32 @@ export function oddsPanel(level) {
     <div><h3>Guaranteed choices</h3>
     <table><tbody>${guarantees.map(([levels, what]) => '<tr><th>' + levels + '</th><td>' + what + '</td></tr>').join('')}</tbody></table></div>
   </div>
-  <p>Only the first card rolls for rarity. Others are Normal while available. Rerolls keep tiers. Precision appears at 15% crit chance.</p>
+  <p>On regular offers, only the first card rolls for rarity. Others are Normal while available. Rerolls keep tiers. Precision appears at 15% crit chance.</p>
   <p>Take a Mythic on waves 3, 6 and 9. Refine one every third wave after that. All upgrades last through Endless.</p>`
 }
 
-function rewardCard(mod, ranks, key, link) {
+const pairHint = {
+  fork: 'Pairs with Recall',
+  recall: 'Pairs with Fork',
+  pierce: 'Pairs with Blast',
+  blast: 'Pairs with Frost',
+  chain: 'Pairs with Poison',
+  ricochet: 'Pairs with Pierce',
+  homing: 'Pairs with Chain',
+  frost: 'Pairs with Blast',
+  ember: 'Pairs with Frost',
+  toxin: 'Pairs with Chain',
+  fragmentation: 'Pairs with Fork',
+  orbit: 'Pairs with Agility',
+  knockback: 'Pairs with Recall',
+}
+function rewardCard(mod, ranks, key, link, opening) {
   const { id, rarity, name, max } = mod
   const next = ranks[id] + 1
-  const rankText =
-    rarity === 'unique'
+  if (opening && !link) link = pairHint[id]
+  const rankText = opening
+    ? `Rank ${ranks[id]} → ${next} / ${max}`
+    : rarity === 'unique'
       ? 'One of a kind · Lasts this run'
       : max === 1
         ? 'Single rank'
@@ -266,6 +288,7 @@ export function rewardPanel({
   kind = 'level',
   page = 0,
   bossLoot = false,
+  rules = 0,
 }) {
   const current = modRanks(ranks)
   const options = choices.map((id) => MODS[id])
@@ -278,11 +301,15 @@ export function rewardPanel({
   }
   const choose = kind === 'choose'
   const milestone = choose || (kind === 'level' && level % 5 === 0)
-  const kicker = bossLoot
-    ? `Level ${level} · Mythic next`
-    : kind === 'chest'
-      ? 'Treasure chest'
-      : `Level ${level}${milestone ? ' · Milestone' : ''}`
+  const opening = rules === 211 && level === 5 && kind === 'level'
+  const kicker =
+    rules === 211 && level === 10 && kind === 'level'
+      ? 'Lv 10 · Evolve next'
+      : bossLoot
+        ? `Level ${level} · Mythic next`
+        : kind === 'chest'
+          ? 'Treasure chest'
+          : `Level ${level}${milestone ? ' · Milestone' : ''}`
   const pages = Math.ceil(options.length / 3)
   const start = choose ? Math.min(page, pages - 1) * 3 : 0
   const mayRoll = rerolls > 0 && canReroll(current, kind, choices)
@@ -294,7 +321,7 @@ export function rewardPanel({
   return `${head(kicker, choose ? 'Choose any unique' : 'Choose an upgrade', true)}
     <div class="mod-offers">${options
       .slice(start, start + 3)
-      .map((mod, i) => rewardCard(mod, current, i + 1, linkHint(spells, current, mod.id)))
+      .map((mod, i) => rewardCard(mod, current, i + 1, linkHint(spells, current, mod.id), opening))
       .join('')}</div>
     ${footer}`
 }

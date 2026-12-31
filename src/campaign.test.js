@@ -1,3 +1,4 @@
+import { legacyRules } from '../tests/legacy-rules.mjs'
 import { settle } from '../tests/campaign-policy.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -48,7 +49,8 @@ test('every legacy selection starts as Orin on the world map, moves beyond the o
 })
 
 test('tracking, site rewards, a travelling pulse and wave clocks survive saves and Endless', () => {
-  let run = new Campaign()
+  let run = Campaign.loadCampaign(legacyRules(save(new Campaign())))
+  assert.equal(run.rules, 0)
   run.wave = run.rewards.claimed = run.finalWave - 1
   run.startWave()
   run.time = run.elapsed = run.duration
@@ -236,7 +238,7 @@ test('a living boss blocks timeout on prior 2.8 and 2.9 routes, including multi-
     [15, 20],
   ]) {
     const old = save(new Campaign())
-    delete old.objective
+    delete legacyRules(old).objective
     if (final === 9) delete old.finalWave
     const run = Campaign.loadCampaign(old)
     assert.equal(run.killGoal, 0)

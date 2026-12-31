@@ -1,3 +1,4 @@
+import { EVOLUTIONS } from './evolutionCatalog.js'
 import { crowdSizes } from './wildlands.js'
 import { activeMods, maxRanks, maxFor, rankIds, modRanks, attackSummary } from './modifiers.js'
 import { RUNES } from './sim.js'
@@ -88,10 +89,13 @@ export function workshop(draft, { close, btn, touch, hasKey }, restart) {
   return `${close}<h2>Sandbox</h2>
     <div class="lab-tags">${current} · ${activeMods(draft.mods).length} modifiers · ${attackSummary(draft.mods)}</div>
     <div class="presets fill">${picks}</div>
-    <button class="mythic-entry fill" data-do="mythics">
+    <div class="lab-flags fill">
+    <button class="mythic-entry" data-do="mythics">
       ${icon('crown')} Mythics · ${draft.mythics.length}/3
       <span>${draft.mythics.map((id) => treasureIcon(MYTHICS[id])).join('')}</span>
-      Choose ${icon('play')}</button>
+      ${icon('play')}</button>
+    <button class="mythic-entry" data-do="paths">${icon(EVOLUTIONS[draft.evolution]?.icon ?? 'star')} ${EVOLUTIONS[draft.evolution]?.name ?? (draft.awakened === false ? 'Unevolved' : 'Original star')} ${icon('play')}</button>
+    </div>
     <div class="lab-options fill">${choice('power', 'Cast power', { run: 'Standard', max: 'Boosted', chaos: 'Chaos' })}${choice('threat', 'Enemy threat', { training: 'Training', onslaught: 'Onslaught', cataclysm: 'Cataclysm' })}</div>
     <div class="lab-group lab-size fill" role="group" aria-label="Sandbox crowd size">
       <span class="eyebrow">Crowd</span>

@@ -100,6 +100,7 @@ test('the rod and its pending echo resume deterministically even at maximum velo
   for (const { id, hero } of Object.values(WEAPONS)) {
     const run = new Campaign(667, 'normal', hero)
     run.level = 10
+    run.evolution = 'stormweaver'
     equip(run, { weapon: id })
     setModifiers(run, { echo: 1, fork: 2, blast: 3, velocity: 5, magnify: 5, recall: 1 })
     dummy(run, 225)

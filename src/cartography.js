@@ -1,5 +1,5 @@
 import { walls } from './terrain.js'
-import { destination } from './sites.js'
+import { blessingText, destination } from './sites.js'
 import { icon } from './icons.js'
 
 export const expeditionTools = () => `<aside id="survey">
@@ -124,13 +124,31 @@ export function atlas(run, { btn, close }) {
     `left:${(100 * x) / run.world.width}%;top:${(100 * y) / run.world.height}%`
   const pin = (s, i) =>
     `<button class="atlas-pin ${s.active ? 'lit' : ''}" style="${pos(s)};--ink:${s.color}" aria-label="Track ${s.name}" aria-pressed="${s === dest}" data-do="pin-${i}">${icon(s.active ? 'check' : s.glyph)}</button>`
+  const state = (s, i) => {
+    if (run.rules !== 211) return s.reward
+    const visited = !s.active
+      ? ''
+      : i === 4
+        ? 'Awake · '
+        : i === run.blessing
+          ? 'Equipped · '
+          : 'Unlocked · '
+    return (s === dest ? 'Tracking · ' : '') + visited + blessingText(run, i)
+  }
   const legend = (s, i) =>
-    `<button class="row place" style="--ink:${s.color}" aria-pressed="${s === dest}" data-do="pin-${i}">${icon(s.active ? 'check' : s.glyph)}<span>${s.name}<small>${s.reward}</small></span></button>`
-  const tip = run.homecoming
-    ? 'The Moonwell is awake. Survive the horde with all five blessings.'
-    : run.litSites === 4
-      ? 'Four shrines lit. Return to the Moonwell for a star pulse every 15 seconds.'
-      : 'Walk into all four outer shrines, then return to the Moonwell.'
+    `<button class="row place" style="--ink:${s.color}" aria-pressed="${s === dest}" data-do="pin-${i}">${icon(s.active && run.rules !== 211 ? 'check' : s.glyph)}<span>${s.name}<small>${state(s, i)}</small></span></button>`
+  const tip =
+    run.rules === 211
+      ? run.homecoming
+        ? 'The Moonwell is awake. Change your blessing at a Mythic chest.'
+        : run.litSites === 4
+          ? 'Four shrines lit. Return home to awaken the Moonwell.'
+          : 'Your first shrine equips a blessing. Unlock more to switch at Mythic chests.'
+      : run.homecoming
+        ? 'The Moonwell is awake. Survive the horde with all five blessings.'
+        : run.litSites === 4
+          ? 'Four shrines lit. Return to the Moonwell for a star pulse every 15 seconds.'
+          : 'Walk into all four outer shrines, then return to the Moonwell.'
   return `${close}<div class="eyebrow">${run.sandbox ? 'Sandbox' : 'Campaign'} · ${run.sites[run.region].name}</div>
  <h2>World map</h2>
  <p>${tip}</p>
