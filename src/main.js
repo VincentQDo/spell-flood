@@ -8,7 +8,12 @@ import {
   foes as regularFoes,
   specialists,
 } from './waveUI.js'
-import { creditVictory } from './victory.js'
+import { loadProfile, FEATS, recordKey } from './profile.js'
+import { recordBook, recentRuns, combatReport, goal, collection, looksPanel } from './journalUI.js'
+import { drawLook } from './lookPreview.js'
+import { switchBlessing } from './sites.js'
+import { routeDetails } from './routes.js'
+import { evolutionPanel, mountEvolution, evolutionGuide } from './evolutionUI.js'
 import { spellPreviewPanel, mountSpellPreview } from './spellPreview.js'
 import './spellPreview.css'
 import { Campaign } from './campaign.js'
@@ -52,6 +57,7 @@ import './openWorld.css'
 import { MODS, activeMods, loadoutName, modRanks, maxFor, attackSummary } from './modifiers.js'
 import {
   enableProgress,
+  chooseEvolution,
   collectXP,
   xpCost,
   nextMilestone,
@@ -168,6 +174,23 @@ const progress = read('mastery', {
   hero: { campaign: legacyWins(records) },
 })
 for (const info of Object.values(progress)) if (info.campaign) info.ascended = true
+const profile = loadProfile(read('profile', null), progress, records)
+const journal = {
+  difficulty: settings.difficulty,
+  filters: [],
+  unseen: false,
+  from: 'guide',
+  selected: 0,
+  scroll: 0,
+}
+let lookDraft,
+  selectedLook,
+  stale = false
+const announcements = new Set()
+function appearance() {
+  run.looks = profile.looks
+  run.ascended = profile.looks.crown
+}
 const sound = new Sound(settings)
 let run = null,
   screen = 'home',
@@ -226,7 +249,7 @@ function nav() {
   $('navigation').innerHTML =
     btn('start', checkpoint ? 'Continue campaign' : 'Campaign', 'play', 'main gold') +
     btn('sandbox', 'Sandbox' + (touch ? '' : '<kbd>F2</kbd>'), 'nova', 'main laboratory') +
-    `<button class="btn main select-hero" data-do="orin" style="--hero:#c59aff">${portrait(hero, asset, '', rod.weapon)}<span>Orin</span><b>${armory.pacts.length ? armory.pacts.length + (armory.pacts.length === 1 ? ' pact' : ' pacts') : 'Pacts'}</b></button>` +
+    `<button class="btn main select-hero" data-do="orin" style="--hero:#c59aff">${portrait(hero, asset, '', rod.weapon, profile.looks)}<span>Orin</span><b>${armory.pacts.length ? armory.pacts.length + (armory.pacts.length === 1 ? ' pact' : ' pacts') : 'Pacts'}</b></button>` +
     '<div class="row subnav">' +
     btn('guide', 'Grimoire', 'book') +
     btn('settings', 'Settings', 'gear') +
@@ -276,7 +299,7 @@ function syncRenderer() {
 let fitFrame
 function fitDialog() {
   cancelAnimationFrame(fitFrame)
-  if (over.hidden) return
+  if (over.hidden || over.querySelector('.journal')) return
   fitFrame = requestAnimationFrame(() => {
     const panel = over.firstElementChild
     if (!panel) return
@@ -302,7 +325,19 @@ document.fonts.ready.then(fitDialog)
 
 let unmountPreview
 let selectedEffect
+function showNewerSave() {
+  stale = true
+  clearTimeout(introTimer)
+  ui(
+    'newersave',
+    `<h2>Newer save found</h2>
+    <p>Another tab updated this campaign or profile. Progress here has stopped to protect that save.</p>
+    <p>Close the other game, then reload to use the latest save.</p>
+    ${btn('reloadsave', 'Reload latest', 'recall', 'gold')}`,
+  )
+}
 function ui(name, html = '', width = '') {
+  if (stale && run?.campaign && name !== 'newersave') return showNewerSave()
   const focusKey = document.activeElement?.dataset.do
   const preserveFocus = screen === name && document.activeElement.matches('button:focus-visible')
   if (unmountPreview) {
@@ -329,10 +364,16 @@ function ui(name, html = '', width = '') {
     ? `<section role="dialog" aria-modal="true" aria-labelledby="panelHeading" class="panel ${width}">${html}</section>`
     : ''
   if (html) over.querySelector('h2').id = 'panelHeading'
-  fitDialog()
+  if (over.querySelector('.journal')) cancelAnimationFrame(fitFrame)
+  else fitDialog()
   if (preserveFocus && focusKey)
     over.querySelector('[data-do="' + focusKey + '"]')?.focus({ preventScroll: true })
   resetInput()
+  if (announcements.size && ['pause', 'reward', 'dead', 'won'].includes(name)) {
+    sound.cue('reward_feat')
+    toast('Unlocked · ' + [...announcements].map((id) => FEATS[id].reward).join(' · '))
+    announcements.clear()
+  }
   if (run)
     sound.play(
       ['dead', 'won', 'sandboxend'].includes(name)
@@ -447,6 +488,7 @@ function deviceMenu() {
       <div class="summary">${summary}</div>
       <p>${storage ? 'Each mode saves separately. Export before clearing site data or changing browsers or devices.' : 'Export a backup before closing. Allow site storage or free up space to keep progress.'}</p>
       <div class="transfer row">${btn('export', 'Export save', 'save')}${!run ? btn('import', 'Import save', 'book') : ''}</div>
+      ${store.previous() ? btn('previous', 'Export pre-2.11 backup', 'save') : ''}
       ${store.original() ? btn('original', 'Export pre-2.8 backup', 'save') : ''}
       ${run ? '<p>Return to the main menu to import.</p>' : ''}
     </div>
@@ -455,13 +497,24 @@ function deviceMenu() {
   )
 }
 function exportSave(original = false) {
-  const blob = new Blob([JSON.stringify(original ? store.original() : store.backup())], {
-    type: 'application/json',
-  })
+  const blob = new Blob(
+    [
+      JSON.stringify(
+        original === 'previous' ? store.previous() : original ? store.original() : store.backup(),
+      ),
+    ],
+    {
+      type: 'application/json',
+    },
+  )
   const link = document.createElement('a')
   link.href = URL.createObjectURL(blob)
   link.download =
-    (original ? 'Spell-Flood-before-2.8-' : 'Spell-Flood-') +
+    (original === 'previous'
+      ? 'Spell-Flood-before-2.11-'
+      : original
+        ? 'Spell-Flood-before-2.8-'
+        : 'Spell-Flood-') +
     new Date().toISOString().slice(0, 10) +
     '.json'
   document.body.appendChild(link)
@@ -538,7 +591,7 @@ function guide() {
     ['ember', 'frost', 'Thermal shock', 'Combine burn and chill to scald groups of enemies.'],
     ['toxin', 'chain', 'Conduction', 'Spread poison through a crowd with lightning.'],
   ]
-  const synergy = `<div class="reaction-list col fill"><p>Every bolt carries your build. Fire, frost, poison and lightning share one shape.</p>${combos.map(([a, b, name, hint]) => `<div class="group combo-hint" style="--tint:#9ceeff"><span class="recipe-pair row">${icon(a)} ${MODS[a].name} + ${icon(b)} ${MODS[b].name}</span><span class="formula"><strong>${name}</strong><span>${hint}</span></span></div>`).join('')}</div>`
+  const synergy = `<div class="reaction-list col fill"><p>Every bolt carries your build. Fire, frost, poison and lightning share one shape.</p>${combos.map(([a, b, name, hint]) => `<div class="group combo-hint" style="--tint:#9ceeff"><span class="recipe-pair row">${icon(a)} ${MODS[a].name} + ${icon(b)} ${MODS[b].name}</span><span class="formula"><strong>${name}</strong><span>${hint}</span></span></div>`).join('')}${evolutionGuide()}</div>`
   const controls = `<div class="how">
  <div class="row"><div class="lesson">${icon('crown')}<h3>Explore the map</h3><p>${run?.campaign && !run.killGoal ? 'Survive the timer and slay bosses.' : 'Fill the kill bar. Every third wave brings a boss. Fight within 4 m for +15% damage.'} Walls stop shots and dashes.</p></div>
  <div class="lesson">${icon('fork')}<h3>Stack your spells</h3><p>Bolts target the nearest visible foe. Collect gems to level up. Your attacks, skills and reflections use your full build.</p></div>
@@ -553,27 +606,25 @@ function guide() {
     )
     .join('')}</div>`
   const bestiary = `<div class="bestiary ${packPage ? 'packs' : ''}">${foes.map(([k, name, hint]) => `<div class="row"><div class="foe" style="background-image:url('${asset('sprites/' + k + '.png')}')"></div><div><h3>${name}</h3><p>${hint}</p></div></div>`).join('')}${packPage ? elites : ''}</div>`
-  const scores = `<div class="col fill records"><div class="row eyebrow"><span>Difficulty</span><span>Best score</span><span>Wave</span><span>Wins</span></div>${Object.entries(
-    modes,
-  )
-    .map(
-      ([k, m]) =>
-        `<div class="row group"><span>${m}</span><span>${number(records[k]?.score || 0)}</span><span>${records[k]?.wave || '–'}</span><span>${records[k]?.wins || 0}</span></div>`,
+  if (tab === 3)
+    return ui(
+      'guide',
+      `<h2>Grimoire</h2>
+   <div class="row tabs fill">${tabs.map((t, i) => `<button class="tab ${i === tab ? 'selected' : ''}" data-do="tab-${i}">${t}</button>`).join('')}</div>
+   ${recordBook(profile, journal, { btn, modes })}<footer>${btn('back', 'Back')}</footer>`,
+      'journal',
     )
-    .join(
-      '',
-    )}<p>Finish a run to record your score. Clear a wave without taking damage for 150 bonus points.</p></div>`
   ui(
     'guide',
     `${close}<h2>Grimoire</h2><div class="row tabs fill">${tabs.map((t, i) => `<button class="tab ${i === tab ? 'selected' : ''}" data-do="tab-${i}">${t}</button>`).join('')}</div>
- <div class="page">${[controls, synergy, bestiary, scores][tab]}</div><div class="row">${btn('back', 'Back')}${tab < 2 ? btn('mods', 'Modifiers', 'fork', 'gold') + btn('odds', 'Odds', 'star') + btn('catalog-0', 'Loot') : ''}${tab === 2 ? btn('foes', packPage ? 'Other foes & bosses' : 'New foes & elites', 'skull') : ''}</div>`,
+ <div class="page">${[controls, synergy, bestiary][tab]}</div><div class="row">${btn('back', 'Back')}${tab < 2 ? btn('mods', 'Modifiers', 'fork', 'gold') + btn('odds', 'Odds', 'star') + btn('catalog-0', 'Loot') : ''}${tab === 2 ? btn('foes', packPage ? 'Other foes & bosses' : 'New foes & elites', 'skull') : ''}</div>`,
     'wide',
   )
 }
 function credits() {
   ui(
     'credits',
-    `${close}<div class="eyebrow">Version 2.10.0</div><h2>Spell Flood</h2>
+    `${close}<div class="eyebrow">Version 2.11.0</div><h2>Spell Flood</h2>
  <p>Based on the Boomerang concept in the original Spell Engineer plan. Built in Phaser with custom pixel sprites, arena art and spell effects.</p>
  <p>Title and victory illustrations created with OpenAI image generation. Original score and combat recordings created with Sound.</p>
  <p>Additional interface sounds from Kenney.nl via OpenGameArt.org, released under CC0.</p>
@@ -582,12 +633,38 @@ function credits() {
 }
 
 let nextSave = 0
+function saveCampaign(data) {
+  if (stale) return
+  const best = profile.records[recordKey(run.difficulty, run.pacts)]
+  const landmark = best?.landmark ?? 0
+  const saved = store.commitCampaign(run, profile, progress, records, data)
+  if (saved.stale) return showNewerSave()
+  checkpoint = data
+  if (!saved.success && storage) {
+    storage = false
+    toast('Storage full or blocked. Export a backup from Settings → Saves.')
+    updateOffline()
+  }
+  for (const id of saved.unlocked) announcements.add(id)
+  if (run.wave > run.finalWave) {
+    if (run.wave % 5 === 0 && run.status === 'reward' && run.wave > landmark)
+      run.landmarkBest = run.wave
+    run.newBest = run.landmarkBest === run.wave
+  } else if (run.result) {
+    run.firstCrown = run.result.first
+    run.newBest = run.result.high
+    appearance()
+  }
+}
 function checkpointRun() {
   if (!run) return
+  if (run.historyPractice) {
+    nextSave = Infinity
+    return
+  }
   const slot = slotFor(run)
-  const data = snapshot(run)
-  if (slot === 'save') checkpoint = data
-  write(slot, data)
+  if (slot === 'save') saveCampaign(['dead', 'won'].includes(run.status) ? null : snapshot(run))
+  else if (slot) write(slot, snapshot(run))
   nextSave = performance.now() + 4000
 }
 let pendingStart
@@ -626,7 +703,7 @@ function continueSlot(key) {
     $('announcement').innerHTML = ''
     enableProgress(run)
     prepareWorldChart()
-    run.ascended = !!progress[run.hero]?.ascended
+    appearance()
     nextSave = performance.now() + 4000
     engine.start(run)
     buildHud()
@@ -639,16 +716,18 @@ function loadWave(data) {
   prepareWorldChart()
   enableProgress(run)
   if (run.status === 'reward') {
-    settleCampaign()
+    if (rewardOffer(run)?.kind === 'victory') checkpointRun()
     $('announcement').innerHTML = ''
-    run.ascended = !!progress[run.hero]?.ascended
+    appearance()
     engine.start(run)
     buildHud()
+    if (run.evolutionPending) return showEvolution()
     if (run.offer) return showOffer(true)
     waveClear()
   } else prepare()
 }
-function begin(seed, difficulty) {
+function begin(seed, difficulty, pacts) {
+  if (stale || store.stale()) return showNewerSave()
   if (!engine) {
     if (!loading) toast('The map could not load. Reload to try again.')
     else {
@@ -657,21 +736,21 @@ function begin(seed, difficulty) {
     }
     return
   }
-  if (checkpoint && !seed) {
+  if (checkpoint && seed == null) {
     try {
       run = Campaign.loadCampaign(checkpoint)
     } catch {
       return toast('Unreadable checkpoint. Export a backup or choose New run.')
     }
   }
-  if (!run || seed) {
-    const previous = seed && run?.campaign ? run : null
+  if (!run || seed != null) {
+    const previous = seed != null && run?.campaign ? run : null
     run = new Campaign(
-      seed || 1 + Math.floor(Math.random() * 999999),
+      seed ?? 1 + Math.floor(Math.random() * 999999),
       difficulty || settings.difficulty,
       hero,
     )
-    run.pacts = [...(previous?.pacts ?? armory.pacts)]
+    run.pacts = [...(pacts ?? previous?.pacts ?? armory.pacts)]
   }
   loadWave(checkpoint)
 }
@@ -679,11 +758,12 @@ let resumeScreen = 'play',
   introTimer
 function prepare() {
   enableProgress(run)
-  run.ascended = !!progress[run.hero]?.ascended
+  appearance()
   run.events.length = 0
   engine.start(run)
   checkpointRun()
   buildHud()
+  if (run.evolutionPending) return showEvolution()
   if (run.offer) return showOffer(true)
   ui('ready')
   clearTimeout(introTimer)
@@ -698,12 +778,14 @@ function announceWave() {
       ? `Defeat ${run.killGoal} to summon the boss`
       : `Defeat ${run.killGoal} enemies${run.leaders.length ? ' and all bosses' : ''}`
   const tips =
-    heavyAttacks(run) && run.huntIndex >= 0
-      ? 'Boss charges and marked circles cost 2 hearts. Dodge sideways.'
-      : run.wave === 3 && !run.killGoal
-        ? 'Dodge across the knight’s charge, then close in.'
-        : (run.wave <= run.finalWave && campaignTip[run.wave - 1]) ||
-          'The horde grows tougher with every wave.'
+    run.route && !run.leaders.length
+      ? routeDetails(run.route).hint
+      : heavyAttacks(run) && run.huntIndex >= 0
+        ? 'Boss charges and marked circles cost 2 hearts. Dodge sideways.'
+        : run.wave === 3 && !run.killGoal
+          ? 'Dodge across the knight’s charge, then close in.'
+          : (run.wave <= run.finalWave && campaignTip[run.wave - 1]) ||
+            'The horde grows tougher with every wave.'
   if (run.time > 0) {
     $('announcement').innerHTML =
       `<div class="nameplate"><div class="eyebrow">${subtitle}</div>${title}</div>
@@ -735,7 +817,7 @@ function dodgeCount() {
   return run.perfects + ' perfect dodge' + (run.perfects === 1 ? '' : 's')
 }
 function pause() {
-  if (!['ready', 'play', 'pause', 'reward', 'levelup'].includes(screen)) return
+  if (!['ready', 'play', 'pause', 'reward', 'levelup', 'evolution'].includes(screen)) return
   if (screen !== 'pause') {
     resumeScreen = screen
     checkpointRun()
@@ -743,21 +825,23 @@ function pause() {
   if (run.sandbox)
     return ui(
       'pause',
-      `${close}<div class="eyebrow">Sandbox · ${presetName(run.mods)}</div>
+      `${close}<div class="eyebrow">${run.historyPractice ? 'Practice' : 'Sandbox'} · ${presetName(run.mods)}</div>
   <h2>Paused</h2>
   <p>${performanceLine()}</p><p>${loadoutName(run.mods)}</p>
   <div class="row quickstats"><span>${number(run.kills)} defeated</span><span>${run.bosses} ${run.bosses === 1 ? 'boss' : 'bosses'}</span><span>${formatTime(run.elapsed)}</span></div>
   <div class="col pausebuttons">${btn('back', 'Resume', 'play', 'gold')}${btn('workshop', 'Change build', 'tools')}<div class="row">${btn('build', 'My build', 'fork')}${btn('graph-damage', 'Report', 'book')}</div>${btn('settings', 'Settings', 'gear')}
-  <div class="row">${btn('again', 'Restart')}${btn('menu', 'Save & quit')}</div></div>
+  <div class="row">${btn('again', 'Restart')}${run.historyPractice ? btn('endpractice', 'Return to history') : btn('menu', 'Save & quit')}</div></div>
   <p>${touch ? 'Tap the clock for slow motion. Try Mythics in Presets.' : 'Press 1–9 or 0 to switch builds. Open Presets to try Mythics.'}</p>`,
     )
   const note = storage
     ? 'Saved on this device · ' +
-      (run.offer
-        ? 'Choosing an upgrade'
-        : run.status === 'reward'
-          ? 'Choosing a reward'
-          : formatTime(run.elapsed))
+      (run.evolutionPending
+        ? 'Evolving the Moonwell Rod'
+        : run.offer
+          ? 'Choosing an upgrade'
+          : run.status === 'reward'
+            ? 'Choosing a reward'
+            : formatTime(run.elapsed))
     : 'Storage unavailable. Export a backup before closing this tab.'
   const tag = waveLabel()
   ui(
@@ -845,6 +929,14 @@ function closeModifiers(apply = false) {
   }
   ui(bookFrom)
 }
+function showEvolution() {
+  clearTimeout(introTimer)
+  $('announcement').innerHTML = ''
+  checkpointRun()
+  if (stale) return
+  ui('evolution', evolutionPanel(run), 'evolution-panel')
+  unmountPreview = mountEvolution(run, settings.reduced, asset)
+}
 function showOffer(fresh = false) {
   const { kind, choices } = run.offer
   if (fresh) {
@@ -857,6 +949,7 @@ function showOffer(fresh = false) {
     'levelup',
     rewardPanel({
       level: run.level,
+      rules: run.rules,
       ranks: run.mods,
       spells: run.sideSpells,
       choices,
@@ -874,7 +967,8 @@ function takeOffer(id) {
   const offeredLevel = run.offer.kind === 'level' ? run.level : 0
   if (!learn(run, id)) return
   const linked = run.sideSpells.find((key) => isLinked(key, run.mods) && !isLinked(key, before))
-  if (offeredLevel === awakeningLevel) toast(weaponFor(run.hero, run.weapon).name + ' awakened!')
+  if (offeredLevel === awakeningLevel && run.rules !== 211)
+    toast(weaponFor(run.hero, run.weapon).name + ' awakened!')
   else if (slotLevels.includes(offeredLevel))
     toast(
       sideSpells[run.sideSpells[slotLevels.indexOf(offeredLevel)]].name + ' · Auto spell learned',
@@ -883,6 +977,7 @@ function takeOffer(id) {
   sound.stopPreview()
   sound.cue(id === 'all' ? 'reward_unique' : 'reward_' + MODS[id].rarity)
   motion.reset(run.player)
+  if (run.evolutionPending) return showEvolution()
   if (run.offer) return showOffer(true)
   checkpointRun()
   buildHud()
@@ -894,22 +989,15 @@ function takeOffer(id) {
   }
   notice(MODS[id].name + (MODS[id].max === 1 ? ' equipped' : ' · Rank ' + run.mods[id]), 950)
 }
-function settleCampaign() {
-  if (run.wave === run.finalWave && rewardOffer(run)?.kind === 'victory') payVictory()
-}
-function payVictory() {
-  creditVictory(run, progress, records, write)
-}
 function acceptReward(id, wave = run.wave, receipt = run.rewards.receipt) {
   if (screen !== 'reward') return
   const kind = rewardOffer(run)?.kind
   if (!claimReward(run, id, wave, receipt)) return
-  if (kind === 'upgrade') sound.cue('reward_normal')
+  if (kind === 'upgrade' || kind === 'route') sound.cue('reward_normal')
   if (kind === 'mythic' || kind === 'improve') sound.cue('reward_relic')
   if (run.status === 'won') return finish()
   if (run.status === 'reward') {
     checkpointRun()
-    settleCampaign()
     return waveClear()
   }
   prepare()
@@ -935,7 +1023,7 @@ function updateXP() {
     } else {
       $('xpGoal').textContent = run.complete
         ? 'All ranks maxed'
-        : nextMilestone(run.level, run.mods)
+        : nextMilestone(run.level, run.mods, run.rules)
       $('xpLevel').textContent = 'Lv ' + run.level
     }
   }
@@ -961,10 +1049,34 @@ function updateXP() {
   }
 }
 function back() {
+  if (screen === 'looks') return showOrin()
+  if (screen === 'practiceinfo' || screen === 'retryrow') {
+    const key = screen === 'practiceinfo' ? 'practice' : 'retryrow'
+    showReport()
+    return focusAction(key)
+  }
+  if (screen === 'history' || screen === 'collection') {
+    if (journal.from === 'result') {
+      showResult()
+      return focusAction(screenBeforeJournal)
+    }
+    tab = 3
+    guide()
+    return focusAction(screenBeforeJournal)
+  }
+  if (screen === 'combat') {
+    if (journal.direct) {
+      showResult()
+      return focusAction('combat')
+    }
+    showHistory()
+    over.querySelector('.journal-scroll').scrollTop = journal.scroll
+    return focusAction('past-' + journal.selected)
+  }
   if (screen === 'spellpreview') return openBuild()
   if (screen === 'catalog') return guide()
   if (screen === 'gallery') return run.status === 'reward' ? waveClear() : showResult()
-  if (screen === 'mythics') return showDraft()
+  if (screen === 'mythics' || screen === 'paths') return showDraft()
   if (screen === 'orin' || screen === 'migration') return menu()
   if (screen === 'equipment') return openBuild()
   if (screen === 'odds') return oddsFrom === 'levelup' ? showOffer() : guide()
@@ -980,7 +1092,7 @@ function back() {
   if (screen === 'build') return returnTo(buildFrom)
   if (screen === 'credits' || screen === 'controls' || screen === 'soundtest') return settingsMenu()
   if (screen === 'photo') return act('photo')
-  if (screen === 'sandboxend') return menu()
+  if (screen === 'sandboxend') return run.historyPractice ? endPractice() : menu()
   if (screen === 'workshop') {
     if (beforeEditor === 'pause') {
       screen = 'pause'
@@ -990,6 +1102,7 @@ function back() {
     return ui('play')
   }
   if (screen === 'pause') {
+    if (resumeScreen === 'evolution') return showEvolution()
     if (resumeScreen === 'levelup') return showOffer()
     if (resumeScreen === 'reward') return waveClear()
     buildHud()
@@ -1003,8 +1116,8 @@ function back() {
   }
   menu()
 }
-function defeatTip() {
-  const { source, attack } = run.lastHit || {}
+function defeatTip(row = run) {
+  const { source, attack } = row.lastHit || {}
   const names = {
     ...bosses,
     wisp: 'Ember imp',
@@ -1032,6 +1145,7 @@ function defeatTip() {
           : source === 'burrower'
             ? 'Move off the purple mark before the worm surfaces.'
             : 'Leave the circle before its inner ring reaches the edge.',
+    poison: 'Leave the purple ring. Kill its caster before the ring closes.',
     charge: 'Dash sideways across the red lane as the charge begins.',
     contact:
       source === 'bat'
@@ -1039,42 +1153,37 @@ function defeatTip() {
         : 'Dash through the enemy when it gets too close.',
   }
   return names[source]
-    ? `<strong class="accent">${names[source]}</strong> · ${tip[attack]}`
+    ? `<strong class="accent">${names[source]}</strong> · ${tip[attack] || tip.contact}`
     : 'Dash through enemies and shots to escape a tight spot.'
 }
 function finish() {
   if (run.sandbox) return sandboxResult()
-  const won = run.status === 'won',
-    d = run.difficulty,
-    r = (records[d] ??= { score: 0, wave: 0, wins: 0 })
-  const high = run.score > (r.score || 0)
-  if (won) payVictory()
-  else {
-    r.score = Math.max(r.score || 0, run.score)
-    r.wave = Math.max(r.wave || 0, run.wave)
-    write('records', records)
-  }
-  checkpoint = null
-  write('save', null)
-  showResult(high)
+  if (!run.result || checkpoint) saveCampaign(null)
+  showResult()
 }
-function showResult(high = false) {
+function showResult() {
   const d = run.difficulty
-  const r = records[d]
+  const high = run.result?.high
+  const r = (run.rules === 211 ? profile.records[recordKey(d, run.pacts)] : profile.legacy[d]) || {}
   const won = run.status === 'won'
   ui(
     run.status,
-    `<div class="emblem">${icon(won ? 'crown' : 'skull')}</div><div class="eyebrow">${modes[d]} · ${waveLabel()}</div>
+    `<div class="journal-scroll"><div class="eyebrow">${modes[d]} · ${waveLabel()}</div>
     <h2>${won ? 'The dawn returns' : 'Run over'}</h2>
     <p>${won ? 'The Ash King falls. For the first time in a century, morning reaches the Moonwell.' : defeatTip()}</p>
     <div class="row spread group fill results">
     <div><div class="eyebrow">Score</div>${number(run.score)}</div>
     <div><div class="eyebrow">Defeated</div>${number(run.kills)}</div>
-    <div><div class="eyebrow">${high ? 'New best' : 'Best'}</div>${number(r.score)}</div></div>
+    <div><div class="eyebrow">${high ? 'New best' : 'Best'}</div>${number((run.result?.endless && run.rules === 211 ? r.endlessScore : r.score) || run.score)}</div></div>
     <div class="row quickstats"><span>${formatTime(run.elapsed)}</span><span>${dodgeCount()}</span></div>
-    <div class="row">${btn('again', 'Retry seed', 'recall')}${btn('new', 'New run', 'play', 'gold')}</div>
-    ${won ? btn('gallery', 'Replay Mythics', 'play') : ''}
-    ${btn('menu', 'Main menu')}`,
+    ${run.result?.first ? '<p class="accent">Crown unlocked · Orin → Looks</p>' : ''}
+    ${run.result?.endless ? '<p>Campaign secured · Endless ended</p>' : ''}
+    <p>Next goal · ${goal(profile)}</p>
+    <div class="record-links">${run.result ? btn('combat', 'Report', 'book') : ''}${btn('history', 'Recent runs')}</div>
+    <div class="record-links">${btn('collection', 'Collection')}${won ? btn('gallery', 'Replay Mythics', 'play') : ''}</div></div>
+    <footer>${btn('again', 'Retry seed', 'recall')}${btn('new', 'New run', 'play', 'gold')}</footer>
+    <footer>${btn('menu', 'Main menu')}</footer>`,
+    'journal',
   )
 }
 let hudCache = {}
@@ -1084,7 +1193,7 @@ function buildHud() {
   if (run.world) run.lastSurvey = -1
   $('hud').innerHTML =
     `<div class="row plate vital"><div id="health"></div><span id="buff"></span></div>
-  <div class="plate row wave"><span id="waveName">${run.sandbox ? presetName(run.mods) : run.wave > run.finalWave ? 'Wave ' + run.wave : 'Wave ' + run.wave + '<small> / ' + run.finalWave + '</small>'}</span><i></i>${run.killGoal ? `<span class="hunt-goal">${icon(run.huntIndex >= 0 ? 'crown' : 'skull')}<span id="time"></span><b id="huntFill"></b></span>` : '<span id="time"></span>'}</div>
+  <div class="plate row wave"><span id="waveName">${run.historyPractice ? 'Practice' : run.sandbox ? presetName(run.mods) : run.wave > run.finalWave ? 'Wave ' + run.wave : 'Wave ' + run.wave + '<small> / ' + run.finalWave + '</small>'}</span><i></i>${run.killGoal ? `<span class="hunt-goal">${icon(run.huntIndex >= 0 ? 'crown' : 'skull')}<span id="time"></span><b id="huntFill"></b></span>` : '<span id="time"></span>'}</div>
   ${run.world ? expeditionTools() : ''}
   <div class="row points">${run.world ? '<span class="plate row in-view" title="Living enemies inside the camera view"><span id="visibleFoes">…</span><small>in view</small></span>' : ''}<span class="plate row">${icon(run.sandbox ? 'skull' : 'star')}<span id="score"></span></span>${run.sandbox ? '<span id="pressure"></span>' : ''}${run.sandbox ? square('photo', hasKey('KeyC') ? 'Photo mode' : 'Photo mode (C)', 'camera') : ''}${square('pause', 'Pause (Esc)', 'pause')}</div>
   <div id="boss" hidden><span id="bossName"></span><div><i></i></div></div>
@@ -1355,6 +1464,7 @@ function tick(dt) {
     if (endDelay > 0) return true
     clearTimeout(introTimer)
     $('announcement').innerHTML = ''
+    if (run.evolutionPending) return showEvolution()
     if (run.status === 'reward' && run.offer) {
       sound.cue('reward_level')
       showOffer(true)
@@ -1403,17 +1513,31 @@ function tick(dt) {
           : 'Boss slain'
       notice(prize + ' · +1,000' + (e.reroll ? ' · +1 reroll' : ''), 1850)
     }
-    if (e.parried && run.log) run.log.reflected++
+    if (e.type === 'rescue') {
+      notice('Sunpetal · +1 heart')
+      sound.cue('reward_normal')
+      nextSave = 0
+    }
     if (e.type === 'shrine') {
       const site = run.sites[e.site]
       nextSave = 0
-      notice(site.name + ' · ' + site.reward, 2200)
+      notice(
+        site.name +
+          ' · ' +
+          (run.rules === 211 && e.site !== 4 && run.blessing !== e.site
+            ? 'Blessing unlocked'
+            : site.reward),
+        2200,
+      )
     }
   }
   run.events.length = 0
   hud()
-  if (run.status === 'reward') settleCampaign()
   // Let the boss chest open even if its XP crossed a level threshold.
+  if (run.evolutionPending && run.status === 'playing') {
+    showEvolution()
+    return true
+  }
   if (run.offer && !(run.status === 'reward' && run.huntWon)) {
     // A fresh level can also offer a milestone choice or every Unique. Loading
     // a saved draft and paging or rerolling its cards never enter this path.
@@ -1421,11 +1545,17 @@ function tick(dt) {
     showOffer(true)
     return true
   }
-  if (run.status === 'playing' && screen === 'play' && performance.now() >= nextSave)
+  if (
+    run.status === 'playing' &&
+    screen === 'play' &&
+    !run.historyPractice &&
+    performance.now() >= nextSave
+  )
     checkpointRun()
   if (run.status !== 'playing') {
     if (run.sandbox) run.photo = false
     checkpointRun()
+    if (stale) return false
     resetInput()
     endDelay = settings.reduced ? 0.1 : run.huntWon ? 0.86 : run.wave % 3 === 0 ? 0.55 : 0.32
     screen = 'ending'
@@ -1450,13 +1580,120 @@ const quietActions = new Set([
   'grantall',
 ])
 function act(action) {
+  if (screen === 'newersave') {
+    if (action === 'reloadsave') location.reload()
+    return
+  }
   const [a, k] = action.split('-')
   if (!quietActions.has(a)) sound.cue(['back', 'menu'].includes(a) ? 'back' : 'click')
   if (['guide', 'tab'].includes(a)) sound.cue(a)
   switch (a) {
     case 'odds':
       oddsFrom = screen
-      return ui('odds', oddsPanel(run?.level), 'mod-panel odds-panel')
+      return ui('odds', oddsPanel(run?.level, run?.rules ?? 211), 'mod-panel odds-panel')
+    case 'bless':
+      if (screen === 'reward' && switchBlessing(run, +k)) {
+        checkpointRun()
+        waveClear()
+      }
+      return
+    case 'evolve':
+      if (screen !== 'evolution' || !chooseEvolution(run, k)) return
+      motion.reset(run.player)
+      sound.cue('reward_evolution')
+      if (run.offer) return showOffer(true)
+      checkpointRun()
+      buildHud()
+      if (run.status === 'reward') return waveClear()
+      return ui('play')
+    case 'paths':
+      ui('paths', evolutionPanel(draft, true), 'evolution-panel')
+      unmountPreview = mountEvolution(draft, settings.reduced, asset, true)
+      return
+    case 'path':
+      if (screen !== 'paths') return
+      draft.evolution = k === 'original' ? null : k
+      draft.awakened = true
+      return showDraft()
+    case 'scores':
+      journal.difficulty = k
+      return guide()
+    case 'filter':
+      journal.filters =
+        k === 'none'
+          ? []
+          : journal.filters.includes(k)
+            ? journal.filters.filter((id) => id !== k)
+            : [...journal.filters, k]
+      return guide()
+    case 'collection':
+    case 'history':
+      journal.from = screen === 'guide' ? 'guide' : 'result'
+      screenBeforeJournal = a
+      journal.unseen = false
+      return a === 'collection' ? showCollection() : showHistory()
+    case 'unseen':
+      journal.unseen = !journal.unseen
+      return showCollection()
+    case 'past':
+    case 'combat':
+      journal.direct = a === 'combat'
+      journal.scroll = over.querySelector('.journal-scroll').scrollTop
+      journal.selected = +k || 0
+      return showReport()
+    case 'practice':
+      return ui(
+        'practiceinfo',
+        `<h2>Practice copy</h2>
+      <div class="journal-scroll"><p>Temporary Sandbox · Standard power, immortal, with your modifier ranks, evolution and Mythics. Sandbox unlocks both side spells. No Sigils, pacts, blessing, route or wave bonuses.</p>
+      <p>Both saves stay untouched. No records or feats.</p></div><footer>${btn('back', 'Cancel')}${btn('trybuild', 'Practice', '', 'gold')}</footer>`,
+        'journal',
+      )
+    case 'trybuild': {
+      const row = selectedRow()
+      return launchSandbox({
+        historyPractice: true,
+        immortal: true,
+        power: 'run',
+        threat: 'training',
+        mods: row.mods,
+        evolution: row.evolution,
+        awakened: row.awakened ?? !!row.evolution,
+        mythics: Object.keys(row.mythics),
+        practiceRanks: row.mythics,
+      })
+    }
+    case 'endpractice':
+      return endPractice()
+    case 'retryrow':
+      if (checkpoint)
+        return ui(
+          'retryrow',
+          `<h2>Replace campaign?</h2><p>Retrying this seed from wave 1 replaces the current wave ${checkpoint.wave} save. Your Sandbox stays saved.</p>
+        <footer>${btn('back', 'Cancel')}${btn('replay', 'Retry seed', '', 'gold')}</footer>`,
+          'journal',
+        )
+      return retryRow()
+    case 'replay':
+      return retryRow()
+    case 'looks':
+      lookDraft = { ...profile.looks }
+      selectedLook = profile.feats[0] || 'bronze'
+      return showLooks()
+    case 'look':
+      selectedLook = k
+      if (profile.feats.includes(k)) lookDraft[k] = !lookDraft[k]
+      return showLooks()
+    case 'resetlook':
+      for (const id in FEATS) lookDraft[id] = false
+      selectedLook = null
+      return showLooks()
+    case 'equiplook':
+      if (store.stale()) return showNewerSave()
+      profile.looks = lookDraft
+      write('profile', profile)
+      nav()
+      return showOrin()
     case 'mods':
       return openModifiers()
     case 'modpage':
@@ -1506,6 +1743,9 @@ function act(action) {
       return installGame().catch(() => toast('Use the browser menu to install.'))
     case 'retryoffline':
       return retryOffline()
+    case 'previous':
+      if (store.previous()) return exportSave('previous')
+      return
     case 'original':
       if (store.original()) return exportSave(true)
       return
@@ -1517,6 +1757,7 @@ function act(action) {
     case 'restore':
       return importSave()
     case 'graph':
+      if (screen === 'combat') return showReport(k)
       return ui('report', report(run, k, { close, btn, number }), 'wide')
     case 'equipment':
       return ui('equipment', equipmentInfo(run, { btn, close }), 'wide arm-panel')
@@ -1644,7 +1885,7 @@ function act(action) {
       if (needsRestart()) return launchSandbox(draft)
       run.configure(draft)
       equip(run, draft)
-      setSandboxMythics(run, draft.mythics)
+      fitMythics(draft)
       setModifiers(run, draft.mods)
       checkpointRun()
       buildHud()
@@ -1800,7 +2041,10 @@ document.addEventListener('click', (e) => {
   if (e.detail && repeatedPick(e)) return
   if (
     e.detail &&
-    ((screen === 'reward' && (b.dataset.wave || b.dataset.do === 'next')) || screen === 'levelup')
+    ((screen === 'reward' &&
+      (b.dataset.wave || b.dataset.do.startsWith('bless-') || b.dataset.do === 'next')) ||
+      screen === 'levelup' ||
+      screen === 'evolution')
   )
     lastPick = { time: e.timeStamp, x: e.clientX, y: e.clientY }
   if (e.detail) b.blur()
@@ -1835,6 +2079,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (screen === 'reward' && ['Digit1', 'Digit2', 'Digit3'].includes(k)) {
     e.preventDefault()
+    if (over.querySelector('.blessing[open]')) return
     const id = rewardOffer(run)?.choices[Number(k[5]) - 1]
     if (id) acceptReward(id)
     return
@@ -1900,10 +2145,11 @@ document.addEventListener('keydown', (e) => {
   }
   if (
     matches(settings, 'pause', k) &&
-    (k === 'Escape' || ['play', 'pause', 'ready', 'reward', 'levelup'].includes(screen))
+    (k === 'Escape' ||
+      ['play', 'pause', 'ready', 'reward', 'levelup', 'evolution'].includes(screen))
   ) {
     e.preventDefault()
-    if (['ready', 'play', 'reward', 'levelup'].includes(screen)) act('pause')
+    if (['ready', 'play', 'reward', 'levelup', 'evolution'].includes(screen)) act('pause')
     else if (!over.hidden && !['dead', 'won'].includes(screen)) act('back')
     return
   }
@@ -1952,8 +2198,8 @@ document.addEventListener('keydown', (e) => {
     e.target.tagName !== 'INPUT'
   ) {
     const targets = [
-      ...(over.hidden ? home : over).querySelectorAll('button:not(:disabled),input'),
-    ].filter((target) => !target.closest('[hidden]'))
+      ...(over.hidden ? home : over).querySelectorAll('button:not(:disabled),input,summary'),
+    ].filter((target) => !target.closest('[hidden]') && target.getClientRects().length)
     const i = targets.indexOf(document.activeElement),
       dir = k === 'ArrowDown' || k === 'ArrowRight' ? 1 : -1
     targets[i < 0 ? 0 : (i + dir + targets.length) % targets.length]?.focus()
@@ -2048,6 +2294,9 @@ function sleep() {
   else if (screen === 'ending') tick(1)
   sound.silence()
 }
+window.addEventListener('storage', () => {
+  if (!stale && run?.campaign && store.stale()) showNewerSave()
+})
 window.addEventListener('blur', sleep)
 window.addEventListener('pagehide', sleep)
 window.addEventListener('focus', () => sound.refresh())
@@ -2100,6 +2349,9 @@ function currentBuild() {
     hero: run.hero,
     weapon: run.weapon,
     awakened: run.awakened,
+    evolution: run.evolution,
+    historyPractice: run.historyPractice,
+    practiceRanks: run.practiceRanks,
     mythics: [...(run.rewards?.relics || [])],
     threat: run.threat,
     mods: { ...run.mods },
@@ -2143,21 +2395,25 @@ function launchSandbox(
       : undefined,
   })
   enableProgress(run, options.mods)
-  equip(run, rod)
-  setSandboxMythics(run, options.mythics || [])
+  run.historyPractice = !!options.historyPractice
+  equip(run, options)
+  fitMythics(options)
+  if (run.historyPractice) setModifiers(run, options.mods)
   prepareWorldChart()
   run.log = new CombatLog()
   run.log.peak = run.enemies.length
-  run.ascended = !!progress[run.hero]?.ascended
+  appearance()
   run.slowMotion = !!slow
   engine.start(run)
   buildHud()
   checkpointRun()
   ui('play')
   notice(
-    touch
-      ? 'Tap Presets to try builds and Mythics'
-      : moveLabel(settings) +
+    run.historyPractice
+      ? 'Practice · No saves or rewards'
+      : touch
+        ? 'Tap Presets to try builds and Mythics'
+        : moveLabel(settings) +
           ' · Move    /    ' +
           (hasKey('KeyG') ? 'Click map' : 'G · Map') +
           '    /    F2 · Presets',
@@ -2189,13 +2445,13 @@ function showDraft() {
 function sandboxResult() {
   ui(
     'sandboxend',
-    `${close}<div class="eyebrow">Sandbox · ${presetName(run.mods)}</div>
+    `${close}<div class="eyebrow">${run.historyPractice ? 'Practice' : 'Sandbox'} · ${presetName(run.mods)}</div>
     <h2>Sandbox over</h2>
  <p>${performanceLine()}</p>
     <p>${defeatTip()}</p>
  <div class="row quickstats"><span>${number(run.kills)} defeated</span><span>${run.bosses} ${run.bosses === 1 ? 'boss' : 'bosses'}</span><span>${formatTime(run.elapsed)}</span></div>
  <div class="row">${btn('workshop', 'Change build', 'tools')}${btn('again', 'Replay', 'play', 'gold')}</div>
- <div class="row">${btn('menu', 'Main menu')}${btn('graph-damage', 'Report', 'book')}</div>`,
+ <div class="row">${run.historyPractice ? btn('endpractice', 'Return to history') : btn('menu', 'Main menu')}${btn('graph-damage', 'Report', 'book')}</div>`,
   )
 }
 
@@ -2218,8 +2474,65 @@ function saveFrame() {
 
 // Pact edits stay in a separate draft until the player confirms them.
 function showOrin() {
-  ui('orin', orinPanel(pactDraft, { btn, close }), 'wide arm-panel draft-panel')
+  ui(
+    'orin',
+    orinPanel(pactDraft, { btn, close, looks: profile.looks }),
+    'wide arm-panel draft-panel',
+  )
 }
 function showMythics() {
   ui('mythics', mythicPanel(draft.mythics, { btn, close }), 'wide mythic-panel draft-panel')
+}
+
+// Reports stay read-only. Only an explicit Retry starts a new attempt.
+let screenBeforeJournal
+function focusAction(action) {
+  over.querySelector('[data-do="' + action + '"]')?.focus({ preventScroll: true })
+}
+function showHistory() {
+  ui('history', recentRuns(profile, { btn, modes }), 'journal')
+}
+function showCollection() {
+  ui('collection', collection(profile, journal.unseen, { btn }), 'journal')
+}
+function selectedRow() {
+  return journal.direct ? run.result : profile.history[journal.selected]
+}
+function showReport(graph = 'damage') {
+  const pos = screen === 'combat' ? over.querySelector('.journal-scroll').scrollTop : 0
+  ui(
+    'combat',
+    combatReport(selectedRow(), graph, !run || ['dead', 'won'].includes(run.status), {
+      btn,
+      modes,
+      defeatTip,
+    }),
+    'journal',
+  )
+  over.querySelector('.journal-scroll').scrollTop = pos
+}
+function retryRow() {
+  if (!engine) return toast('Loading the map…')
+  const row = selectedRow()
+  begin(row.seed, row.difficulty, row.pacts)
+}
+function endPractice() {
+  menu()
+  journal.from = 'guide'
+  screenBeforeJournal = 'history'
+  showHistory()
+}
+function fitMythics(options) {
+  setSandboxMythics(run, options.mythics || [])
+  if (!run.historyPractice) return
+  run.practiceRanks = options.practiceRanks
+  for (const id of run.rewards?.relics || []) run.rewards.ranks[id] = run.practiceRanks[id] || 1
+}
+function showLooks() {
+  const position = screen === 'looks' ? over.querySelector('.journal-scroll').scrollTop : 0
+  ui('looks', looksPanel(profile, lookDraft, selectedLook, { btn }), 'journal')
+  over.querySelector('.journal-scroll').scrollTop = position
+  const preview = { ...lookDraft }
+  if (selectedLook && !profile.feats.includes(selectedLook)) preview[selectedLook] = true
+  drawLook(over.querySelector('canvas'), preview)
 }

@@ -1,11 +1,12 @@
 // Version 5 adds the live battle to the existing progression header. Store
 // value data only. The encounter schedule, perk definitions, presentation
 // and input state are rebuilt locally and never taken from an imported file.
+import { restoreHazard } from './hazards.js'
 import { standardFrame } from './viewport.js'
 import { restoreBossPattern } from './bossPatterns.js'
 import { priorHeroes, wasMelee, legacyBattle, validOldZoom } from './legacyCatalog.js'
 import { REACTIONS } from './elements.js'
-import { CombatLog } from './report.js'
+import { CombatLog, campaignFoes, campaignBosses } from './report.js'
 
 const clocks = [
   'cast',
@@ -71,6 +72,10 @@ export function captureBattle(run) {
     shots: run.shots.map(captureShot),
   }
   if (run.campaign) {
+    if (run.status === 'playing' && (run.route === 'corruption' || run.route === 'blight')) {
+      battle.hazardReady = run.hazardReady
+      battle.hazard = run.hazard && copy(run.hazard)
+    }
     const { width, height } = run.frame ?? standardFrame
     if (width !== 1280 || height !== 720) battle.viewport = { width, height }
   }
@@ -353,7 +358,12 @@ export function restoreBattle(run, battle, monsters, generator) {
     check(hit)
     run.lastHit = {
       source: oneOf(hit.source, sources),
-      attack: oneOf(hit.attack, ['charge', 'circle', 'arrow', 'contact']),
+      attack:
+        hit.attack === 'poison' &&
+        (run.route === 'corruption' || run.route === 'blight') &&
+        ['summoner', 'burrower'].includes(hit.source)
+          ? hit.attack
+          : oneOf(hit.attack, ['charge', 'circle', 'arrow', 'contact']),
     }
   }
   check(
@@ -380,6 +390,7 @@ export function restoreBattle(run, battle, monsters, generator) {
   }))
   run.enemies = list(battle.enemies, run.campaign ? 512 : 256, (e) => enemy(e, id, types, run.time))
   const targets = new Map(run.enemies.map((e) => [e.id, e]))
+  restoreHazard(run, battle, targets)
   run.shots = list(battle.shots, 1024, (s) => shot(s, id, types, targets, run, old))
   if (battle.craft !== undefined) {
     const flow = battle.craft
@@ -488,8 +499,23 @@ export function restoreBattle(run, battle, monsters, generator) {
 }
 
 export function captureLog(log = new CombatLog()) {
-  const { damage, reflected, elites, peak, samples } = log
-  return { damage, reflected, elites, peak, samples: samples.map(copy) }
+  const { damage, reflected, elites, peak, samples, partial, dodges, bosses, reactions } = log
+  return {
+    damage,
+    reflected,
+    elites,
+    peak,
+    samples: samples.map(copy),
+    partial,
+    dodges,
+    bosses,
+    reactions: copy(reactions),
+    seen: [...log.seen],
+    defeated: [...log.defeated],
+    bounty: log.bounty,
+    flawless: log.flawless,
+    duel: log.duel && copy(log.duel),
+  }
 }
 
 export function restoreLog(data) {
@@ -501,6 +527,36 @@ export function restoreLog(data) {
     if (item.time === -1) return { time: -1 }
     return { time: integer(item.time), damage: integer(item.damage), kills: integer(item.kills) }
   })
+  // Older checkpoints have only the damage graph. Don't estimate past
+  // reactions or grant flawless credit for a duel already in progress.
+  if (data.partial === undefined) {
+    log.partial = true
+    return log
+  }
+  log.partial = bool(data.partial)
+  log.dodges = integer(data.dodges)
+  log.bosses = integer(data.bosses)
+  log.bounty = bool(data.bounty)
+  log.flawless = bool(data.flawless)
+  const ids = (items, choices) => {
+    const keys = list(items, choices.length, (item) => oneOf(item, choices))
+    check(new Set(keys).size === keys.length)
+    return keys
+  }
+  log.seen = ids(data.seen, campaignFoes)
+  log.defeated = ids(data.defeated, campaignBosses)
+  check(log.defeated.every((id) => log.seen.includes(id)))
+  check(log.bosses >= log.defeated.length && (!log.bounty || log.bosses > 0))
+  check(!log.flawless || log.defeated.includes('king'))
+  if (data.duel !== null) {
+    check(data.duel && log.seen.includes('king'))
+    log.duel = { id: integer(data.duel.id), wounded: bool(data.duel.wounded) }
+  }
+  check(data.reactions && typeof data.reactions === 'object' && !Array.isArray(data.reactions))
+  for (const [key, n] of Object.entries(data.reactions)) {
+    check(Object.hasOwn(REACTIONS, key))
+    log.reactions[key] = integer(n, 0xffffffff)
+  }
   return log
 }
 

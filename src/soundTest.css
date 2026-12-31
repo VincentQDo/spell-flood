@@ -125,7 +125,8 @@ body[data-screen='soundtest'] #over .panel {
   display: none;
 }
 #test-weapons {
-  grid-auto-flow: column;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
 }
 #test-spells {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -337,7 +338,8 @@ body[data-screen='soundtest'] #over button:focus-visible {
     grid-template-rows: repeat(5, minmax(0, 1fr));
   }
   #test-weapons {
-    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
   }
   #test-weapons .test-sample {
     font-size: 29px;
@@ -486,4 +488,11 @@ body[data-screen='soundtest'] #over button:focus-visible {
   .test-controls {
     margin-top: 0;
   }
+}
+
+#test-weapons .icon:first-child {
+  flex: none;
+  color: var(--tone);
+  width: 43px;
+  height: 43px;
 }

@@ -1,3 +1,4 @@
+import { chooseEvolution } from '../src/progression.js'
 import assert from 'node:assert/strict'
 import { Campaign } from '../src/campaign.js'
 import { collectXP, learn } from '../src/progression.js'
@@ -17,7 +18,11 @@ function play(hero, mode, seed) {
       const save = JSON.parse(JSON.stringify(run.saveCampaign()))
       run = Campaign.loadCampaign(save)
     }
-    while (run.offer) {
+    while (run.offer || run.evolutionPending) {
+      if (run.evolutionPending) {
+        if (!chooseEvolution(run, 'starcaller')) throw Error('Evolution stalled')
+        continue
+      }
       assert.notEqual(run.offer.kind, 'chest')
       assert.ok(learn(run, choose(run.offer)))
     }

@@ -63,20 +63,35 @@ function bake(pose, square = false) {
   }
 }
 
-export function heroPortrait(hero, weaponID) {
+const finishKey = (looks) =>
+  (looks?.bronze ? 1 : 0) + (looks?.eclipse ? 2 : 0) + (looks?.celestial ? 4 : 0)
+export function heroPortrait(hero, weaponID, looks) {
   if (typeof document === 'undefined') return ''
   const weapon = weaponFor(hero, weaponID)
-  if (!portraits.has(weapon.id)) {
-    const art = paintHero(weapon.hero, weapon.id, 'Idle', 1, 0.12)
-    portraits.set(weapon.id, bake(art, true).image.toDataURL())
+  const key = weapon.id + '/' + finishKey(looks)
+  if (!portraits.has(key)) {
+    const art = paintHero(weapon.hero, weapon.id, 'Idle', 1, 0.12, 0.5, 1, false, looks)
+    portraits.set(key, bake(art, true).image.toDataURL())
   }
-  return portraits.get(weapon.id)
+  return portraits.get(key)
 }
 
-export function equippedFrame(hero, id, action, face, frame, meta, beat = 1, calm = false) {
+export function equippedFrame(hero, id, action, face, frame, meta, beat = 1, calm = false, looks) {
   // Only tonfas alternate hands. Other beats can share the same pose.
   const hand = id === 'tonfa' && action === 'Technique' ? beat % 2 : 1
-  const key = id + '/' + action + '/' + face + '/' + frame + '/' + hand + (calm ? '/calm' : '')
+  const key =
+    id +
+    '/' +
+    action +
+    '/' +
+    face +
+    '/' +
+    frame +
+    '/' +
+    hand +
+    (calm ? '/calm' : '') +
+    '/' +
+    finishKey(looks)
   const cached = frames.get(key)
   if (cached) {
     frames.delete(key)
@@ -85,7 +100,7 @@ export function equippedFrame(hero, id, action, face, frame, meta, beat = 1, cal
   }
   const phase = frame / (meta.loop ? meta.n : meta.n - 1)
   const release = meta.releaseFrame === undefined ? 0.5 : meta.releaseFrame / (meta.n - 1)
-  const tile = bake(paintHero(hero, id, action, face, phase, release, hand, calm))
+  const tile = bake(paintHero(hero, id, action, face, phase, release, hand, calm, looks))
   while (frames.size >= maxFrames || used + tile.bytes > maxBytes) {
     const oldest = frames.keys().next().value
     const victim = frames.get(oldest)

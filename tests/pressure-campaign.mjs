@@ -1,3 +1,4 @@
+import { chooseEvolution } from '../src/progression.js'
 // Normal Campaign, starter loadout, no pacts or rerolls. A death is a data point.
 // SEEDS=777,45,5923 STYLES=idle,orbit,evade node tests/pressure-campaign.mjs
 import { Campaign } from '../src/campaign.js'
@@ -128,7 +129,11 @@ function play(seed, style) {
         e.dead = run.time
         e.ttk = e.dead - e.start
       }
-    while (run.offer) {
+    while (run.offer || run.evolutionPending) {
+      if (run.evolutionPending) {
+        if (!chooseEvolution(run, 'starcaller')) throw Error('Evolution stalled')
+        continue
+      }
       const { kind, choices } = run.offer
       const id = choose(run.offer, rarityFirst)
       firstPick ??= run.time

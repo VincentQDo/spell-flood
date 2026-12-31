@@ -1,3 +1,5 @@
+import { strikeEvolution } from './evolutions.js'
+
 // Preserve the stable save and art identifiers. The importer alone knows
 // about retired weapons. No request for an old loadout can switch the rod.
 const rod = Object.freeze({
@@ -54,6 +56,7 @@ export function planWeapon(run, target, speed) {
 export function awakenedStar(run, attack) {
   const { cast, target } = attack
   if (!run.awakened || cast % 4) return
+  if (run.evolution) return strikeEvolution(run, target)
   const r = 87 * run.spellReach
   run.emit('lightning', target, { color: rod.color, r })
   // Secondary explosions can query the grid again. Keep the star's

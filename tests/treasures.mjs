@@ -43,6 +43,7 @@ function beforeClear(wave, seed = 331) {
     run.clearWave()
     const prior = rewardOffer(run)
     assert.ok(claimReward(run, prior.choices[0]))
+    if (rewardOffer(run)?.kind === 'route') assert.ok(claimReward(run, rewardOffer(run).choices[0]))
   }
   run.time = run.huntIndex >= 0 ? run.schedule[run.huntIndex].time : run.duration
   run.elapsed += run.time
@@ -72,11 +73,13 @@ async function start(save) {
 async function fit(name, width, height) {
   await page.setViewportSize({ width, height })
   await screenshot(name)
-  const bounds = await page.locator('#over button').evaluateAll((els) =>
-    els.map((b) => {
-      const { x, y, right, bottom, width, height } = b.getBoundingClientRect()
-      return { id: b.dataset.do, x, y, right, bottom, width, height }
-    }),
+  const bounds = await page.locator('#over button, #over summary').evaluateAll((els) =>
+    els
+      .filter((b) => b.checkVisibility() && !b.matches('details:not([open]) button'))
+      .map((b) => {
+        const { x, y, right, bottom, width, height } = b.getBoundingClientRect()
+        return { id: b.dataset.do, x, y, right, bottom, width, height }
+      }),
   )
   for (const r of bounds) {
     assert.ok(r.x >= 0 && r.y >= 0 && r.right <= width && r.bottom <= height, JSON.stringify(r))
@@ -141,6 +144,11 @@ try {
   duel.spawn('brute', duel.player.x - 320, duel.player.y)
   duel.spawn('knight', duel.player.x + 175, duel.player.y).hp = 1
   duel.rerolls = 1
+  // The same chest can change an unlocked blessing, pay one Mythic
+  // and choose the next path. None may replay after app suspension.
+  for (const site of duel.sites.slice(0, 4)) site.active = true
+  duel.blessing = 3
+  duel.litSites = 4
   await page.evaluate((data) => {
     localStorage.setItem('speng1.save', JSON.stringify(data))
     localStorage.setItem(
@@ -179,6 +187,26 @@ try {
   await fit('boss-landscape', 844, 390)
   assert.ok(await page.locator('.compact-sigil').isVisible())
   await cards.first().tap()
+  await page.locator('details.blessing summary').tap()
+  await fit('blessings', 844, 390)
+  assert.equal(await page.locator('#toast').isVisible(), false)
+  await fit('blessings-short', 568, 320)
+  await fit('blessings-small', 320, 568)
+  await tap('bless-2')
+  const chosen = await get('save')
+  assert.equal(chosen.blessing, 2)
+  assert.equal(chosen.switchedWave, 3)
+  assert.equal(await page.locator('details.blessing').count(), 0)
+  await fit('route-small', 320, 568)
+  await fit('route-short', 568, 320)
+  await fit('route-landscape', 844, 390)
+  const route = chosen.rewards.pending
+  assert.equal(route.kind, 'route')
+  await start()
+  assert.deepEqual((await get('save')).rewards.pending, route)
+  assert.equal((await get('save')).blessing, 2)
+  assert.equal(await page.locator('details.blessing').count(), 0)
+  await tap('claim-' + route.choices[0])
   await screen('ready')
   assert.equal(Campaign.loadCampaign(await get('save')).rewards.relics.length, 1)
   await tap('build')
@@ -194,6 +222,8 @@ try {
   await cards.first().tap()
   await action('finish').waitFor()
   const victory = await get('save')
+  const first = (await get('profile')).history[0]
+  assert.ok(first.first && first.high)
   assert.equal(victory.rewards.victoryMythic, victory.rewards.relics[0])
   assert.ok(await page.locator('.demo-' + victory.rewards.victoryMythic).isVisible())
   await fit('victory-small', 320, 568)
@@ -213,9 +243,11 @@ try {
   await page.waitForTimeout(380)
   await tap('finish')
   await screen('won')
+  const row = (await get('profile')).history[0]
   await tap('gallery')
   await screen('gallery')
   await tap('back')
+  assert.deepEqual((await get('profile')).history[0], row)
   await screen('won')
   assert.equal(await get('save'), null)
   assert.equal((await get('records')).normal.wins, 2)

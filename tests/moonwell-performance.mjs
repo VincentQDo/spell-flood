@@ -1,5 +1,8 @@
 // Replays the same Sandbox combat fixture against this checkout or a sibling
 // checkout. Vite serves the real game modules in an isolated tab. No save writes.
+// ENDLESS=1 stages wave 40 with the heavy Rod, six looks, two bosses and Blight.
+// Add PRESET=9 for the synthetic all-34-max test.
+// Use at least four measured seconds for both the warning and the boss response.
 // GRAPHICS=auto|full|fast|gpu PHONE=1 COUNTS=100,200,500 SECONDS=8 HEADED=1
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
@@ -17,6 +20,8 @@ const {
   TRACE,
   CHURN,
   PROFILE,
+  ENDLESS,
+  EVOLUTION,
   PRESET = '8',
   STRICT_FPS,
 } = process.env
@@ -65,11 +70,13 @@ try {
   const cdp = PROFILE ? await page.context().newCDPSession(page) : null
   await cdp?.send('Profiler.enable')
   await page.evaluate(
-    async ({ graphics, churn, stats, preset }) => {
+    async ({ graphics, churn, stats, preset, evolution, endless }) => {
       const art = stats ? await import('/src/moonwell.js') : null
       const { Wildlands } = await import('/src/wildlands.js')
       const { startEngine } = await import('/src/engine.js')
-      const { enableProgress } = await import('/src/progression.js')
+      const { enableProgress, setModifiers, chooseEvolution } = await import('/src/progression.js')
+      const { Campaign } = endless ? await import('/src/campaign.js') : {}
+      const { inView } = endless ? await import('/src/worldArt.js') : {}
       const { maxRanks } = await import('/src/modifiers.js')
       const { presets } = await import('/src/workshop.js')
       const { equip, rod } = await import('/src/armory.js')
@@ -89,30 +96,67 @@ try {
           tick: (dt) => step?.(dt),
         })
       })
+      function stageEndless(ranks) {
+        const run = new Campaign(777)
+        run.wave = 39
+        run.startWave()
+        if (run.route !== 'blight' || run.leaders.length !== 2) throw Error('Unexpected landmark')
+        run.level = 10
+        run.evolutionPending = true
+        if (!chooseEvolution(run, evolution)) throw Error('Invalid evolution ' + evolution)
+        run.rewards.relics = ['comet', 'gate', 'crown']
+        run.rewards.ranks = { comet: 1, gate: 1, crown: 1 }
+        run.rewards.continued = true
+        setModifiers(run, ranks)
+        // Begin between volleys so a Frost build cannot interrupt the first warning.
+        run.cast = 0.9
+        // Stage the pack after the second kill gate. Keep real boss AI,
+        // telegraphs and enemy interactions but suspend reinforcements.
+        run.spawnIndex = run.schedule.length
+        run.directCampaign = () => {}
+        run.bossSpawns = run.leaders.length
+        run.player.hp = run.player.maxHp = 1e6
+        run.hazardReady = 0.6
+        return run
+      }
       window.sample = (count, seconds) =>
         new Promise((resolve, reject) => {
-          const run = new Wildlands({
-            resuming: true,
-            // Use the requested preset's renderer selection. The fixture
-            // replaces spawning below, including the automatic director.
-            population: count,
-            immortal: true,
-            threat: 'cataclysm',
-            power: 'chaos',
-            seed: 777,
-          })
-          run.log = new CombatLog()
-          const heavy = preset === 'heavy'
+          const heavy = preset === 'heavy' || (endless && preset !== '9')
           const ranks = heavy
             ? { fork: 5, recall: 1, pierce: 1, blast: 3, chain: 3, echo: 1 }
             : (presets[preset]?.mods ?? maxRanks)
-          enableProgress(run, ranks)
-          equip(run, rod)
-          if (heavy) setSandboxMythics(run, ['comet', 'gate', 'crown'])
+          const run = endless
+            ? stageEndless(ranks)
+            : new Wildlands({
+                resuming: true,
+                // Use the requested preset's renderer selection. The fixture
+                // replaces spawning below, including the automatic director.
+                population: count,
+                immortal: true,
+                threat: 'cataclysm',
+                power: 'chaos',
+                seed: 777,
+              })
+          run.log = new CombatLog()
+          if (!endless) enableProgress(run, ranks)
+          equip(run, { ...rod, evolution })
+          if (evolution) {
+            if (run.evolution !== evolution) throw Error('Invalid evolution ' + evolution)
+            run.looks = {
+              bronze: true,
+              celestial: true,
+              prismatic: true,
+              golden: true,
+              crown: true,
+              eclipse: true,
+            }
+            run.ascended = true
+          }
+          if (!endless && heavy) setSandboxMythics(run, ['comet', 'gate', 'crown'])
           // The live director continually varies the population. Replace only spawning
           // to maintain comparable screen loads. Retain the live movement, collisions,
           // full damage, reactions, shots, FX, camera and rendering paths.
-          run.direct = () => {}
+          if (!endless) run.direct = () => {}
           const roster = [
             'wisp',
             'bat',
@@ -145,18 +189,21 @@ try {
             simEnd,
             budget = 0,
             index = 0
+          let bosses,
+            warningFrames = 0,
+            poolFrames = 0,
+            bossPairFrames = 0,
+            attackFrames = 0
           function refill() {
             const v = run.view
             while (run.enemies.length < count) {
               const angle = ++i * 2.39996323
               const r = 0.5 + (i % 7) * 0.045
-              run.deploy(
-                roster[i % roster.length],
-                v.x + v.w * (0.5 + r * 0.49 * Math.cos(angle)),
-                v.y + v.h * (0.5 + r * 0.49 * Math.sin(angle)),
-                false,
-                true,
-              )
+              const type = roster[i % roster.length]
+              const x = v.x + v.w * (0.5 + r * 0.49 * Math.cos(angle))
+              const y = v.y + v.h * (0.5 + r * 0.49 * Math.sin(angle))
+              if (endless) run.spawn(type, x, y)
+              else run.deploy(type, x, y, false, true)
               // Separate the sustained drawing workload from the adversarial
               // death-and-immediate-respawn workload. Neither changes game code.
               if (!churn) {
@@ -166,11 +213,24 @@ try {
             }
           }
           arena.start(run)
+          if (endless) {
+            const { x, y } = run.player
+            bosses = run.leaders.map(({ type }, i) =>
+              run.spawn(type, x + (i ? 155 : -155), y - 110),
+            )
+            const caster = run.spawn('summoner', x, y + 235)
+            // Hold the actors through the whole sample. Give Blight one
+            // opening to warn before the leaders begin alternating attacks.
+            for (const enemy of [...bosses, caster]) {
+              enemy.hp = enemy.maxHp = 1e9
+              enemy.attackCD = 2.5
+            }
+          }
           refill()
           step = (dt) => {
             tickStart = performance.now()
             motion.advance(run.player, dt, (fixed) => {
-              if (index % 510 === 94) run.fireNova()
+              if (!endless && index % 510 === 94) run.fireNova()
               if (index % 620 === 160) run.useSkill()
               run.step(fixed, {
                 x: Math.cos(run.time * 2.1) * 0.56,
@@ -198,6 +258,20 @@ try {
               cpu.push(now - tickStart)
               sim.push(simEnd - tickStart)
               visible.push(run.visible)
+              if (endless) {
+                const field = run.hazard
+                if (field && inView(run.view, field.x, field.y)) {
+                  if (field.phase === 'warning') warningFrames++
+                  else poolFrames++
+                }
+                if (bosses.every((e) => e.hp > 0 && inView(run.view, e.x, e.y))) bossPairFrames++
+                if (
+                  bosses.some(
+                    (e) => e.state === 'aim' || e.state === 'charge' || e.pattern === 'sweep',
+                  )
+                )
+                  attackFrames++
+              }
               if (now - last < 18.5 && run.visible >= count * 0.95) budget++
               highShots = Math.max(highShots, run.shots.length)
               totalShots += run.shots.length
@@ -206,7 +280,9 @@ try {
               alive += run.enemies.length
             }
             last = now
-            if (now - start < seconds * 1000) return
+            // A saturated browser may need more wall time to reach the first
+            // boss action. Report the actual elapsed time and frame rate.
+            if (now - start < seconds * 1000 || (endless && run.time < 4.8)) return
             clearTimeout(timer)
             arena.game.events.off('postrender', end)
             const n = intervals.length
@@ -218,7 +294,21 @@ try {
             const canvas = arena.outputCanvas
             const result = {
               count,
-              build: heavy ? 'Rod + three Mythics' : (presets[preset]?.name ?? 'All 34 max'),
+              build: endless
+                ? (heavy ? 'Rod' : 'All ranks') + ', three Mythics and six looks'
+                : heavy
+                  ? 'Rod + three Mythics'
+                  : (presets[preset]?.name ?? 'All 34 max'),
+              ...(endless && {
+                wave: run.wave,
+                seconds: round((now - start) / 1000),
+                route: run.route,
+                bosses: bosses.map((e) => e.type),
+                bossPairFrames,
+                attackFrames,
+                warningFrames,
+                poolFrames,
+              }),
               workload: churn ? 'churn' : 'sustained',
               art: art?.artStats(),
               renderer: canvas.dataset.renderer,
@@ -264,7 +354,14 @@ try {
           arena.game.events.on('postrender', end)
         })
     },
-    { graphics: GRAPHICS, preset: PRESET, churn: !!CHURN, stats: root === resolve('.') },
+    {
+      graphics: GRAPHICS,
+      preset: PRESET,
+      endless: ENDLESS === '1',
+      evolution: EVOLUTION || (ENDLESS === '1' ? 'stormweaver' : undefined),
+      churn: !!CHURN,
+      stats: root === resolve('.'),
+    },
   )
   const results = []
   for (const count of COUNTS.split(',').map(Number)) {
@@ -280,10 +377,16 @@ try {
       )
     assert.equal(result.zoom, 0.75)
     result.browser = browser.version()
+    if (EVOLUTION || result.bosses) result.evolution = EVOLUTION || 'stormweaver'
     result.onTarget = result.fps >= 59 && result.p95 <= 18.5 && result.within18msAnd95pct >= 95
     console.log(JSON.stringify(result))
     if (!result.onTarget)
       console.warn('Below 60 FPS or insufficient simultaneous coverage at', count)
+    if (ENDLESS === '1') {
+      assert.ok(result.bossPairFrames > 0, 'Boss pair never visible')
+      assert.ok(result.warningFrames && result.poolFrames, 'Blight warning or pool never visible')
+      assert.ok(result.attackFrames, 'Boss attack not sampled')
+    }
     if (result.art) {
       assert.deepEqual(result.art.failed, [])
       assert(result.art.ready > 0 && result.art.bytes <= result.art.budget)

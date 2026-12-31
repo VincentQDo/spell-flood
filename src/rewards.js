@@ -14,7 +14,8 @@ import { linkRanks, sideSpells } from './sideSpells.js'
 import { setModifiers } from './rankStats.js'
 import { MYTHICS, mythicPower, validMythics } from './mythics.js'
 import { FINAL_WAVE, MAX_SIGILS, SIGIL_PERCENT } from './campaignPacing.js'
-import { nearestShrine } from './sites.js'
+import { blessingText, nearestShrine } from './sites.js'
+import { routeWave, routes, routeChoices, routeDetails } from './routes.js'
 
 export { MYTHICS }
 
@@ -139,6 +140,8 @@ function supportRanks(run) {
   if (eligible(m, 'precision')) tickets.push('precision', 'precision')
   if (m.overcharge || gate || comet) tickets.push('haste', 'haste')
   if (path || light) tickets.push('quickstep', 'quickstep')
+  const favors = routes[run.route]?.favors
+  if (favors) tickets.push(...favors, ...favors)
   return tickets
 }
 
@@ -172,6 +175,7 @@ function mythics(run) {
 function dealReward(run) {
   const { wave, rewards: r } = run
   const offer = (kind, choices) => ({ wave, receipt: r.receipt, kind, choices })
+  if (routeWave(run) && r.claimed === wave) return offer('route', routeChoices(run.seed, wave))
   if (wave === run.finalWave && r.claimed === wave) return offer('victory', [])
   if (!relicWave(wave)) return offer('upgrade', upgrades(run))
   if (r.relics.length === 3) return offer('improve', [...r.relics])
@@ -179,12 +183,12 @@ function dealReward(run) {
 }
 
 export function settleRewards(run) {
-  if (run.campaign && run.status === 'reward' && !run.offer && run.rewards)
+  if (run.campaign && run.status === 'reward' && !run.offer && !run.evolutionPending && run.rewards)
     run.rewards.pending ??= dealReward(run)
 }
 
 export function rewardOffer(run) {
-  return run?.campaign && run.status === 'reward' && !run.offer
+  return run?.campaign && run.status === 'reward' && !run.offer && !run.evolutionPending
     ? (run.rewards?.pending ?? null)
     : null
 }
@@ -211,6 +215,12 @@ export function claimReward(run, id, wave = run.wave, receipt = run.rewards?.rec
     !matchesHand(offer, dealReward(run))
   )
     return false
+  if (offer.kind === 'route') {
+    if (!offer.choices.includes(id) || run.routes.length !== wave / 3 - 1) return false
+    run.routes.push(id)
+    run.startWave()
+    return true
+  }
   if (offer.kind === 'victory') {
     if (id === 'finish') {
       r.pending = null
@@ -233,7 +243,8 @@ export function claimReward(run, id, wave = run.wave, receipt = run.rewards?.rec
   if (wave === run.finalWave && !r.continued) {
     r.victoryMythic = id
     r.pending = dealReward(run)
-  } else run.startWave()
+  } else if (routeWave(run)) r.pending = dealReward(run)
+  else run.startWave()
   return true
 }
 
@@ -351,6 +362,27 @@ export function activeRewards(run) {
       rank: r.mastery,
       desc: '+' + r.mastery + '% base rod damage.',
     })
+  const current = routeDetails(run.route)
+  if (current) {
+    const span = current.favors
+      ? 'Until wave ' +
+        Math.ceil(run.wave / 3) * 3 +
+        '. Favors ' +
+        current.favors.map((id) => MODS[id].name).join(' and ') +
+        '.'
+      : 'Landmark at wave ' + Math.ceil(run.wave / 5) * 5 + '.'
+    cards.push({ ...current, id: run.route, desc: current.hint + ' ' + span })
+  }
+  if (run.rules === 211 && run.blessing >= 0) {
+    const shrine = run.sites[run.blessing]
+    cards.push({
+      id: ['thornveil', 'glimmerfen', 'cinder', 'sunpetal'][run.blessing],
+      icon: ['boots', 'hourglass', 'blood', 'chalice'][run.blessing],
+      color: shrine.color,
+      name: shrine.name,
+      desc: 'Equipped · ' + blessingText(run, run.blessing) + '. Change at a Mythic chest.',
+    })
+  }
   if (r.lens) cards.push({ ...TREASURES.lens, name: 'Lens of ' + MODS[r.lens].name })
   if (r.treasure && r.treasure !== 'lens' && run.status === 'playing') {
     const card = TREASURES[r.treasure]
@@ -477,7 +509,9 @@ export function restoreRewards(run, data, version, overflow = 0) {
     run.wave === run.finalWave &&
     !run.offer &&
     pending?.kind === 'victory'
-  check(claimed === (victory ? run.wave : run.wave - 1))
+  const route = routeWave(run) && run.status === 'reward' && pending?.kind === 'route'
+  check(claimed === (victory || route ? run.wave : run.wave - 1))
+  if (run.rules === 211 && run.switchedWave === run.wave) check(!!pending)
   check(
     !continued ||
       (run.finalWave === 9 &&
@@ -493,7 +527,9 @@ export function restoreRewards(run, data, version, overflow = 0) {
       Object.keys(ranks).length === relics.length,
   )
   check(relics.every((id) => Number.isInteger(ranks[id]) && ranks[id] > 0 && ranks[id] <= claimed))
-  check(relics.reduce((total, id) => total + ranks[id], 0) <= claimed)
+  const totalRanks = relics.reduce((total, id) => total + ranks[id], 0)
+  check(totalRanks <= claimed)
+  if (route) check(totalRanks >= Math.floor(claimed / 3))
   check(Number.isSafeInteger(mastery) && mastery >= 0 && mastery <= claimed + 32)
   check(
     treasure === null ||
@@ -546,7 +582,7 @@ export function restoreRewards(run, data, version, overflow = 0) {
   for (const echo of run.craftState?.echoes ?? []) if (echo.mythic) check(ranks[echo.mythic])
   run.updateStats()
   check(run.player.maxHp >= 2 && run.player.hp <= run.player.maxHp)
-  if (run.status === 'reward' && !run.offer) {
+  if (run.status === 'reward' && !run.offer && !run.evolutionPending) {
     const expected = dealReward(run)
     check(matchesHand(pending, expected))
     r.pending = expected

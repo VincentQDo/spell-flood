@@ -1,8 +1,9 @@
+import { legacyRules } from '../tests/legacy-rules.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Campaign } from './campaign.js'
 import { maxRanks, MODS } from './modifiers.js'
-import { advance, learn, setModifiers, xpCost } from './progression.js'
+import { advance, chooseEvolution, learn, setModifiers, xpCost } from './progression.js'
 import {
   MYTHICS,
   activeRewards,
@@ -58,6 +59,10 @@ test('pending XP precedes one clear rank, death beats clear and duplicate claims
   }
   assert.equal(run.surgeWave, undefined)
   assert.equal(run.level, 10)
+  assert.equal(rewardOffer(run), null)
+  assert.equal(run.rewards.pending, null)
+  run = load(run)
+  assert.ok(chooseEvolution(run, 'stormweaver'))
   assert.equal(run.awakened, true)
   assert.equal(run.score, 250)
   const offer = rewardOffer(run)
@@ -145,7 +150,7 @@ test('ordinary support completes links and weights active Blast and dash builds'
 
 test('old timed pending Precision remains claimable at 5%, with the original seeded hand only', () => {
   const old = save(at(1))
-  delete old.objective
+  delete legacyRules(old).objective
   const run = Campaign.loadCampaign(old)
   setModifiers(run, { ...run.mods, crit: 1 })
   clear(run)
@@ -241,6 +246,11 @@ test('ten ranks, three Mythics and two improvements before victory on wave 15, t
       assert.equal(actual.rank, card.rank)
       assert.equal(actual.power, card.power)
     }
+    if (wave % 3 === 0 && wave < 15) {
+      const route = rewardOffer(run)
+      assert.equal(route.kind, 'route')
+      assert.ok(claimReward(run, route.choices[0]))
+    }
     if (wave === 15) {
       assert.equal(run.status, 'reward')
       assert.equal(rewardOffer(run).kind, 'victory')
@@ -269,7 +279,7 @@ test('ten ranks, three Mythics and two improvements before victory on wave 15, t
 
 test('a 2.8 save without finalWave keeps its wave-9 victory, including both exits after reload', () => {
   const legacy = save(at(1, 42))
-  delete legacy.objective
+  delete legacyRules(legacy).objective
   delete legacy.finalWave
   delete legacy.rewards.bounties
   let run = Campaign.loadCampaign(legacy)
@@ -338,6 +348,7 @@ test('saturated drafts fill with Rares, existing Mythic upgrades and finally rod
   setModifiers(full, maxRanks)
   const id = rewardOffer(clear(full)).choices[0]
   assert.ok(claimReward(full, id))
+  assert.ok(claimReward(full, rewardOffer(full).choices[0]))
   assert.deepEqual(rewardOffer(clear(full)).choices, [id])
   assert.ok(claimReward(full, id))
   assert.equal(load(full).rewards.ranks[id], 2)

@@ -1,3 +1,4 @@
+import { EVOLUTIONS } from './evolutionCatalog.js'
 import { heroPortrait } from './heroArt.js'
 import { weaponFor } from './weapons.js'
 import { awakeningLevel } from './armory.js'
@@ -24,22 +25,28 @@ function pactPane(ids) {
     <p>Per pact · Foes gain ${pactHealth}% health and ${pactSpeed}% speed.</p></div>`
 }
 
-export function orinPanel(ids, { btn, close }) {
+export function orinPanel(ids, { btn, close, looks }) {
   return `${close}<h2>Orin · Moonwell Rod</h2>
     <div class="arm-copy live-weapon" style="--tone:#c59aff">
-      <img class="weapon-icon" src="${heroPortrait('hero', 'astrolabe')}" alt="">
+      <img class="weapon-icon" src="${heroPortrait('hero', 'astrolabe', looks)}" alt="">
       <div><h3>Starfall · 10s</h3>
       <p>Fire three rings. Drop crab shields for 4s. Perfect dodge −2s cooldown.</p>
       <strong>Lv 3 Backdraft · Lv 7 Comet Well</strong>
-      <p>Lv 10 Awakening · Every fourth cast drops a star.</p></div>
+      <p>Lv 10 · Choose one of five evolutions for every fourth cast.</p></div>
     </div>
     <div class="eyebrow">Optional pacts · Next campaign</div>
     ${pactPane(ids)}
-    <div class="arm-footer">${btn('back', 'Cancel')}${btn('savepacts', 'Done', 'check', 'gold')}</div>`
+    <div class="arm-footer">${btn('back', 'Cancel')}${btn('looks', 'Looks')}${btn('savepacts', 'Done', 'check', 'gold')}</div>`
 }
 
 export function equipmentInfo(run, { btn, close }) {
   const w = weaponFor(run.hero, run.weapon)
+  const evolution = EVOLUTIONS[run.evolution]
+  const surge = evolution
+    ? evolution.desc
+    : run.rules === 211
+      ? 'Choose your fourth-cast power after the level 10 card.'
+      : w.surge
   const cards = run.sideSpells
     .map((id, index) => {
       const spell = sideSpells[id]
@@ -56,8 +63,8 @@ export function equipmentInfo(run, { btn, close }) {
     })
     .join('')
   return `${close}<h2>Moonwell Rod</h2>
-    <div class="arm-copy live-weapon" style="--tone:${w.color}"><img class="weapon-icon" alt="" src="${heroPortrait(run.hero, w.id)}">
-    <div><h3>${w.name}</h3><p>${w.description}</p><p><strong>${run.awakened ? 'Awakened' : run.sandbox ? 'Off' : 'Lv ' + awakeningLevel}</strong> · ${w.surge}</p></div></div>
+    <div class="arm-copy live-weapon" style="--tone:${evolution?.color ?? w.color}"><img class="weapon-icon" alt="" src="${heroPortrait(run.hero, w.id, run.looks)}">
+    <div><h3>${evolution?.name ?? w.name}</h3><p>${w.description}</p><p><strong>${evolution ? 'Every fourth cast' : run.awakened ? 'Awakened' : run.sandbox ? 'Off' : 'Lv ' + awakeningLevel}</strong> · ${surge}</p></div></div>
     <div class="active-spells">${cards}</div>
     ${run.pacts?.length ? `<p>+${pactBonus(run.pacts)}% · ${run.pacts.map((id) => PACTS[id].name).join(' · ')}</p>` : ''}
     ${btn('back', 'My build', 'book', 'gold')}`

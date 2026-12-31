@@ -260,6 +260,20 @@ for key, ranges in old.items():
         layer(y, '~' + key, i, 1, 1)
         add('support', key, y, .126 if key in ['click', 'back', 'move'] else .17)
 
+# Each fourth cast gets one lead cell, including the contact and tail.
+# Vary texture without changing the shape of the transient. Keep every
+# accent inside the sample so suspending the game cannot queue a second hit.
+for key, (length, body, edge, tails, speed) in {
+    'starcaller': (.373, 'maul', 'cannon', 'debris ~heavy crystal', .89),
+    'stormweaver': (.222, '~conduct', 'bolt', 'snap ~spark lock', 1.16),
+    'voidbinder': (.353, '~vortex', 'thump', 'wind ~recall silk', .87),
+    'pyromancer': (.302, '~ember', 'snap', 'swipe ~cinder wind', 1.06),
+    'frostkeeper': (.324, 'shard', '~shatter', 'glass gem ~ice', 1.18),
+}.items():
+    family('evolution', key, 2, length, body, edge, tails, speed, .163)
+family('reward', 'reward_evolution', 2, .61, 'crystal', 'rod', 'bell glass ~prism', .86, .15)
+family('reward', 'reward_feat', 2, .39, 'bell', 'token', 'gem glass coin', 1.1, .14)
+
 master = np.concatenate(waves + [gap])
 out = ROOT / 'public/sfx/arsenal.mp3'
 run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1',

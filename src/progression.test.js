@@ -1,3 +1,4 @@
+import { legacyRules } from '../tests/legacy-rules.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Run, generator } from './sim.js'
@@ -296,6 +297,7 @@ test('Haste preserves fractional frames. Power scales the base before rounding',
 test('legacy high-tier offers and starter ranks survive even when new rolls would differ', () => {
   const run = new Campaign(17, 'normal', 'kitsune')
   const data = serialized(run.saveCampaign())
+  legacyRules(data)
   data.spellbook.level = 20
   data.spellbook.mods = starterRanks(['vortex', 'frost'])
   data.spellbook.offer = { kind: 'level', choices: ['mirror', 'echo', 'inferno'] }
@@ -317,6 +319,7 @@ test('Precision first rolls at 15% total crit. A saved lower-chance hand can sti
     assert.ok(deal(ranks, 2, () => 0).choices.includes('precision'))
   }
   const old = serialized(new Campaign(17).saveCampaign())
+  legacyRules(old)
   old.spellbook.level = 2
   old.spellbook.mods.crit = 1
   old.spellbook.offer = { kind: 'level', choices: ['precision', 'agility', 'power'] }

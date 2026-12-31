@@ -1,4 +1,4 @@
-import { regionAt } from './sites.js'
+import { equipBlessing, regionAt } from './sites.js'
 
 // Site identifiers are implicit in the map. Saves store only discoveries,
 // tracking and pulse timers, never the labels or geometry shown by the UI.
@@ -6,7 +6,14 @@ export function saveSites(run) {
   return {
     shrines: run.sites.map((s) => s.active),
     beacon: run.beacon,
-    nextBloom: run.sites[3].active ? run.nextBloom : null,
+    ...(run.rules === 211
+      ? {
+          blessing: run.blessing,
+          switchedWave: run.switchedWave,
+          rescueWave: run.rescueWave,
+        }
+      : {}),
+    nextBloom: run.rules !== 211 && run.sites[3].active ? run.nextBloom : null,
     nextPulse: run.homecoming ? run.nextPulse : null,
   }
 }
@@ -29,7 +36,23 @@ export function restoreSites(run, data) {
   check(!run.homecoming || run.litSites === 4)
   check([-1, 0, 1, 2, 3, 4].includes(data.beacon))
   run.beacon = data.beacon
-  if (data.shrines[3]) {
+  if (run.rules === 211) {
+    const { blessing, rescueWave, switchedWave } = data
+    const past = (v) => Number.isInteger(v) && v >= 0 && v <= run.wave
+    check(data.nextBloom === null)
+    check(
+      run.litSites ? [0, 1, 2, 3].includes(blessing) && data.shrines[blessing] : blessing === -1,
+    )
+    check(past(switchedWave) && switchedWave % 3 === 0)
+    check(
+      !switchedWave || (run.litSites >= 2 && (switchedWave < run.wave || run.status === 'reward')),
+    )
+    check(past(rescueWave) && (!rescueWave || data.shrines[3]))
+    check(!rescueWave || blessing === 3 || switchedWave >= rescueWave)
+    equipBlessing(run, blessing)
+    run.switchedWave = switchedWave
+    run.rescueWave = rescueWave
+  } else if (data.shrines[3]) {
     check(timer(data.nextBloom))
     run.nextBloom = data.nextBloom
   }

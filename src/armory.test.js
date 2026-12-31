@@ -1,8 +1,16 @@
+import { legacyRules } from '../tests/legacy-rules.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Campaign } from './campaign.js'
 import { Wildlands } from './wildlands.js'
-import { advance, enableProgress, setModifiers, xpCost } from './progression.js'
+import {
+  advance,
+  chooseEvolution,
+  learn,
+  enableProgress,
+  setModifiers,
+  xpCost,
+} from './progression.js'
 import { emptyArmory, equip, validateArmory } from './armory.js'
 import { tickCraft } from './spellcraft.js'
 import { campaignRanks } from './modifiers.js'
@@ -67,13 +75,16 @@ test('temper is archival only and the Moonwell Rod awakens at ten in each new at
   assert.equal(run.awakened, false)
   run.xp = xpCost(9)
   advance(run)
+  assert.equal(run.awakened, false)
+  assert.ok(learn(run, run.offer.choices[0]))
+  assert.ok(chooseEvolution(run, 'starcaller'))
   assert.equal(run.awakened, true)
   assert.equal(Campaign.loadCampaign(copy(run.saveCampaign())).awakened, true)
   assert.equal(new Campaign().awakened, false)
 })
 test('pre-2.2 saves, backups and active checkpoint gear remain independent of preferences', () => {
   const run = scene()
-  const old = copy(run.saveCampaign())
+  const old = legacyRules(copy(run.saveCampaign()))
   old.version = 6
   delete old.rewards
   delete old.spellbook.gear

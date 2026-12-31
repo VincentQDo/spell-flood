@@ -54,8 +54,12 @@ export const colors = {
 }
 
 // A tiny integer painter shared by the browser and the contact sheet generator.
-export function panel(hero, flip) {
-  const palette = colors[hero]
+const eclipsePalette = palette(
+  '111125 191940 273360 355a8c 7199c2 b2f4ff ffffff',
+  '202245 324872 4c8db4 69cedd 92f0fb d3ffff f9ffff',
+)
+export function panel(hero, flip, eclipse = false) {
+  const palette = eclipse && hero === 'hero' ? eclipsePalette : colors[hero]
   const rgba = new Uint32Array(SIZE * SIZE)
   let clipped = false
   const dot = (x, y, key) => {

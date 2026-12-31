@@ -1,3 +1,4 @@
+import { legacyRules } from '../tests/legacy-rules.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Campaign } from './campaign.js'
@@ -6,7 +7,7 @@ import { approachCues } from './arrivalArt.js'
 import { encounterView } from './arrivals.js'
 import { scales, phoneFrame } from './viewport.js'
 import { camera, inView } from './worldArt.js'
-import { wavePlan } from './sim.js'
+import { wavePlan, plannedWave } from './sim.js'
 import { mobDamage } from './mobs.js'
 
 const dt = 1 / 60
@@ -112,7 +113,7 @@ test('the preview catalog matches the seeded schedule, including Endless and leg
       assert.equal(run.formation.id, f.id)
       assert.notEqual(previous, f.id)
       assert.ok(wave >= limits[formations.indexOf(f)])
-      assert.deepEqual(run.schedule, wavePlan(run.seed, run.wave, run.finalWave))
+      assert.deepEqual(run.schedule, plannedWave(run))
       assert.ok(run.schedule.every((entry) => entry.time <= run.duration))
       seen.add(f.id)
       previous = f.id
@@ -121,6 +122,7 @@ test('the preview catalog matches the seeded schedule, including Endless and leg
     assert.equal(seen.size, 7)
   }
   const old = snapshot(new Campaign())
+  legacyRules(old)
   old.version = 6
   delete old.finalWave
   delete old.rewards

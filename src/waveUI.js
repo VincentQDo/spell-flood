@@ -1,5 +1,6 @@
 import { heavyAttacks, SIGIL_PERCENT, FINAL_WAVE, killGoal } from './campaignPacing.js'
-import { wavePlan } from './sim.js'
+import { plannedWave } from './sim.js'
+import { landmark, routeWave, routes, routeChoices, routeAt, routeDetails } from './routes.js'
 import { formationFor } from './formations.js'
 import { icon } from './icons.js'
 import { rewardCard, rewardOffer, activeRewards, MYTHICS } from './rewards.js'
@@ -36,9 +37,62 @@ const priority = [
   ...specialists.slice().reverse(),
   ...foes.slice(0, 5).reverse(),
 ]
+function portrait(asset, id, name) {
+  return `<span title="${name}" class="threat"><i class="foe" style="background-image:url('${asset('sprites/' + id + '.png')}')"></i>${name}</span>`
+}
+
+function routeCard(run, id, index, asset) {
+  const route = routes[id]
+  const enemies = id === 'corruption' && run.wave < 6 ? ['burrower'] : route.enemies
+  const portraits = enemies
+    .map((key) => portrait(asset, key, priority.find(([foe]) => foe === key)[1]))
+    .join('')
+  const favorites = route.favors.map((key) => MODS[key].name).join(' &amp; ')
+  return `<button data-do="claim-${id}" data-wave="${run.wave}" data-receipt="${run.rewards.receipt}"
+    class="prize route-card" style="--jewel:${route.color};--delay:${index * 55}ms">
+    ${rewardFrame('rare')}
+    <span class="prize-key" aria-hidden="true">${index + 1}</span>
+    <span class="threats">${portraits}</span>
+    <span class="prize-details">
+      <strong>${route.name}</strong>
+      <span>${route.hint}</span>
+      <small>Favors ${favorites}</small>
+    </span>
+  </button>`
+}
+
+function blessingPicker(run) {
+  if (run.rules !== 211 || run.wave % 3 || run.blessing < 0) return ''
+  const current = run.sites[run.blessing]
+  const equipped = `${icon(current.glyph)} ${current.name} equipped`
+  if (run.litSites < 2 || run.switchedWave === run.wave)
+    return `<div class="blessing current-blessing">${equipped} · ${current.reward}</div>`
+  const options = run.sites
+    .slice(0, 4)
+    .map((site, i) =>
+      !site.active || i === run.blessing
+        ? ''
+        : `<button data-do="bless-${i}" style="--ink:${site.color}">${icon(site.glyph)}
+      <span><b>${site.name}</b>${site.reward}</span></button>`,
+    )
+    .join('')
+  return `<details class="blessing">
+    <summary>${equipped} · <span>Change</span></summary>
+    <div class="bless-options">
+    <p>Replace “${current.reward}” ${run.wave === FINAL_WAVE ? 'in Endless' : 'next wave'}. One change.</p>
+    ${options}
+    </div>
+  </details>`
+}
+
 function forecast(run, asset) {
   const wave = run.wave + 1
-  const plan = wavePlan(run.seed, wave, run.finalWave)
+  if (routeWave(run)) {
+    const options = routeChoices(run.seed, run.wave).map((id) => routes[id].name)
+    return `<div class="forecast"><div><strong>Then choose your route</strong><p>Waves ${wave}–${wave + 2} · ${options.join(' or ')}</p></div></div>`
+  }
+  const route = routeDetails(routeAt(run, wave))
+  const plan = plannedWave(run, wave)
   const present = new Set(plan.map((e) => e.type))
   const featured = priority.filter(([id]) => present.has(id)).slice(0, 3)
   const group = formationFor(run.seed, wave)
@@ -49,7 +103,7 @@ function forecast(run, asset) {
     : wave === 6
       ? 'Reverse to escape Shield Flare.'
       : first?.[2]
-  const hint = wave === 7 ? 'Starfall drops crab shields for 4s.' : group.hint
+  const hint = wave === 7 ? 'Starfall drops crab shields for 4s.' : (route?.hint ?? group.hint)
   const boss = first && ['knight', 'king'].includes(first[0])
   const goal = !run.objectives
     ? ''
@@ -57,15 +111,14 @@ function forecast(run, asset) {
       ? `${killGoal(wave)} kills → ${first[1]}`
       : `${killGoal(wave)} kills${boss ? ' + all bosses' : ''}`
   const tip = boss ? (goal ? advice : first[1] + ' · ' + advice) : hint
-  const portraits = featured
-    .map(
-      ([id, name]) =>
-        `<span title="${name}" class="threat"><i class="foe" style="background-image:url('${asset('sprites/' + id + '.png')}')"></i>${name}</span>`,
-    )
-    .join('')
+  const portraits = featured.map(([id, name]) => portrait(asset, id, name)).join('')
+  const adviceLine =
+    wave > FINAL_WAVE && route
+      ? route.name + ' · ' + (landmark(run, wave) ? 'Landmark. Defeat both leaders.' : route.hint)
+      : (goal ? (route?.name ?? group.name) + ' · ' : '') + tip
   return `<div class="forecast">
     <div><strong>Wave ${wave} · ${goal || group.name}</strong>
-    <p>${goal ? group.name + ' · ' : ''}${tip}</p></div>
+    <p>${adviceLine}</p></div>
     <div class="threats">${portraits}</div>
   </div>`
 }
@@ -94,42 +147,59 @@ export function wavePanel(run, { asset, number }) {
   const offer = rewardOffer(run)
   const slots = run.rewards.relics
   const victory = offer.kind === 'victory'
+  const route = offer.kind === 'route'
+  const endless = routeDetails(routeAt(run, FINAL_WAVE + 1))
   const title = {
+    route: 'Choose your route',
     victory: 'The Ash King falls',
     mythic: 'Choose a Mythic',
     improve: 'Refine a Mythic',
     upgrade: 'Grow your spell',
   }[offer.kind]
   const featured = run.rewards.victoryMythic ?? slots.at(-1)
-  const bounty = run.huntWon && run.rewards.bounties && !victory
-  const label = bounty
-    ? (run.schedule[run.huntIndex].type === 'king' ? 'Ash King' : 'Oathbreaker') + ' slain · +1,000'
-    : 'Wave ' + run.wave + ' cleared' + (run.waveHits === 0 ? ' · Flawless +150' : '')
+  const bounty = run.huntWon && run.rewards.bounties && !victory && !route
+  const label = route
+    ? `Waves ${run.wave + 1}–${run.wave + 3}`
+    : victory && run.firstCrown
+      ? 'Crown unlocked'
+      : landmark(run)
+        ? `Landmark ${run.wave} cleared${run.newBest ? ' · New best' : ''}`
+        : bounty
+          ? (run.schedule[run.huntIndex].type === 'king' ? 'Ash King' : 'Oathbreaker') +
+            ' slain · +1,000'
+          : 'Wave ' + run.wave + ' cleared' + (run.waveHits === 0 ? ' · Flawless +150' : '')
   const preview = victory || slots.length || offer.choices.some((id) => Object.hasOwn(MYTHICS, id))
-  const pick = offer.kind === 'mythic' ? 'Slot ' + (slots.length + 1) + '/3' : 'Pick one'
+  const pick = route
+    ? 'Choose one'
+    : offer.kind === 'mythic'
+      ? 'Slot ' + (slots.length + 1) + '/3'
+      : 'Pick one'
   return `<div class="prize-top">
     <button class="prize-tool" data-do="build" aria-label="My build">${icon('fork')}<span>Build</span></button>
     <div><div class="prize-label">${label}</div>
     <h2>${title}</h2></div>
     <button class="prize-tool" data-do="pause" aria-label="Pause">${utilityIcon('pause')}</button>
   </div>
-  <div class="prize-stats">${bounty ? `<b class="compact-sigil">Boss Sigil · +${SIGIL_PERCENT}% damage</b>` : ''}<span>${icon('heart')}${run.player.hp}/${run.player.maxHp}</span><span>Level ${run.level}</span><span>${number(run.score)} pts</span>
+  <div class="prize-stats">${victory && run.newBest ? '<b class="compact-sigil">New best</b>' : ''}${bounty ? `<b class="compact-sigil">Boss Sigil · +${SIGIL_PERCENT}% damage</b>` : ''}<span>${icon('heart')}${run.player.hp}/${run.player.maxHp}</span><span>Level ${run.level}</span><span>${number(run.score)} pts</span>
     ${preview ? `<button class="prize-tool see-mythics" data-do="gallery" aria-label="Preview Mythics">${icon('play')} ${slots.length}/3</button>` : ''}</div>
-  <div class="prize-prompt${bounty ? ' sigil-earned' : ''}">${bounty ? 'Boss Sigil · +' + SIGIL_PERCENT + '% damage this run' : victory ? 'Victory secured' : pick + ' · Lasts this run'}</div>
+  <div class="prize-prompt${bounty ? ' sigil-earned' : ''}">${bounty ? 'Boss Sigil · +' + SIGIL_PERCENT + '% damage this run' : victory ? 'Victory secured' + (run.newBest ? ' · New best' : '') : route ? 'Pick a path for three waves' : pick + ' · Lasts this run'}</div>
   ${
     victory
       ? `${mythicPreview(featured, run.rewards.ranks[featured])}
     <div class="victory-actions">
-    <p>${slots.map((id) => MYTHICS[id].name).join(' · ')}<br>Keep this build in Endless. A new run starts fresh.</p>
+    <p>${endless ? 'Waves 16–20 · ' + endless.name + ' · ' + endless.hint : slots.map((id) => MYTHICS[id].name).join(' · ')}<br>Keep this build in Endless. A new run starts fresh.</p>
     <button data-do="finish">Finish run</button>
     <button data-do="next">Continue to Endless ${icon('play')}</button></div>`
-      : `<div class="prize-list">${offer.choices.map((id, i) => cardView(run, id, i)).join('')}</div>
+      : route
+        ? `<div class="prize-list route-list">${offer.choices.map((id, i) => routeCard(run, id, i, asset)).join('')}</div>`
+        : `<div class="prize-list">${offer.choices.map((id, i) => cardView(run, id, i)).join('')}</div>
     ${forecast(run, asset)}`
-  }`
+  }${blessingPicker(run)}`
 }
 
 export function rewardSummary(run) {
-  const recent = activeRewards(run).at(-1)
+  const cards = activeRewards(run)
+  const recent = cards.find((card) => card.id === run.route) ?? cards.at(-1)
   return recent ? `<span class="ready-loot">${treasureIcon(recent)}${recent.name}</span>` : ''
 }
 

@@ -1,3 +1,4 @@
+import { legacyRules } from '../tests/legacy-rules.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Campaign } from './campaign.js'
@@ -8,6 +9,7 @@ import { detour } from './navigation.js'
 import { tickSideSpells } from './sideSpells.js'
 import { phoneFrame } from './viewport.js'
 import { shrines } from './sites.js'
+import { setModifiers } from './rankStats.js'
 
 const dt = 1 / 60
 const snapshot = (run) => JSON.parse(JSON.stringify(run.saveCampaign()))
@@ -46,7 +48,7 @@ test('old checkpoints inside masonry move clear once and keep rewards and kills'
     const run = sandbox ? new Wildlands({ population: 100 }) : new Campaign()
     const save = sandbox ? saveExpedition(run) : snapshot(run)
     Object.assign(save.player, { x: 4096, y: 2400 })
-    delete save.objective
+    if (!sandbox) delete legacyRules(save).objective
     const load = sandbox ? loadExpedition : (data) => Campaign.loadCampaign(data)
     const restored = load(save)
     const p = restored.player
@@ -148,4 +150,80 @@ test('Backdraft projects its rear gate to open ground against the Moonwell', () 
   assert.equal(gates.length, 1)
   assert.ok(gates[0].y > 2488 && gates[0].y < enemy.y)
   assert.ok(Math.sin(gates[0].angle) > 0.99)
+})
+
+test('Siege gunners leave stone cover at their ordinary speed before locking a fan', () => {
+  for (const frame of [phoneFrame(390, 844), phoneFrame(844, 390)]) {
+    const run = new Campaign(77)
+    run.frame = frame
+    run.wave = 3
+    run.routes = ['siege']
+    run.startWave()
+    run.player.y = 2540
+    for (const type of ['archer', 'gunner']) {
+      const foe = run.spawn(type, 4096, 2160)
+      foe.attackCD = 0
+      const { x, y, speed } = foe
+      run.pursue(foe, dt)
+      assert.equal(foe.state, 'move')
+      assert.ok(Math.abs(Math.hypot(foe.x - x, foe.y - y) - speed * dt) < 1e-6)
+      Object.assign(foe, { x: 4096, y: 2810 })
+      run.pursue(foe, dt)
+      assert.equal(foe.state, 'aim')
+      assert.equal(foe.aim.length, type === 'archer' ? 1 : 3)
+      const lock = run.warnings.filter((w) => w.source === type)
+      assert.equal(lock.length, foe.aim.length)
+      run.release(foe)
+      const shots = run.shots.filter((s) => s.source === type)
+      for (const [i, shot] of shots.entries()) {
+        const lane = lock[i]
+        const hit = wallHit(shot.x, shot.y, shot.x + shot.vx * 3, shot.y + shot.vy * 3, shot.r)
+        assert.ok(hit)
+        assert.ok(Math.abs(lane.tx - (shot.x + shot.vx * 3 * hit.t)) < 1e-5)
+        assert.ok(Math.abs(lane.ty - (shot.y + shot.vy * 3 * hit.t)) < 1e-5)
+      }
+    }
+    run.player.x = 4700
+    const hp = run.player.hp
+    for (let i = 0; i < 80; i++) run.moveShots(dt)
+    assert.equal(run.shots.length, 0)
+    assert.equal(run.player.hp, hp)
+  }
+})
+
+test('a reflected Stingtail fan can pierce, explode, bank at the Moonwell and return', () => {
+  const run = new Campaign(77)
+  run.frame = phoneFrame(390, 844)
+  run.wave = 3
+  run.routes = ['siege']
+  run.startWave()
+  setModifiers(run, { fork: 1, pierce: 1, blast: 1, ricochet: 2, recall: 1 })
+  const p = run.player
+  p.y = 2690
+  const gunner = run.spawn('gunner', 4096, 2550)
+  gunner.attackCD = 0
+  gunner.hp = 9999
+  run.reindex()
+  run.pursue(gunner, dt)
+  run.release(gunner)
+  assert.equal(run.shots.length, 3)
+  while (run.shots.some((s) => s.hostile && s.y < p.y - 44)) run.moveShots(dt)
+  p.dash = 0.1
+  p.invuln = 0.3
+  const banked = new Set()
+  const returning = new Set()
+  for (let i = 0; i < 100; i++) {
+    run.moveShots(dt)
+    for (const shot of run.shots) {
+      if (!shot.parry) continue
+      assert.equal(solid(shot.x, shot.y, shot.r), false)
+      if (shot.craft.walls === 1 && shot.vy > 0) banked.add(shot.id)
+      if (shot.craft.phase === 'back') returning.add(shot.id)
+    }
+  }
+  assert.equal(run.perfects, 1)
+  assert.equal(banked.size, 3)
+  assert.deepEqual(returning, banked)
+  assert.ok(run.events.some((e) => e.type === 'hit' && e.reflected))
+  assert.ok(run.events.some((e) => e.type === 'burst' && e.rune === 'blast'))
 })

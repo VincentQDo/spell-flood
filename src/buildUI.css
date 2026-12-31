@@ -515,7 +515,22 @@ body #stage #over .build-panel .close {
   width: 44px;
   height: 44px;
 }
+/* In late runs the Sigil, three Mythics, mastery, route and blessing share
+   one row. Keep every icon reachable and show full details on selection. */
+.owned-rewards:has(> button:nth-of-type(5)) button {
+  flex: 1;
+}
+.owned-rewards:has(> button:nth-of-type(5)) button span {
+  display: none;
+}
 @media (max-aspect-ratio: 4/5) {
+  .owned-rewards:has(> button:nth-of-type(6)) > span {
+    display: none;
+  }
+  .owned-rewards:has(> button:nth-of-type(6)) {
+    justify-content: center;
+    gap: 6px;
+  }
   .owned-rewards button {
     min-height: 80px;
     flex: 1;
@@ -542,4 +557,57 @@ body #stage #over .build-panel .close {
 }
 #buildButton .momentum .primed {
   background: var(--gold);
+}
+
+/* Endless can fill all thirteen Rare slots alongside a route and blessing.
+   Keep the skill controls and actions inside the same safe area as the grid. */
+@media (min-aspect-ratio: 4/5) {
+  .build-grid:has(> button:nth-child(13)) {
+    grid-template-columns: repeat(13, minmax(0, 1fr));
+  }
+  body.game #stage #over .panel.build-panel:has(.owned-rewards) {
+    padding-block: 10px 12px;
+    gap: 6px;
+  }
+  .build-panel:has(.owned-rewards) .build-tiers {
+    gap: 5px;
+  }
+  .build-panel:has(.owned-rewards) .build-stats {
+    padding-block: 3px 6px;
+  }
+  .build-panel:has(.owned-rewards) .build-tier {
+    min-height: 80px;
+    padding-block: 3px;
+  }
+  .build-panel:has(.owned-rewards) .build-focus {
+    min-height: 138px;
+  }
+  .build-panel:has(.owned-rewards) .build-actions .btn {
+    height: 66px;
+  }
+  .owned-rewards button {
+    min-height: 76px;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .build-grid:has(> button:nth-child(13)) {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+@media (min-aspect-ratio: 1/2) and (max-aspect-ratio: 4/5) {
+  body.game #stage #over .panel.build-panel:has(.owned-rewards) {
+    padding-block: 12px;
+    gap: 8px;
+  }
+  .build-panel:has(.owned-rewards) .build-tiers {
+    gap: 6px;
+  }
+  .build-panel:has(.owned-rewards) .build-stats {
+    padding-block: 5px;
+    row-gap: 8px;
+  }
+  .build-panel:has(.owned-rewards) .build-focus {
+    min-height: 190px;
+    padding: 10px;
+  }
 }

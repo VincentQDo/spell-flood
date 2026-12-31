@@ -89,7 +89,7 @@ function stamp(pixels, style, frame) {
     case 'sundial':
       // Teeth rotate at the corners and tick by two pixels on a four-frame loop.
       for (let i = 0; i < 8; i++) {
-        const a = (i + frame / 4) * Math.PI / 4
+        const a = ((i + frame / 4) * Math.PI) / 4
         jewel(16 + Math.round(13 * Math.cos(a)), 16 + Math.round(13 * Math.sin(a)), 2, gold)
       }
       jewel(16, 16, 14, shade)
@@ -174,8 +174,33 @@ function stamp(pixels, style, frame) {
       jewel(7, 16, 4, rim)
       break
     case 'lantern':
-      shape(rim, 1, 4 + pulse, 12, 9, 19, 7, 25, 10, 29, 15, 26, 21, 21, 25,
-        12, 24, 3, 29 - pulse, 8, 19, 2, 15, 8, 14)
+      shape(
+        rim,
+        1,
+        4 + pulse,
+        12,
+        9,
+        19,
+        7,
+        25,
+        10,
+        29,
+        15,
+        26,
+        21,
+        21,
+        25,
+        12,
+        24,
+        3,
+        29 - pulse,
+        8,
+        19,
+        2,
+        15,
+        8,
+        14,
+      )
       shape(body, 5, 9, 16, 12, 16, 9, 23, 11, 26, 16, 22, 22, 15, 21, 8, 24, 13, 17)
       shape(0x92ffff, 12, 15, 19, 11, 24, 16, 19, 21, 12, 18)
       jewel(18, 16, 4, light)
@@ -323,6 +348,13 @@ function stamp(pixels, style, frame) {
   }
   dot(3 + frame, 12 - pulse, wake)
   dot(5 - frame, 19 + pulse, wake)
+  if (style.prismatic) {
+    const tints = [0x83eaff, 0xffb6fa, 0xffdf87, 0xa4ffcc]
+    for (let i = 0; i < 4; i++) {
+      line(tints[(i + frame) % 4], 7 + i * 4, 9, 10 + i * 4, 8)
+      line(tints[(i + frame + 2) % 4], 7 + i * 4, 22, 10 + i * 4, 23)
+    }
+  }
   // Outline only transparent neighbors. Don't erode a one-pixel facet.
   for (let y = 0; y < 32; y++)
     for (let x = 0; x < 32; x++) {

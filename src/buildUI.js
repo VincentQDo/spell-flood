@@ -1,3 +1,4 @@
+import { EVOLUTIONS } from './evolutionCatalog.js'
 import { activeRewards, rewardDamage } from './rewards.js'
 import { treasureIcon } from './treasureArt.js'
 import { HEROES } from './heroes.js'
@@ -203,7 +204,7 @@ export function buildSheet(run, { close, btn, number, asset }) {
     <header class="build-title">
       <button class="skill-recap" style="--hero:${hero.color}" ${activeAttribute('hero', selected)} aria-label="Inspect ${hero.skill}">${skill}<strong>${hero.name} · ${hero.skill}</strong></button>
       <h2>My build</h2>
-      <button data-do="equipment" class="gear-summary">${weaponIcon(run.weapon, 'hud')}<span>${run.awakened ? '★ ' : ''}Rod</span></button>
+      <button data-do="equipment" class="gear-summary">${weaponIcon(run.weapon, 'hud')}<span>${EVOLUTIONS[run.evolution]?.name ?? (run.awakened ? '★ Rod' : 'Rod')}</span></button>
     </header>
     <div class="stats build-stats">${stats(run, ranks, number, surge)}</div>
     <div class="build-tiers">${groups}${owned}</div>

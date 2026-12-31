@@ -16,14 +16,14 @@ import {
   weaponFor,
 } from './weapons.js'
 import { tickSideSpells } from './sideSpells.js'
-import { applyElement, igniteShot, poison } from './elements.js'
-import { slideBody, wallHit } from './terrain.js'
+import { applyElement, countReaction, igniteShot, poison, roomForFragments } from './elements.js'
+import { wallHit } from './terrain.js'
+import { boss, push } from './force.js'
 
 const TAU = Math.PI * 2
 const LAP = 1.08
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
 const overlaps = (a, b, r) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 <= (r + b.r) ** 2
-const boss = (e) => ['knight', 'king', 'dragon', 'moth'].includes(e.type)
 // The optional 2K crowd has a much smaller gap between enemies.
 const size = (run) =>
   run.legion ? 0.55 : run.spellReach * (run.sandbox ? 1 : 1 + 0.25 * run.levels.reach)
@@ -266,17 +266,6 @@ export function castCraft(run, angle, from, spokes = 1, parry = false, attack, m
   return true
 }
 
-function push(run, e, dx, dy) {
-  if (e.state !== 'move' || boss(e)) return
-  const b = run.bounds
-  const x = e.x,
-    y = e.y
-  e.x = clamp(x + dx, b.ex, b.ex2)
-  e.y = clamp(y + dy, b.ey, b.ey2)
-  if (run.world) slideBody(e, x, y)
-  run.grid?.move(e)
-}
-
 function blast(run, point, r, power, meteor = false) {
   const c = scratch(run)
   const color = meteor ? '#ffee9e' : RUNES.blast.color
@@ -302,7 +291,7 @@ function blast(run, point, r, power, meteor = false) {
 }
 
 function splinters(run, point, count, ice, target) {
-  if (run.shots.length + count > 256 || (run.hasRoom && !run.hasRoom(count))) return
+  if (!roomForFragments(run, count)) return
   const angle = Math.atan2(point.vy, point.vx)
   for (let i = 0; i < count; i++) {
     const chip = run.projectile(
@@ -348,7 +337,7 @@ export function craftDamage(run, e, dealt) {
   c.secondary = true
   if (m.absolute && e.frozen > 0) {
     run.reactions++
-    run.reactionCounts.shatter = (run.reactionCounts.shatter || 0) + 1
+    countReaction(run, 'shatter')
     fx(run, 'reaction', e, {
       reaction: 'shatter',
       r: 68 * run.spellReach,

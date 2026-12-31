@@ -8,18 +8,18 @@ export function creditVictory(run, progress, records, write) {
     Object.values(progress).find((entry) => entry.lastVictory === id) ?? (progress[run.hero] ??= {})
   const first = !hero.ascended
   if (hero.lastVictory !== id) {
-    hero.campaign = (hero.campaign ?? 0) + 1
+    hero.campaign = Math.min(Number.MAX_SAFE_INTEGER, (hero.campaign ?? 0) + 1)
     hero.ascended = true
     hero.lastVictory = id
   }
-  write('mastery', progress)
+  write?.('mastery', progress)
   const record = (records[run.difficulty] ??= {})
   if (record.lastVictory !== id) {
-    record.wins = (record.wins ?? 0) + 1
+    record.wins = Math.min(Number.MAX_SAFE_INTEGER, (record.wins ?? 0) + 1)
     record.lastVictory = id
   }
   record.wave = Math.max(record.wave || 0, run.wave)
   record.score = Math.max(record.score || 0, run.score)
-  write('records', records)
+  write?.('records', records)
   return first
 }

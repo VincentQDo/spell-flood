@@ -1,10 +1,12 @@
-# Spell Flood 2.10.0 · The Hunt
+# Spell Flood 2.11.0 · Legacy of the Moonwell
 
 [Play Spell Flood](https://spell-flood.vercel.app/) · [Install on a phone](#install-and-play-on-a-phone) · [Deploy from Forgejo](HOSTING.md#deploy-on-vercel)
 
 Guide **Orin** through 15 waves, defeat the Ash King and see how far your spell carries you in Endless. Or jump straight into **Sandbox** and try a fully upgraded build.
 
 Both modes use the **Moonwell Rod**, one pool of 34 modifiers and the same 8192 × 6144 world. The camera follows Orin at a fixed **0.75×**. Rotate your phone to change the shape of the view. Enemies and bosses now have larger silhouettes. The thin ring at a boss’s feet shows where contact hurts.
+
+**Coming from 2.10?** Continue your saved run with its original shrines, automatic star and reward order. A fresh Campaign introduces route choices, one active outer blessing and a choice of five fourth casts. [Review the new playtests](tests/legacy/README.md).
 
 **Coming from 2.9?** Resume keeps your wave timers, current cards and progress. Start a fresh Campaign for kill objectives, the close-range boss bonus and new wave drafts. Walls and projectile changes apply in both modes. [See the phone tests and campaign results](tests/hunt/README.md).
 
@@ -55,7 +57,7 @@ Open the hosted game over HTTPS. On the title screen, **Offline ready** means th
 - **Android** — In Chrome, use **Install app** or **Add to Home screen**. The game also offers **Settings → Saves → Install game** when the browser supplies an installation prompt.
 - **Fullscreen** — The battlefield adapts to the available phone viewport in portrait and landscape. The mobile camera follows your hero, and controls account for cutouts and the home indicator. Use the fullscreen button where supported. Launching the installed app from the home screen also removes the browser toolbar. The operating system controls any remaining system bars.
 - **Touch** — Drag anywhere away from buttons with one thumb. Use the other to dash or cast your skill. Switching apps pauses combat.
-- **Offline repairs and updates** — If a download is incomplete, tap the status below the title menu and choose **Retry download** while connected. To upgrade, stay online until the badge says **Update ready**. Close every Spell Flood tab and the installed copy. Reopen the game and check for **v2.10.0** and **Offline ready**. If the old version still appears, let the download finish before closing and reopening again.
+- **Offline repairs and updates** — If a download is incomplete, tap the status below the title menu and choose **Retry download** while connected. To upgrade, stay online until the badge says **Update ready**. Close every Spell Flood tab and the installed copy. Reopen the game and check for **v2.11.0** and **Offline ready**. If the old version still appears, let the download finish before closing and reopening again.
 
 The service worker caches the code, art, fonts, music and sound effects in Cache Storage. Saves use localStorage. Some phones give the installed app a separate storage area. Before installing, export a backup in **Settings → Saves**, then import it from the installed game's title screen if needed.
 
@@ -72,9 +74,21 @@ The service worker caches the code, art, fonts, music and sound effects in Cache
 | ---: | --- | --- |
 | 3 | **Backdraft** opens a gate behind the target and fires back through it. | Three combined ranks in Recall, Pierce and Velocity add an opposite gate. |
 | 7 | **Comet Well** scorches up to four foes. | Three combined ranks in Blast, Ember and Power widen its crater and raise the limit to eight. |
-| 10 | **Awakening** drops a star on the target every fourth rod cast. | Haste reaches the fourth cast sooner. Twin Comet can add a second, delayed star. |
+| 10 | **Evolution** adds a power to every fourth rod cast. Pick one after your level 10 card. | Haste reaches the fourth cast sooner. Twin Comet can add a second, delayed star. |
 
 Backdraft and Comet Well each have a five-second cooldown. The rod’s cast counter advances only on successful primary attacks. Echoes, reflected shots, skills and bonus fans leave it alone.
+
+### Choose your fourth cast
+
+| Evolution | What changes | Try it with |
+| --- | --- | --- |
+| Starcaller | An immediate meteor strikes the target and nearby enemies. | Amplify and Twin Comet |
+| Stormweaver | Lightning leaps between visible foes. | Chain and Poison |
+| Voidbinder | A gravity well pulls the pack into your path. | Recall and Singularity |
+| Pyromancer | Crossing a burning patch ignites your bolts. | Ember and Poison |
+| Frostkeeper | A burst chills the pack and suppresses shields. | Blast or Ember |
+
+Preview before committing. Each decision lasts through Endless. Use **Sandbox → Presets** to try a different power or the original star. [Compare release poses](art/legacy/evolutions).
 
 ### Which upgrade should I take?
 
@@ -155,7 +169,9 @@ Every wave gives a choice that lasts **for the rest of this run**, including End
 
 **Waves 3, 6 and 9** each offer a new Mythic. When possible, the choices include a Rod, Dash and Starfall option. **Waves 12 and 15** let you refine one of your three Mythics. Ranks II and III each add 35% of the original power, rounded to the nearest point. You can focus both upgrades on one Mythic or split them. Later ranks add two power each.
 
-**Endless** starts on wave 16. Every boss still gives points and a reroll if you have room. Finish the whole wave to take the regular reward, with another Mythic refinement every third wave.
+**After the chests on waves 3, 6, 9 and 12**, choose one of two paths for the next three waves. Siege puts ranged foes on opposing flanks. Use stone for cover. Stampede adds charging packs. Leave room for a sidestep. Corruption marks poison pools. Move before the ring closes or kill its caster. Your path favors certain upgrades and never locks the rest of the pool.
+
+**Endless** starts on wave 16. Crossfire, Breakers and Blight rotate every five waves. Check Build for the active condition and the next landmark. Every boss still gives points and a reroll if you have room. Finish the whole wave to take the regular reward, with another Mythic refinement every third wave.
 
 | Mythic | Trigger | Rank I effect |
 | --- | --- | --- |
@@ -193,6 +209,7 @@ When milestones overlap, use the last matching row.
 | Level reached | Guaranteed reward |
 | --- | --- |
 | Levels ending in 5 | One Rare option |
+| Level 5 only | Choose **one** of two different Rares and one Normal while available. |
 | Multiples of 10 | One Unique option |
 | Multiples of 50 | Choose any remaining Unique |
 | Multiples of 100 | Equip all remaining Uniques |
@@ -266,14 +283,14 @@ A fresh Sandbox opens with **Boomerang**, invincibility and both automatic spell
 
 Tap the minimap or press **G** to open the world map. Pick a shrine for guidance. Campaign, Sandbox and Photo mode use the same fixed zoom. Pinching, scrolling and old zoom preferences leave the battlefield scale unchanged.
 
-Visit all four outer shrines, then return to the Moonwell. Each outer shrine heals up to two hearts, refreshes your skill and any Nova cooldown, grants 1.5 seconds of protection and releases a damaging pulse. Blessings last for the run.
+Visit all four outer shrines, then return to the Moonwell. Each outer shrine heals up to two hearts, refreshes your skill and any Nova cooldown, grants 1.5 seconds of protection and releases a damaging pulse. In a fresh Campaign the first outer shrine equips its blessing. Other visits unlock alternatives. At a boss chest you can switch once to another discovered blessing. Only one outer blessing applies at a time. Moonwell pulses work alongside it. Sandbox and older campaigns keep the original cumulative bonuses and timed Sunpetal healing.
 
 | Shrine | Direction from the Moonwell | Blessing |
 | --- | --- | --- |
 | Thornveil Wood | Northwest | Walk 20% faster. |
 | Glimmerfen | Northeast | Recharge your hero skill 50% faster. |
 | Cinder Scar | Southwest | Deal 20% more damage. |
-| Sunpetal Vale | Southeast | Recover one heart every eight seconds. |
+| Sunpetal Vale | Southeast | Recover one heart once per wave when alive at half health or less. |
 | Moonwell Crossroads | Center, after all four | Fully heal, release a large pulse and gain another star pulse every 15 seconds. |
 
 ## Controls
@@ -305,11 +322,32 @@ The simulation runs at 60 ticks per second. The rendering goal is 60 FPS with 10
 
 In **Settings → Sound test**, replay a warning on Mobile, Balanced and Cinematic to compare the mixes. Music and effects have separate volume controls. Touch devices with vibration support offer optional haptics. **Reduced motion** softens movement effects.
 
+## What carries over
+
+**Grimoire → Records** separates Campaign scores by difficulty and exact pact set. Campaign score freezes at victory. Continuing adds a separate Endless total, deepest wave and highest completed landmark. Old totals with unknown pacts stay in Legacy. Finishing a run shows the attack that ended it and a report with whole-run damage and a graph of recent activity.
+
+**Recent runs** remembers ten resolved attempts in order on this device. Retry starts a new run from wave 1 with the same seed, difficulty and pacts under the current rules. Practice opens a temporary Sandbox copy with your evolution, ranks and Mythic improvements. Both side spells are available. Sigils, pacts, route and shrine bonuses stay in Campaign. Editing or leaving practice preserves both save slots.
+
+**Collection** lists each modifier, Mythic, enemy, reaction and feat. Read counters before you meet a monster. The percentage reflects the current catalogue, so it can fall when more entries arrive. Earned entries stay earned. Choose **Orin → Looks** to preview and equip rewards.
+
+| Feat | Reward |
+| --- | --- |
+| Earn a boss bounty | Bronze rod finish |
+| Win a Campaign | Ascended crown |
+| Lose no hearts during a Campaign Ash King duel | Golden spell trail |
+| Trigger 500 reactions across campaigns and continuations | Prismatic projectiles |
+| Win with all four pacts | Eclipse Orin |
+| Clear Endless wave 30 | Celestial casting |
+
+Looks, records and discoveries have no combat bonus. Every fresh run starts with Fork I and Velocity I.
+
 ## Saves and updates
 
 Campaign and Sandbox save separately in localStorage during play, on pause, when backgrounded and at key decisions. Campaign keeps the battle and pending rewards. Sandbox keeps Orin’s position, build, cooldowns, shrine progress and boss state. The surrounding crowd reforms on resume.
 
 Use **Settings → Saves → Export save** before switching devices, changing address or port, clearing site data or updating. Import from the title screen. Confirming an import replaces local progress and settings. Private browsing, a full device or blocked storage can prevent progress from persisting.
+
+A 2.11 export includes the journal and both checkpoints. Keep it for the current version. If you need to roll back, use **Export pre-2.11 backup** where available or the backup made before updating. Version 2.10 cannot read the new decisions or journal. [Offline upgrade rehearsal](tests/legacy/README.md).
 
 On conversion, the game keeps a recovery copy when storage permits. Download it from **Export old save** on the notice or **Settings → Saves → Export pre-2.8 backup**. Keep a current export too. Converted saves retain historical records and map retired ranks into the current pool. An existing temporary bonus can finish its old duration. New Unique choices grant only their stated ability. [Migration details and rollback steps](docs/save-migration.md)
 
@@ -334,6 +372,7 @@ Use Node.js 22.12+ or 24 and npm. Run `npm ci`, then `npm run dev` for Vite with
 | `node tests/hunt-balance.mjs 2100 40` | Replay 40 seeded phone campaigns and print one JSON record per run. |
 | `npm run test:pressure` | Simulate Campaign runs with different movement policies. |
 | `npm run test:upgrade -- /path/to/2.7/dist` | Check offline updates and rollback against a separately built 2.7 site. |
+| `npm run test:journal` | Exercise records, practice, retries and looks on six screen sizes against a running build. |
 | `npm run test:crowd` | Exercise Sandbox through the browser against a running server. Set `PREVIEW` for another URL and `CHROMIUM` for a custom browser path. |
 | `node scripts/moonwell.mjs --report` | Regenerate the runtime art packs and write their inventory to `release/moonwell-selection.json`. |
 

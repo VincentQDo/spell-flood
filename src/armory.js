@@ -1,3 +1,4 @@
+import { isEvolution } from './evolutionCatalog.js'
 import { sideSpells } from './sideSpells.js'
 import { validPacts } from './pacts.js'
 
@@ -25,7 +26,14 @@ export function equip(run, gear) {
   if (run.weapon !== rod.weapon) run.weaponCasts = 0
   run.weapon = rod.weapon
   run.temper = 0
-  run.awakened = run.sandbox ? (gear?.awakened ?? true) : run.level >= awakeningLevel
+  if (run.sandbox) {
+    run.awakened = gear?.awakened ?? true
+    run.evolution = run.awakened && isEvolution(gear?.evolution) ? gear.evolution : null
+  } else {
+    run.evolution ??= null
+    run.awakened = run.rules === 211 ? !!run.evolution : run.level >= awakeningLevel
+  }
+  run.evolutionPending ??= false
   const ids = rod.sideSpells
   run.sideTimers = ids.map((id, slot) => {
     const previous = run.sideSpells?.indexOf(id) ?? -1
@@ -40,18 +48,43 @@ export function gearSnapshot(run) {
     casts: run.weaponCasts,
     temper: run.temper,
     awakened: run.awakened,
+    ...((run.rules === 211 || run.sandbox) && {
+      evolution: run.evolution ?? null,
+      evolutionPending: !!run.evolutionPending,
+    }),
     spells: [...run.sideSpells],
     timers: [...run.sideTimers],
   }
 }
-export function loadGear(run, saved) {
+// Unmarked Campaign checkpoints retain the old automatic star. A 2.11
+// checkpoint must describe exactly one of the states before, during and
+// after level 10. Sandbox can also select the original star at any level.
+function validEvolution(run, saved, offer) {
+  const { evolution, evolutionPending, awakened } = saved
+  if (run.sandbox) {
+    return (
+      (evolutionPending === undefined || evolutionPending === false) &&
+      (evolution === undefined || evolution === null || (awakened && isEvolution(evolution)))
+    )
+  }
+  if (run.rules !== 211) return evolution === undefined && evolutionPending === undefined
+  const picking = run.level === awakeningLevel && offer?.kind === 'level'
+  if (run.level < awakeningLevel || picking)
+    return evolution === null && evolutionPending === false && !awakened
+  if (evolutionPending === true)
+    return run.level === awakeningLevel && evolution === null && !awakened && !offer
+  return evolutionPending === false && awakened && isEvolution(evolution)
+}
+
+export function loadGear(run, saved, offer = null) {
   // Versions through 2.1.3 had a hero, but no weapon choice or side spells.
-  if (saved === undefined) {
+  if (saved === undefined && run.rules !== 211) {
     if (run.campaign || (run.sandbox && run.world)) equip(run)
     return
   }
   if (
     !object(saved) ||
+    !validEvolution(run, saved, offer) ||
     saved.weapon !== rod.weapon ||
     saved.temper !== 0 ||
     !Number.isSafeInteger(saved.casts) ||
@@ -67,6 +100,8 @@ export function loadGear(run, saved) {
     )
   )
     throw Error('Invalid weapon checkpoint')
+  run.evolution = saved.evolution ?? null
+  run.evolutionPending = saved.evolutionPending ?? false
   equip(run, saved)
   // An older profile could have earned the awakening early. Keep it only
   // in this checkpoint, without carrying a temper tier to the next attempt.

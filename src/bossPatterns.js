@@ -1,3 +1,4 @@
+import { landmark } from './routes.js'
 import { clipPath } from './terrain.js'
 
 // Boss actions extend the ordinary aim / charge / rest clock. All pattern
@@ -169,6 +170,7 @@ export function changePhase(e) {
 }
 
 export function nextBossAttack(run, e) {
+  if (run.hazard && !run.hazard.hit) return
   if (run.world) {
     const v = run.entryView
     // Leave room for the silhouette. At a world boundary we cannot pan
@@ -181,6 +183,15 @@ export function nextBossAttack(run, e) {
     if (other === e || other.hp <= 0) continue
     if (other.type === 'king' || other.type === 'knight') {
       if (other.state === 'aim' || other.state === 'charge' || other.pattern === 'sweep') return
+      // At landmarks leave a sidestep after the first leader's charge or
+      // crown, even if the second has been waiting with an expired clock.
+      if (
+        landmark(run) &&
+        other.state === 'rest' &&
+        (other.pattern === 'recovery' || !other.pattern) &&
+        other.timer > 0.04
+      )
+        return
     } else if (
       run.campaign &&
       e.attackCD > -0.6 &&

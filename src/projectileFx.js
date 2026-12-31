@@ -130,7 +130,18 @@ export function projectileSignature(c, w, t, impact) {
 
 // The final 26 pixels of the usable trail survive even the calm-mode crop.
 // Stagger the leading particle on each frame so the wake moves backward.
+// Baked once per style. No particle allocation on a hit or cast.
+export function goldWake(c, x, frame) {
+  const q = (frame * 3) % 8
+  for (let i = 0; i < 3; i++) {
+    const px = x + 82 - i * 13 - q
+    const py = 24 + (i % 2 ? 6 : -5)
+    gem(c, px, py, 10 - i * 2, 3 - i * 0.6, '#ffc651')
+    gem(c, px + 2, py, 5 - i, 1.3, '#ffffde')
+  }
+}
 export function engraveWake(c, x, frame, style) {
+  if (style.golden) goldWake(c, x, frame)
   const w = style.weapon
   const q = ((frame * 3) % 8) / 8
   const h = 24

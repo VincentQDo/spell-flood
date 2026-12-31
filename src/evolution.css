@@ -1,0 +1,130 @@
+body #stage #over:has(.evolution-panel) {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: visible;
+  transform: none;
+}
+body #stage #over .panel.evolution-panel {
+  display: grid;
+  grid-template-columns: 345px 1fr;
+  grid-template-rows: 105px 1fr auto 104px;
+  gap: 8px 25px;
+  width: 1220px;
+  height: 683px;
+  padding: 21px 26px 25px;
+  max-height: none;
+  transform: none;
+}
+.rod-choices {
+  grid-area: 1 / 1 / -1 / 2;
+  display: grid;
+  height: 100%;
+  grid-auto-rows: 1fr;
+  gap: 4px;
+}
+.rod-choices button {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding-left: 21px;
+  font-size: 41px;
+  border: 3px solid #404975;
+  background: linear-gradient(115deg, #252856, #0b1132);
+}
+.rod-choices .icon {
+  color: var(--tone);
+}
+.rod-choices button:is(:hover, [aria-pressed='true']) {
+  color: var(--tone);
+  background: linear-gradient(115deg, color-mix(in srgb, var(--tone) 23%, #181b44), #111438);
+  border-color: currentColor;
+  box-shadow: inset 8px 0;
+}
+.rod-intro {
+  position: relative;
+  padding-right: 100px;
+}
+#over .rod-intro h2 {
+  font-size: 60px;
+  margin-bottom: 9px;
+}
+.rod-intro span {
+  color: var(--sky);
+  font-size: 30px;
+}
+#over .rod-intro .square {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 104px;
+  height: 104px;
+}
+#over .rod-effect p {
+  margin: 0;
+  font: 500 23px/1.21 var(--body);
+  text-wrap: balance;
+}
+#over .evolution-panel .demo-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2.75fr;
+  gap: 9px;
+}
+#over .evolution-panel .demo-controls .btn {
+  width: 100%;
+  height: 104px;
+  font-size: 36px;
+  padding: 0;
+}
+.rod-guide {
+  font-size: 24px;
+  color: var(--cream);
+}
+.rod-guide div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px 0;
+}
+@media (max-aspect-ratio: 4/5) {
+  body #stage #over .panel.evolution-panel {
+    width: 676px;
+    height: 1114px;
+    padding: 24px;
+    gap: 13px;
+    transform: scale(1.8);
+    grid-template-columns: 1fr;
+    grid-template-rows: 111px 341px 1fr auto 110px;
+  }
+  .rod-choices {
+    grid-area: 2 / 1 / 3 / 2;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .rod-choices button {
+    font-size: 38px;
+    gap: 9px;
+    padding-left: 13px;
+  }
+  .rod-choices button:nth-child(5):last-child {
+    grid-column: 1/-1;
+    justify-content: center;
+  }
+  #over .rod-intro h2 {
+    font-size: 64px;
+  }
+  .rod-intro span {
+    font-size: 33px;
+  }
+  #over .rod-effect p {
+    font-size: 29px;
+  }
+  #over .rod-effect p + p {
+    margin-top: 8px;
+  }
+  #over .evolution-panel .demo-controls .btn {
+    height: 109px;
+  }
+  .rod-guide {
+    font-size: 31px;
+  }
+}

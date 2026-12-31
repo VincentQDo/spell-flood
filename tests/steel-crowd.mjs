@@ -13,6 +13,7 @@ const {
   REPEATS = '1',
   DESKTOP,
   ROTATE,
+  EVOLUTION,
   GRAPHICS = 'auto',
   SOFTWARE,
   STRICT_FPS,
@@ -68,6 +69,11 @@ async function choose(count) {
     }
     await tap('back')
   } else await tap('preset-' + PRESET)
+  if (EVOLUTION) {
+    await tap('paths')
+    await act(page.locator('[data-evolution="' + EVOLUTION + '"]'))
+    await tap('path-' + EVOLUTION)
+  }
   await tap('apply')
   await page.waitForFunction((n) => window.observed?.population === n, count)
   await page.waitForTimeout(2200)
@@ -165,6 +171,7 @@ try {
         seed: run.seed,
         hero: run.hero,
         weapon: run.weapon,
+        evolution: run.evolution,
         mythics: run.rewards?.relics,
         casts: run.casts - sample.casts,
         kills: run.kills - sample.kills,
@@ -228,6 +235,7 @@ try {
       assert.ok(row.frames && row.avgAlive && row.avgFriendly > 0 && row.cues > 0 && row.fixed)
       assert.equal(row.hero, 'hero')
       assert.equal(row.weapon, 'astrolabe')
+      if (EVOLUTION) assert.equal(row.evolution, EVOLUTION)
       if (PRESET === 'heavy') assert.equal(row.mythics.length, 3)
       assert.deepEqual(errors, [])
     }

@@ -696,3 +696,114 @@ body #stage #over .gallery-panel {
     font-size: 19px;
   }
 }
+
+/* An optional blessing decision shares the existing chest. Expanding the
+   choices replaces the card area, leaving all controls reachable by thumb. */
+.blessing {
+  grid-column: 1 / -1;
+  width: 100%;
+  color: var(--sky);
+  text-align: center;
+}
+.blessing summary,
+.current-blessing {
+  background: #1f2b58;
+  padding: 5px 8px;
+}
+.blessing summary {
+  align-content: center;
+  cursor: pointer;
+  min-height: 44px;
+  font-weight: bold;
+}
+.blessing summary:is(:focus-visible, :hover) {
+  outline: 2px solid var(--sky);
+}
+.blessing[open] summary {
+  color: var(--gold);
+}
+.blessing[open] summary span {
+  display: none;
+}
+.blessing[open] summary::after {
+  content: 'Close';
+}
+.blessing .icon {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: middle;
+}
+.bless-options {
+  display: grid;
+  gap: 6px;
+  margin-top: 5px;
+}
+.bless-options button {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 9px;
+  text-align: left;
+  color: var(--cream);
+  background: #101437;
+  border: 2px solid #3a4873;
+}
+.bless-options button:is(:focus-visible, :hover) {
+  border-color: var(--ink);
+}
+.bless-options b {
+  color: var(--ink);
+  font: 23px/1 var(--block);
+  margin-right: 9px;
+}
+.bless-options .icon {
+  color: var(--ink);
+  flex-shrink: 0;
+}
+.prize-panel:has(.blessing[open])
+  > :is(.prize-list, .forecast, .mythic-demo, .victory-actions, .prize-prompt) {
+  display: none;
+}
+.route-list .route-card {
+  max-width: 50%;
+}
+.route-card .threats {
+  justify-content: center;
+}
+@media (max-width: 630px) and (orientation: portrait), (max-aspect-ratio: 4/5) {
+  .route-list .route-card {
+    max-width: none;
+  }
+  .route-card .threats {
+    flex-direction: column;
+    width: clamp(72px, 24vw, 100px);
+  }
+}
+@media (max-height: 680px) and (orientation: portrait),
+  (max-height: 430px) and (orientation: landscape) {
+  .prize-panel:has(.blessing) > .forecast,
+  .prize-panel:has(.blessing) > .mythic-demo {
+    display: none;
+  }
+  .prize-panel:has(.blessing) .prize {
+    padding-block: 6px 9px;
+  }
+  .prize-panel:has(.blessing) .prize-details {
+    gap: 2px;
+  }
+  .bless-options {
+    gap: 3px;
+  }
+}
+
+/* The first bounty notice can still be fading when the player expands
+   the shrine picker. Leave all three alternatives unobscured. */
+#over:has(details.blessing[open]) + #toast {
+  visibility: hidden;
+}
+@media (orientation: landscape) and (max-height: 510px) {
+  .prize-panel .prize-label {
+    font: 600 12px/1.2 var(--body);
+  }
+}

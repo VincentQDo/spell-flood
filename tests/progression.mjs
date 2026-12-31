@@ -44,6 +44,10 @@ async function load(run) {
 function reward(level) {
   const run = new Campaign(52)
   run.level = level - 1
+  if (level > 10) {
+    run.awakened = true
+    run.evolution = 'starcaller'
+  }
   run.xp = xpCost(run.level)
   advance(run)
   return run
@@ -64,7 +68,7 @@ try {
   await screen('levelup')
   assert.deepEqual(
     (await tiers()).map((id) => MODS[id].rarity),
-    ['rare', 'normal', 'normal'],
+    ['rare', 'rare', 'normal'],
   )
   await load(reward(10))
   await screen('levelup')
@@ -113,7 +117,42 @@ try {
   assert.deepEqual(await tiers(), next)
   assert.equal((await get('save')).spellbook.rerolls, 2)
   await tap('learn-' + next[0])
+  await screen('evolution')
+  assert.ok((await get('save')).spellbook.gear.evolutionPending)
+  await load()
+  await screen('evolution')
+  for (const [width, height] of [
+    [320, 568],
+    [568, 320],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.waitForTimeout(200)
+    await capture('rod-' + width)
+    const sizes = await page.locator('.evolution-panel button').evaluateAll((buttons) =>
+      buttons.map((b) => {
+        const { height, width, x, y } = b.getBoundingClientRect()
+        return { height, width, x, y }
+      }),
+    )
+    assert.equal(sizes.length, 9)
+    for (const box of sizes)
+      assert.ok(
+        box.x >= 0 &&
+          box.y >= 0 &&
+          box.width >= 44 &&
+          box.height >= 44 &&
+          box.x + box.width <= width + 1 &&
+          box.y + box.height <= height + 1,
+        JSON.stringify({ width, height, box }),
+      )
+  }
+  await page.keyboard.press('Digit5')
+  await page.locator('[data-evolution=stormweaver]').tap()
+  await tap('evolve-stormweaver')
   await screen('play')
+  assert.equal((await get('save')).spellbook.gear.evolution, 'stormweaver')
   assert.equal((await get('save')).spellbook.mods[next[0]], 1)
   await tap('build')
   await screen('build')
@@ -177,6 +216,14 @@ try {
   await tap('menu')
   await tap('sandbox')
   await screen('play')
+  await tap('workshop')
+  await tap('paths')
+  await screen('paths')
+  await page.locator('[data-evolution=pyromancer]').tap()
+  await tap('path-pyromancer')
+  await tap('apply')
+  await screen('play')
+  assert.equal((await get('sandbox')).spellbook.gear.evolution, 'pyromancer')
   await tap('build')
   await tap('mods')
   await tap('modclear')
@@ -216,6 +263,7 @@ try {
   await tap('modapply')
   await screen('play')
   const before = await get('sandbox')
+  assert.equal(before.spellbook.gear.evolution, 'pyromancer')
   assert.equal(before.spellbook.mods.fork, 1)
   assert.deepEqual(before.spellbook.mods, await get('modPreset'))
   assert.equal((await get('save')).wave, 16)

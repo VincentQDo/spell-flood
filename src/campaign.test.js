@@ -1,3 +1,4 @@
+import { legacyRules } from '../tests/legacy-rules.mjs'
 import { settle } from '../tests/campaign-policy.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -48,7 +49,8 @@ test('every legacy selection starts as Orin on the world map, moves beyond the o
 })
 
 test('tracking, site rewards, a travelling pulse and wave clocks survive saves and Endless', () => {
-  let run = new Campaign()
+  let run = Campaign.loadCampaign(legacyRules(save(new Campaign())))
+  assert.equal(run.rules, 0)
   run.wave = run.rewards.claimed = run.finalWave - 1
   run.startWave()
   run.time = run.elapsed = run.duration
@@ -236,7 +238,7 @@ test('a living boss blocks timeout on prior 2.8 and 2.9 routes, including multi-
     [15, 20],
   ]) {
     const old = save(new Campaign())
-    delete old.objective
+    delete legacyRules(old).objective
     if (final === 9) delete old.finalWave
     const run = Campaign.loadCampaign(old)
     assert.equal(run.killGoal, 0)
@@ -270,4 +272,34 @@ test('death still wins on the last tick of an ordinary wave', () => {
   run.step(dt)
   assert.equal(run.status, 'dead')
   assert.equal(run.score, 0)
+})
+
+test('Endless attack storms cap cosmetic events without losing damage, warnings or boss rewards', () => {
+  const run = new Campaign(777)
+  run.wave = 39
+  run.startWave()
+  const { x, y } = run.player
+  run.view = { x: x - 200, y: y - 200, w: 400, h: 400 }
+  const brute = run.spawn('brute', x + 80, y)
+  brute.hp = brute.maxHp = 10000
+  for (let i = 0; i < 500; i++) run.damage(brute, 2, '#fff')
+  run.damage(brute, 9, '#fff', { art: 'frost', parry: true, vx: 1, vy: 0 })
+  assert.equal(brute.hp, 8991)
+  assert.equal(run.log.damage, 1009)
+  const contacts = run.events.filter((e) => e.type === 'hit')
+  assert.equal(contacts.length, 22)
+  assert.equal(contacts.at(-1).reflected, true)
+  for (let i = 0; i < 50; i++) run.damage(run.spawn('wisp', x + 90, y), 100000, '#fff')
+  run.emit('warn', brute, { kind: 'line' })
+  const king = run.spawn('king', x + 100, y)
+  run.damage(king, 1000000, '#fff')
+  assert.equal(run.kills, 51)
+  assert.equal(run.events.filter((e) => e.type === 'death').length, 37)
+  assert.ok(run.events.some((e) => e.type === 'warn' && e.kind === 'line'))
+  assert.ok(run.events.some((e) => e.type === 'death' && e.enemy === 'king'))
+  assert.equal(run.events.filter((e) => e.type === 'bounty').length, 1)
+  run.events.length = 0
+  run.step(dt)
+  run.damage(brute, 5, '#fff')
+  assert.ok(run.events.some((e) => e.type === 'hit'))
 })
