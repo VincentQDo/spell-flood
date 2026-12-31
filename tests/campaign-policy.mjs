@@ -26,7 +26,7 @@ const defense =
 const offense =
   'haste power crit precision comet gate crown light path halo magnify velocity'.split(' ')
 
-export function settle(run, policy = 'defense', endless = false) {
+export function settle(run, policy = 'defense', endless = false, route) {
   const decisions = []
   const previous = run.wave
   while (run.status === 'reward') {
@@ -35,7 +35,7 @@ export function settle(run, policy = 'defense', endless = false) {
     assert.ok(offer && offer.kind !== 'legacy', 'Fresh campaign must have a real reward')
     const { kind, choices, wave } = offer
     assert.equal(wave, previous)
-    const list = policy === 'defense' ? defense : offense
+    const list = kind === 'route' ? [route] : policy === 'defense' ? defense : offense
     const id =
       kind === 'victory'
         ? endless
