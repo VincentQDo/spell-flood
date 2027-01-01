@@ -423,27 +423,36 @@ function graphicsStatus() {
 // here can explain a ceiling in combat, but cannot identify a power setting.
 function sampleBrowserFPS(label) {
   if (!label) return
-  let start = performance.now() + 350
-  let first,
+  let start,
+    first,
+    previous,
     frames = 0
   function sample(now) {
     if (!label.isConnected) return
     // Let the dialog settle and discard interrupted samples on tab changes.
-    if (document.hidden || now - start > 2000) {
+    if (start === undefined || document.hidden || now - start > 2000) {
       start = now + 350
-      first = undefined
+      first = previous = undefined
       frames = 0
     } else if (now >= start) {
       if (first === undefined) first = now
       else frames++
       if (now - first >= 1000) {
         const fps = Math.round((1000 * frames) / (now - first))
-        const battle = Number.isFinite(run?.fps) ? ' · Combat ' + run.fps + ' FPS' : ''
-        label.textContent = 'Browser ' + fps + ' FPS' + battle
-        if (fps <= 32 && touch)
-          $('graphics-hint').textContent = 'Check Low Power Mode or battery saver.'
-        fitDialog()
-        return
+        // Opening Settings during startup can overlap asset decoding.
+        // Verify a low reading in a second window before giving advice.
+        if (fps < 55 && previous === undefined) {
+          previous = fps
+          start = first = now
+          frames = 0
+        } else {
+          const battle = Number.isFinite(run?.fps) ? ' · Combat ' + run.fps + ' FPS' : ''
+          label.textContent = 'Browser ' + fps + ' FPS' + battle
+          if (fps <= 32 && previous <= 32 && touch)
+            $('graphics-hint').textContent = 'Check Low Power Mode or battery saver.'
+          fitDialog()
+          return
+        }
       }
     }
     requestAnimationFrame(sample)

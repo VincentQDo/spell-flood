@@ -98,6 +98,19 @@ try {
   )
   await tap('opt-showFPS')
   assert.equal(await page.locator('#browser-fps').count(), 0)
+  // Verify a low reading twice. Slow startup alone should not trigger advice.
+  await page.evaluate(() => {
+    const pattern = [...Array(45).fill(1000 / 30), ...Array(120).fill(1000 / 60)]
+    window.replay = { pattern, index: 0, draws: 0 }
+  })
+  await tap('opt-showFPS')
+  await page.waitForFunction(() =>
+    document.getElementById('browser-fps')?.textContent.startsWith('Browser '),
+  )
+  const reading = await page.locator('#browser-fps').textContent()
+  assert.ok(parseInt(reading.split(' ')[1], 10) > 50, reading)
+  assert.doesNotMatch(await page.locator('#graphics-hint').textContent(), /Low Power Mode/)
+  await tap('opt-showFPS')
   // A browser ceiling should be visible even with combat paused.
   await page.evaluate(() => {
     window.replay = { pattern: [1000 / 30], index: 0, draws: 0 }
