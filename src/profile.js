@@ -56,7 +56,7 @@ export function summarize(run, previous = run.result) {
     seed,
     difficulty,
     pacts: [...run.pacts].sort(),
-    version: '2.11.0',
+    version: '2.11.1',
     rules: run.rules || 0,
     finalWave,
     wave,
