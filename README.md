@@ -316,7 +316,9 @@ Visit all four outer shrines, then return to the Moonwell. Each outer shrine hea
 
 ## Graphics and sound
 
-**Auto** tries hardware WebGL 2 and can adapt Canvas resolution and effects under load. **GPU** requests WebGL 2 with a 1080p pixel budget. **Full** uses Canvas with a 720p budget. **Fast** reduces effects and resolution. Enable **Settings → Show FPS** to check the active renderer and frame rate.
+**Auto** targets 60 FPS. On phones it uses hardware WebGL 2 when available, with a 540–720p pixel budget. **GPU** requests full effects with a 1080p budget. **Full** uses Canvas with a 720p budget. **Fast** reduces effects and uses a 540p budget, keeping hardware WebGL 2 on phones that support it. All four show the same area of the map.
+
+If the game seems stuck at 30 FPS, turn on **Settings → Show FPS**. Wait about two seconds for **Browser** to show the animation rate in the menu. Play for a few seconds, then pause and reopen Settings to compare it with **Combat**, the most recent second of play. The game measures both locally. If both are near 30, try turning off Low Power Mode under **Settings → Battery** on iPhone, then reopen the game and measure again. Safari controls how often it offers a frame. If Browser is near 60 and Combat is much lower, try **Fast**. The in-game counter shows the active renderer and resolution.
 
 The simulation runs at 60 ticks per second. The rendering goal is 60 FPS with 100–200 visible enemies, with 500 as a stress test. The shared cloud machine fell short using software Canvas. **Physical phone and hardware GPU verification remains open.** [Read the measurements and reproduce the checks](tests/orin/scale-and-load.md).
 
@@ -368,6 +370,8 @@ Use Node.js 22.12+ or 24 and npm. Run `npm ci`, then `npm run dev` for Vite with
 | `npm run test:rod` | Compare the starter with Fork, Haste and Power against several targets. |
 | `npm run test:bosses` | Verify boss warnings, phase changes, hit geometry and checkpoint continuity. |
 | `npm run test:pursuit` | Check the first crab hint, touch Starfall and a saved suppression effect against a running local build. |
+| `node tests/mobile-cadence.mjs` | Replay uneven, 30 Hz and 120 Hz browser timing against a running build. Check the Settings readout and battery hint. |
+| `node tests/mobile-render.mjs` | Check mobile Auto, Fast, rotation and photo export on Canvas and software WebGL against a running build. |
 | `node tests/hunt-mobile.mjs` | Check touch collisions, Ricochet, boss tracking and save continuity against a running build. |
 | `node tests/hunt-balance.mjs 2100 40` | Replay 40 seeded phone campaigns and print one JSON record per run. |
 | `npm run test:pressure` | Simulate Campaign runs with different movement policies. |

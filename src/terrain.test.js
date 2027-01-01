@@ -24,6 +24,34 @@ test('gate faces catch a sweep from either side, including an oversized bolt at 
   for (const { x, y } of shrines) assert.equal(solid(x, y, 55), false)
 })
 
+test('long wall sweeps include edge bins and clearance across a cell boundary', () => {
+  for (const [x, y, tx, ty, r, expected] of [
+    [50, 1250, 50, 1910, 0, 1836],
+    [8120, 800, 8120, 100, 0, 336],
+    [4750, 700, 4750, 0, 0, 208],
+    [7300, 5400, 7300, 6144, 0, 5948],
+    [8050, 50, 8050, 253, 35, 229],
+  ]) {
+    const hit = wallHit(x, y, tx, ty, r)
+    assert.ok(hit)
+    assert.ok(Math.abs(y + (ty - y) * hit.t - expected) < 1e-8)
+  }
+  assert.equal(wallHit(8050, 50, 8050, 253, 33), null)
+})
+
+test('a shared detour updates when the player shifts within a blocked tile or changes radius', () => {
+  const scout = { x: 4096, y: 2100, r: 13 }
+  function direction(x, y, r) {
+    assert.ok(detour(scout, { x, y, r }))
+    return Math.sign(scout.dy)
+  }
+  assert.equal(direction(4320, 2400, 13), -1)
+  assert.equal(direction(4330, 2400, 13), 1)
+  assert.equal(direction(4300, 2435, 13), -1)
+  assert.equal(direction(4300, 2435, 28), 1)
+  assert.equal(direction(4300, 2435, 13), -1)
+})
+
 test('Orin stops, dashes along the gate, and walks beyond the corner in both modes', () => {
   for (const run of [new Campaign(), new Wildlands({ resuming: true })]) {
     const p = run.player

@@ -147,7 +147,7 @@ const settings = {
   ...audioPreferences(savedSettings, touch),
 }
 const graphicsModes = {
-  auto: ['Auto', 'Uses hardware WebGL 2 or adapts Canvas to target 60 FPS.'],
+  auto: ['Auto', 'Adjusts effects and detail to target 60 FPS.'],
   gpu: ['GPU', 'WebGL 2 with full effects and a 1080p pixel budget.'],
   full: ['Full', 'Canvas with full effects and a 720p pixel budget.'],
   fast: ['Fast', 'Reduces effects and resolution to save power.'],
@@ -401,11 +401,15 @@ function saveSettings() {
   nav()
 }
 function graphicsStatus() {
-  if (settings.graphics === 'fast') return 'Low power · Adaptive Canvas'
   if (settings.graphics === 'full') return 'Full detail · Canvas'
   if (!engine) return 'Checking WebGL 2 support…'
+  const hardware = engine.gpuAvailable && engine.gpuHardware
+  if (settings.graphics === 'fast')
+    return engine.mobile && hardware
+      ? 'WebGL 2 · 540p equivalent · 1080p photos'
+      : 'Canvas · 540p equivalent · 720p photos'
   if (engine.mobile && settings.graphics === 'auto')
-    return engine.gpuHardware
+    return hardware
       ? 'WebGL 2 · Adaptive 540–720p equivalent · 1080p photos'
       : 'Canvas · Adaptive 540–720p equivalent · 720p photos'
   if (!engine.gpuAvailable) return 'WebGL 2 unavailable · Using adaptive Canvas'
@@ -414,6 +418,39 @@ function graphicsStatus() {
     ? 'Software WebGL 2 · 1080p may run slowly'
     : 'Adaptive Canvas · Only software WebGL 2 is available'
 }
+
+// Sample the browser directly while the game loop sleeps. A low reading
+// here can explain a ceiling in combat, but cannot identify a power setting.
+function sampleBrowserFPS(label) {
+  if (!label) return
+  let start = performance.now() + 350
+  let first,
+    frames = 0
+  function sample(now) {
+    if (!label.isConnected) return
+    // Let the dialog settle and discard interrupted samples on tab changes.
+    if (document.hidden || now - start > 2000) {
+      start = now + 350
+      first = undefined
+      frames = 0
+    } else if (now >= start) {
+      if (first === undefined) first = now
+      else frames++
+      if (now - first >= 1000) {
+        const fps = Math.round((1000 * frames) / (now - first))
+        const battle = Number.isFinite(run?.fps) ? ' · Combat ' + run.fps + ' FPS' : ''
+        label.textContent = 'Browser ' + fps + ' FPS' + battle
+        if (fps <= 32 && touch)
+          $('graphics-hint').textContent = 'Check Low Power Mode or battery saver.'
+        fitDialog()
+        return
+      }
+    }
+    requestAnimationFrame(sample)
+  }
+  requestAnimationFrame(sample)
+}
+
 function settingsMenu() {
   const level = [
     'Seven hearts, slower foes and longer warnings.',
@@ -443,12 +480,14 @@ function settingsMenu() {
       <div class="row tabs" role="group" aria-label="Graphics quality" aria-describedby="graphics-hint graphics-status">${graphics}</div>
       ${toggle('showFPS', 'Show FPS')}</div>
       <div aria-live="polite"><p id="graphics-hint">${graphicsModes[settings.graphics][1]}</p>
-      <span id="graphics-status">${graphicsStatus()}</span></div>
+      <span id="graphics-status">${graphicsStatus()}</span>
+      ${settings.showFPS ? '<span id="browser-fps">Measuring browser FPS…</span>' : ''}</div>
     </div>
     <div class="col fill difficulty-options"><div class="eyebrow">New run difficulty</div><div class="row tabs">${difficulty.map((d) => `<button class="tab ${settings.difficulty === d ? 'selected' : ''}" data-do="level-${d}">${modes[d]}</button>`).join('')}</div>
     <p>${level[difficulty.indexOf(settings.difficulty)]}</p></div>
     <div class="row settings-links">${btn('device', 'Saves')}${btn('controls', 'Controls')}${btn('credits', 'Credits')}${btn('back', 'Done', 'check', 'gold')}</div>`,
   )
+  if (settings.showFPS) sampleBrowserFPS($('browser-fps'))
 }
 let fromSettings = false,
   pendingImport
@@ -2457,11 +2496,10 @@ function sandboxResult() {
 
 function saveFrame() {
   if (screen !== 'photo') return
-  const canvas = engine.outputCanvas
   const label = presetName(run.mods).replaceAll(' ', '-')
   const frame = Math.round(run.elapsed * 60)
   // The world is independent of the DOM toolbar, so only the arena is exported.
-  canvas.toBlob((blob) => {
+  engine.capturePhoto((blob) => {
     if (!blob) return toast('Could not save this frame.')
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -2469,7 +2507,7 @@ function saveFrame() {
     link.href = url
     link.click()
     setTimeout(() => URL.revokeObjectURL(url), 5000)
-  }, 'image/png')
+  })
 }
 
 // Pact edits stay in a separate draft until the player confirms them.

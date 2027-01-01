@@ -6,6 +6,33 @@ import { camera, scales } from './worldArt.js'
 
 for (const rounded of [false, true]) {
   const precision = rounded ? 'whole-millisecond' : 'precise'
+  test(`uneven 120 Hz refreshes averaging 60 Hz keep drawing with ${precision} timestamps`, () => {
+    for (const pattern of [
+      [1, 3],
+      [3, 1],
+      [1, 2, 3, 2],
+      [1, 1, 2, 4],
+    ]) {
+      const cadence = new MobileCadence()
+      cadence.advance(0)
+      let ticks = 0,
+        previous = 0,
+        draws = 0,
+        elapsed = 0
+      for (let i = 0; i < 600; i++) {
+        ticks += pattern[i % pattern.length]
+        const time = (ticks * 1000) / 120
+        const now = rounded ? Math.round(time) : time
+        const dt = cadence.advance(now - previous)
+        previous = now
+        if (dt === null) continue
+        draws++
+        elapsed += dt
+      }
+      assert.ok(draws >= 599, `${pattern} delivered ${draws} of 600 frames`)
+      assert.ok(Math.abs(elapsed - 10000) < 1e-6)
+    }
+  })
   test(`touch rendering targets 60 and delivers all elapsed time with ${precision} timestamps`, () => {
     for (const hz of [30, 45, 60, 72, 90, 120, 144]) {
       const cadence = new MobileCadence()
@@ -27,6 +54,17 @@ for (const rounded of [false, true]) {
     }
   })
 }
+
+test('refresh changes cannot build up a backlog or freeze the next input', () => {
+  for (const delta of [16, 1000 / 30]) {
+    const cadence = new MobileCadence()
+    cadence.advance(0)
+    for (let i = 0; i < 1200; i++) assert.equal(cadence.advance(delta), delta)
+    let draws = 0
+    for (let i = 0; i < 120; i++) if (cadence.advance(1000 / 120) !== null) draws++
+    assert.ok(draws >= 59 && draws <= 62, `120 Hz after ${delta} ms produced ${draws} frames`)
+  }
+})
 
 test('60 Hz jitter and isolated short frames never cost a draw', () => {
   const cadence = new MobileCadence()

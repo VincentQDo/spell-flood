@@ -237,6 +237,27 @@ export class GLPaint extends GLBatch {
   }
   ring(t, fill) {
     const { centerX: x, centerY: y, radiusX: rx, radiusY: ry, arcSize: span } = this
+    // A pack flashing on hit can need hundreds of foot shadows. One masked
+    // quad each avoids streaming a triangle fan for every small ellipse.
+    // Keep the perimeter strips for hollow rings and the mesh for arcs.
+    if (fill && span === TAU && Math.max(rx, ry) <= 64) {
+      this.rect(
+        x - rx,
+        y - ry,
+        2 * rx,
+        2 * ry,
+        -1,
+        -1,
+        2,
+        2,
+        t[0],
+        t[1],
+        t[2],
+        t[3] * this.globalAlpha,
+        -4,
+      )
+      return
+    }
     const half = fill ? 0 : this.lineWidth * 0.5
     const outerX = rx + half,
       outerY = ry + half

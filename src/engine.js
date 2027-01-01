@@ -355,9 +355,16 @@ class Arena extends Phaser.Scene {
   get outputCanvas() {
     return this.gpuActive ? this.device.canvas : this.game.canvas
   }
+  capturePhoto(callback) {
+    // Mobile WebGL only keeps pixels until the browser composites the frame.
+    // Repaint the frozen pose in the same task as the readback, without a tick.
+    if (this.mobile && this.gpuActive) this.renderBattle(this.game.context)
+    this.outputCanvas.toBlob(callback, 'image/png')
+  }
   selectRenderer() {
     const mode = this.api.settings.graphics ?? 'auto'
-    let enabled = this.gpuAvailable && (mode === 'gpu' || (mode === 'auto' && this.gpuHardware))
+    const useHardware = mode === 'auto' || (this.mobile && mode === 'fast')
+    let enabled = this.gpuAvailable && (mode === 'gpu' || (useHardware && this.gpuHardware))
     if (enabled && !this.gpu) {
       try {
         this.gpu = new GLPaint(this.device.gl)
@@ -856,7 +863,7 @@ class Arena extends Phaser.Scene {
     if (!playing) this.pacing.pause()
     else if (!this.run.photo) {
       let pacingMode = mode === 'gpu' ? 'auto' : mode
-      if (!adaptive && this.gpuActive) pacingMode = 'full'
+      if (!adaptive && this.gpuActive && mode !== 'fast') pacingMode = 'full'
       const fps = this.game.awaitingInput
         ? undefined
         : this.pacing.frame(performance.now(), pacingMode)
@@ -867,8 +874,10 @@ class Arena extends Phaser.Scene {
     if (this.gpuActive) {
       // Reduce pixel count before trimming secondary effects.
       const auto = adaptive && !this.run.photo
-      this.fast = auto && this.pacing.compact
-      this.gpu.resize(auto ? (this.pacing.fast ? reducedScale : 1) : 1.5, this.frame)
+      const fast = mode === 'fast' && !this.run.photo
+      this.fast = fast || (auto && this.pacing.compact)
+      const scale = fast || (auto && this.pacing.fast) ? reducedScale : auto ? 1 : 1.5
+      this.gpu.resize(scale, this.frame)
     } else {
       const lighter = !this.run.photo && (adaptive || mode !== 'full')
       this.fast = !!lighter && this.pacing.fast
@@ -1100,7 +1109,7 @@ class Arena extends Phaser.Scene {
     const activeSkill = paintActiveSkill(c, run, hero, calm)
     for (const f of this.heroFx) paintSkill(c, f, calm, activeSkill)
     if (run.shots.some((s) => s.orbitTime > 0)) corona(c, hero.x, hero.y, t, 1, calm)
-    drawTrails(c, this.trails, calm, this.dense, this.fast)
+    drawTrails(c, this.trails, calm, this.dense, this.fast, run.view)
     ellipse(c, hero.x, hero.y + 28, 19, 7, '#08092199')
     const warnings = run.photo ? null : run.warnings
     if (fast) this.batch.foreground(this, c, run, t, feet)
@@ -1231,7 +1240,8 @@ class Arena extends Phaser.Scene {
       }
     c.globalAlpha = 1
     // Hostile ammunition stays readable, even under an entire Nova.
-    for (const s of run.shots) if (s.hostile) drawShot(c, s, this.bolts, t, calm, glow)
+    for (const s of run.shots)
+      if (s.hostile && inView(run.view, s.x, s.y, 64)) drawShot(c, s, this.bolts, t, calm, glow)
     guideHero(c, run, t, calm, hero)
     if (!run.photo && (this.red || p.hp === 1)) {
       c.setTransform(output, 0, 0, output, 0, 0)

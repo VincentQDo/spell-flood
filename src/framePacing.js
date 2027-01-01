@@ -26,15 +26,19 @@ export class MobileCadence {
     // A 60 Hz panel can deliver 14, 19, 17 ms. Dropping every short
     // callback turns that into 40 FPS. Look for consistently faster
     // refreshes before throttling, without banking time through stalls.
-    this.interval = Math.min(frameMS, this.interval * 0.75 + delta * 0.25)
+    const stalled = delta > budget * 3
+    this.interval = stalled ? frameMS : this.interval * 0.75 + delta * 0.25
     const throttle = idle || this.interval < 15
     // Some mobile browsers expose whole-millisecond timestamps. Two
     // 120 Hz callbacks can add up to 16 ms and should still draw on time.
     if (throttle && this.credit < budget - 1) return null
-    // Never try to repay a backlog from a stall with a burst of draws.
+    // A 120 Hz panel can alternate an 8 ms refresh and a 25 ms gap.
+    // Carry the surplus into the next short refresh, even when two callbacks
+    // together span 33 ms. Discard any backlog from a single long stall.
     const elapsed = this.elapsed
-    this.credit =
-      elapsed >= 2 * budget || (!throttle && elapsed === delta) ? 0 : this.credit - budget
+    // Limit both accumulated time and debt. An unthrottled 16 ms clock
+    // must not build up debt that freezes rendering on a switch to 120 Hz.
+    this.credit = stalled ? 0 : Math.max(-1, Math.min(budget, this.credit - budget))
     this.elapsed = 0
     return elapsed
   }
