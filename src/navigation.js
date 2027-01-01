@@ -11,9 +11,13 @@ const xAt = (i) => ((i % WIDTH) + 0.5) * SIZE
 const yAt = (i) => (Math.floor(i / WIDTH) + 0.5) * SIZE
 const index = (x, y) => Math.floor(y / SIZE) * WIDTH + Math.floor(x / SIZE)
 const links = new Uint8Array(COUNT)
-const next = new Int32Array(COUNT)
-const queue = new Int32Array(COUNT)
+// The current map has 21,888 cells. Leave room for the -1 sentinel.
+const CellArray = COUNT <= 32768 ? Int16Array : Int32Array
+const next = new CellArray(COUNT)
+const queue = new CellArray(COUNT)
 const offsets = [1, -1, WIDTH, -WIDTH, WIDTH + 1, WIDTH - 1, 1 - WIDTH, -1 - WIDTH]
+const [east, west, south, north, southeast, southwest, northeast, northwest] = offsets
+let lastX, lastY, lastRadius, lastTarget
 let goal = -1,
   head = 0,
   length = 0
@@ -62,9 +66,23 @@ function nearby(p) {
   return -1
 }
 
+function visit(cell, neighbor) {
+  if (next[neighbor] >= 0) return
+  next[neighbor] = cell
+  queue[length++] = neighbor
+}
+
 function route(e, p) {
   if (goal < 0) prepare()
-  const target = nearby(p)
+  // Hundreds of enemies can share this lookup. A blocked tile needs the
+  // exact position and clearance to choose a reachable neighboring tile.
+  if (lastX !== p.x || lastY !== p.y || lastRadius !== p.r) {
+    lastX = p.x
+    lastY = p.y
+    lastRadius = p.r
+    lastTarget = nearby(p)
+  }
+  const target = lastTarget
   if (target < 0) return false
   if (target !== goal) {
     goal = target
@@ -80,13 +98,16 @@ function route(e, p) {
   while (next[n] < 0 && head < length) {
     const cell = queue[head++],
       mask = links[cell]
-    for (let i = 0; i < 8; i++) {
-      if (!(mask & (1 << i))) continue
-      const neighbor = cell + offsets[i]
-      if (next[neighbor] >= 0) continue
-      next[neighbor] = cell
-      queue[length++] = neighbor
-    }
+    // This loop expands thousands of cells when Orin crosses a tile.
+    // Keep the exact order used by prepare() to break equal-distance ties.
+    if (mask & 1) visit(cell, cell + east)
+    if (mask & 2) visit(cell, cell + west)
+    if (mask & 4) visit(cell, cell + south)
+    if (mask & 8) visit(cell, cell + north)
+    if (mask & 16) visit(cell, cell + southeast)
+    if (mask & 32) visit(cell, cell + southwest)
+    if (mask & 64) visit(cell, cell + northeast)
+    if (mask & 128) visit(cell, cell + northwest)
   }
   if (next[n] < 0) return false
   for (let i = 0; i < 4 && n !== goal; i++) {

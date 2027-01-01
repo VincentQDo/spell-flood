@@ -96,7 +96,7 @@ try {
   // The 2.7 game may rewrite viewport dimensions to this phone on resume.
   const before = { ...initial, save: await save() }
   assert.equal(before.save.hero, 'knightess')
-  await switchBuild(candidate, 'v2.11.0')
+  await switchBuild(candidate, 'v2.11.1')
   await screen('migration')
   const [download] = await Promise.all([page.waitForEvent('download'), tap('original')])
   const backup = await readFile(await download.path())

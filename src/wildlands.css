@@ -382,6 +382,11 @@ body[data-screen='settings'] #over .play-options {
   font: 21px/1.1 var(--block);
   color: #9fffd0;
 }
+#browser-fps {
+  display: block;
+  font: 22px/1.1 var(--block);
+  color: #ffdf9d;
+}
 .world-options:has([data-do='graphics-gpu'].selected) #graphics-status {
   color: #ffdf9d;
 }

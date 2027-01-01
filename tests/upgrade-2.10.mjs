@@ -184,7 +184,7 @@ try {
   assert.equal(await second.locator('#version span').textContent(), 'v2.10.0')
   await context.setOffline(false)
   console.log('Survived failed asset and offline cold launch with two tabs')
-  await promote(candidate, '2.11.0', second)
+  await promote(candidate, '2.11.1', second)
   assert.equal(await read('profile'), null)
   assert.deepEqual(await read('sandbox'), fixtures.sandbox)
   await context.setOffline(true)

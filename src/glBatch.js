@@ -39,6 +39,7 @@ void main() {
   if (page >= 0.) texel = texture(atlas, vec3(uv / 2048.0, page));
   else if (page == -1.) texel = vec4(1.);
   else if (page == -2.) texel = texture(ground, uv);
+  else if (page == -4.) texel = vec4(step(dot(uv, uv), 1.));
   else {
     float a = clamp((length(uv) - 276.) / 196., 0., 1.);
     texel = vec4(vec3(1., .125, .251) * a, a);
@@ -92,7 +93,9 @@ export function probeGL(mobile = false) {
     alpha: false,
     depth: false,
     stencil: false,
-    preserveDrawingBuffer: true,
+    // The opaque terrain covers every pixel. Mobile photos redraw on demand
+    // so the browser can discard the back buffer after compositing a frame.
+    preserveDrawingBuffer: !mobile,
     powerPreference: mobile ? 'default' : 'high-performance',
   })
   if (!gl) return null

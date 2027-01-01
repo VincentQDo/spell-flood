@@ -396,6 +396,22 @@ test('denied storage, stale tabs, quota errors and process death never leave hal
   assert.equal(session(limited.storage).records.normal.wins, 1)
 })
 
+test('2.11.1 preserves the recorded version of earlier runs during restore and export', () => {
+  const d = session()
+  d.save(win())
+  const backup = d.store.backup()
+  backup.saves.profile.history[0].version = '2.11.0'
+  const fresh = session()
+  fresh.store.replace(decode(backup))
+  const restored = session(fresh.storage)
+  const loss = new Campaign(447)
+  loss.status = 'dead'
+  restored.save(loss)
+  const { history } = decode(restored.store.backup()).profile
+  assert.deepEqual(history.map((row) => row.version), ['2.11.1', '2.11.0'])
+  assert.deepEqual(history[1], backup.saves.profile.history[0])
+})
+
 test('reject imported markup, invalid choices, forged watermarks, active builds and duplicate rows', () => {
   const d = session()
   d.save(win())

@@ -1,4 +1,5 @@
 import { ELITES, WARD_RADIUS, wardState } from './mobs.js'
+import { outside } from './arrivals.js'
 import { bodyHalf } from './bodyScale.js'
 import { paintImpact } from './combatFx.js'
 
@@ -140,10 +141,15 @@ function burst(c, key, p) {
     }
   }
 }
-function stamp(c, art, x, y, r, alpha) {
+function stamp(c, key, frame, x, y, r, alpha, view) {
   const half = Math.round((r * 72) / 55)
+  x = Math.round(x)
+  y = Math.round(y)
+  // The art extends past the damage radius. Cull the full sprite before
+  // requesting its tile so distant fields never bake new frames.
+  if (view && outside(view, x, y, half)) return
   c.globalAlpha = alpha
-  c.drawImage(art, Math.round(x) - half, Math.round(y) - half, 2 * half, 2 * half)
+  c.drawImage(tile(key, frame), x - half, y - half, 2 * half, 2 * half)
 }
 export function warmElements(frame, cache) {
   const prime = (kind) => {
@@ -165,11 +171,11 @@ export function paintFields(c, run, t, calm) {
   let i = 0
   for (const f of run.pools) {
     const frame = calm ? 0 : Math.floor(t * 16 + 5 * i++) % 16
-    stamp(c, tile('pool', frame), f.x, f.y, f.r, Math.min(0.9, f.life * 2))
+    stamp(c, 'pool', frame, f.x, f.y, f.r, Math.min(0.9, f.life * 2), run.view)
   }
   for (const e of run.grid?.warders ?? run.enemies) {
     if (wardState(e) !== 'active') continue
-    stamp(c, tile('ward', 0), e.x, e.y, WARD_RADIUS, 0.92)
+    stamp(c, 'ward', 0, e.x, e.y, WARD_RADIUS, 0.92, run.view)
   }
   c.globalAlpha = 1
 }
@@ -207,8 +213,10 @@ export function paintWardBadges(c, run) {
   for (const e of run.grid?.warders ?? run.enemies) {
     const state = wardState(e)
     if (!state) continue
+    const x = Math.round(e.x)
     const y = Math.round(e.y - bodyHalf(e)) - (e.elite ? 56 : 47)
-    c.drawImage(shieldIcon(state), Math.round(e.x) - 16, y, 32, 32)
+    if (run.view && outside(run.view, x, y + 16, 16)) continue
+    c.drawImage(shieldIcon(state), x - 16, y, 32, 32)
   }
 }
 
@@ -218,7 +226,7 @@ export function paintElements(c, batch, calm, dense) {
     const opacity = (1 - p * p) * (calm ? 0.4 : dense && !f.reaction ? 0.65 : 0.87)
     c.globalAlpha = opacity
     if (paintImpact(c, f.reaction || f.rune || f.type, f, calm)) continue
-    stamp(c, tile(f.reaction || f.rune || 'toxin', Math.floor(p * 14)), f.x, f.y, f.r, opacity)
+    stamp(c, f.reaction || f.rune || 'toxin', Math.floor(p * 14), f.x, f.y, f.r, opacity)
   }
   c.globalAlpha = 1
 }

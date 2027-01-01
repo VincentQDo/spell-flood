@@ -266,7 +266,24 @@ function ribbon(c, pts, width, offset, shade, opacity) {
   else c.fill()
 }
 
-export function drawTrails(c, live, calm, dense = false, fast = false) {
+// Only skip a trail if every sample is beyond the same edge. A bolt can
+// cross the view in one step or bounce back out through its entry edge.
+function outsideTrail(pts, left, right, top, bottom) {
+  let edges = 15
+  for (let i = pts.length - 1; i >= 0; i--) {
+    const { x, y } = pts[i]
+    edges &= (x < left ? 1 : x > right ? 2 : 0) | (y < top ? 4 : y > bottom ? 8 : 0)
+    if (!edges) return false
+  }
+  return true
+}
+
+export function drawTrails(c, live, calm, dense = false, fast = false, view) {
+  // Leave room for the widest ribbons, edge sparks and stroke joins.
+  const left = view && view.x - 48
+  const right = view && view.x + view.w + 48
+  const top = view && view.y - 48
+  const bottom = view && view.y + view.h + 48
   c.save()
   for (const trail of live.values()) {
     const { points: pts, r, id, life, school, hostile, color, second } = trail
@@ -283,6 +300,7 @@ export function drawTrails(c, live, calm, dense = false, fast = false) {
       const dot = ax * bx + ay * by
       if (dot >= 0 && Math.abs(ax * by - ay * bx) <= dot * 0.08) continue
     }
+    if (view && outsideTrail(pts, left, right, top, bottom)) continue
     if (trail.hasWake || (fast && !hostile)) {
       const a = pts[0],
         b = pts[n - 1]

@@ -100,7 +100,7 @@ function attempt(data) {
     elapsed,
     endless,
     receipt: receipt(data.receipt),
-    version: oneOf(data.version, ['2.11.0']),
+    version: oneOf(data.version, ['2.11.0', '2.11.1']),
     won,
     first,
     high: bool(data.high),

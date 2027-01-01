@@ -1,4 +1,4 @@
-# Spell Flood 2.11.0 · Legacy of the Moonwell
+# Spell Flood 2.11.1 · Legacy of the Moonwell
 
 [Play Spell Flood](https://spell-flood.vercel.app/) · [Install on a phone](#install-and-play-on-a-phone) · [Deploy from Forgejo](HOSTING.md#deploy-on-vercel)
 
@@ -57,7 +57,7 @@ Open the hosted game over HTTPS. On the title screen, **Offline ready** means th
 - **Android** — In Chrome, use **Install app** or **Add to Home screen**. The game also offers **Settings → Saves → Install game** when the browser supplies an installation prompt.
 - **Fullscreen** — The battlefield adapts to the available phone viewport in portrait and landscape. The mobile camera follows your hero, and controls account for cutouts and the home indicator. Use the fullscreen button where supported. Launching the installed app from the home screen also removes the browser toolbar. The operating system controls any remaining system bars.
 - **Touch** — Drag anywhere away from buttons with one thumb. Use the other to dash or cast your skill. Switching apps pauses combat.
-- **Offline repairs and updates** — If a download is incomplete, tap the status below the title menu and choose **Retry download** while connected. To upgrade, stay online until the badge says **Update ready**. Close every Spell Flood tab and the installed copy. Reopen the game and check for **v2.11.0** and **Offline ready**. If the old version still appears, let the download finish before closing and reopening again.
+- **Offline repairs and updates** — If a download is incomplete, tap the status below the title menu and choose **Retry download** while connected. To upgrade, stay online until the badge says **Update ready**. Close every Spell Flood tab and the installed copy. Reopen the game and check for **v2.11.1** and **Offline ready**. If the old version still appears, let the download finish before closing and reopening again.
 
 The service worker caches the code, art, fonts, music and sound effects in Cache Storage. Saves use localStorage. Some phones give the installed app a separate storage area. Before installing, export a backup in **Settings → Saves**, then import it from the installed game's title screen if needed.
 
@@ -316,7 +316,9 @@ Visit all four outer shrines, then return to the Moonwell. Each outer shrine hea
 
 ## Graphics and sound
 
-**Auto** tries hardware WebGL 2 and can adapt Canvas resolution and effects under load. **GPU** requests WebGL 2 with a 1080p pixel budget. **Full** uses Canvas with a 720p budget. **Fast** reduces effects and resolution. Enable **Settings → Show FPS** to check the active renderer and frame rate.
+**Auto** targets 60 FPS. On phones it uses hardware WebGL 2 when available, with a 540–720p pixel budget. **GPU** requests full effects with a 1080p budget. **Full** uses Canvas with a 720p budget. **Fast** reduces effects and uses a 540p budget, keeping hardware WebGL 2 on phones that support it. All four show the same area of the map.
+
+If the game seems stuck at 30 FPS, turn on **Settings → Show FPS**. Wait up to three seconds for **Browser** to show the animation rate in the menu. Play for a few seconds, then pause and reopen Settings to compare it with **Combat**, the most recent second of play. The game measures both locally. If both are near 30, try turning off Low Power Mode under **Settings → Battery** on iPhone, then reopen the game and measure again. Safari controls how often it offers a frame. If Browser is near 60 and Combat is much lower, try **Fast**. The in-game counter shows the active renderer and resolution.
 
 The simulation runs at 60 ticks per second. The rendering goal is 60 FPS with 100–200 visible enemies, with 500 as a stress test. The shared cloud machine fell short using software Canvas. **Physical phone and hardware GPU verification remains open.** [Read the measurements and reproduce the checks](tests/orin/scale-and-load.md).
 
@@ -368,6 +370,8 @@ Use Node.js 22.12+ or 24 and npm. Run `npm ci`, then `npm run dev` for Vite with
 | `npm run test:rod` | Compare the starter with Fork, Haste and Power against several targets. |
 | `npm run test:bosses` | Verify boss warnings, phase changes, hit geometry and checkpoint continuity. |
 | `npm run test:pursuit` | Check the first crab hint, touch Starfall and a saved suppression effect against a running local build. |
+| `node tests/mobile-cadence.mjs` | Replay uneven, 30 Hz and 120 Hz browser timing against a running build. Check the Settings readout and battery hint. |
+| `node tests/mobile-render.mjs` | Check mobile Auto, Fast, rotation and photo export on Canvas and software WebGL against a running build. |
 | `node tests/hunt-mobile.mjs` | Check touch collisions, Ricochet, boss tracking and save continuity against a running build. |
 | `node tests/hunt-balance.mjs 2100 40` | Replay 40 seeded phone campaigns and print one JSON record per run. |
 | `npm run test:pressure` | Simulate Campaign runs with different movement policies. |

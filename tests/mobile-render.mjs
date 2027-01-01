@@ -2,6 +2,7 @@
 // physical GPU to test renderer selection and viewport changes.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
+import { PNG } from 'pngjs'
 import { previewUrl as base } from './preview-url.mjs'
 
 const browser = await chromium.launch({
@@ -11,16 +12,20 @@ const browser = await chromium.launch({
 try {
   for (const gpu of [false, true]) {
     const page = await browser.newPage({
-      viewport: { width: 390, height: 844 },
+      viewport: { width: 430, height: 932 },
       isMobile: true,
       hasTouch: true,
-      deviceScaleFactor: 2,
+      deviceScaleFactor: 3,
+      serviceWorkers: 'block',
     })
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     page.setDefaultTimeout(45000)
     await page.addInitScript((gpu) => {
-      localStorage.setItem('speng1.settings', JSON.stringify({ graphics: 'auto', mute: true }))
+      localStorage.setItem(
+        'speng1.settings',
+        JSON.stringify({ graphics: 'auto', mute: true, showFPS: true }),
+      )
       const prototype = WebGL2RenderingContext.prototype
       const driver = prototype.getParameter
       prototype.getParameter = function (name) {
@@ -36,13 +41,12 @@ try {
           schedule(fn)
         })
     }, gpu)
-    const surface = async (quality, photo = false) => {
+    const surface = async (quality) => {
       const renderer = gpu ? 'webgl2' : 'canvas'
       await page.waitForFunction(
-        ({ renderer, quality, photo }) => {
+        ({ renderer, quality }) => {
           const c = document.querySelector('#world canvas:not([hidden])')
           if (c?.dataset.renderer !== renderer) return false
-          if (photo) return c.height === quality && c.width * 9 === quality * 16
           const { x, y, width, height } = c.getBoundingClientRect()
           const pixels = (quality ** 2 * 16) / 9
           return (
@@ -54,25 +58,15 @@ try {
             Math.abs((c.width * height) / (c.height * width) - 1) < 0.01
           )
         },
-        { renderer, quality, photo },
+        { renderer, quality },
       )
-      const counts = await page.locator('#world canvas:visible').evaluate((canvas) => {
-        const sample = document.createElement('canvas')
-        sample.width = 128
-        sample.height = 72
-        const ctx = sample.getContext('2d')
-        ctx.drawImage(canvas, 0, 0, 128, 72)
-        return [
-          [0, 0],
-          [64, 0],
-          [0, 36],
-          [64, 36],
-        ].map(([x, y]) => new Set(new Uint32Array(ctx.getImageData(x, y, 64, 36).data.buffer)).size)
+      // A discarded WebGL buffer reads black after presentation. Inspect
+      // the actual composited image with the DOM controls out of the way.
+      const image = await page.screenshot({
+        scale: 'css',
+        style: '#stage, #xp { visibility: hidden !important }',
       })
-      assert.ok(
-        counts.every((n) => n > 40),
-        'Missing art in a quadrant: ' + counts,
-      )
+      checkArt(image)
       const clipped = await page.evaluate(() => {
         const style = getComputedStyle(document.documentElement)
         const inset = (side) => parseFloat(style.getPropertyValue('--safe-' + side)) || 0
@@ -90,6 +84,20 @@ try {
           .map((el) => el.dataset.do)
       })
       assert.deepEqual(clipped, [], 'Controls must stay inside safe areas')
+    }
+    function checkArt(image) {
+      const { width, height, data } = PNG.sync.read(image)
+      const quadrants = Array.from({ length: 4 }, () => new Set())
+      for (let y = 0; y < height; y += 5)
+        for (let x = 0; x < width; x += 5) {
+          const quadrant = (x < width / 2 ? 0 : 1) + (y < height / 2 ? 0 : 2)
+          quadrants[quadrant].add(data.readUInt32LE(4 * (y * width + x)))
+        }
+      const counts = quadrants.map((q) => q.size)
+      assert.ok(
+        counts.every((n) => n > 40),
+        'Missing art in a quadrant: ' + counts,
+      )
     }
     const tap = (name) =>
       page
@@ -123,12 +131,39 @@ try {
     await tap('pause')
     await tap('menu')
     await tap('sandbox')
-    await page.waitForSelector('#zoomLevel')
+    await page.waitForFunction(() => Number(document.querySelector('#fps b')?.textContent) > 0)
+    assert.equal(await page.locator('#zoomLevel').count(), 0)
     await surface(540)
+    if (gpu) {
+      const preserved = await page
+        .locator('#world canvas:visible')
+        .evaluate((c) => c.getContext('webgl2').getContextAttributes().preserveDrawingBuffer)
+      assert.equal(preserved, false)
+    }
     await page.keyboard.press('c')
     await page.waitForSelector('[data-do=capture]:visible')
-    await surface(gpu ? 1080 : 720, true)
+    await surface(gpu ? 1080 : 720)
+    const download = page.waitForEvent('download')
+    await tap('capture')
+    const chunks = []
+    for await (const chunk of await (await download).createReadStream()) chunks.push(chunk)
+    const png = Buffer.concat(chunks)
+    const size = await page.locator('#world canvas:visible').evaluate((c) => [c.width, c.height])
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], size)
+    checkArt(png)
     await page.keyboard.press('Escape')
+    await surface(540)
+    await tap('pause')
+    await tap('settings')
+    await tap('graphics-fast')
+    await page.waitForFunction(() =>
+      /Browser \d+ FPS · Combat \d+ FPS/.test(document.querySelector('#browser-fps')?.textContent),
+    )
+    await page.evaluate(() => {
+      window.slow = false
+    })
+    await tap('back')
+    await tap('back')
     await surface(540)
     await tap('pause')
     await tap('settings')

@@ -146,12 +146,25 @@ export const walls = footprints.map(([x, y, right, bottom]) => ({
 const CELL = 256,
   COLS = 32,
   ROWS = 24
-const bins = new Array(COLS * ROWS)
+const bins = new Array(COLS * ROWS).fill(null)
 const col = (x) => Math.min(COLS - 1, Math.max(0, Math.floor(x / CELL)))
 const row = (y) => Math.min(ROWS - 1, Math.max(0, Math.floor(y / CELL)))
 for (const wall of walls) {
   for (let j = row(wall.top); j <= row(wall.bottom); j++)
     for (let i = col(wall.left); i <= col(wall.right); i++) (bins[i + j * COLS] ??= []).push(wall)
+}
+
+// Prefix counts let a long sight line or a projectile skip an entire empty
+// rectangle in four reads. Leave the top row and left column at zero.
+const stride = COLS + 1
+const occupied = new Uint16Array(stride * (ROWS + 1))
+for (let y = 0; y < ROWS; y++) {
+  let inRow = 0
+  for (let x = 0; x < COLS; x++) {
+    if (bins[x + y * COLS]) inRow++
+    const i = x + 1 + (y + 1) * stride
+    occupied[i] = occupied[i - stride] + inRow
+  }
 }
 
 // First contact of a swept square with a solid. Parallel motion on a face
@@ -163,6 +176,13 @@ export function wallHit(x, y, toX, toY, r = 0) {
     x1 = col(Math.max(x, toX) + r)
   const y0 = row(Math.min(y, toY) - r),
     y1 = row(Math.max(y, toY) + r)
+  const top = y0 * stride,
+    bottom = (y1 + 1) * stride
+  if (
+    occupied[bottom + x1 + 1] - occupied[bottom + x0] ===
+    occupied[top + x1 + 1] - occupied[top + x0]
+  )
+    return null
   let first = Infinity,
     nx = 0,
     ny = 0
@@ -225,6 +245,11 @@ export function freeBody(body, edge = 24) {
   const { x, y, r } = body
   const w = overlap(x, y, r)
   if (!w) return
+  eject(body, edge, x, y, r, w)
+}
+
+// Only bodies inside masonry need the search state and its closures.
+function eject(body, edge, x, y, r, w) {
   let best = Infinity
   function consider(u, v) {
     const d = (x - u) ** 2 + (y - v) ** 2
