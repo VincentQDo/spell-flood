@@ -112,8 +112,8 @@ export const bosses = {
     'shield-flare',
     '51-broken-oath',
     'oath',
-    410,
-    9,
+    540,
+    11,
   ),
   moth: boss(
     'B02-eclipse-moth',

@@ -208,7 +208,8 @@ function finale(c, f, calm) {
   const t = calm ? 0.26 : f.age / 0.52
   const reach = king ? 28 + 94 * (1 - t) ** 2 : 33 + 92 * (2 - t) * t
   c.save()
-  c.translate(f.x, f.y - 9 + (king ? -20 * t : 160 * t * t - 86 * t))
+  const origin = f.y - (king ? 9 : bosses.knight.shift)
+  c.translate(f.x, origin + (king ? -20 * t : 160 * t * t - 86 * t))
   c.globalAlpha = calm ? 0.78 : Math.min(1, (1 - t) * 2.6)
   for (let i = 0; i < 8; i++) {
     // Oathbreaker's plates fly apart. Ash King's scarlet crown collapses
