@@ -2,6 +2,7 @@ import { solid } from './terrain.js'
 import { worldSize, defaultZoom } from './viewport.js'
 import { encounterView, entrance, strips, outside as offscreen, margin } from './arrivals.js'
 import { Sandbox } from './sandbox.js'
+import { campaignBosses } from './report.js'
 import { skillHit } from './spellcraft.js'
 import { initSites, tickSites } from './sites.js'
 
@@ -66,14 +67,17 @@ export class Wildlands extends Sandbox {
     pair = ['ricochet', 'ember'],
     legion = false,
     population,
+    practiceBoss,
     frame,
     resuming = false,
     ...options
   } = {}) {
     super({ ...options, pair, hero: 'hero' }, worldSize)
-    this.legion = legion === true
-    this.population = !this.legion && crowdSizes.includes(population) ? population : 0
-    this.stock = scaledCrowd(this.threat, this.population)
+    this.practiceBoss = campaignBosses.includes(practiceBoss) ? practiceBoss : null
+    this.legion = !this.practiceBoss && legion === true
+    this.population =
+      !this.practiceBoss && !this.legion && crowdSizes.includes(population) ? population : 0
+    this.stock = scaledCrowd(this.threat, this.practiceBoss ? 1 : this.population)
     if (frame) this.frame = frame
     this.zoomIndex = defaultZoom
     Object.assign(this.player, { x: WIDTH / 2, y: HEIGHT / 2 })
@@ -82,8 +86,12 @@ export class Wildlands extends Sandbox {
     this.formation = []
     this.fxCount = {}
     this.hitBudgetSpent = false
-    // Restored games place the hero before filling the surrounding area.
-    if (!resuming) this.direct(true)
+    if (this.practiceBoss) {
+      // The central plaza has an open diagonal lane on both phone orientations.
+      // Stage this like a restored, already-visible boss so normal attacks,
+      // phase changes and damage rules apply from the first frame.
+      this.summon({ x: this.player.x + 225, y: this.player.y - 175, age: 0, approaching: false })
+    } else if (!resuming) this.direct(true)
     initSites(this)
   }
 
@@ -96,7 +104,7 @@ export class Wildlands extends Sandbox {
   configure(options = {}) {
     const previous = this.power
     super.configure(options)
-    if (this.stock) this.stock = scaledCrowd(this.threat, this.population)
+    if (this.stock) this.stock = scaledCrowd(this.threat, this.practiceBoss ? 1 : this.population)
     if (this.power !== previous) {
       const fraction = this.cast / this.castInterval
       this.castCD = { run: 0.35, max: 0.235, chaos: 1 / 6 }[this.power]
@@ -110,6 +118,7 @@ export class Wildlands extends Sandbox {
     this.fxCount = {}
     this.hitBudgetSpent = false
     super.step(dt, input)
+    if (this.practiceBoss && this.status === 'playing' && !this.boss) this.status = 'won'
   }
 
   moveHero(dt, input) {
@@ -241,7 +250,7 @@ export class Wildlands extends Sandbox {
   }
 
   summon(saved) {
-    const type = this.bosses % 2 ? 'king' : 'knight'
+    const type = this.practiceBoss ?? (this.bosses % 2 ? 'king' : 'knight')
     const point = saved ?? this.bossPosition(type)
     if (!point) return
     const e = this.spawn(type, point.x, point.y)
@@ -271,7 +280,7 @@ export class Wildlands extends Sandbox {
   }
 
   direct(opening = false, savedBoss = null) {
-    if (this.time + 1e-8 < this.nextPack && !opening) return
+    if (this.practiceBoss || (this.time + 1e-8 < this.nextPack && !opening)) return
     this.nextPack = this.time + (this.legion ? 1 / 30 : 0.05)
     const p = this.player,
       stock = this.stock

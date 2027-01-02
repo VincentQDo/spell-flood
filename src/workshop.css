@@ -481,3 +481,65 @@ body.sandbox .points .square[title^='Photo'] .icon {
     display: none;
   }
 }
+
+/* The minimap is scaled separately from the HUD on portrait phones. */
+#survey > button[data-do='bosses'] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.23em;
+  font: max(24px, 15px / var(--scale)) var(--block);
+  min-height: max(46px, 45px / var(--scale));
+  margin-top: 3px;
+  color: #ffdf87;
+  border-color: #cc9157;
+  background: linear-gradient(#392759, #1e153b);
+}
+#survey > button[data-do='bosses'] .icon {
+  width: 0.8em;
+  height: 0.8em;
+}
+@media (pointer: coarse) and (max-aspect-ratio: 2/3) {
+  #hud #survey > button[data-do='bosses'] {
+    min-height: calc(23px / var(--scale));
+    font-size: calc(8px / var(--scale));
+  }
+}
+#over .duel-panel footer {
+  align-items: stretch;
+}
+.duel-label {
+  align-self: center;
+  color: #ffdc85;
+  font-size: 26px;
+}
+.duel-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#over .journal .duel-options .journal-entry {
+  text-align: center;
+  padding: 7px 2px;
+  margin: 0;
+}
+.duel-options .foe {
+  display: block;
+  margin: 0 auto 4px;
+  image-rendering: pixelated;
+}
+@media (max-height: 375px) {
+  #over .duel-panel .journal-scroll p {
+    margin: 2px 0;
+    font-size: 13px;
+  }
+  #over .journal .duel-options .journal-entry {
+    padding-block: 3px;
+  }
+}
+@media (max-height: 460px) {
+  .duel-options .foe {
+    width: 44px;
+    height: 44px;
+  }
+}

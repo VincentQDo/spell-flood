@@ -16,7 +16,7 @@ const stats = ['x', 'y', 'dx', 'dy', 'hp', 'haste', 'ward', 'cooldown']
 const config = ['hero', 'power', 'threat', 'immortal', 'seed']
 const pick = (obj, keys) => Object.fromEntries(keys.map((k) => [k, obj[k]]))
 export function saveExpedition(run) {
-  if (!run.sandbox || !run.world || run.status !== 'playing') return null
+  if (!run.sandbox || !run.world || run.practiceBoss || run.status !== 'playing') return null
   const boss = run.nextBoss === Infinity ? run.boss : null
   return {
     ...(run.mods
