@@ -794,14 +794,6 @@ class Arena extends Phaser.Scene {
           // from damaging zones and the budget for friendly particles.
           if (this.clearedCircles.length === 24) this.clearedCircles.shift()
           this.clearedCircles.push({ x, y, r: e.r, age: 0, life: 0.24 })
-          if (e.source === 'king') {
-            const actor = this.run.enemies.find((b) => b.id === e.caster)
-            if (actor) {
-              const track = this.bossTracks.get(actor) ?? {}
-              track.attack = 'circle'
-              this.bossTracks.set(actor, track)
-            }
-          }
           this.sparks(x, y, color, 8, 230)
           break
         }

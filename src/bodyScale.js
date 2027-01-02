@@ -1,3 +1,5 @@
+import { knightScale, kingScale } from './bossSize.js'
+
 // World-unit silhouettes and stable pivots from scripts/measure-bodies.mjs.
 // The hit center stays on the torso. Draw dimensions include cell padding.
 // A decoding strip and the local fallback share the same visible foot line.
@@ -11,8 +13,8 @@ const heights = {
   warder: 75,
   summoner: 76,
   gunner: 76,
-  knight: 195,
-  king: 187,
+  knight: 195 * knightScale,
+  king: 187 * kingScale,
 }
 export function bodyHalf(e) {
   return (heights[e.type] ?? 90) * (e.elite ? 0.56 : 0.5)
@@ -35,11 +37,17 @@ export const fallback = {
   burrower: frame(92, 1),
   warder: frame(111, 3),
   mage: frame(85, -1),
-  knight: frame(230, 3),
-  king: frame(222, 2),
+  knight: frame(230 * knightScale, 3 * knightScale),
+  king: frame(222 * kingScale, 2 * kingScale),
 }
 export const eliteScale = 1.12
 
 // Include the longest attack pose, shadow, crown and status markers.
 export const drawMargin = (type) =>
-  type === 'knight' ? 272 : type === 'king' ? 228 : type === 'brute' ? 112 : 100
+  type === 'knight'
+    ? 272 * knightScale
+    : type === 'king'
+      ? 228 * kingScale
+      : type === 'brute'
+        ? 112
+        : 100

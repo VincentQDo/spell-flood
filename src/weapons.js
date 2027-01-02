@@ -21,6 +21,10 @@ export const WEAPONS = Object.freeze({ astrolabe: rod })
 export const weaponsFor = () => rack
 export const weaponFor = () => rod
 export const weaponInterval = () => rod.interval
+// Solid head only. The surrounding light, orbit trails and parry rings
+// are cosmetic. The display and boss contact test share the same diameter.
+export const boltDiameter = (r) => Math.round(Math.min(88, 18 + r * 2.32))
+export const horizonRadius = (r) => Math.min(21, Math.max(9, r * 0.68))
 export const boltRadius = (run, parry = false) =>
   (parry ? 10 : 8) *
   run.spellReach *

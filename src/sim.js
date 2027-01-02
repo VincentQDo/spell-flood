@@ -8,6 +8,7 @@ import {
 } from './campaignPacing.js'
 // Positions are in arena or scrolling-world units. Times are seconds. The renderer
 // owns its particles and consumes events without affecting the simulation.
+import { advanceBossPose, hasBossMask, hitBoss, shotRadius, shotTargets } from './bossHits.js'
 import { hitPriority } from './hitFeedback.js'
 import { regionAt, rescue } from './sites.js'
 import { restoreRoutes, routeAt, shapePlan } from './routes.js'
@@ -1006,7 +1007,6 @@ export class Run {
     const count = this.shots.length
     const { width, height } = this.bounds
     const reach = this.spellReach
-    const candidates = this.grid?.shotTargets
     for (let i = 0; i < count; i++) {
       const s = this.shots[i]
       const p = this.player
@@ -1061,8 +1061,14 @@ export class Run {
         const spin = s.angle + ((0.84 - s.orbitTime) * TAU) / 0.84
         s.x = p.x + Math.cos(spin) * 92 * reach
         s.y = p.y + Math.sin(spin) * 92 * reach
-        for (const e of this.targets(s.x, s.y, s.r, candidates)) {
-          if (e.hp <= 0 || s.hit.has(e.id) || !inRange(s.x, s.y, e, s.r)) continue
+        for (const e of shotTargets(this, s.x, s.y, s.r, this.grid?.shotTargets, s)) {
+          if (e.hp <= 0 || s.hit.has(e.id)) continue
+          if (
+            this.grid && hasBossMask(e)
+              ? hitBoss(this, e, s.x, s.y, s.x, s.y, shotRadius(s)) > 1
+              : !inRange(s.x, s.y, e, s.r)
+          )
+            continue
           s.hit.add(e.id)
           if (s.lit) applyElement(this, e, 'ember')
           this.damage(e, 13, s.color, s)
@@ -1081,18 +1087,35 @@ export class Run {
         s.vx = s.speed * Math.cos(angle)
         s.vy = s.speed * Math.sin(angle)
       }
-      if (this.grid && wallHit(s.x, s.y, s.x + s.vx * dt, s.y + s.vy * dt, s.r)) {
-        s.life = 0
-        continue
-      }
-      s.x += s.vx * dt
-      s.y += s.vy * dt
+      const x = s.x,
+        y = s.y
+      const wall = this.grid && wallHit(x, y, x + s.vx * dt, y + s.vy * dt, s.r)
+      const step = dt * (wall ? wall.t : 1)
+      s.x += s.vx * step
+      s.y += s.vy * step
       // Let missed shots release their runes at the edge of the arena.
       if (!returning && (s.x < 0 || s.x > width || s.y < 0 || s.y > height)) s.life = 0
       let contact
       const angle = Math.atan2(s.vy, s.vx)
-      for (const e of this.targets(s.x, s.y, s.r, candidates)) {
-        if (e.hp <= 0 || s.hit.has(e.id) || !inRange(s.x, s.y, e, s.r)) continue
+      // Fragments also sweep the boss silhouette. The retired arena
+      // replay (no grid) keeps its original circular hit rules.
+      const midX = (x + s.x) / 2,
+        midY = (y + s.y) / 2
+      const reachShot = s.r + Math.max(Math.abs(s.x - x), Math.abs(s.y - y)) / 2
+      for (const e of shotTargets(this, midX, midY, reachShot, this.grid?.shotTargets, s)) {
+        if (e.hp <= 0 || s.hit.has(e.id)) continue
+        if (this.grid && hasBossMask(e)) {
+          const t = hitBoss(this, e, x, y, s.x, s.y, shotRadius(s))
+          if (t > 1) continue
+          if (
+            !returning &&
+            s.kind !== 'pierce' &&
+            !(s.kind === 'fork' && s.runes[0] === 'recall')
+          ) {
+            s.x = x + (s.x - x) * t
+            s.y = y + (s.y - y) * t
+          }
+        } else if (wall || !inRange(s.x, s.y, e, s.r)) continue
         s.hit.add(e.id)
         if (s.lit) applyElement(this, e, 'ember')
         if (s.kind === 'prism') e.marked = 2.5
@@ -1122,6 +1145,10 @@ export class Run {
           s.life = 0
           break
         }
+      }
+      if (wall && !contact) {
+        s.life = 0
+        continue
       }
       if (caught) {
         const target = this.nearest(p.x, p.y)
@@ -1560,6 +1587,9 @@ export class Run {
 
     if (this.grid) this.grid.rebuild(this.enemies, dt)
     else this.separateArena(dt)
+    // Positions and facing are final for the tick, including enemy separation.
+    for (const e of this.grid?.bosses ?? this.enemies)
+      if (hasBossMask(e) && e.hp > 0) advanceBossPose(e)
     for (const e of this.targets(this.player.x, this.player.y, this.player.r)) {
       if (e.hp > 0 && e.age >= 0.5 && inRange(e.x, e.y, this.player, e.r))
         this.hurt(e.type, e.state === 'charge' ? 'charge' : 'contact')
@@ -1675,7 +1705,7 @@ export class Run {
       const impactRune =
         shot &&
         (shot.art || (shot.lit ? 'ember' : shot.kind === 'bolt' ? shot.runes[0] : shot.kind))
-      this.emit('hit', e, {
+      this.emit('hit', this.grid && shot && hasBossMask(e) ? shot : e, {
         damage,
         color,
         id: e.id,

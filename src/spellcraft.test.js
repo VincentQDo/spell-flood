@@ -548,6 +548,9 @@ test('every rank hits a stationary or crossing body at near and far range and on
             const x = Math.cos(angle),
               y = Math.sin(angle)
             const target = run.spawn(type, run.player.x + x * distance, run.player.y + y * distance)
+            // This fixture moves only the shot clock. Start after the portal
+            // opens so a frozen frame contains an actual boss to hit.
+            target.age = 1
             target.vx = -speed * y
             target.vy = speed * x
             assert.ok(castWeapon(run, target))

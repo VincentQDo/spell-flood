@@ -14,7 +14,7 @@ const contentTypes = {
 }
 
 // Use request paths only as lookup keys. Never join user input to a disk path.
-function indexBuild(root) {
+export function indexFiles(root) {
   const files = new Map()
   function visit(directory, prefix) {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
@@ -27,6 +27,11 @@ function indexBuild(root) {
   }
 
   if (lstatSync(root, { throwIfNoEntry: false })?.isDirectory()) visit(root, '/')
+  return files
+}
+
+function indexBuild(root) {
+  const files = indexFiles(root)
   if (!files.has('/index.html') || !files.has('/sw.js')) {
     throw new Error(
       'Missing dist build. Run npm ci and npm start in the source project, or extract the complete local ZIP.',
@@ -49,7 +54,7 @@ function parseByteRange(header, size) {
   return start <= end ? { start, end } : null
 }
 
-function sendFile(req, res, path) {
+export function sendFile(req, res, path) {
   const file = lstatSync(path, { throwIfNoEntry: false })
   if (!file?.isFile()) return res.writeHead(404).end()
 

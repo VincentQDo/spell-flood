@@ -1,3 +1,4 @@
+import { knightScale } from './bossSize.js'
 import { detour } from './navigation.js'
 import { solid, slideBody } from './terrain.js'
 import { drawMargin } from './bodyScale.js'
@@ -9,7 +10,7 @@ import { projectView } from './viewport.js'
 const FOLLOW = 192
 // The Knight's phase crest needs more drawing room than an arriving Knight.
 // Keep the 2.11.1 approach distance, including during a cold sprite load.
-export const margin = (type) => FOLLOW + (type === 'knight' ? 228 : drawMargin(type))
+export const margin = (type) => FOLLOW + (type === 'knight' ? 228 * knightScale : drawMargin(type))
 
 export function encounterView(run) {
   const p = run.player

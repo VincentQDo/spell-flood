@@ -67,6 +67,7 @@ export function captureBattle(run) {
           if (run.pulse && run.pulse === e.wave) enemy.pulsed = true
         }
         if (e.trail) enemy.trail = copy(e.trail)
+        if (e.bossClock) enemy.bossClock = copy(e.bossClock)
         return enemy
       }),
     shots: run.shots.map(captureShot),
@@ -210,6 +211,19 @@ function enemy(e, id, types, time) {
   if (e.side !== undefined || e.type === 'moth') enemy.side = oneOf(e.side, [-1, 1])
   if (e.elite !== undefined) enemy.elite = oneOf(e.elite, ['swift', 'iron', 'brood'])
   if (e.trail !== undefined) enemy.trail = e.trail === null ? null : numbers(e.trail, ['x', 'y'])
+  // Older saves rebuild this clock from the current attack on their next tick.
+  if (e.bossClock !== undefined) {
+    const clock = e.bossClock
+    check((e.type === 'knight' || e.type === 'king') && clock && typeof clock === 'object')
+    const out = { state: oneOf(clock.state, ['move', 'aim', 'charge', 'rest']) }
+    if (clock.attack !== undefined)
+      out.attack = oneOf(clock.attack, [null, 'circle', 'arrow', 'charge', 'orbit', 'flare'])
+    for (const name of ['low', 'settle', 'pending'])
+      if (clock[name] !== undefined) out[name] = bool(clock[name])
+    for (const name of ['start', 'phase', 'walk', 'distance', 'guard'])
+      if (clock[name] !== undefined) out[name] = number(clock[name], 0)
+    enemy.bossClock = out
+  }
   restoreBossPattern(enemy, e)
   return enemy
 }

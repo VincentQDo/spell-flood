@@ -18,6 +18,7 @@ import {
 import { tickSideSpells } from './sideSpells.js'
 import { applyElement, countReaction, igniteShot, poison, roomForFragments } from './elements.js'
 import { wallHit } from './terrain.js'
+import { hasBossMask, hitBoss, shotRadius, shotTargets } from './bossHits.js'
 import { boss, push } from './force.js'
 
 const TAU = Math.PI * 2
@@ -266,6 +267,12 @@ export function castCraft(run, angle, from, spokes = 1, parry = false, attack, m
   return true
 }
 
+function touches(run, e, point, r, shot) {
+  if (!hasBossMask(e)) return overlaps(point, e, r)
+  const { x, y } = point
+  return hitBoss(run, e, x, y, x, y, shot ? shotRadius(shot) : r) <= 1
+}
+
 function blast(run, point, r, power, meteor = false) {
   const c = scratch(run)
   const color = meteor ? '#ffee9e' : RUNES.blast.color
@@ -274,8 +281,8 @@ function blast(run, point, r, power, meteor = false) {
   if (run.mods.singularity) fx(run, 'vortex', point, { r, color: RUNES.vortex.color })
   const previous = c.blasting
   c.blasting = true
-  for (const e of run.targets(point.x, point.y, r, c.secondary ? c.death : c.area)) {
-    if (e.hp <= 0 || !overlaps(point, e, r)) continue
+  for (const e of shotTargets(run, point.x, point.y, r, c.secondary ? c.death : c.area)) {
+    if (e.hp <= 0 || !touches(run, e, point, r)) continue
     if (run.mods.singularity) push(run, e, (point.x - e.x) * 0.47, (point.y - e.y) * 0.47)
     // Overlapping blasts can hit a packed group once per pierced enemy.
     // Anchor each victim's window to its first blast, leaving direct hits,
@@ -481,8 +488,8 @@ export function tickCraft(run, dt) {
       trails[kept++] = point
       continue
     }
-    for (const e of run.targets(point.x, point.y, point.r, scratch(run).area))
-      if (e.hp > 0 && overlaps(point, e, point.r)) run.damage(e, point.power, RUNES.prism.color)
+    for (const e of shotTargets(run, point.x, point.y, point.r, scratch(run).area))
+      if (e.hp > 0 && touches(run, e, point, point.r)) run.damage(e, point.power, RUNES.prism.color)
   }
   trails.length = kept
   tickSideSpells(run, dt, skillHit, castCraft)
@@ -505,8 +512,8 @@ function disintegrate(run, s, target) {
 // spending several frames inside a large enemy.
 function nextLeg(run, s) {
   s.hit.clear()
-  for (const e of run.targets(s.x, s.y, s.r, run.grid?.shotTargets))
-    if (e.hp > 0 && overlaps(s, e, s.r)) s.hit.add(e.id)
+  for (const e of shotTargets(run, s.x, s.y, s.r, run.grid?.shotTargets, s))
+    if (e.hp > 0 && touches(run, e, s, s.r, s)) s.hit.add(e.id)
 }
 
 function returnOrEnd(run, s, target) {
@@ -618,7 +625,7 @@ function contacts(run, s, x, y, pierce) {
     dy = endY - y
   const lengthSq = dx * dx + dy * dy
   const radius = s.r + 0.5 * Math.sqrt(lengthSq)
-  const nearby = run.targets(x + dx * 0.5, y + dy * 0.5, radius, run.grid?.shotTargets)
+  const nearby = shotTargets(run, x + dx * 0.5, y + dy * 0.5, radius, run.grid?.shotTargets, s)
   let first,
     fraction = 2
   // While still inside the turning target, ignore that enemy alone. Once
@@ -627,13 +634,23 @@ function contacts(run, s, x, y, pierce) {
   s.craft.separating = 0
   for (const e of nearby) {
     if (e.hp <= 0 || (s.hit.size && s.hit.has(e.id))) continue
-    if (e.id === ignore && (x - e.x) ** 2 + (y - e.y) ** 2 <= (s.r + e.r) ** 2) {
-      if (overlaps(s, e, s.r)) s.craft.separating = ignore
-      continue
+    let t
+    if (hasBossMask(e)) {
+      t = hitBoss(run, e, x, y, endX, endY, shotRadius(s))
+      if (t > 1) continue
+      if (e.id === ignore && t === 0) {
+        if (touches(run, e, s, s.r, s)) s.craft.separating = ignore
+        continue
+      }
+    } else {
+      if (e.id === ignore && (x - e.x) ** 2 + (y - e.y) ** 2 <= (s.r + e.r) ** 2) {
+        if (overlaps(s, e, s.r)) s.craft.separating = ignore
+        continue
+      }
+      t = lengthSq ? clamp(((e.x - x) * dx + (e.y - y) * dy) / lengthSq, 0, 1) : 0
+      const d = (x + dx * t - e.x) ** 2 + (y + dy * t - e.y) ** 2
+      if (d > (s.r + e.r) ** 2) continue
     }
-    const t = lengthSq ? clamp(((e.x - x) * dx + (e.y - y) * dy) / lengthSq, 0, 1) : 0
-    const d = (x + dx * t - e.x) ** 2 + (y + dy * t - e.y) ** 2
-    if (d > (s.r + e.r) ** 2) continue
     if (pierce) {
       s.hit.add(e.id)
       // A fast piercing step can touch several foes before reaching a wall.

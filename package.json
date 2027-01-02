@@ -11,7 +11,7 @@
     "package:local": "npm run build && node scripts/package-local.mjs",
     "test:local": "node --test tests/local.test.mjs",
     "build": "vite build && node scripts/build-rewards.mjs && node scripts/offline.mjs",
-    "ci": "npm run build && node --test src/*.test.js tests/local.test.mjs tests/verify-deployment.test.mjs && npm run verify:deploy",
+    "ci": "npm run build && node --test src/*.test.js tests/local.test.mjs tests/editor.test.mjs tests/verify-deployment.test.mjs && npm run verify:deploy",
     "verify:deploy": "node scripts/verify-deployment.mjs",
     "preview": "vite preview",
     "test": "node --test src/*.test.js",
@@ -31,9 +31,11 @@
     "test:pressure": "node tests/pressure-campaign.mjs",
     "test:progression": "node tests/progression.mjs",
     "test:rod": "node tests/orin-fork.mjs",
-    "test:bosses": "node --test src/bossPatterns.test.js src/bossBounties.test.js src/sandboxBounty.test.js",
+    "test:bosses": "node --test src/bossPatterns.test.js src/bossBounties.test.js src/sandboxBounty.test.js src/bossHits.test.js src/bossPractice.test.js src/knightScale.test.js",
     "test:upgrade": "node tests/upgrade-pwa.mjs",
-    "test:crowd": "node tests/steel-crowd.mjs"
+    "test:crowd": "node tests/steel-crowd.mjs",
+    "editor": "node server/editor.mjs",
+    "test:editor": "node tests/editor.mjs"
   },
   "dependencies": {
     "@fontsource/jersey-10": "^6.0.0",

@@ -1,8 +1,8 @@
+import { currentBossMask, fillBossMask, hasBossMask } from './bossHits.js'
 import { eliteScale } from './bodyScale.js'
 import { clipMeta, drawClip, frameAt, getArt, prewarm } from './moonwell.js'
 import {
   bosses,
-  bossPose,
   eliteFinish,
   packSkins,
   regionalSkin,
@@ -104,38 +104,31 @@ export function drawRegionalActor(scene, c, e) {
   let key = skin.action
   let frame
   if (boss) {
-    let track = scene.bossTracks.get(e)
-    if (!track) {
-      warmBoss(e.type)
-      track = {}
-      scene.bossTracks.set(e, track)
+    if (!hasBossMask(e)) return false // Rehearsal-only actors use the small legacy sheet.
+    if (!scene.bossTracks.has(e)) warmBoss(e.type)
+    const mask = currentBossMask(e)
+    key = mask.key
+    frame = mask.frame
+    scene.bossTracks.set(e, mask)
+    if (!getArt(key)) {
+      // Keep the exact moving silhouette while a cold or evicted strip
+      // decodes. An older pose could expose a hand that no longer takes hits.
+      c.save()
+      c.fillStyle = e.flash ? '#fff' : e.type === 'king' ? '#f96491' : '#ac9dff'
+      fillBossMask(c, mask)
+      c.restore()
+      return true
     }
-    const pose = bossPose(e, track)
-    key = skin[pose.clip]
-    const elapsed = pose.seconds ?? pose.progress * seconds(key)
-    frame = frameAt(key, elapsed, pose.clip === 'movement')
-    // A long fight can evict advance decodes. Keep a live boss on its
-    // previous pose during a miss and refresh the finisher as health falls.
-    if (getArt(key)) {
-      track.key = key
-      track.frame = frame
-    } else if (track.key && getArt(track.key)) {
-      key = track.key
-      frame = track.frame
-    } else if (getArt(skin.movement)) {
-      key = skin.movement
-      frame = frameAt(key, e.age, true)
-    } else return false
     if (e.hp <= e.maxHp / 3 && !scene.api.settings.reduced) {
       getArt(skin.defeat)
       getArt(skin.finish)
     }
-    if (pose.clip === 'change' && !scene.api.settings.reduced) {
+    if (key === skin.change && !scene.api.settings.reduced) {
       const crest = skin.crest
       drawClip(
         c,
         crest,
-        frameAt(crest, elapsed, false),
+        frameAt(crest, mask.seconds, false),
         e.x,
         e.y - 4,
         skin.size / clipMeta(crest).h,
