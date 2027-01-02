@@ -1,11 +1,11 @@
-import '../../src/style.css'
-import { wavePanel } from '../../src/waveUI.js'
-import { mythicGallery } from '../../src/mythicUI.js'
-import '../../src/uiArt.css'
-import { treasureIcon } from '../../src/treasureArt.js'
-import { mythicPower } from '../../src/mythics.js'
-import { routes } from '../../src/routes.js'
-import { shrines } from '../../src/sites.js'
+import '../style.css'
+import { wavePanel } from '../waveUI.js'
+import { mythicGallery } from '../mythicUI.js'
+import '../uiArt.css'
+import { treasureIcon } from '../treasureArt.js'
+import { mythicPower } from '../mythics.js'
+import { routes } from '../routes.js'
+import { shrines } from '../sites.js'
 import { scenario } from './scenarios.js'
 import { playDemo } from './combat.js'
 import './study.css'
@@ -36,7 +36,7 @@ function reset(n) {
 
 function toolbar() {
   return `<nav aria-label="Playtest controls">
-    <span>Playtest <small>Unsaved</small></span>
+    <a href="./">Back to game</a>
     ${[3, 12].map((n) => `<button data-action="wave" data-id="${n}" aria-pressed="${n === wave}">Wave ${n}</button>`).join('')}
     <button data-action="compare">Current UI</button>
   </nav>`
@@ -62,7 +62,7 @@ function choice() {
     )
     .join('')
   return `<header>
-    <small>Oathbreaker slain · Wave ${wave}</small>
+    <small>Oathbreaker slain · Unsaved playtest</small>
     <h2>${first ? 'Choose a Rod power' : 'Improve one power'}</h2>
     <div class="paid"><b>Already earned</b> +${payout.score.toLocaleString('en-US')} pts${payout.reroll ? ' · +1 reroll' : ''}<br>
     Boss bonus <b>+${payout.total}%</b> total damage this run</div>

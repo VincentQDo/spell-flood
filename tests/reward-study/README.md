@@ -2,7 +2,7 @@
 
 [Study #131](https://git.bitsrate.com/vinceqdo/spell-flood/issues/131) · Control from 2.11.1 · Seed 777
 
-The study is separate from the campaign. Switch waves to restart an example. **Current UI** shows the existing reward screen and its play button opens the original gallery. Claims on that screen are disabled. **Back to playtest** returns to the proposed choice. No answers or game progress are collected.
+Open [the reward playtest](https://spell-flood.vercel.app/rewards.html) directly or choose **Sandbox → Bosses → Try boss rewards**. **Back to game** returns to the title screen. The study is separate from the campaign. Switch waves to restart an example. **Current UI** shows the existing reward screen and its play button opens the original gallery. Claims on that screen are disabled. **Back to playtest** returns to the proposed choice. No answers or game progress are collected.
 
 | Example | Shipped | Proposed |
 | --- | --- | --- |
@@ -32,12 +32,10 @@ No human results yet. The four loops illustrate the trigger and payoff. Recognit
 
 ## Reproduce
 
-From the project root with dependencies installed, prepare the shared art and build the standalone study. The normal game entry never imports this folder.
+From the project root with dependencies installed, start the normal local server. Both pages share the offline cache. The game loads the separate reward preview only when you open it. The standalone single-file game omits the preview.
 
 ```sh
-npm run build
-node tests/reward-study/build.mjs
-node_modules/.bin/vite preview --outDir release/reward-study --host 127.0.0.1 --port 5141 --strictPort
+npm start -- --local --port 5141
 ```
 
-In another shell run `PREVIEW=http://127.0.0.1:5141/ node tests/reward-study/check.mjs`. Optionally set `CAPTURE_DIR` to save game-only captures. The test exercises both orientations, all four powers, reduced motion and re-enabling motion, the reference gallery, optional blessing, both owned summaries, reset and an untouched storage marker. Touch Chromium is emulation. Physical Safari and first-time player comprehension are pending.
+In another shell run `PREVIEW=http://127.0.0.1:5141/rewards.html node tests/reward-study/check.mjs`. Optionally set `CAPTURE_DIR` to save game-only captures. The test exercises both orientations, 320-pixel-wide controls, returning to the game, all four powers, reduced motion and re-enabling motion, the reference gallery, optional blessing, both owned summaries, reset and an untouched storage marker. Touch Chromium is emulation. Physical Safari and first-time player comprehension are pending.

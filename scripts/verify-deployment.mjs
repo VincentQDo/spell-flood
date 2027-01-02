@@ -20,7 +20,7 @@ const types = {
 // Keep the deployable formats explicit. A file in public/ can otherwise make
 // it into *both* dist/ and the offline inventory without any warning.
 const allowed = [
-  /^(index\.html|manifest\.webmanifest|NOTICES\.txt|sw\.js)$/,
+  /^(index\.html|rewards\.html|manifest\.webmanifest|NOTICES\.txt|sw\.js)$/,
   /^assets\/[\w-]+\.(js|css|woff2)$/,
   /^(bolts|dawn|night)\.png$/,
   /^(eclipse|fight|moon|rift)\.mp3$/,
@@ -139,7 +139,13 @@ async function verifyRemote(root, files, base) {
 export async function verifyDeployment({ root = 'dist', url } = {}) {
   const base = url === undefined ? null : hostingBase(url)
   const files = await inventory(root)
-  for (const required of ['index.html', 'manifest.webmanifest', 'NOTICES.txt', 'sw.js']) {
+  for (const required of [
+    'index.html',
+    'rewards.html',
+    'manifest.webmanifest',
+    'NOTICES.txt',
+    'sw.js',
+  ]) {
     check(files.includes(required), 'Missing ' + required)
   }
   const worker = await readFile(join(root, 'sw.js'), 'utf8')
@@ -164,7 +170,9 @@ export async function verifyDeployment({ root = 'dist', url } = {}) {
   } catch {
     throw new Error('Invalid app manifest')
   }
-  validateShell(await readFile(join(root, 'index.html'), 'utf8'), manifest, files)
+  for (const page of ['index.html', 'rewards.html']) {
+    validateShell(await readFile(join(root, page), 'utf8'), manifest, files)
+  }
   if (base) await verifyRemote(root, files, base)
   return { count: files.length, revision: header[1] }
 }

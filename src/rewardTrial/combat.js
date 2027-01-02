@@ -1,6 +1,6 @@
 // A stage illustration for the choice mock. This clock never ticks the campaign.
-import { equippedFrame } from '../../src/heroFrames.js'
-import { clipMeta } from '../../src/moonwell.js'
+import { equippedFrame } from '../heroFrames.js'
+import { clipMeta } from '../moonwell.js'
 
 const cyan = '#56ecff'
 const gold = '#ffce61'
@@ -229,8 +229,8 @@ export function playDemo(canvas, id) {
     render()
   }
   arena.onload = brute.onload = refresh
-  arena.src = '/arena/zone1.png'
-  brute.src = '/sprites/brute.png'
+  arena.src = './arena/zone1.png'
+  brute.src = './sprites/brute.png'
   motion.addEventListener('change', refresh)
   render()
   return () => {
