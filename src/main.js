@@ -27,7 +27,15 @@ import { logo } from './logo.js'
 import { Wildlands, crowdSizes } from './wildlands.js'
 import { survey, atlas, expeditionTools } from './cartography.js'
 import './wildlands.css'
-import { bolt, presets, presetName, presetRanks, sandboxTools, workshop } from './workshop.js'
+import {
+  bolt,
+  presets,
+  presetName,
+  presetRanks,
+  sandboxTools,
+  workshop,
+  bossPicker,
+} from './workshop.js'
 import {
   upgradeBindings,
   bindingScreen,
@@ -706,7 +714,7 @@ function saveCampaign(data) {
 }
 function checkpointRun() {
   if (!run) return
-  if (run.historyPractice) {
+  if (run.historyPractice || run.practiceBoss) {
     nextSave = Infinity
     return
   }
@@ -728,11 +736,14 @@ function offerResume(key, start) {
     : 'Saved build'
   ui(
     'resume',
-    `${close}<div class="eyebrow">${title}</div><h2>Continue playing?</h2>
-    <div class="row group fill">${portrait(Object.hasOwn(HEROES, data.hero) ? data.hero : 'hero', asset, '', data.spellbook?.gear?.weapon)}
-    <div>${who} · ${detail}<p>${time} · ${number(data.kills)} defeated</p></div></div>
-    <p>The horde reforms around your saved position. A fresh start replaces this Sandbox save.</p>
-    <div class="row">${btn('replace', 'Start fresh')}${btn('continue-' + key, 'Continue', 'play', 'gold')}</div>`,
+    `<h2>Continue playing?</h2>
+    <div class="journal-scroll">
+      <p>${title} · ${who} · ${detail} · ${time} · ${number(data.kills)} defeated</p>
+      <p>The horde reforms around your saved position. A fresh start replaces this Sandbox save.</p>
+      ${btn('bosses', 'Bosses', 'crown', 'fill')}
+    </div>
+    <footer>${btn('back', 'Back')}${btn('replace', 'Start fresh')}${btn('continue-' + key, 'Continue', 'play', 'gold')}</footer>`,
+    'journal duel-panel',
   )
 }
 function continueSlot(key) {
@@ -873,12 +884,12 @@ function pause() {
   if (run.sandbox)
     return ui(
       'pause',
-      `${close}<div class="eyebrow">${run.historyPractice ? 'Practice' : 'Sandbox'} · ${presetName(run.mods)}</div>
+      `${close}<div class="eyebrow">${run.practiceBoss ? 'Boss practice' : run.historyPractice ? 'Practice' : 'Sandbox'} · ${presetName(run.mods)}</div>
   <h2>Paused</h2>
   <p>${performanceLine()}</p><p>${loadoutName(run.mods)}</p>
   <div class="row quickstats"><span>${number(run.kills)} defeated</span><span>${run.bosses} ${run.bosses === 1 ? 'boss' : 'bosses'}</span><span>${formatTime(run.elapsed)}</span></div>
   <div class="col pausebuttons">${btn('back', 'Resume', 'play', 'gold')}${btn('workshop', 'Change build', 'tools')}<div class="row">${btn('build', 'My build', 'fork')}${btn('graph-damage', 'Report', 'book')}</div>${btn('settings', 'Settings', 'gear')}
-  <div class="row">${btn('again', 'Restart')}${run.historyPractice ? btn('endpractice', 'Return to history') : btn('menu', 'Save & quit')}</div></div>
+  <div class="row">${btn('again', 'Restart')}${run.historyPractice ? btn('endpractice', 'Return to history') : btn('menu', run.practiceBoss ? 'End practice' : 'Save & quit')}</div></div>
   <p>${touch ? 'Tap the clock for slow motion. Try Mythics in Presets.' : 'Press 1–9 or 0 to switch builds. Open Presets to try Mythics.'}</p>`,
     )
   const note = storage
@@ -1063,7 +1074,8 @@ function updateXP() {
     strip.hidden = false
     strip.toggleAttribute('data-lab', !!run.sandbox)
     strip.setAttribute('aria-label', run.sandbox ? 'Edit modifiers' : 'View modifiers')
-    $('xpMods').textContent = activeMods(run.mods).length + ' Mods'
+    const count = activeMods(run.mods).length
+    $('xpMods').textContent = count === 1 ? '1 Mod' : count + ' Mods'
     hudCache.mods = run.mods
     if (run.sandbox) {
       $('xpLevel').textContent = 'Edit build'
@@ -1134,6 +1146,7 @@ function back() {
     return deviceMenu()
   }
   if (screen === 'device') return fromSettings ? settingsMenu() : menu()
+  if (screen === 'bosses') return run ? ui('play') : act('sandbox')
   if (screen === 'resume') return menu()
   if (screen === 'report' && run.status !== 'playing') return sandboxResult()
   if (screen === 'atlas') return returnTo(mapFrom)
@@ -1241,7 +1254,7 @@ function buildHud() {
   if (run.world) run.lastSurvey = -1
   $('hud').innerHTML =
     `<div class="row plate vital"><div id="health"></div><span id="buff"></span></div>
-  <div class="plate row wave"><span id="waveName">${run.historyPractice ? 'Practice' : run.sandbox ? presetName(run.mods) : run.wave > run.finalWave ? 'Wave ' + run.wave : 'Wave ' + run.wave + '<small> / ' + run.finalWave + '</small>'}</span><i></i>${run.killGoal ? `<span class="hunt-goal">${icon(run.huntIndex >= 0 ? 'crown' : 'skull')}<span id="time"></span><b id="huntFill"></b></span>` : '<span id="time"></span>'}</div>
+  <div class="plate row wave"><span id="waveName">${run.historyPractice || run.practiceBoss ? 'Practice' : run.sandbox ? presetName(run.mods) : run.wave > run.finalWave ? 'Wave ' + run.wave : 'Wave ' + run.wave + '<small> / ' + run.finalWave + '</small>'}</span><i></i>${run.killGoal ? `<span class="hunt-goal">${icon(run.huntIndex >= 0 ? 'crown' : 'skull')}<span id="time"></span><b id="huntFill"></b></span>` : '<span id="time"></span>'}</div>
   ${run.world ? expeditionTools() : ''}
   <div class="row points">${run.world ? '<span class="plate row in-view" title="Living enemies inside the camera view"><span id="visibleFoes">…</span><small>in view</small></span>' : ''}<span class="plate row">${icon(run.sandbox ? 'skull' : 'star')}<span id="score"></span></span>${run.sandbox ? '<span id="pressure"></span>' : ''}${run.sandbox ? square('photo', hasKey('KeyC') ? 'Photo mode' : 'Photo mode (C)', 'camera') : ''}${square('pause', 'Pause (Esc)', 'pause')}</div>
   <div id="boss" hidden><span id="bossName"></span><div><i></i></div></div>
@@ -1259,6 +1272,11 @@ function buildHud() {
   hudCache.momentumBar = $('buildButton').querySelector('.momentum i')
   hudCache.castMeter = $('buildButton').querySelector('.castbar')
   hudCache.castMeter.style.setProperty('--hero-accent', HEROES[run.hero].color)
+  if (run.sandbox)
+    $('survey').insertAdjacentHTML(
+      'beforeend',
+      `<button data-do="bosses">${icon('crown')} Bosses</button>`,
+    )
   if (settings.showFPS) {
     $('survey').insertAdjacentHTML(
       'beforeend',
@@ -1279,7 +1297,8 @@ function hud() {
     // Keep this readout on the survey cadence, out of the combat hot loop.
     if (run.sandbox && run.time >= (hudCache.nextShotCount || 0)) {
       hudCache.nextShotCount = run.time + 0.2
-      hudCache.shotCount.textContent = run.shots.length + ' shots'
+      hudCache.shotCount.textContent =
+        run.shots.length === 1 ? '1 shot' : run.shots.length + ' shots'
     }
     if (Number.isFinite(run.fps) && run.fps !== hudCache.fps) {
       hudCache.fps = run.fps
@@ -1893,6 +1912,21 @@ function act(action) {
           1350,
         )
       return
+    case 'bosses':
+      if (screen !== 'resume' && !(screen === 'play' && run?.sandbox)) return
+      checkpointRun()
+      return showBosses()
+    case 'duelbuild':
+      if (screen === 'bosses') return showBosses(false, k === 'current')
+      return
+    case 'duel':
+      if (['bosses', 'sandboxend'].includes(screen) && duelBuild && Object.hasOwn(bosses, k))
+        return launchSandbox({ ...duelBuild, practiceBoss: k })
+      return
+    case 'rewards':
+      if (['bosses', 'sandboxend'].includes(screen) && !window.offline)
+        location.href = './rewards.html'
+      return
     case 'sandbox':
       return offerResume(a, () => launchSandbox())
     case 'continue':
@@ -2091,6 +2125,7 @@ document.addEventListener('click', (e) => {
     e.detail &&
     ((screen === 'reward' &&
       (b.dataset.wave || b.dataset.do.startsWith('bless-') || b.dataset.do === 'next')) ||
+      b.dataset.do.startsWith('duel-') ||
       screen === 'levelup' ||
       screen === 'evolution')
   )
@@ -2399,6 +2434,7 @@ function currentBuild() {
     awakened: run.awakened,
     evolution: run.evolution,
     historyPractice: run.historyPractice,
+    practiceBoss: run.practiceBoss,
     practiceRanks: run.practiceRanks,
     mythics: [...(run.rewards?.relics || [])],
     threat: run.threat,
@@ -2423,6 +2459,10 @@ function prepareWorldChart() {
     src = preview.toDataURL()
   }
   style.setProperty('--overworld', `url("${src}")`)
+}
+function practiceBuild() {
+  // A clear three-bolt fan makes the edge of each hit easy to spot.
+  return { immortal: true, threat: 'onslaught', power: 'run', mods: { fork: 1 }, awakened: false }
 }
 function launchSandbox(
   options = { immortal: true, threat: 'onslaught', power: 'chaos', mods: presets[0].mods },
@@ -2456,11 +2496,12 @@ function launchSandbox(
   buildHud()
   checkpointRun()
   ui('play')
+  if (run.practiceBoss) return
   notice(
     run.historyPractice
       ? 'Practice · No saves or rewards'
       : touch
-        ? 'Tap Presets to try builds and Mythics'
+        ? 'Bosses for duels · Presets for builds'
         : moveLabel(settings) +
           ' · Move    /    ' +
           (hasKey('KeyG') ? 'Click map' : 'G · Map') +
@@ -2490,7 +2531,32 @@ function showDraft() {
   const html = workshop(draft, { close, btn, touch, hasKey, portrait, asset }, needsRestart())
   ui('workshop', html, 'forge-panel')
 }
+let duelBuild
+function showBosses(finished = false, useCurrent = false) {
+  const choose = run && !run.historyPractice && !run.practiceBoss
+  duelBuild = !run || (choose && !useCurrent) ? practiceBuild() : currentBuild()
+  const leave = run?.historyPractice ? btn('endpractice', 'History') : btn('menu', 'Main menu')
+  const outcome = finished
+    ? `${bosses[run.practiceBoss]} · ${formatTime(run.elapsed)} · ${number(run.log.damage)} damage`
+    : ''
+  ui(
+    finished ? 'sandboxend' : 'bosses',
+    bossPicker({
+      bosses,
+      btn,
+      asset,
+      outcome,
+      title: finished ? (run.status === 'won' ? 'Boss defeated' : 'Orin fell') : 'Boss practice',
+      choose,
+      useCurrent,
+      immortal: duelBuild.immortal,
+      leave: finished ? leave + btn('workshop', 'Edit build', 'tools') : btn('back', 'Back'),
+    }),
+    'journal duel-panel',
+  )
+}
 function sandboxResult() {
+  if (run.practiceBoss) return showBosses(true)
   ui(
     'sandboxend',
     `${close}<div class="eyebrow">${run.historyPractice ? 'Practice' : 'Sandbox'} · ${presetName(run.mods)}</div>
@@ -2582,4 +2648,14 @@ function showLooks() {
   const preview = { ...lookDraft }
   if (selectedLook && !profile.feats.includes(selectedLook)) preview[selectedLook] = true
   drawLook(over.querySelector('canvas'), preview)
+}
+
+// These links always start a temporary, isolated fight. Remove the selection
+// immediately so refreshing or bookmarking the page returns to the main menu.
+const startURL = new URL(location.href)
+const practiceBoss = startURL.searchParams.get('boss')
+if (Object.hasOwn(bosses, practiceBoss)) {
+  startURL.searchParams.delete('boss')
+  history.replaceState(history.state, '', startURL)
+  if (screen === 'home') launchSandbox({ ...practiceBuild(), practiceBoss })
 }

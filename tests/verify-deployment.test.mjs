@@ -27,6 +27,8 @@ async function fixture(t, overrides = {}) {
   const files = {
     'index.html':
       '<link href="./manifest.webmanifest"><link href="./assets/test.css"><script src="./assets/test.js"></script>',
+    'rewards.html':
+      '<link href="./manifest.webmanifest"><link href="./assets/test.css"><script src="./assets/test.js"></script>',
     'manifest.webmanifest': JSON.stringify(manifest),
     'icons/spell-192.png': 'small',
     'icons/spell-512.png': 'large',
@@ -54,7 +56,7 @@ async function fixture(t, overrides = {}) {
 
 test('verify the complete build and reject stale inventory or contents', async (t) => {
   const root = await fixture(t)
-  assert.equal((await verifyDeployment({ root })).count, 9)
+  assert.equal((await verifyDeployment({ root })).count, 10)
   await writeFile(join(root, 'assets/test.js'), 'const changed = true')
   await assert.rejects(verifyDeployment({ root }), /Stale offline cache revision/)
   await writeFile(join(root, 'assets/new.js'), 'new')
@@ -62,7 +64,13 @@ test('verify the complete build and reject stale inventory or contents', async (
 })
 
 test('reject accidental publishing of private files even if indexed by the worker', async (t) => {
-  for (const name of ['.env', 'assets/backup.js.map', 'saves.json', 'credentials.txt']) {
+  for (const name of [
+    '.env',
+    'assets/backup.js.map',
+    'saves.json',
+    'credentials.txt',
+    'admin.html',
+  ]) {
     const root = await fixture(t, { [name]: 'private' })
     await assert.rejects(verifyDeployment({ root }), /Unexpected dist entry/)
   }
@@ -82,10 +90,12 @@ test('verify app scope, launcher icons and local HTML links', async (t) => {
     })
     await assert.rejects(verifyDeployment({ root }), /manifest|icon/)
   }
-  const root = await fixture(t, {
-    'index.html': '<script src="https://elsewhere.invalid/x.js"></script>',
-  })
-  await assert.rejects(verifyDeployment({ root }), /asset in the HTML/)
+  for (const page of ['index.html', 'rewards.html']) {
+    const root = await fixture(t, {
+      [page]: '<script src="https://elsewhere.invalid/x.js"></script>',
+    })
+    await assert.rejects(verifyDeployment({ root }), /asset in the HTML/)
+  }
 })
 
 test('do not request external plain HTTP or URLs carrying credentials', async () => {
@@ -130,7 +140,7 @@ test('hosted verification requests the scope root and checks actual media bytes 
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   const url = 'http://127.0.0.1:' + server.address().port + '/game'
-  assert.equal((await verifyDeployment({ root, url })).count, 9)
+  assert.equal((await verifyDeployment({ root, url })).count, 10)
   assert.ok(hits.includes('/game/'))
   assert.ok(!hits.includes('/game/index.html'))
   mode = 'auth'

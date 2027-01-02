@@ -1,6 +1,6 @@
-import { Campaign } from '../../src/campaign.js'
-import { rewardCard, rewardDamage } from '../../src/rewards.js'
-import { routeChoices, routes as routeCatalog } from '../../src/routes.js'
+import { Campaign } from '../campaign.js'
+import { rewardCard, rewardDamage } from '../rewards.js'
+import { routeChoices, routes as routeCatalog } from '../routes.js'
 
 // A disposable hunt for the reference panel. No saved run, profile or claims.
 export function scenario(wave) {

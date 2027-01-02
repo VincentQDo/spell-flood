@@ -1,4 +1,4 @@
-// PREVIEW must point to the isolated study build. Each run uses a fresh browser profile.
+// Point PREVIEW to rewards.html. Each run uses a fresh browser profile.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 
@@ -14,6 +14,9 @@ try {
   })
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
+  page.on('response', (res) => {
+    if (res.status() >= 400) errors.push(res.status() + ' ' + res.url())
+  })
   page.setDefaultTimeout(10000)
   await page.addInitScript(() => {
     if (!sessionStorage.study) {
@@ -30,6 +33,7 @@ try {
   const demo = page.locator('#study canvas')
   const still = () => demo.evaluate((c) => c.toDataURL())
   for (const [width, height] of [
+    [320, 568],
     [390, 844],
     [932, 430],
   ]) {
@@ -37,6 +41,13 @@ try {
     await page.goto(PREVIEW)
     await action('take').waitFor()
     await page.evaluate(() => document.fonts.ready)
+    const fits = await page.locator('nav a, nav button').evaluateAll((elements) =>
+      elements.every((e) => {
+        const { left, right, width, height } = e.getBoundingClientRect()
+        return left >= 0 && right <= innerWidth && width >= 44 && height >= 44
+      }),
+    )
+    assert.ok(fits, 'Controls should be large enough to tap and within the viewport')
     for (const wave of [3, 12]) {
       const capture = async (name) => {
         if (CAPTURE_DIR)
@@ -104,6 +115,9 @@ try {
     (frame) => document.querySelector('#study canvas').toDataURL() !== frame,
     frozen,
   )
+  await page.getByRole('link', { name: 'Back to game' }).tap()
+  await page.waitForURL(new URL('./', PREVIEW).href)
+  assert.equal(await page.title(), 'Spell Flood')
   assert.deepEqual(errors, [])
   console.log(
     'Reward study passed both waves, mobile orientations, storage isolation and motion checks.',

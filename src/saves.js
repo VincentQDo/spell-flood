@@ -361,7 +361,16 @@ export function createStore(getStorage = () => window.localStorage) {
 }
 
 export function slotFor(run) {
-  if (!run || run.hunt || run.trial || run.rift || run.practice || run.historyPractice) return null
+  if (
+    !run ||
+    run.hunt ||
+    run.trial ||
+    run.rift ||
+    run.practice ||
+    run.historyPractice ||
+    run.practiceBoss
+  )
+    return null
   if (run.sandbox) return 'sandbox'
   return 'save'
 }

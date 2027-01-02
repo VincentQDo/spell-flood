@@ -97,10 +97,52 @@ export function workshop(draft, { close, btn, touch, hasKey }, restart) {
     <button class="mythic-entry" data-do="paths">${icon(EVOLUTIONS[draft.evolution]?.icon ?? 'star')} ${EVOLUTIONS[draft.evolution]?.name ?? (draft.awakened === false ? 'Unevolved' : 'Original star')} ${icon('play')}</button>
     </div>
     <div class="lab-options fill">${choice('power', 'Cast power', { run: 'Standard', max: 'Boosted', chaos: 'Chaos' })}${choice('threat', 'Enemy threat', { training: 'Training', onslaught: 'Onslaught', cataclysm: 'Cataclysm' })}</div>
-    <div class="lab-group lab-size fill" role="group" aria-label="Sandbox crowd size">
+    ${
+      draft.practiceBoss
+        ? ''
+        : `<div class="lab-group lab-size fill" role="group" aria-label="Sandbox crowd size">
       <span class="eyebrow">Crowd</span>
       ${[0, ...crowdSizes].map((size) => `<button class="tab" data-do="population-${size}" aria-pressed="${!draft.legion && (draft.population || 0) === size}">${size || 'Auto'}</button>`).join('')}
-    </div>
-    <div class="lab-flags fill">${toggle('immortal', 'Invincible', draft.immortal)}${toggle('crowd', '2K crowd', draft.legion)}</div>
+    </div>`
+    }
+    <div class="lab-flags fill">${toggle('immortal', 'Invincible', draft.immortal)}${draft.practiceBoss ? '<span class="duel-label">Solo boss practice</span>' : toggle('crowd', '2K crowd', draft.legion)}</div>
     <div class="lab-actions fill">${btn('mods', 'Edit ranks', 'tools')}${btn('apply', restart ? 'Restart & play' : 'Apply & play', 'play', 'gold')}</div>`
+}
+
+export function bossPicker({
+  bosses,
+  asset,
+  btn,
+  title,
+  outcome,
+  choose,
+  useCurrent,
+  immortal,
+  leave,
+}) {
+  const fights = Object.entries(bosses)
+    .map(
+      ([type, name]) =>
+        `<button class="journal-entry" data-do="duel-${type}">
+        <i class="foe" aria-hidden="true" style="background-image:url('${asset('sprites/' + type + '.png')}')"></i>
+        <strong>${name}</strong>
+        <span>${type === 'knight' ? 'Dodge across the charge.' : 'Follow the gap in the crown.'}</span>
+      </button>`,
+    )
+    .join('')
+  return `<h2>${title}</h2>
+    <div class="journal-scroll">
+      ${outcome ? `<p>${outcome}</p>` : ''}
+      ${
+        choose
+          ? `<div class="duel-options" role="group" aria-label="Practice build">
+        <button class="journal-choice" aria-pressed="${!useCurrent}" data-do="duelbuild-clear">3 bolts</button>
+        <button class="journal-choice" aria-pressed="${useCurrent}" data-do="duelbuild-current">My build</button>
+      </div>`
+          : ''
+      }
+      <p>${immortal ? 'Invincible' : 'Damage on'} · Solo fight · No saves</p>
+      <div class="duel-options">${fights}</div>
+    </div>
+    <footer>${leave}${window.offline ? '' : btn('rewards', 'Try boss rewards', '', 'gold')}</footer>`
 }
