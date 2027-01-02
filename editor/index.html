@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#100e23" />
+    <link rel="icon" href="/icons/spell-180.png" />
+    <title>Boss workshop · Spell Flood</title>
+  </head>
+  <body>
+    <header>
+      <img src="/icons/spell-180.png" alt="" width="50" height="50" />
+      <div>
+        <small>Spell Flood</small>
+        <h1>Boss workshop</h1>
+      </div>
+      <span class="local"><i></i>Local only</span>
+    </header>
+    <main>
+      <section class="stage" aria-label="Boss preview">
+        <div class="bar">
+          <label class="pick"
+            ><span class="sr">Map</span
+            ><select id="map"></select
+          ></label>
+          <div class="seg" aria-label="Preview zoom">
+            <button id="close" aria-pressed="true">Inspect</button>
+            <button id="world" aria-pressed="false">Game view</button>
+          </div>
+        </div>
+        <div class="scene">
+          <canvas
+            id="mapView"
+            width="1280"
+            height="720"
+            aria-label="Drag Orin and the boss to move them. Click to fire a bolt."
+          ></canvas>
+          <span id="loading">Summoning…</span>
+          <output id="result" role="status"></output>
+          <div class="readout"><span id="area"></span><span id="compare"></span></div>
+        </div>
+        <div class="timeline">
+          <button id="animate">Pause</button>
+          <button id="prev" aria-label="Previous frame">‹</button>
+          <input type="range" id="frame" aria-label="Animation frame" min="1" value="1" />
+          <span id="frameNo"></span>
+          <button id="next" aria-label="Next frame">›</button>
+        </div>
+        <div class="help">
+          <p>
+            <b>Drag</b> either character to move. <b>Click</b> to fire from Orin, or press
+            <kbd>Space</kbd> for a center shot.
+          </p>
+          <button id="place">Recenter</button>
+        </div>
+      </section>
+      <aside>
+        <div class="group">
+          <label for="type">Spawn boss</label>
+          <select id="type">
+            <option value="knight">Oathbreaker</option>
+            <option value="king">The Ash King</option>
+          </select>
+          <div class="line">
+            <label for="size">Boss size</label><output id="percent" for="size"></output>
+          </div>
+          <input id="size" type="range" min="50" max="175" step="1" />
+          <div class="presets">
+            <button data-size="75">75%</button><button data-size="100">100%</button
+            ><button data-size="125">125%</button><button data-size="150">150%</button>
+          </div>
+          <div class="line">
+            <label for="pose">Animation</label
+            ><label class="check"><input type="checkbox" id="flip" checked />Face left</label>
+          </div>
+          <select id="pose"></select>
+        </div>
+        <div class="group overlays">
+          <label class="check"
+            ><input id="mask" type="checkbox" checked /><span>Shot hitbox</span></label
+          >
+          <label class="check"
+            ><input id="contact" type="checkbox" checked /><span>Contact damage</span></label
+          >
+          <p>
+            Mint shows what a bolt can hit. When the gold circles touch, the boss can hurt Orin.
+          </p>
+          <button id="shoot">Fire test bolt</button>
+        </div>
+        <div class="group">
+          <a id="fight" class="primary" target="_blank" rel="noopener">Fight at this size ↗</a>
+          <div class="actions">
+            <button id="reset">Reset size</button><button id="export">Export sizes</button>
+          </div>
+          <p id="storage">Sizes save in this browser. Export both to a file for the next build.</p>
+        </div>
+      </aside>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

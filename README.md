@@ -6,6 +6,10 @@ Guide **Orin** through 15 waves, defeat the Ash King and see how far your spell 
 
 Both modes use the **Moonwell Rod**, one pool of 34 modifiers and the same 8192 × 6144 world. The camera follows Orin at a fixed **0.75×**. Rotate your phone to change the shape of the view. Enemies and bosses now have larger silhouettes. The thin ring at a boss’s feet shows where contact hurts.
 
+**Practice a boss** in **Sandbox → Bosses** or jump straight to [Oathbreaker](https://spell-flood.vercel.app/?boss=knight) or [The Ash King](https://spell-flood.vercel.app/?boss=king). The quick fights give you three bolts, invincibility and no crowd. Replay or switch bosses without replacing a saved run. The solid parts of each moving boss now take projectile hits, including weapons and capes. [Compare the boss reward screens](https://spell-flood.vercel.app/rewards.html) in a separate, unsaved example.
+
+**Tune boss sizes locally** with `npm run editor`. On the same computer, open `http://127.0.0.1:4174/admin` to compare Orin and both bosses, inspect the shot hitbox and play at the chosen size. [Workshop guide](editor/README.md)
+
 **Coming from 2.10?** Continue your saved run with its original shrines, automatic star and reward order. A fresh Campaign introduces route choices, one active outer blessing and a choice of five fourth casts. [Review the new playtests](tests/legacy/README.md).
 
 **Coming from 2.9?** Resume keeps your wave timers, current cards and progress. Start a fresh Campaign for kill objectives, the close-range boss bonus and new wave drafts. Walls and projectile changes apply in both modes. [See the phone tests and campaign results](tests/hunt/README.md).
