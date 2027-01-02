@@ -2,6 +2,7 @@
 // Only the checked-in constants are used in game. No image scans during play.
 import { readFileSync } from 'node:fs'
 import { PNG } from 'pngjs'
+import { bounds } from './body-pixels.mjs'
 import { bosses, packSkins } from '../src/encounterPoses.js'
 import { paintHero } from '../src/heroRig.js'
 import { SIZE } from '../src/heroPixels.js'
@@ -10,43 +11,6 @@ const median = (values) => {
   values.sort((a, b) => a - b)
   const mid = Math.floor(values.length / 2)
   return (values[mid] + values[values.length - 1 - mid]) / 2
-}
-
-// Eight-connected pixels keep diagonal strokes together. Discard detached
-// sparks, retaining the main body and held gear for every travel frame.
-function bounds({ width, height: n, data }, i) {
-  const mask = new Uint8Array(n * n)
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++) mask[y * n + x] = data[(y * width + i * n + x) * 4 + 3] >= 128
-  let body = 0,
-    lo = n,
-    hi = -1
-  for (let j = 0; j < mask.length; j++) {
-    if (!mask[j]) continue
-    const pixels = [j]
-    mask[j] = 0
-    let top = n,
-      bottom = 0
-    for (const pos of pixels) {
-      const x = pos % n,
-        y = (pos - x) / n
-      top = Math.min(top, y)
-      bottom = Math.max(bottom, y)
-      for (let u = Math.max(0, x - 1); u <= Math.min(n - 1, x + 1); u++)
-        for (let v = Math.max(0, y - 1); v <= Math.min(n - 1, y + 1); v++) {
-          if (mask[v * n + u]) {
-            mask[v * n + u] = 0
-            pixels.push(v * n + u)
-          }
-        }
-    }
-    if (pixels.length > body) {
-      lo = top
-      hi = bottom
-      body = pixels.length
-    }
-  }
-  return { h: hi + 1 - lo, foot: hi + 1 - n / 2 }
 }
 
 const idle = []
