@@ -1,3 +1,4 @@
+import { knightScale, kingScale } from './bossSize.js'
 import { changeDuration, crown } from './bossPatterns.js'
 
 // Skin keys follow the Moonwell catalog. A role never changes speed, radius,
@@ -112,8 +113,8 @@ export const bosses = {
     'shield-flare',
     '51-broken-oath',
     'oath',
-    540,
-    11,
+    540 * knightScale,
+    11 * knightScale,
   ),
   moth: boss(
     'B02-eclipse-moth',
@@ -131,12 +132,20 @@ export const bosses = {
     'wyrm',
     180,
   ),
-  king: boss('B04-ash-king', 'meteor-rain', 'crown-orbit', '54-crown-of-ash', 'ash', 379, 3),
+  king: boss(
+    'B04-ash-king',
+    'meteor-rain',
+    'crown-orbit',
+    '54-crown-of-ash',
+    'ash',
+    379 * kingScale,
+    3 * kingScale,
+  ),
 }
 
 // The first and last poses of adjoining actions meet at the same joints.
-// Keep this clock outside gameplay and checkpoint state. The simulation's
-// telegraph, actual distance travelled and rest timers own attack timing.
+// The simulation advances this clock once per tick. Actual distance
+// travelled, telegraph and rest timers own the pose and its silhouette.
 const arrivalSeconds = 0.72
 const phaseSeconds = changeDuration
 const kingSettleSeconds = 0.42

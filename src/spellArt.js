@@ -1,3 +1,4 @@
+import { boltDiameter, horizonRadius } from './weapons.js'
 import { RUNES } from './sim.js'
 import { fullBolt } from './spellFusion.js'
 import { getArt } from './moonwell.js'
@@ -169,7 +170,7 @@ export class HorizonArt {
       const s = this.slots[i]
       c.save()
       c.translate(s.x, s.y)
-      const size = Math.min(21, Math.max(9, s.r * 0.68))
+      const size = horizonRadius(s.r)
       spike(c, 0, size, size * 0.6, style.rim)
       c.rotate(Math.PI)
       spike(c, 0, size, size * 0.6, style.rim)
@@ -381,7 +382,7 @@ export function drawShot(c, s, sheet, t, calm, glow, style, wake, trim = 0) {
   const x = Math.round(s.x),
     y = Math.round(s.y)
   // Even a reflected bolt at Amplify V (r = 29.75) keeps a distinct head.
-  const size = Math.round(s.hostile ? Math.min(42, 22 + s.r * 1.55) : Math.min(88, 18 + s.r * 2.32))
+  const size = s.hostile ? Math.round(Math.min(42, 22 + s.r * 1.55)) : boltDiameter(s.r)
   const angle =
     s.orbitTime > 0
       ? s.angle + (1 - s.orbitTime / 0.84) * tau + Math.PI / 2

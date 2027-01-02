@@ -142,7 +142,7 @@ def embers(d, x, y, t, wind, rise, P, count):
             d.line((px, py, px - round(wind/13), py + round(rise*f/8)), P[4 - int(3*f)])
 
 
-def oath(clip, u):
+def oath(clip, u, effects=True):
     """Counter-moving pauldrons, two planted boots, shield and sword."""
     im, d = surface(N)
     a = tau*u
@@ -192,7 +192,7 @@ def oath(clip, u):
     bx = x + 6 + shield
     by = y + 29 - max(shield, 0)//2
     K.shield(d, bx, by)
-    if clip == PRIMARY:
+    if effects and clip == PRIMARY:
         k = sin(pi*smooth(u, 0.19, 0.97))
         if k > 0.02:
             slash(d, blade, sword, 145*k, 29, FIRE)
@@ -205,6 +205,8 @@ def oath(clip, u):
                 p = polar(blade[0], blade[1], 26 + 8*f, th + f*0.65)
                 d.line([p, polar(*p, 4*(1 - f), th + pi*0.5)], SUN[5 - round(4*f)])
     part(im, 64, (32, 32), blade, sword, lambda g:K.sword(g, 32, 32, t))
+    if not effects:
+        return im
     tip = polar(*blade, 24, radians(sword - 90))
     if clip not in (ARRIVE, DEFEAT):
         embers(d, *tip, u*2, -7, 10, FIRE, 5)
@@ -361,7 +363,7 @@ def tempest(clip, u):
     return im
 
 
-def monarch(clip, u):
+def monarch(clip, u, effects=True):
     """A loose crown rises before the skull. The gauntlets cast in opposition."""
     im, d = surface(N)
     a = tau*u
@@ -406,6 +408,8 @@ def monarch(clip, u):
         xx = x + (29 + reach)*side
         yy = y + 40 - lift + side*skew + round(2.6*sin(a + side*1.1))
         A.claw(d, xx - 8, yy, (t + side + 1)%4)
+        if not effects:
+            continue
         px, py = xx, yy - 6
         if clip == WIND:
             orb(d, px, py, round(2 + 5*u), ROSE)
@@ -423,6 +427,8 @@ def monarch(clip, u):
             part(im, 52, (26, 26), p, th*180/pi + 90, lambda g:A.crown(g, 10, 17))
         if clip == MOVE:
             embers(d, px, py, u*2, side*6, 15, ROSE, 7)
+    if not effects:
+        return im
     if clip == PRIMARY:
         for j in range(12):
             f = (u - 0.21 - j*0.027)/0.47
@@ -439,11 +445,11 @@ def monarch(clip, u):
     return im
 
 
-def arrival(body, u, P):
+def arrival(body, u, P, effects=True):
     """A portal opens at the feet, sending a band of light up the silhouette."""
     im, d = surface(N)
     radius = 9 + round(43*sin(pi*(0.05 + 0.95*u)))
-    if u < 0.98:
+    if effects and u < 0.98:
         arc(d, C, C + 26, radius, radius*0.31, u*tau, u*tau + tau, P, 2)
         for j in range(18):
             f = (u*1.2 + j*0.618)%1
@@ -551,6 +557,17 @@ def fracture(body, style, u, P):
 
 
 CAST = [(oath, FIRE), (eclipse, PURPLE), (tempest, STORM), (monarch, ROSE)]
+
+
+def projectile_body(style, clip, u):
+    """Draw just the two live bosses, including both hands, cloak and equipment.
+    The opening portal, slash trails and airborne spell effects cannot take hits.
+    """
+    model, palette = CAST[style]
+    body = model(clip, u, effects=False)
+    if clip == ARRIVE:
+        body = arrival(body, u, palette, effects=False)
+    return outline(body)
 
 
 def render(style, clip, u):

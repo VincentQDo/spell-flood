@@ -1,4 +1,4 @@
-// Art is optional. Game code never awaits a decode or uses a pose for collision.
+// Art is optional. Game code never awaits a decode or reads back a texture.
 import { motionClips } from './motionLibrary.js'
 import clips from '../art/moonwell/runtime.json' with { type: 'json' }
 import landmarks from '../art/moonwell/atlas/world/catalog.json' with { type: 'json' }

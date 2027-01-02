@@ -19,6 +19,7 @@ export class SpatialHash {
     this.shotTargets = []
     this.wardTargets = []
     this.warders = []
+    this.bosses = []
     this.checks = 0
   }
 
@@ -41,6 +42,7 @@ export class SpatialHash {
     if (e.hp <= 0) return
     if (e.r > this.maxRadius) this.maxRadius = e.r
     if (e.type === 'warder') this.warders.push(e)
+    if (e.type === 'knight' || e.type === 'king') this.bosses.push(e)
     this.insert(e, this.key(e.x, e.y))
   }
 
@@ -198,7 +200,7 @@ export class SpatialHash {
 
   rebuild(enemies, dt = 0) {
     for (const i of this.used) this.bins[i].length = 0
-    this.used.length = this.warders.length = 0
+    this.used.length = this.warders.length = this.bosses.length = 0
     this.maxRadius = this.checks = 0
     const strength = Math.min(0.5, dt * 15)
     for (const e of enemies) {
