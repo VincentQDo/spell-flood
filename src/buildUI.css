@@ -338,7 +338,8 @@ body #stage #over .build-panel .close {
   }
   body.game #stage #over .panel.build-panel {
     width: 680px;
-    transform: scale(min(1.806, var(--height-ratio) * 0.983));
+    --build-zoom: min(1.806, var(--height-ratio) * 0.983);
+    transform: scale(var(--build-zoom));
     padding: 22px 20px 26px;
     gap: 14px;
   }
@@ -481,6 +482,11 @@ body #stage #over .build-panel .close {
 }
 
 .owned-rewards {
+  /* Cancel stage and sheet magnification. Reserve a little extra height
+     for the final safe-area fit with larger text on short phones. */
+  --loot-scale: calc(var(--scale) * var(--build-zoom, 1));
+  --loot-width: calc(45px / var(--loot-scale));
+  --loot-height: calc(46px / var(--loot-scale));
   display: flex;
   align-items: center;
   gap: 10px;
@@ -498,8 +504,8 @@ body #stage #over .build-panel .close {
   justify-content: center;
   background: #0c1131;
   gap: 10px;
-  min-width: 80px;
-  min-height: 64px;
+  min-width: max(80px, var(--loot-width));
+  min-height: max(76px, var(--loot-height));
   padding: 6px 14px;
   border: 2px solid #3d4471;
   color: var(--jewel);
@@ -529,12 +535,13 @@ body #stage #over .build-panel .close {
   }
   .owned-rewards:has(> button:nth-of-type(6)) {
     justify-content: center;
-    gap: 6px;
+    gap: 4px;
+    flex-wrap: wrap;
   }
   .owned-rewards button {
-    min-height: 80px;
+    min-height: max(80px, var(--loot-height));
     flex: 1;
-    max-width: 100px;
+    max-width: max(100px, var(--loot-width));
   }
   .owned-rewards button span {
     display: none;
@@ -584,9 +591,6 @@ body #stage #over .build-panel .close {
   }
   .build-panel:has(.owned-rewards) .build-actions .btn {
     height: 66px;
-  }
-  .owned-rewards button {
-    min-height: 76px;
   }
 }
 @media (max-aspect-ratio: 4/5) {
