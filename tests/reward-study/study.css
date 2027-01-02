@@ -1,0 +1,412 @@
+/* Own the phone viewport without changing the live panel styles. */
+body {
+  background:
+    linear-gradient(#090d2780, #0a0b24c9),
+    url('/arena/zone1.png') center / cover;
+}
+html,
+body,
+#study,
+#study button,
+dialog,
+dialog button {
+  touch-action: manipulation;
+}
+#study {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  gap: 12px;
+}
+#study button,
+.exit {
+  min-height: 44px;
+  padding: 5px 10px;
+  background: #282f60;
+  color: #e3e8ff;
+  clip-path: var(--clip);
+  box-shadow:
+    inset 0 2px #7581bd,
+    inset 0 -4px #12163b;
+  font-size: 22px;
+}
+#study button:focus-visible,
+.exit:focus-visible {
+  box-shadow: inset 0 0 0 3px white;
+}
+#study button:active {
+  transform: translateY(1px);
+}
+#study nav {
+  display: flex;
+  max-width: 820px;
+  margin: auto auto 0;
+  width: 100%;
+  align-items: center;
+  gap: 5px;
+}
+#study nav span {
+  color: var(--gold);
+  margin-right: auto;
+  font-size: 23px;
+  line-height: 0.87;
+}
+#study nav span small {
+  display: block;
+  font: 10px/1.5 var(--small);
+  color: var(--pale);
+}
+#study nav button {
+  font-size: clamp(17px, 5.4vw, 22px);
+  padding-inline: clamp(6px, 2vw, 14px);
+}
+#study nav button[aria-pressed='true'] {
+  background: #58427c;
+  color: #ffde86;
+  box-shadow:
+    inset 0 2px #ffca71,
+    inset 0 -4px #251c51;
+}
+.study-panel {
+  margin: 0 auto auto;
+  width: min(100%, 492px);
+  display: grid;
+  gap: 14px;
+  padding: clamp(12px, 3.8vw, 20px);
+  border: 2px solid #878ed2;
+  background: linear-gradient(180deg, #222960, #121637 46%, #141636);
+  box-shadow:
+    inset 0 0 0 4px #111437,
+    inset 0 7px #3e4887,
+    inset 0 -8px #0b0e2c;
+  clip-path: var(--clip);
+  text-align: center;
+}
+.study-panel h2 {
+  font: clamp(32px, 9.8vw, 43px)/1 var(--block);
+  margin: 3px 0 9px;
+}
+.study-panel h2:focus {
+  outline: 0;
+}
+.study-panel header small {
+  font: clamp(10px, 2.8vw, 13px)/1.4 var(--small);
+  color: var(--gold);
+}
+.study-panel p,
+.paid,
+.details {
+  font: 500 clamp(14px, 3.7vw, 17px)/1.32 var(--body);
+  color: #e4e7ff;
+}
+.paid {
+  font-size: clamp(13px, 3.5vw, 16px);
+  background: #0a1233;
+  padding: 9px 3px;
+  border-block: 1px solid #444d83;
+  line-height: 1.5;
+}
+.paid b {
+  color: var(--sky);
+}
+.options {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: 6px;
+}
+#study .options button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  min-height: 82px;
+  padding: 7px 3px 10px;
+  gap: 5px;
+  text-wrap: balance;
+  font-size: clamp(18px, 4.8vw, 24px);
+  line-height: 0.95;
+}
+#study .options button[aria-pressed='true'] {
+  color: var(--tint);
+  background: color-mix(in srgb, var(--tint) 20%, #101536);
+  box-shadow:
+    inset 0 0 0 2px var(--tint),
+    inset 0 -6px #211d4f;
+}
+.study-panel .treasure-art {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px #120f36);
+}
+.focus {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid color-mix(in srgb, var(--tint) 60%, #151731);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tint) 14%, #0c1029), #0b0f2c 70%);
+  padding: 12px;
+}
+.focus canvas {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  outline: 1px solid #354571;
+}
+.power {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 6px;
+}
+.focus h3 {
+  color: var(--tint);
+  font-size: clamp(26px, 7.1vw, 34px);
+}
+.power span {
+  font-size: 22px;
+  white-space: nowrap;
+  color: var(--gold);
+}
+.gain {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  color: #b5bfed;
+  font: 500 14px/1.25 var(--body);
+}
+.gain b {
+  font: 26px/1 var(--block);
+  color: #fff;
+}
+.gain span:last-child,
+.gain span:last-child b {
+  color: var(--sky);
+}
+#study .numbers {
+  background: transparent;
+  color: var(--sky);
+  box-shadow: none;
+  font-size: 21px;
+  margin-block: -5px;
+}
+#study .numbers:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--sky);
+}
+.details {
+  border-top: 1px solid #56669e;
+  padding-top: 7px;
+  color: #ffebbc;
+}
+#study .take {
+  width: 100%;
+  background: linear-gradient(#ffdf82, #ffad43);
+  color: #381936;
+  font-size: clamp(26px, 7vw, 32px);
+  box-shadow:
+    inset 0 3px #ffefac,
+    inset 0 -5px #bd582d;
+  text-shadow: 0 1px #fff1ae;
+  padding: 9px 6px 12px;
+}
+#study .take:focus-visible {
+  box-shadow: inset 0 0 0 3px #fff;
+}
+.study-panel footer p {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #ccd4fa;
+}
+.routes,
+.extras {
+  display: grid;
+  gap: 10px;
+}
+.extras {
+  grid-template-columns: auto 1fr;
+}
+#study .item {
+  background: #222957;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 15px;
+  padding: 14px;
+  font-size: 27px;
+  color: var(--tint);
+}
+.item p {
+  margin-top: 3px;
+}
+#reference {
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: #0b0e29b8;
+  color: inherit;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  --safe-height: calc(100dvh - 54px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  --safe-width: calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));
+  --safe-top: calc(54px + env(safe-area-inset-top));
+  --safe-left: env(safe-area-inset-left);
+}
+#reference .exit {
+  z-index: 5;
+  display: block;
+  margin: calc(5px + env(safe-area-inset-top)) auto;
+}
+#reference #over {
+  pointer-events: auto;
+}
+#reference [aria-disabled='true'] {
+  cursor: default;
+}
+@media (min-width: 620px) and (orientation: landscape) {
+  #study {
+    gap: 6px;
+    padding-block: max(5px, env(safe-area-inset-top)) max(5px, env(safe-area-inset-bottom));
+  }
+  .study-panel {
+    width: min(820px, 100%);
+    padding: 14px;
+    gap: 10px;
+  }
+  .study-panel.choose {
+    grid-template-columns: 46fr 54fr;
+    grid-template-areas: 'head demo' 'options demo' 'foot demo';
+    align-items: center;
+  }
+  .choose header {
+    grid-area: head;
+  }
+  .choose footer {
+    grid-area: foot;
+  }
+  .choose .options {
+    grid-area: options;
+  }
+  .choose .focus {
+    grid-area: demo;
+    align-self: stretch;
+    justify-content: center;
+  }
+  .study-panel h2 {
+    font-size: 34px;
+    margin: 1px 0 5px;
+  }
+  .study-panel p,
+  .paid,
+  .details {
+    font-size: 14px;
+  }
+  .paid {
+    padding: 4px 3px;
+  }
+  .focus canvas {
+    width: min(100%, 95dvh);
+  }
+  .focus {
+    gap: 5px;
+    padding: 9px;
+  }
+  #study .options button {
+    min-height: 72px;
+    font-size: 19px;
+  }
+  .study-panel footer p {
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .study-panel .routes {
+    grid-template-columns: repeat(auto-fit, minmax(174px, 1fr));
+  }
+  #study .item {
+    flex-direction: column;
+    text-align: center;
+    padding: 10px;
+    gap: 6px;
+  }
+  .study-panel.done .focus {
+    flex-direction: row;
+  }
+  .done .focus canvas {
+    width: 43%;
+  }
+}
+@media (max-width: 360px) {
+  #study {
+    padding-inline: 7px;
+    gap: 6px;
+  }
+  .study-panel {
+    gap: 8px;
+  }
+  #study .options button {
+    font-size: 17px;
+  }
+  .focus {
+    padding: 8px;
+    gap: 6px;
+  }
+  .focus h3 {
+    font-size: 24px;
+  }
+  .study-panel header small {
+    font-size: 10px;
+  }
+  #study nav span {
+    font-size: 18px;
+  }
+  #study nav span small {
+    font-size: 9px;
+  }
+}
+@media (max-width: 360px) and (max-height: 625px) {
+  #study {
+    padding-block: 4px;
+  }
+  .study-panel.choose {
+    gap: 5px;
+    padding: 10px;
+  }
+  .choose header h2 {
+    font-size: 28px;
+    margin: 1px 0 4px;
+  }
+  .choose .paid {
+    padding: 3px;
+  }
+  .choose .options .treasure-art {
+    display: none;
+  }
+  #study .choose .options button {
+    min-height: 46px;
+    padding: 4px;
+  }
+  .choose .focus {
+    gap: 4px;
+    padding: 6px;
+  }
+  .choose .focus canvas {
+    width: 85%;
+  }
+  .choose footer p {
+    margin-top: 3px;
+    font-size: 12px;
+  }
+  #study .choose .take {
+    padding-block: 5px 8px;
+  }
+  .choose .focus p {
+    font-size: 13px;
+  }
+}
