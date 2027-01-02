@@ -11,7 +11,7 @@ const heights = {
   warder: 75,
   summoner: 76,
   gunner: 76,
-  knight: 148,
+  knight: 195,
   king: 187,
 }
 export function bodyHalf(e) {
@@ -35,11 +35,11 @@ export const fallback = {
   burrower: frame(92, 1),
   warder: frame(111, 3),
   mage: frame(85, -1),
-  knight: frame(174, 3),
+  knight: frame(230, 3),
   king: frame(222, 2),
 }
 export const eliteScale = 1.12
 
 // Include the longest attack pose, shadow, crown and status markers.
 export const drawMargin = (type) =>
-  type === 'king' || type === 'knight' ? 228 : type === 'brute' ? 112 : 100
+  type === 'knight' ? 272 : type === 'king' ? 228 : type === 'brute' ? 112 : 100

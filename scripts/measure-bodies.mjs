@@ -54,7 +54,7 @@ for (const [type, target] of Object.entries({
   burrower: 67,
   warder: 75,
   mage: 70,
-  knight: 148,
+  knight: 195,
   king: 187,
 })) {
   report(type, 'public/sprites/' + type, 4, target)

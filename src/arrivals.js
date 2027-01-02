@@ -7,7 +7,9 @@ import { projectView } from './viewport.js'
 // the follow spring trails by <= 1140 / 13 units. Reserve a further dash
 // frame, interpolation and recoil, plus space for each sprite and badge.
 const FOLLOW = 192
-export const margin = (type) => FOLLOW + drawMargin(type)
+// The Knight's phase crest needs more drawing room than an arriving Knight.
+// Keep the 2.11.1 approach distance, including during a cold sprite load.
+export const margin = (type) => FOLLOW + (type === 'knight' ? 228 : drawMargin(type))
 
 export function encounterView(run) {
   const p = run.player
